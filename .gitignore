@@ -5,3 +5,6 @@ __pycache__/
 # Beast working files and renders, remade by beast/all.sh
 beast/work/
 beast/out/
+# Tentacle working files, remade by tentacle/all.sh
+tentacle/work/
+tentacle/out/
