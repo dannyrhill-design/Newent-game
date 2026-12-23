@@ -178,12 +178,12 @@ async function start() {
   const lampGlow = new THREE.Color(0xffb878), lampCol = new THREE.Color(1, 0.62, 0.30), fwd = new THREE.Vector3(), aim = new THREE.Vector3(0, 0, -1), uL = flurry.u.uLamp.value, uC = flurry.u.uLampCol.value;
 
   // walking up to the Beast: he fills the screen, says his piece, and is somewhere else by the lake when it clears
-  const portrait = new CloseUp(), VOICE = `${BASE}sound/solve-the-puzzles.mp3`;
-  const meeting = new Meeting({ length: 6, speak: (t) => { sound.say(VOICE, t).catch((e) => console.warn('No voice:', e)); ui.caption('Solve the puzzles, save Newent!'); }, hush: () => { sound.hush(); ui.caption(''); }, moved: () => { beast.slipAway(camera.position); orbs.scatter(); player.held = false; sound.music?.duck?.(false); ui.note('He has slipped away. He will be somewhere else by the lake.'); } });
+  const portrait = new CloseUp(), VOICE = `${BASE}models/beast-face/voice.json`, WORDS = [[3.9, ''], [2.23, 'Solve the puzzles, save Newent!'], [0.75, 'Solve the puzzles'], [0, '']];
+  const meeting = new Meeting({ length: 5, clock: () => sound.said(), speak: (t) => { sound.say(VOICE, t).catch((e) => console.warn('No voice:', e)); }, hush: () => sound.hush(), moved: () => { ui.meeting(false); beast.slipAway(camera.position); orbs.scatter(); player.held = false; sound.music?.duck?.(false); ui.note('He has slipped away. He will be somewhere else by the lake.'); } });
 
   function update(dt, real = dt) {
-    if (meeting.on) meeting.update(real, playing && !player.enabled); else if (playing && player.enabled && portrait.ready && sound.takes?.has(VOICE) && him.ready && fade < 0.05 && meeting.meets(camera.position, beast, physics)) { player.held = true; meeting.begin(); sound.music?.duck?.(true); }
-    if (meeting.face) { clock += dt; portrait.update(meeting.t, camera.aspect, clock); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = meeting.fade; sound.update(dt, { snow: wx.snow, covered: true, time: clock, church: toChurch(), moods: mood }); return; }
+    if (meeting.on) meeting.update(real, playing && !player.enabled); else if (playing && player.enabled && portrait.ready && sound.takes?.has(VOICE) && him.ready && fade < 0.05 && meeting.meets(camera.position, beast, physics)) { player.held = true; meeting.begin(); ui.meeting(true); sound.music?.duck?.(true); }
+    if (meeting.face) { clock += dt; portrait.update(meeting.t, camera.aspect, clock); ui.caption(meeting.face ? WORDS.find(([t]) => meeting.t >= t)[1] : ''); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = meeting.fade; sound.update(dt, { snow: wx.snow, covered: true, time: clock, church: toChurch(), moods: mood }); return; }
     clock += dt; wx.update(dt); if (playing) { player.update(dt); if (him.ready) beast.push(player.pos); } else { player.yaw = HOME.yaw + Math.sin(clock * 0.09) * 0.10; player.sync(0); }
     camera.updateMatrixWorld();
     // the mist turns you round at the edge of the scene
@@ -234,7 +234,7 @@ async function start() {
     if (raw < 0.5 && !document.hidden) { sum += raw; n++; }
     if (sum > 2.5) { const fps = n / sum; sum = n = 0; ui.fps(fps, scaleK); const to = fps < 42 ? scaleK * 0.88 : fps > 57 ? scaleK * 1.07 : scaleK, k = Math.min(1, Math.max(0.5, to)); if (Math.abs(k - scaleK) > 0.03) { scaleK = k; resize(); } }
   };
-  await pause('Listening'); await renderer.compileAsync(scene, camera); update(0.016); render(); ui.ready(); const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e)).then(() => Promise.all([portrait.load(BASE, renderer, scene.environment).then(() => { meeting.length = portrait.length; }), sound.record(VOICE)])).catch((e) => console.warn('The Beast has lost his tongue:', e));
+  await pause('Listening'); await renderer.compileAsync(scene, camera); update(0.016); render(); ui.ready(); const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e)).then(() => Promise.all([portrait.load(BASE, renderer).then(() => { meeting.length = portrait.length; }), sound.record(VOICE)])).catch((e) => console.warn('The Beast has lost his tongue:', e));
   if (params.has('test')) window.newent = { town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, patches, cull, recentre, post, bolt, toggleTorch, built, orbs, wisps, fires, beast, him, waking, meeting, portrait, sound, HOME, play: () => { playing = true; fade = fadeTo = 0; }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
   else renderer.setAnimationLoop(frame);
 }

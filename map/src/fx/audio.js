@@ -1,6 +1,6 @@
 import { Music } from './music.js';
 
-/** Every sound is synthesised, so there are no recordings to license or download. */
+/** Every sound but the Beast's voice is synthesised, so there are no recordings to license or download. */
 export class Sound {
   constructor() { this.volume = 0.8; this.musicVolume = 0.7; }
 
@@ -63,15 +63,18 @@ export class Sound {
     for (const [r, a, d] of [[0.5, 0.05, 9], [1, 0.055, 7], [1.19, 0.03, 5], [1.5, 0.022, 4], [2, 0.03, 3.4], [2.74, 0.012, 2]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 233 * r * (1 + (Math.random() - 0.5) * 0.002); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a * (0.7 + near * 2), t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(f); o.start(t); o.stop(t + d); }
   }
 
-  /** A recording to be played later with `say`. */
-  async record(url) { this.takes ??= new Map(); this.takes.set(url, await fetch(url).then((r) => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.arrayBuffer(); })); }
+  /** Fetch a recording (sound file as base64 in JSON) to be played later with `say`. */
+  async record(url) { this.takes ??= new Map(); this.takes.set(url, await fetch(url).then((r) => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); }).then(({ data }) => Uint8Array.from(atob(data), (c) => c.charCodeAt(0)).buffer)); }
 
-  /** Speak a recording from `at` seconds in; returns a clock that says how far it has got. */
+  /** Speak a recording from `at` seconds in. `said` tells how far it has got. */
   async say(url, at = 0) {
-    if (!this.ctx) return; this.hush(); const c = this.ctx, mine = (this.saying = {}); let take = this.takes?.get(url); if (!take) return;
-    if (!(take instanceof AudioBuffer)) this.takes.set(url, (take = await c.decodeAudioData(take.slice(0)))); if (this.saying !== mine || at >= take.duration) return;
-    const s = c.createBufferSource(), g = c.createGain(); s.buffer = take; g.gain.value = 1.15; s.connect(g).connect(this.out); s.start(0, at); mine.stop = () => s.stop();
+    if (!this.ctx) return; this.hush(); const c = this.ctx, asked = c.currentTime, mine = (this.saying = {}); let take = this.takes?.get(url); if (!take) return;
+    if (!(take instanceof AudioBuffer)) this.takes.set(url, (take = await c.decodeAudioData(take.slice(0)))); at += c.currentTime - asked; if (this.saying !== mine || at >= take.duration) return;
+    const s = c.createBufferSource(), g = c.createGain(); s.buffer = take; g.gain.value = 1.15; s.connect(g).connect(this.out); s.start(0, at); mine.stop = () => s.stop(); mine.from = c.currentTime - at;
   }
+
+  /** Seconds into the recording that can be heard right now, or null when nothing is running. */
+  said() { const s = this.saying; return s?.from === undefined || this.ctx.state !== 'running' ? null : Math.max(0, this.ctx.currentTime - s.from - (this.ctx.outputLatency || 0)); }
 
   hush() { this.saying?.stop?.(); this.saying = null; }
 

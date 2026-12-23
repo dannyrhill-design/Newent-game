@@ -1,6 +1,9 @@
 """Split the Beast's .glb into one .json (with its geometry and movements) and separate pictures.
 
 Usage: python3 tools/pack_beast.py beast-of-newent.glb public/models/beast
+       python3 tools/pack_beast.py beast-face.glb public/models/beast-face voice.mp3
+
+A third file, his voice, goes beside them as voice.json: some hosts won't serve sound files.
 """
 import base64, json, pathlib, struct, sys
 
@@ -28,3 +31,5 @@ doc['bufferViews'] = kept
 doc['buffers'] = [{'byteLength': len(packed), 'uri': 'data:application/octet-stream;base64,' + base64.b64encode(packed).decode()}]
 (out / 'beast.json').write_text(json.dumps(doc, separators=(',', ':')))
 print(out / 'beast.json', (out / 'beast.json').stat().st_size, [a['name'] for a in doc['animations']])
+if len(sys.argv) > 3:
+    (out / 'voice.json').write_text(json.dumps({'type': 'audio/mpeg', 'data': base64.b64encode(pathlib.Path(sys.argv[3]).read_bytes()).decode()}))

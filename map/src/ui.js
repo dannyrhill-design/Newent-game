@@ -20,7 +20,7 @@ export function bindUI() {
     ready: () => { body.dataset.state = 'ready'; $('#enter').disabled = false; $('#enter').focus({ preventScroll: true }); },
     fail: (m) => { body.dataset.state = 'failed'; $('#status').textContent = m; },
     note: (t) => { const n = $('#note'); n.textContent = t; n.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), 4200); },
-    caption: (t) => { $('#caption').textContent = t; body.classList.toggle('meeting', !!t); },
+    caption: (t) => { if ($('#caption').textContent !== t) $('#caption').textContent = t; }, meeting: (on) => body.classList.toggle('meeting', on),
     torch: (on) => $('#torch').setAttribute('aria-pressed', on), fps: (f, k) => { $('#fps').textContent = `${Math.round(f)} fps, ${Math.round(k * 100)}% size`; },
   };
 }
