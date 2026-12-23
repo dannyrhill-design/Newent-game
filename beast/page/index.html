@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Beast of Newent</title>
-<meta name="claude:search" content="A 3D viewer for the Beast of Newent, a seven-foot, heavily muscled creature covered in oily matted hair, with tattered moth wings, a slaughtered pig's head and human eyes. Drag to turn it round, zoom in, play its eight movements upright and on all fours, change the light and stand it beside a height post. Dark, moonlit, gory. Monster model viewer, creature turntable, game character preview.">
+<meta name="claude:search" content="A 3D viewer for the Beast of Newent, a seven-foot, heavily muscled creature covered in oily matted hair, with tattered moth wings, a slaughtered pig's head and human eyes. Drag to turn it round, zoom in, play its ten movements upright and on all fours, change the light and stand it beside a height post. Dark, moonlit, gory. Monster model viewer, creature turntable, game character preview.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
@@ -30,12 +30,12 @@ button:hover{background:#30353b}button[aria-pressed=true]{background:var(--hot);
 <script type="module">
 const $ = (i) => document.getElementById(i), wait = $('wait');
 // name, button, loops, what follows, ground speed in m/s
-const MOVES = [['idle_stand', 'Stand', 1, '', 0], ['walk_upright', 'Walk', 1, '', 1.067], ['drop_to_fours', 'Drop down', 0, 'idle_fours', 0], ['idle_fours', 'On all fours', 1, '', 0], ['prowl_fours', 'Prowl', 1, '', .85], ['charge_fours', 'Charge', 1, '', 4.8], ['rise_to_stand', 'Rise', 0, 'idle_stand', 0], ['spotted_scream', 'It sees you', 0, 'idle_stand', 0]];
+const MOVES = [['idle_stand', 'Stand', 1, '', 0], ['walk_upright', 'Walk', 1, '', 1.067], ['drop_to_fours', 'Drop down', 0, 'idle_fours', 0], ['idle_fours', 'On all fours', 1, '', 0], ['prowl_fours', 'Prowl', 1, '', .85], ['charge_fours', 'Charge', 1, '', 4.8], ['rise_to_stand', 'Rise', 0, 'idle_stand', 0], ['spotted_scream', 'It sees you', 0, 'idle_stand', 0], ['wave_stand', 'Wave', 0, 'idle_stand', 0], ['walk_wave', 'Walk and wave', 1, '', 1.067]];
 $('moves').insertAdjacentHTML('beforeend', MOVES.map(([id, t]) => `<button id="${id}" aria-pressed="false">${t}</button>`).join(''));
 try {
   const THREE = await import('three'), { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'), { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
   const canvas = $('view'), r = new THREE.WebGLRenderer({ canvas, antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.shadowMap.enabled = true; r.toneMapping = THREE.AgXToneMapping;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .05, 60), ctl = new OrbitControls(cam, canvas); ctl.enableDamping = true; ctl.minDistance = .7; ctl.maxDistance = 9; ctl.maxPolarAngle = 1.62; ctl.enablePan = false; ctl.listenToKeyEvents?.(canvas);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .05, 60), ctl = new OrbitControls(cam, canvas); ctl.enableDamping = true; ctl.minDistance = .7; ctl.maxDistance = 11; ctl.maxPolarAngle = 1.62; ctl.enablePan = false; ctl.listenToKeyEvents?.(canvas);
   const hemi = new THREE.HemisphereLight(), key = new THREE.DirectionalLight(), rim = new THREE.DirectionalLight(), fill = new THREE.DirectionalLight(); rim.position.set(2.6, 3.6, -3); key.position.set(-2.4, 3.2, 3.2); fill.position.set(2.5, 1, 3); scene.add(hemi, key, rim, fill);
   key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0006; key.shadow.normalBias = .02; Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2.4, bottom: -1.6, near: .5, far: 10 });
   // cobbles, drawn once
@@ -60,14 +60,14 @@ try {
   mix.addEventListener('finished', () => { const n = MOVES.find((m) => m[0] === now); if (n[3]) play(n[3], .2); }); play('idle_stand', 0);
   for (const [id] of MOVES) $(id).onclick = () => play(id);
   const toggle = (id, fn) => { $(id).onclick = (e) => { const v = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', v); fn(v); }; };
-  let close = false, paused = false; const frame = () => { const wide = innerWidth / innerHeight; if (close) cam.position.set(-.25, 1.95, 1.75); else cam.position.set(-1.7, 1.45, 4.6 * Math.max(1, .66 / wide)); const far = cam.position.length(); scene.fog.near = far + 1.5; scene.fog.far = far + 9; }; frame();
+  let close = false, paused = false; const frame = () => { const wide = innerWidth / innerHeight; if (close) cam.position.set(-.25, 1.95, 1.75); else cam.position.set(-1.7, .3, 4.6).setLength(4.65 * innerHeight / (innerHeight - document.querySelector('nav').offsetHeight) * Math.max(1, .8 / wide)).add(new THREE.Vector3(0, 1.2, 0)); const far = cam.position.length(); scene.fog.near = far + 1.5; scene.fog.far = far + 9; }; frame();
   toggle('night', (v) => { light(v); const far = cam.position.length(); scene.fog.near = far + 1.5; scene.fog.far = far + 9; }); toggle('post', (v) => { post.visible = v; }); toggle('face', (v) => { close = v; frame(); }); toggle('pause', (v) => { paused = v; });
-  const size2 = () => { const w = innerWidth, h = innerHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.setViewOffset(w, h, 0, Math.round(document.querySelector('nav').offsetHeight * .38), w, h); cam.updateProjectionMatrix(); }; addEventListener('resize', size2); size2();
-  const hw = q(), d = new THREE.Vector3(), aim = new THREE.Vector3(0, 1.05, 0), P = new THREE.Vector3(), e = new THREE.Euler(0, 0, 0, 'YXZ'), look = { y: 0, p: 0 }, t = new THREE.Timer();
+  const size2 = () => { const w = innerWidth, h = innerHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.setViewOffset(w, h, 0, Math.round(document.querySelector('nav').offsetHeight * .5), w, h); cam.updateProjectionMatrix(); }; addEventListener('resize', size2); size2();
+  const hw = q(), d = new THREE.Vector3(), aim = new THREE.Vector3(0, 1.2, 0), P = new THREE.Vector3(), e = new THREE.Euler(0, 0, 0, 'YXZ'), look = { y: 0, p: 0 }, t = new THREE.Timer();
   const step = (dt) => {
     mix.update(dt); tex.offset.y += speed * dt * tex.repeat.y / 24;
     beast.updateMatrixWorld(true); head.getWorldPosition(P); head.getWorldQuaternion(hw); const turn = hw.clone().multiply(headRest);
-    if (close) aim.copy(P).add(d.set(0, .06, .12)); else aim.set(0, low.has(now) ? .72 : 1.05, 0); ctl.target.lerp(aim, dt ? 1 - Math.exp(-dt * 5) : 1);
+    if (close) aim.copy(P).add(d.set(0, .06, .12)); else aim.set(0, low.has(now) ? .8 : 1.2, 0); ctl.target.lerp(aim, dt ? 1 - Math.exp(-dt * 5) : 1);
     // the eyes follow the viewer while they are in front of it
     d.copy(cam.position).sub(P).applyQuaternion(turn.clone().invert()); let yaw = Math.atan2(d.x, d.z), pit = -Math.atan2(d.y - .1, Math.hypot(d.x, d.z)); const see = Math.abs(yaw) < 1.4; yaw = see ? THREE.MathUtils.clamp(yaw, -.5, .5) : 0; pit = see ? THREE.MathUtils.clamp(pit, -.3, .3) : 0; const k = dt ? 1 - Math.exp(-dt * 9) : 1; look.y += (yaw - look.y) * k; look.p += (pit - look.p) * k;
     const inv = hw.clone().invert(); eyes.forEach((b, i) => { b.quaternion.copy(inv).multiply(turn).multiply(q().setFromEuler(e.set(look.p, look.y, 0))).multiply(eyeRest[i]); });

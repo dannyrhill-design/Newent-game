@@ -18,6 +18,12 @@ Movements stay on the spot, so the game moves the Beast. To stop feet sliding, m
 | charge_fours | yes | 0.5 | 4.8 |
 | rise_to_stand, then idle_stand | no | 1.7 | 0 |
 | spotted_scream, then idle_stand | no | 3.2 | 0 |
+| wave_stand, then idle_stand | no | 3.6 | 0 |
+| walk_wave | yes | 3.9 | 1.07 |
+
+`wave_stand` starts and ends exactly on the first frame of `idle_stand`. `walk_wave` is three cycles of `walk_upright` with one wave of the right hand, and starts and ends exactly on the first frame of `walk_upright`: switch when `walk_upright` loops, or cross-fade at the same point in the step (walk time modulo 1.3 s). Play it once for one wave, or loop it to keep waving. Cross-fade 0.2 to 0.3 s between all other movements.
+
+The wings open and close gently in `idle_stand`, `walk_upright`, `wave_stand` and `walk_wave`, and very slightly in `idle_fours`. The flap is part of each movement, so the game does nothing extra.
 
 Bones for the game to steer: `eye.L`/`eye.R` (look at the player; the viewer page has working code), `lid.L`/`lid.R`, `jaw`, `head`, `ear.L`/`ear.R`. Three.js drops the dot, so `eye.L` becomes `eyeL`.
 Textures are WebP. In Three.js nothing extra is needed to load the file. Everything was made from scratch, with no third-party models or images.

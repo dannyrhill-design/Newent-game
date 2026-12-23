@@ -41,7 +41,9 @@ def solve(q):
             tips = [(H @ (p[0] - J['wrist'] + axis(CURL if k != 'rear' else -CURL, c[k]) @ (p[m] - p[0])))[2] - r for k, p in HD.items() for m, r in ((1, .021), (2, .018), (4, 0))]; T[2] = max(T[2] + PALM + .002, .002 - min(tips))      # claws never go through the ground
             U, F = two_bone(sh, T, J['shoulder'], J['elbow'], J['wrist'], unit(a.get('pole', (.35, 1, .1))))
         else:
-            U, F = two_bone(sh, T, J['shoulder'], J['elbow'], J['wrist'], unit(a['pole'])); H = F @ axis(HF, a.get('roll', 0)) @ axis(CURL, a.get('bend', 8)); c = {k: a['curl'] * (1 if k != 'rear' else -.6) for k in FLAT}
+            U, F = two_bone(sh, T, J['shoulder'], J['elbow'], J['wrist'], unit(a['pole'])); H = F @ axis(HF, a.get('roll', 0)) @ axis(CURL, a.get('bend', 8)); k = a.get('greet', 0)
+            if k: H = slerp(H, fr(a['fingers'], a['palm']) @ fr(HF, HN).T, k)      # hand held up, palm to the person
+            c = {k: a['curl'] * (1 if k != 'rear' else -.6) for k in FLAT}
         if a.get('plant') and not a.get('lift'): HMISS.append(np.linalg.norm(sh + U @ (J['elbow'] - J['shoulder']) + F @ (J['wrist'] - J['elbow']) - T))
         d = F @ HF; R = H @ F.T; tw = np.degrees(2 * np.arctan2(np.array([R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]]) @ d, 1 + np.trace(R))); F = axis(d, tw * .5) @ F; put('upperarm', U); put('forearm', F); put('hand', H)
         for k in FLAT: A = H @ axis(CURL if k != 'rear' else -CURL, c[k]); put(f'claw_{k}1', A); put(f'claw_{k}2', A @ axis(CURL if k != 'rear' else -CURL, a.get('curl2', c[k] * .4 if not a.get('plant') else 0)))
@@ -76,8 +78,11 @@ def lerp(a, b, t):
     if isinstance(a, bool): return b if t > .5 else a
     return a + (b - a) * t
 
+def flutter(ph, wide=.13, mid=.44, beat=5):
+    """Gentle opening and closing of the wings; ph counts beats. Every upright movement starts and ends at a whole beat."""
+    return dict(wing=mid + wide * sin(ph), flap=beat * sin(ph, -.12) + beat * sin(0, .12))
 def idle_stand(t):
-    b = sin(t * 2); return dict(pel=(.012 * sin(t), .045, 1.025 + .004 * b), pr=(1, 1.2 * sin(t), 0), s2=5 + .7 * b, ch=6 + 1.0 * b, neck=13, head=(9 + 2 * sin(t, .1), 7 * up(t, .62, .1) - 3, 10 * sin(t, .05)), jaw=-9 + 2.5 * b, look=(3 * sin(t, .3), 12 * sin(t, .15)), blink=up(t, .33, .025) + up(t, .80, .025), ear=(6 * sin(t * 2), 14 * up(t, .5, .03) - 4 * b), tongue=(3 * b, 3 * sin(t)), wbend=6 + 1.2 * b,
+    b = sin(t * 2); return dict(**flutter(3 * t), pel=(.012 * sin(t), .045, 1.025 + .004 * b), pr=(1, 1.2 * sin(t), 0), s2=5 + .7 * b, ch=6 + 1.0 * b, neck=13, head=(9 + 2 * sin(t, .1), 7 * up(t, .62, .1) - 3, 10 * sin(t, .05)), jaw=-9 + 2.5 * b, look=(3 * sin(t, .3), 12 * sin(t, .15)), blink=up(t, .33, .025) + up(t, .80, .025), ear=(6 * sin(t * 2), 14 * up(t, .5, .03) - 4 * b), tongue=(3 * b, 3 * sin(t)), wbend=6 + 1.2 * b,
                 arm=[dict(p=(.49, .0 + .01 * sin(t), .915 + .004 * b), curl=16 + 7 * sin(t, .2), shrug=1.5 * b), dict(p=(-.50, .02, .91 + .004 * b), curl=20 + 10 * up(t, .7, .08), shrug=1.5 * b)])
 def leg(ph, L, beta, lift, x, y0, heel=32, yaw=6, out=0):
     ph %= 1
@@ -88,11 +93,11 @@ def paw(ph, L, beta, lift, x, y0, yaw=-6):
     if ph < beta: u = ph / beta; return dict(plant=True, p=(x, y0 - L / 2 + L * u, 0), lift=0., yaw=yaw, grip=0., pole=(.35, 1, .15))
     u = (ph - beta) / (1 - beta); k = np.sin(np.pi * u); return dict(plant=True, p=(x * (1 + .04 * k), y0 + L / 2 - L * ease(0, 1, u), lift * k ** 1.1), lift=float(62 * np.sin(np.pi * u ** .75)), yaw=yaw, grip=float(22 * k), pole=(.35, 1, .15))
 def walk(t):   # 1.15 m/s
-    s = sin(t); return dict(pel=(.022 * sin(t, -.05), .03, .985 + .014 * sin(t * 2, .12)), pr=(5, 2.6 * sin(t, .0), 7 * sin(t, .25)), s1=3, s2=6, ch=8, chyz=(-1.5 * s, -8 * sin(t, .25)), neck=22, head=(9 + 1.6 * sin(t * 2), 2.5 * s, 2 * sin(t, .3)), jaw=-8 + 2 * sin(t * 2), ear=(6 * sin(t * 2, .2), 6 * sin(t * 2, .3)), tongue=(4 * sin(t * 2, .3), 5 * sin(t, .2)), wbend=6 + 2 * sin(t * 2, .3),
+    s = sin(t); return dict(**flutter(t, .11), pel=(.022 * sin(t, -.05), .03, .985 + .014 * sin(t * 2, .12)), pr=(5, 2.6 * sin(t, .0), 7 * sin(t, .25)), s1=3, s2=6, ch=8, chyz=(-1.5 * s, -8 * sin(t, .25)), neck=22, head=(9 + 1.6 * sin(t * 2), 2.5 * s, 2 * sin(t, .3)), jaw=-8 + 2 * sin(t * 2), ear=(6 * sin(t * 2, .2), 6 * sin(t * 2, .3)), tongue=(4 * sin(t * 2, .3), 5 * sin(t, .2)), wbend=6 + 2 * sin(t * 2, .3),
         foot=[leg(t, .86, .62, .12, .165, .03), leg(t + .5, .86, .62, .12, -.165, .03, yaw=-6)], arm=[dict(p=(.48, -.08 + .20 * sin(t, .25), .88 + .025 * abs(sin(t, .25))), curl=20, bend=10 + 8 * s), dict(p=(-.48, -.08 - .20 * sin(t, .25), .88 + .025 * abs(sin(t, .25))), curl=20, bend=10 - 8 * s)])
 Q = dict(pel=(0, .34, .77), pr=(80, 0, 0), s1=5, s2=3, ch=-2, neck=56, head=(9, 0, 0), wbend=10); HY, FY = -.36, .27
 def idle_fours(t):
-    b = sin(t * 2); sn = up(t, .55, .16); return {**Q, 'pel': (.012 * sin(t), .34, .765 + .005 * b), 's2': 3 + 1. * b, 'neck': 56 + 16 * sn, 'head': (9 + 14 * sn + 2.5 * sn * np.sin(t * 90), 9 * sin(t, .1), 22 * sin(t, -.05)), 'jaw': -10 + 2 * b + 7 * up(t, .85, .06), 'look': (-6 * sn, 10 * sin(t, .1)), 'blink': up(t, .22, .025) + up(t, .74, .025), 'ear': (10 * up(t, .3, .04) + 4 * b, 14 * up(t, .7, .04) - 4 * b), 'tongue': (4 * b, 4 * sin(t)), 'wbend': 10 + 1.5 * b,
+    b = sin(t * 2); sn = up(t, .55, .16); return {**Q, **flutter(2 * t, .05, .10, 2), 'pel': (.012 * sin(t), .34, .765 + .005 * b), 's2': 3 + 1. * b, 'neck': 56 + 16 * sn, 'head': (9 + 14 * sn + 2.5 * sn * np.sin(t * 90), 9 * sin(t, .1), 22 * sin(t, -.05)), 'jaw': -10 + 2 * b + 7 * up(t, .85, .06), 'look': (-6 * sn, 10 * sin(t, .1)), 'blink': up(t, .22, .025) + up(t, .74, .025), 'ear': (10 * up(t, .3, .04) + 4 * b, 14 * up(t, .7, .04) - 4 * b), 'tongue': (4 * b, 4 * sin(t)), 'wbend': 10 + 1.5 * b,
         'foot': [dict(p=(.23, FY, 0), a=6, yaw=12, curl=0, out=.35), dict(p=(-.23, FY + .10, 0), a=8, yaw=-12, curl=0, out=.35)], 'arm': [dict(plant=True, p=(.30, HY - .03, 0)), dict(plant=True, p=(-.30, HY + .10, 0))]}
 def prowl(t):  # 0.85 m/s, low and slow
     s = sin(t); return {**Q, 'pel': (.02 * s, .34, .74 + .010 * sin(t * 2, .1)), 'pr': (84, 3 * sin(t, .1), 6 * sin(t, .25)), 'chyz': (-3 * sin(t, -.15), 6 * sin(t, .0)), 'neck': 70, 'head': (13 + 1.5 * sin(t * 2), 2 * s, 3 * sin(t, .2)), 'jaw': -10, 'look': (-7, 0), 'ear': (5 * sin(t * 2), 5 * sin(t * 2, .2)), 'tongue': (4 * sin(t * 2, .3), 5 * s), 'wbend': 10 + 2 * sin(t * 2, .2),
@@ -103,7 +108,7 @@ def charge(t):  # 5 m/s bounding gallop
 STAND0, FOUR0 = {**BASE, **idle_stand(0)}, {**BASE, **idle_fours(0)}
 def drop(t):
     """Standing to all fours: crouch, reach, plant."""
-    k = ease(.05, .85, t); P = lerp({x: STAND0[x] for x in STAND0 if x not in ('arm', 'foot')}, {x: FOUR0[x] for x in FOUR0 if x not in ('arm', 'foot')}, k); P['pel'][2] -= .07 * np.sin(np.pi * k); P['jaw'] += 12 * up(t, .5, .2); P['wing'] = .16 * np.sin(np.pi * k); feet = []; arms = []
+    k = ease(.05, .85, t); P = lerp({x: STAND0[x] for x in STAND0 if x not in ('arm', 'foot')}, {x: FOUR0[x] for x in FOUR0 if x not in ('arm', 'foot')}, k); P['pel'][2] -= .07 * np.sin(np.pi * k); P['jaw'] += 12 * up(t, .5, .2); P['wing'] += .16 * np.sin(np.pi * k); feet = []; arms = []
     for i in (0, 1):
         a, b = STAND0['foot'][i], FOUR0['foot'][i]; u = ease(.12 + .25 * i, .42 + .25 * i, t); g = lerp({**a, 'out': 0}, b, u); g['p'][2] = .09 * np.sin(np.pi * u); feet.append(g)
         A, B = {**BASE['arm'][0], **STAND0['arm'][i]}, FOUR0['arm'][i]; u = ease(.15 + .06 * i, .78 + .06 * i, t); p = lerp(A['p'], B['p'], u); p[1] -= .16 * np.sin(np.pi * u); arms.append((A, B, u, p))
@@ -118,10 +123,23 @@ def solve_drop(t):
 def spotted(t):
     """It has seen you: rears up, wings snap open, screams, folds again."""
     o = ease(.10, .26, t) * (1 - ease(.80, .98, t)); r = ease(.16, .30, t) * (1 - ease(.72, .90, t)); sh = r * np.sin(t * 150) * .8; w = 1 * o
-    return dict(pel=(0, .045 + .02 * o, 1.025 - .035 * up(t, .1, .06) + .012 * o), pr=(1 - 5 * o, 0, 0), s2=5 - 7 * o, ch=6 - 6 * o + 4 * r, neck=13 + 9 * r, head=(9 - 5 * o + sh, 5 * r, sh * 1.5), jaw=-9 + 32 * r, look=(0, 0), blink=up(t, .07, .025), ear=(-22 * o, -22 * o + sh * 3), tongue=(-14 * r + sh * 3, 8 * r), wing=w, flap=12 * o + 15 * np.sin(t * 26) * r, wbend=6,
+    return dict(pel=(0, .045 + .02 * o, 1.025 - .035 * up(t, .1, .06) + .012 * o), pr=(1 - 5 * o, 0, 0), s2=5 - 7 * o, ch=6 - 6 * o + 4 * r, neck=13 + 9 * r, head=(9 - 5 * o + sh, 5 * r, sh * 1.5), jaw=-9 + 32 * r, look=(0, 0), blink=up(t, .07, .025), ear=(-22 * o, -22 * o + sh * 3), tongue=(-14 * r + sh * 3, 8 * r), wing=w + STAND0['wing'] * (1 - w), flap=12 * o + 15 * np.sin(t * 26) * r + STAND0['flap'] * (1 - o), wbend=6,
         arm=[dict(p=(s * (.50 + .24 * o), .0 - .16 * o, .915 + .20 * o), curl=16 - 22 * o + sh * 2, shrug=9 * o, bend=8 - 26 * o, pole=(.5, 1, -.2 * o + .1)) for s in (1, -1)])
 
-CLIPS = [('idle_stand', 6, idle_stand, 90, True), ('walk_upright', 1.3, walk, 39, True), ('idle_fours', 6, idle_fours, 90, True), ('prowl_fours', 1.0, prowl, 30, True), ('charge_fours', .5, charge, 15, True), ('drop_to_fours', 1.4, solve_drop, 42, False), ('rise_to_stand', 1.7, lambda t: solve_drop(1 - t), 51, False), ('spotted_scream', 3.2, spotted, 96, False)]
+def greet(P, k, rock):
+    """Raise the right arm (k: 0 hanging, 1 up) and rock the open hand from side to side. Changes the pose in place."""
+    a = {**BASE['arm'][0], **P['arm'][1]}; arc = np.sin(np.pi * k); up_ = np.array([-(.69 + .115 * rock), -.17, 1.93 - .025 * abs(rock)]); p = np.array(a['p'], float) * (1 - k) + up_ * k + arc * np.array([-.07, -.16, 0])
+    a.update(p=tuple(p), pole=tuple(np.array(a['pole'], float) * (1 - k) + np.array([.75, .25, -1.]) * k), greet=k, fingers=(.10 + .42 * rock, -.10, 1.), palm=(-.12, -1., -.10), curl=a['curl'] * (1 - k) + 2 * k, shrug=a.get('shrug', 0) + 10 * k)
+    P['arm'] = [P['arm'][0], a]; h = P['head']; P['head'] = (h[0] * (1 - k) + 6 * k, h[1] * (1 - k) - 9 * k, h[2] * (1 - k) - 3 * k + 1.5 * k * rock); P['look'] = tuple(x * (1 - k) for x in P.get('look', (0, 0)))
+    P['ear'] = (P['ear'][0] - 14 * k + 3 * k * rock, P['ear'][1] - 14 * k - 3 * k * rock); P['jaw'] += 5 * k; return P
+def wave_stand(t):
+    """Friendly wave. Starts and ends in the standing pose."""
+    k = ease(.02, .24, t) * (1 - ease(.78, .99, t)); P = greet({**idle_stand(t), **flutter(2 * t)}, k, k * np.sin(TAU * 4 * (t - .20))); y, z = P.get('chyz', (0, 0)); P['chyz'] = (y + 3 * k, z - 4 * k); P['pel'] = (P['pel'][0] + .018 * k, *P['pel'][1:]); return P
+def walk_wave(t):
+    """Three walking cycles with one wave, in step with walk_upright: the first and last frames match its first."""
+    k = ease(.03, .24, t) * (1 - ease(.76, .97, t)); return greet(walk(t * 3 % 1), k, k * np.sin(TAU * 5 * (t - .20)))
+
+CLIPS = [('idle_stand', 6, idle_stand, 90, True), ('walk_upright', 1.3, walk, 39, True), ('idle_fours', 6, idle_fours, 90, True), ('prowl_fours', 1.0, prowl, 30, True), ('charge_fours', .5, charge, 15, True), ('drop_to_fours', 1.4, solve_drop, 42, False), ('rise_to_stand', 1.7, lambda t: solve_drop(1 - t), 51, False), ('spotted_scream', 3.2, spotted, 96, False), ('wave_stand', 3.6, wave_stand, 108, False), ('walk_wave', 3.9, walk_wave, 117, True)]
 if __name__ == '__main__':
     for c in CLIPS: clip(*c)
     rig.animation_data.action = bpy.data.actions['idle_stand']; bpy.context.scene.frame_set(0); bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('work/beast_animated.blend'), compress=True)
