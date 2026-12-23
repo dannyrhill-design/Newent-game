@@ -10,10 +10,11 @@ import { noise } from './lake.js';
 
 /** The hidden things to look for among the trees: each is an object of its own, so a puzzle can use it by its id. `r` is the size of its clearing. */
 export const FINDS = [
-  { id: 'david', name: 'David', r: 4 }, { id: 'venus', name: 'Venus de Milo', r: 3.2, model: 'venus', solid: { box: [0.86, 0.95, 0.84] }, light: [0.75, 0.5, 0.95] },
-  { id: 'pergola-1', name: 'Timber pergola', r: 4.4, model: 'pergola-timber', solid: { posts: [-1.15, 1.15].flatMap((x) => [-2.25, -0.75, 0.75, 2.25].map((z) => [x, z])), radius: 0.18, height: 2.6 } }, { id: 'pergola-2', name: 'Stone temple', r: 4.4 },
-  { id: 'statue-1', name: 'Veiled figure', r: 4, model: 'statue-veiled', solid: { box: [2.1, 2.29, 2.1] }, light: [0.8, 0.62, 1.35] }, { id: 'statue-2', name: 'Nymph', r: 2.8 }, { id: 'statue-3', name: 'Stone cat', r: 2.8, model: 'statue-cat', solid: { box: [0.44, 0.82, 0.44] } }, { id: 'statue-4', name: 'Gnome with a lantern', r: 2.8, model: 'statue-gnome', solid: { box: [0.24, 0.6, 0.24] }, light: [-0.1, 0.25, 0.05], glow: 0.3 },
-  { id: 'bird-bath-1', name: 'Bird bath', r: 2.2 }, { id: 'bird-bath-2', name: 'Bird bath', r: 2.2 }, { id: 'bird-bath-3', name: 'Bird bath', r: 2.2 },
+  { id: 'david', name: 'David', r: 4, model: 'david', solid: { box: [1.98, 1.15, 1.8] }, light: [1.3, 0.6, 1.5] }, { id: 'venus', name: 'Venus de Milo', r: 3.2, model: 'venus', solid: { box: [0.86, 0.95, 0.84] }, light: [0.75, 0.5, 0.95] },
+  { id: 'pergola-1', name: 'Timber pergola', r: 4.4, model: 'pergola-timber', solid: { posts: [-1.15, 1.15].flatMap((x) => [-2.25, -0.75, 0.75, 2.25].map((z) => [x, z])), radius: 0.18, height: 2.6 } }, { id: 'pergola-2', name: 'Stone temple', r: 5, level: 0.5, model: 'pergola-temple', light: [-1.5, 0.6, 2.6],
+    solid: { posts: [[1.8, -0.75], [0.75, -1.8], [-0.75, -1.8], [-1.8, -0.75], [-1.8, 0.75], [-0.75, 1.8], [0.75, 1.8], [1.8, 0.75]], radius: 0.21, height: 2.9, fallen: [[0.8, 3.07], [0.82, 3.52], [0.84, 4.02], [2.73, 2.12], [2.79, 1.32]], steps: [[2.45, 0.15], [2.27, 0.3]] } },
+  { id: 'statue-1', name: 'Veiled figure', r: 4, model: 'statue-veiled', solid: { box: [2.1, 2.29, 2.1] }, light: [0.8, 0.62, 1.35] }, { id: 'statue-2', name: 'Nymph', r: 2.8, model: 'statue-nymph', solid: { box: [0.92, 1.92, 0.92] }, light: [-0.7, 0.5, 0.9] }, { id: 'statue-3', name: 'Stone cat', r: 2.8, model: 'statue-cat', solid: { box: [0.44, 0.82, 0.44] } }, { id: 'statue-4', name: 'Gnome with a lantern', r: 2.8, model: 'statue-gnome', solid: { box: [0.24, 0.6, 0.24] }, light: [-0.1, 0.25, 0.05], glow: 0.3 },
+  { id: 'bird-bath-1', name: 'Bird bath', r: 2.2, model: 'bath-classic', solid: { box: [0.6, 0.94, 0.6] } }, { id: 'bird-bath-2', name: 'Shell bird bath', r: 2.2, model: 'bath-shell', solid: { box: [0.64, 0.86, 0.6] } }, { id: 'bird-bath-3', name: 'Staddle stone bird bath', r: 2.2, model: 'bath-staddle', solid: { box: [0.64, 0.73, 0.64] } },
 ];
 export const PATCH = 32;
 
@@ -77,7 +78,7 @@ export function planLake({ out, chunk, terrain, physics, shore, byLake, spacious
     for (let tries = 0, ok = 0; tries < 900 && ok < 26; tries++) {
       const f = { x: r.range(lake.x0 - 90, lake.x1 + 20), z: r.range(lake.z0 - 40, lake.z1 + 75) };
       if (!byLake(f.x, f.z) || lake.signed(f.x, f.z) < kind.r + 3 || clear(f.x, f.z, kind.r + 3) || !spacious(f.x, f.z, kind.r)) continue;
-      let lo = Infinity, hi = -Infinity; for (let a = 0; a < 6.28; a += 0.8) { const h = terrain.height(f.x + Math.cos(a) * kind.r * 0.7, f.z + Math.sin(a) * kind.r * 0.7); lo = Math.min(lo, h); hi = Math.max(hi, h); } if (hi - lo > 0.75) continue;
+      let lo = Infinity, hi = -Infinity; for (let a = 0; a < 6.28; a += 0.8) { const h = terrain.height(f.x + Math.cos(a) * kind.r * 0.7, f.z + Math.sin(a) * kind.r * 0.7); lo = Math.min(lo, h); hi = Math.max(hi, h); } if (hi - lo > (kind.level ?? 0.75)) continue;
       const [far, lane] = nearestLane(f.x, f.z); if (far < kind.r + 5 || far > 30) continue;
       const way = wayIn(f, lane); if (!way) continue; ok++;
       const score = Math.min(90, ...out.finds.map((o) => Math.hypot(o.x - f.x, o.z - f.z))) + Math.min(far, 18); if (!best || score > best.score) best = { ...kind, ...f, way, score };
@@ -86,7 +87,8 @@ export function planLake({ out, chunk, terrain, physics, shore, byLake, spacious
     out.finds.push({ ...best, y: terrain.height(best.x, best.z), dx: (door[0] - best.x) / d, dz: (door[1] - best.z) / d }); // (dx, dz): the way it faces, towards whoever walks in
     const f = out.finds[out.finds.length - 1], q = f.solid, put = (u, v, hx, hz, h) => physics.addBox({ x: f.x + f.dz * u + f.dx * v, z: f.z - f.dx * u + f.dz * v, dx: f.dz, dz: -f.dx, hx, hz, y0: f.y - 1, y1: f.y + h, seeThrough: h < 2.6 || !!q.posts }); // its own z axis is the way it faces
     if (f.model && f.light && !f.glow) prop('candles', f.x + f.dz * f.light[0] + f.dx * f.light[2], f.z - f.dx * f.light[0] + f.dz * f.light[2]); // somebody still comes
-    if (q?.box) put(0, 0, q.box[0] / 2, q.box[2] / 2, q.box[1]); for (const [u, v] of q?.posts || []) put(u, v, q.radius, q.radius, q.height);
+    if (q?.box) put(0, 0, q.box[0] / 2, q.box[2] / 2, q.box[1]); for (const [u, v] of q?.posts || []) put(u, v, q.radius, q.radius, q.height); for (const [u, v] of q?.fallen || []) put(u, v, 0.28, 0.28, 0.35);
+    for (const [R, h] of q?.steps || []) for (const [a, b] of [[0.92, 0.38], [0.71, 0.71], [0.38, 0.92]]) physics.addFloor({ x: f.x, z: f.z, dx: f.dz, dz: -f.dx, hx: R * a, hz: R * b, y0: f.y - 0.04 + h }); // a round step, near enough
     keep.push({ x: best.x, z: best.z, r: best.r }); for (const [x, z] of best.way.slice(2)) keep.push({ x, z, r: 0.95 });
   }
 

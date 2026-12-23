@@ -21,7 +21,7 @@ export class Finds {
     if (e.asked[kind]) return; e.asked[kind] = true;
     try {
       const { scene: body } = await packed(this.dir, `${e.f.model}${kind === 'far' ? '-far' : ''}.json`);
-      body.traverse((q) => { if (!q.isMesh) return; q.castShadow = q.receiveShadow = true; const m = q.material; for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k]) m[k].anisotropy = this.anisotropy; if (m.map && /leaves/.test(m.name)) { m.alphaTest = 0.4; m.transparent = false; m.side = THREE.DoubleSide; } weatherise(m, { key: `find-${/leaves/.test(m.name) ? 'leaf' : 'stone'}`, porous: 0.55, snow: 0.7 }); });
+      body.traverse((q) => { if (!q.isMesh) return; q.castShadow = q.receiveShadow = true; const m = q.material; for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k]) m[k].anisotropy = this.anisotropy; if (m.map && /leaves/.test(m.name)) { m.alphaTest = 0.4; m.transparent = false; m.side = THREE.DoubleSide; } if (m.name !== 'water') weatherise(m, { key: `find-${/leaves/.test(m.name) ? 'leaf' : 'stone'}`, porous: 0.55, snow: 0.7 }); });
       mirrored(body); await this.renderer.compileAsync(body, this.camera, this.scene); e[kind] = body; body.visible = false; e.o.add(body);
     } catch (err) { console.warn(`${e.f.name} could not be fetched:`, err); }
   }
