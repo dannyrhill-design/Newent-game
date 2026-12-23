@@ -163,7 +163,7 @@ async function start() {
     settings: (s) => { sound.setVolume(s.volume); wx.reducedFlashing = s.calm; if (wx.mode !== s.weather) wx.setMode(s.weather); player.sensitivity = s.sensitivity; brighten(s.brightness); }, quality: (q) => { const u = new URL(location); u.searchParams.delete('q'); location.href = u; },
   });
   player.sensitivity = saved.sensitivity;
-  function brighten(k) { post.final.uniforms.uExposure.value = 2.4 * k; }
+  function brighten(k) { post.final.uniforms.uExposure.value = 4.4 * k; }
   brighten(saved.brightness);
   addEventListener('keydown', (e) => { if (!player.enabled || e.repeat) return; if (e.code === 'KeyF') toggleTorch(); if (e.code === 'KeyM') map.toggle(); if (e.code === 'KeyL') wx.lightning(300 + Math.random() * 900); });
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && player.enabled && !player.touch) ui.pause(); });

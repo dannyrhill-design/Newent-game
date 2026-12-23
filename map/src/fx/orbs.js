@@ -3,7 +3,7 @@ import { ORB } from '../world/orbs.js';
 
 const GLOW = new THREE.Color(0.78, 1, 0.46), HOT = new THREE.Color(1, 1, 0.8);
 const TINT = { green: new THREE.Color(0.12, 1, 0.2), orange: new THREE.Color(1, 0.36, 0.05) }; // over the water, and brighter
-const STRONG = 2.4;
+const STRONG = 3.6;
 
 const halo = () => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), k = g.createRadialGradient(32, 32, 0, 32, 32, 32); for (const [t, a] of [[0, 1], [0.18, 0.5], [0.45, 0.14], [0.75, 0.03], [1, 0]]) k.addColorStop(t, `rgba(255,255,255,${a})`); g.fillStyle = k; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
 
