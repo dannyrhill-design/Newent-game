@@ -1,6 +1,8 @@
+import { Music } from './music.js';
+
 /** Every sound is synthesised, so there are no recordings to license or download. */
 export class Sound {
-  constructor() { this.volume = 0.8; }
+  constructor() { this.volume = 0.8; this.musicVolume = 0.7; }
 
   start() {
     if (this.ctx) return this.ctx.resume();
@@ -11,11 +13,12 @@ export class Sound {
     for (let ch = 0; ch < 2; ch++) { const w = this.white.getChannelData(ch), b = this.brown.getChannelData(ch); let l = 0; for (let i = 0; i < n; i++) { w[i] = Math.random() * 2 - 1; l = (l + 0.02 * w[i]) / 1.02; b[i] = l * 3.5; } }
     this.wind = this.loop(this.brown, 'bandpass', 380, 0.7); this.howl = this.loop(this.white, 'bandpass', 620, 14); this.rainHi = this.loop(this.white, 'highpass', 2600, 0.3); this.rainLo = this.loop(this.brown, 'lowpass', 900, 0.3);
     this.drone = c.createGain(); this.drone.gain.value = 0.035; this.drone.connect(this.out);
-    for (const f of [41, 41.4, 61.7, 87.1]) { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f; const g = c.createGain(); g.gain.value = f > 80 ? 0.18 : 0.5; o.connect(g).connect(this.drone); o.start(); }
+    for (const f of [43.65, 44.05, 65.4, 87.3]) { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f; const g = c.createGain(); g.gain.value = f > 80 ? 0.18 : 0.5; o.connect(g).connect(this.drone); o.start(); }
+    this.music = new Music(c, { volume: this.volume * this.musicVolume });
     this.nextBell = 18; this.nextCreak = 9;
   }
 
-  setVolume(v) { this.volume = v; if (this.out) this.out.gain.setTargetAtTime(v, this.ctx.currentTime, 0.1); }
+  setVolume(v, music = this.musicVolume) { this.volume = v; this.musicVolume = music; if (!this.out) return; this.out.gain.setTargetAtTime(v, this.ctx.currentTime, 0.1); this.music.setVolume(v * music); }
 
   loop(buffer, type, freq, q) {
     const c = this.ctx, s = c.createBufferSource(); s.buffer = buffer; s.loop = true; const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(f).connect(g).connect(this.out); s.start(0, Math.random() * 3); return { f, g };
@@ -26,8 +29,8 @@ export class Sound {
     const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); const p = c.createStereoPanner(); p.pan.value = pan; s.connect(f).connect(g).connect(p).connect(this.out); s.start(t, Math.random() * 3); s.stop(t + dur + 0.05);
   }
 
-  update(dt, { rain, covered, time, church }) {
-    if (!this.ctx) return; const t = this.ctx.currentTime, gust = 0.5 + 0.5 * Math.sin(time * 0.23) * Math.sin(time * 0.071 + 2);
+  update(dt, { rain, covered, time, church, moods }) {
+    if (!this.ctx) return; this.music.update(moods); const t = this.ctx.currentTime, gust = 0.5 + 0.5 * Math.sin(time * 0.23) * Math.sin(time * 0.071 + 2);
     this.wind.g.gain.setTargetAtTime(0.10 + gust * 0.2 + rain * 0.06, t, 0.8); this.wind.f.frequency.setTargetAtTime(260 + gust * 420, t, 0.8);
     this.howl.g.gain.setTargetAtTime(Math.max(0, gust - 0.55) * 0.16, t, 1); this.howl.f.frequency.setTargetAtTime(430 + gust * 380, t, 1.3);
     this.rainHi.g.gain.setTargetAtTime(rain * (covered ? 0.018 : 0.06), t, 0.4); this.rainLo.g.gain.setTargetAtTime(rain * (covered ? 0.75 : 0.42), t, 0.4);

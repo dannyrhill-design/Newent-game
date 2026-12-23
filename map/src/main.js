@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Terrain } from './world/terrain.js';
+import { Moods } from './world/moods.js';
 import { Physics } from './world/physics.js';
 import { TERRACES, MARKET_HOUSE, CHURCH } from './world/layout.js';
 import { town as layTown } from './world/town.js';
@@ -145,11 +146,12 @@ async function start() {
   window.addEventListener('pointerdown', () => sound.ctx && sound.start());
   const HOME = { x: 8.2, z: -10.6, yaw: 0.0 }; HOME.yaw = Math.atan2(HOME.x - MARKET_HOUSE.x - 1.2, HOME.z - MARKET_HOUSE.z); player.place(HOME.x, HOME.z, HOME.yaw, 0.1);
   let torchOn = false, fade = 1, fadeTo = 0, turned = false, sinceCull = 1, scaleK = 1, playing = false, clock = 0, lit = [];
-  sound.setVolume(saved.volume); wx.reducedFlashing = saved.calm; wx.setMode(saved.weather);
+  sound.setVolume(saved.volume, saved.music); wx.reducedFlashing = saved.calm; wx.setMode(saved.weather);
   wx.onStrike = (s, dir) => { sky2.strike(dir, camera.position); bolt.target.position.copy(here); bolt.position.copy(dir).multiplyScalar(130); bolt.position.y = Math.max(50, bolt.position.y); bolt.position.add(here); bolt.shadow.needsUpdate = true; heavens.u.uFlashDir.value.copy(dir); watcher.onStrike(player.pos); };
   wx.onThunder = (d) => sound.thunder(d); watcher.onVanish = () => sound.whisper();
   orbs.onTouch = (o) => { const d = Math.hypot(o.x - camera.position.x, o.y - camera.position.y, o.z - camera.position.z); if (d < 14) sound.chime(1 - d / 14); };
   for (const f of fires) Object.assign(f, { colour: new THREE.Color(1, 0.62, 0.3), seed: (f.x * 7.3 + f.z * 3.1) % 50, reach: 13, weight: 1, base: f.power });
+  const moods = new Moods(data); let mood = {}, sinceMood = 1;
   let room = null, mist = 1;
   const surface = () => (room?.name === "St Mary's Church" ? 'stone' : player.pos.y > terrain.height(player.pos.x, player.pos.z) + 0.25 ? 'wood' : wx.wet > 0.6 ? 'wet' : 'stone'); player.onStep = () => sound.step(surface(), player.running);
   const resize = () => { const r = Math.min(devicePixelRatio, Q.ratio) * scaleK; renderer.setPixelRatio(1); renderer.setSize(Math.round(innerWidth * r), Math.round(innerHeight * r), false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 82 : 68; camera.updateProjectionMatrix(); post.setSize(Math.round(innerWidth * r), Math.round(innerHeight * r)); }; addEventListener('resize', resize); resize();
@@ -160,7 +162,7 @@ async function start() {
   ui.on({
     enter: () => { sound.start(); playing = player.enabled = true; if (!player.touch) lockMouse(); },
     leave: () => { player.enabled = false; player.keys.clear(); if (document.pointerLockElement) document.exitPointerLock(); }, torch: toggleTorch,
-    settings: (s) => { sound.setVolume(s.volume); wx.reducedFlashing = s.calm; if (wx.mode !== s.weather) wx.setMode(s.weather); player.sensitivity = s.sensitivity; brighten(s.brightness); }, quality: (q) => { const u = new URL(location); u.searchParams.delete('q'); location.href = u; },
+    settings: (s) => { sound.setVolume(s.volume, s.music); wx.reducedFlashing = s.calm; if (wx.mode !== s.weather) wx.setMode(s.weather); player.sensitivity = s.sensitivity; brighten(s.brightness); }, quality: (q) => { const u = new URL(location); u.searchParams.delete('q'); location.href = u; },
   });
   player.sensitivity = saved.sensitivity;
   function brighten(k) { post.final.uniforms.uExposure.value = 4.4 * k; }
@@ -190,6 +192,7 @@ async function start() {
       l.bulb?.material.color.setRGB(26 * l.k, (l.iron ? 13 : 11) * l.k, (l.iron ? 4.6 : 2.2) * l.k); if (l.glass) l.glass.material.emissiveIntensity = l.k * 0.55;
     }
     const inside = physics.roomAt(player.pos.x, camera.position.y, player.pos.z); if (inside?.name !== room?.name) { room = inside; if (room && playing) ui.note(room.name); }
+    if ((sinceMood += dt) > 0.25) { sinceMood = 0; mood = moods.at(player.pos.x, player.pos.z, room?.name); }
     // walls don't stop these lights, so street lamps are put out indoors, and candles while you are away from their door
     const sources = [], lakeside = wisps.group.visible;
     if (!room || room.over) for (const l of lit) if (l.glow !== 'dead') { const s = (l.source ??= { colour: lampGlow, haze: lampCol, reach: 24, weight: 1 }); s.x = l.px; s.y = l.top - (l.iron ? 0.12 : 0.2); s.z = l.pz; s.power = l.k * (l.iron ? 26 : 42); s.halo = l.k; sources.push(s); }
@@ -208,7 +211,7 @@ async function start() {
     if (playing) map.update(dt, player.pos.x, player.pos.z, player.yaw);
     if (playing) watcher.update(dt, camera, wx.flash);
     const wd = watcher.roamer.visible ? watcher.roamer.position.distanceTo(camera.position) : 99, dread = Math.max(0, 1 - (wd - 9) / 9) * 0.6; post.final.uniforms.uDread.value += (dread - post.final.uniforms.uDread.value) * Math.min(1, dt * 1.5);
-    post.final.uniforms.uFade.value = fade; sound.update(dt, { rain: wx.rain, covered: covered(), time: T, church: toChurch() });
+    post.final.uniforms.uFade.value = fade; sound.update(dt, { rain: wx.rain, covered: covered(), time: T, church: toChurch(), moods: mood });
   }
   const toChurch = () => { const dx = stMary.door.x - camera.position.x, dz = stMary.door.z - camera.position.z, d = Math.hypot(dx, dz) || 1; return { near: Math.max(0, 1 - d / 160), pan: ((dx * Math.cos(player.yaw) - dz * Math.sin(player.yaw)) / d) * 0.7 }; };
   const covered = () => { if (room) return true; const c = MARKET_HOUSE, rx = camera.position.x - c.x, rz = camera.position.z - c.z; return Math.abs(rx * c.dx + rz * c.dz) < c.length / 2 && Math.abs(-rx * c.dz + rz * c.dx) < c.width / 2; };
@@ -222,7 +225,7 @@ async function start() {
     if (sum > 2.5) { const fps = n / sum; sum = n = 0; ui.fps(fps, scaleK); const to = fps < 42 ? scaleK * 0.88 : fps > 57 ? scaleK * 1.07 : scaleK, k = Math.min(1, Math.max(0.5, to)); if (Math.abs(k - scaleK) > 0.03) { scaleK = k; resize(); } }
   };
   await pause('Listening'); await renderer.compileAsync(scene, camera); update(0.016); render(); ui.ready(); const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e));
-  if (params.has('test')) window.newent = { town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, patches, cull, recentre, post, bolt, toggleTorch, built, orbs, wisps, fires, beast, him, waking, play: () => { playing = true; fade = fadeTo = 0; }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
+  if (params.has('test')) window.newent = { town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, patches, cull, recentre, post, bolt, toggleTorch, built, orbs, wisps, fires, sound, beast, him, waking, play: () => { playing = true; fade = fadeTo = 0; }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
   else renderer.setAnimationLoop(frame);
 }
 

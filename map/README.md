@@ -16,6 +16,7 @@ A walkable, abandoned Newent at night: the whole town, from the Market House and
 - `src/world/orbs.js`, `src/world/beast.js`: how the lake orbs and the friendly Beast behave (no drawing in either, so they can be tested alone). `src/fx/orbs.js` and `src/fx/beast.js` draw them.
 - `src/build/interiors.js`: the insides of the Circle Club and St Mary's. Rooms are filed with `physics.addRoom`, and `physics.roomAt` says which one you are in, ready for the puzzles.
 - `tools/pack_beast.py`: turns a new `beast-of-newent.glb` into the files in `public/models/beast`.
+- `src/world/moods.js`, `src/fx/score.js`, `src/fx/music.js`: the ambient music, composed live. `moods.js` says which part of town you are in, as a blend; `score.js` holds each mood's chords and loops (start here to change the music); `music.js` holds the instruments, echo and volume. Call `sound.music.duck(true)` while someone speaks and `duck(false)` after.
 - `src/minimap.js`: the map in the corner (press M for the bigger one).
 - `src/stream.js`: builds the town in patches around the player and throws distant ones away.
 - To cover more ground: widen `SIZE` in `tools/build_data.py` and run it again.
