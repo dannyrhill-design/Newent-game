@@ -7,7 +7,7 @@ export class Player {
   constructor(camera, physics, dom) {
     this.camera = camera; this.physics = physics; this.dom = dom;
     this.pos = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.yaw = 0; this.pitch = 0;
-    this.keys = new Set(); this.move = { x: 0, y: 0 }; this.walked = 0; this.eye = 0; this.enabled = false; this.sensitivity = 1; this.onStep = null;
+    this.keys = new Set(); this.move = { x: 0, y: 0 }; this.walked = 0; this.eye = 0; this.enabled = false; this.held = false; /* stood still while something else has the screen */ this.sensitivity = 1; this.onStep = null;
     this.touch = matchMedia('(pointer: coarse)').matches;
     addEventListener('keydown', (e) => { if (e.target.closest?.('input,select')) return; this.keys.add(e.code); if (this.enabled && /^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
     addEventListener('keyup', (e) => this.keys.delete(e.code)); addEventListener('blur', () => this.keys.clear());
@@ -15,7 +15,7 @@ export class Player {
     this.thumbs();
   }
 
-  look(dx, dy) { if (!this.enabled) return; this.yaw -= dx * this.sensitivity; this.pitch = Math.max(-1.5, Math.min(1.5, this.pitch - dy * this.sensitivity)); }
+  look(dx, dy) { if (!this.enabled || this.held) return; this.yaw -= dx * this.sensitivity; this.pitch = Math.max(-1.5, Math.min(1.5, this.pitch - dy * this.sensitivity)); }
 
   thumbs() {
     const live = new Map();
@@ -27,8 +27,8 @@ export class Player {
   place(x, z, yaw, pitch = 0, y = Infinity) { this.pos.set(x, this.physics.ground(x, z, y), z); this.yaw = yaw; this.pitch = pitch; this.vel.set(0, 0, 0); this.eye = this.pos.y; this.sync(0); }
 
   update(dt) {
-    const k = this.keys, has = (...c) => c.some((q) => k.has(q));
-    let f = this.enabled ? has('KeyW', 'ArrowUp') - has('KeyS', 'ArrowDown') + this.move.y : 0, s = this.enabled ? has('KeyD', 'ArrowRight') - has('KeyA', 'ArrowLeft') + this.move.x : 0;
+    const k = this.keys, free = this.enabled && !this.held, has = (...c) => c.some((q) => k.has(q));
+    let f = free ? has('KeyW', 'ArrowUp') - has('KeyS', 'ArrowDown') + this.move.y : 0, s = free ? has('KeyD', 'ArrowRight') - has('KeyA', 'ArrowLeft') + this.move.x : 0;
     const n = Math.hypot(f, s); if (n > 1) { f /= n; s /= n; }
     this.running = has('ShiftLeft', 'ShiftRight') || (this.touch && Math.hypot(this.move.x, this.move.y) > 0.97);
     const v = this.running ? RUN : WALK, sn = Math.sin(this.yaw), cs = Math.cos(this.yaw), ease = 1 - Math.exp(-dt * 10);

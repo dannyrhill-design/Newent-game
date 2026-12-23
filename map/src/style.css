@@ -27,3 +27,6 @@ nav { display: none; }
 #map canvas { display: block; width: 11rem; height: 11rem; border: 1px solid var(--line); border-radius: 50%; } #map span { font-size: 1rem; text-shadow: 0 1px 6px #000, 0 0 2px #000; min-height: 1.5rem; }
 #map.big canvas { width: min(80vh, 80vw, 44rem); height: min(80vh, 80vw, 44rem); border-radius: 3px; }
 @media (pointer: coarse) { #map canvas { width: 7.5rem; height: 7.5rem; } [data-state=playing] #map { top: calc(max(1rem, env(safe-area-inset-top)) + 3.6rem); } #map.big canvas { width: min(74vh, 90vw); height: min(74vh, 90vw); } }
+#caption { position: fixed; left: 50%; bottom: 7vh; transform: translateX(-50%); margin: 0; width: max-content; max-width: 90vw; text-align: center; font-size: clamp(1.4rem, 3.4vw, 2.2rem); text-shadow: 0 2px 12px #000, 0 0 3px #000; pointer-events: none; }
+body.meeting #map, body.meeting nav, body.meeting #note { visibility: hidden; }
+[data-state=paused] #caption { visibility: hidden; }

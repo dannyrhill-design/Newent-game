@@ -4,20 +4,20 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 const SOUND = 343; // metres a second, so thunder arrives late
 
 /**
- * Showers that come and go at random, streets that soak and slowly dry, cloud
+ * Light snow that comes and goes at random, settling and slowly thinning again, cloud
  * over the moon, and lightning. Holds state only; rendering reads from it.
  */
 export class Weather {
   constructor(random = Math.random) {
     this.random = random; this.mode = 'random'; this.reducedFlashing = false;
-    this.rain = 0; this.target = 0; this.wet = 0.55; this.cloud = 0.5; this.moon = 1; this.flash = 0; this.time = 0;
-    this.nextChange = 25; this.nextStrike = 14; this.strike = null; this.onStrike = null; this.onThunder = null; this.pending = [];
+    this.snow = 0.65; this.target = 0.65; this.lie = 0.6; this.wet = 0.4; this.cloud = 0.5; this.moon = 1; this.flash = 0; this.time = 0;
+    this.nextChange = 90; this.nextStrike = 14; this.strike = null; this.onStrike = null; this.onThunder = null; this.pending = [];
     this.direction = new THREE.Vector3(1, 0.35, 0);
   }
 
   setMode(m) {
     this.mode = m;
-    if (m === 'dry') this.target = 0; else if (m === 'rain') this.target = 0.7; else if (m === 'storm') { this.target = 1; this.nextStrike = Math.min(this.nextStrike, 2.5); } else this.nextChange = 4;
+    if (m === 'dry') this.target = 0; else if (m === 'snow') this.target = 0.75; else if (m === 'storm') { this.target = 1; this.nextStrike = Math.min(this.nextStrike, 2.5); } else this.nextChange = 4;
   }
 
   lightning(distance = 250 + this.random() * this.random() * 3200) {
@@ -33,17 +33,17 @@ export class Weather {
   update(dt) {
     this.time += dt;
     if (this.mode === 'random' && (this.nextChange -= dt) <= 0) {
-      const r = this.random(); this.target = this.target > 0.05 ? (r < 0.6 ? 0 : 0.35 + r * 0.6) : r < 0.75 ? 0.35 + this.random() * 0.65 : 0;
-      this.nextChange = this.target ? 35 + this.random() * 70 : 30 + this.random() * 60;
+      const r = this.random(); this.target = this.target > 0.05 ? (r < 0.45 ? 0 : 0.35 + r * 0.6) : r < 0.75 ? 0.35 + this.random() * 0.65 : 0;
+      this.nextChange = this.target ? 60 + this.random() * 90 : 25 + this.random() * 45;
     }
-    this.rain += (this.target - this.rain) * (1 - Math.exp(-dt / 5)); if (this.rain < 0.004) this.rain = 0;
-    this.wet = Math.min(1, Math.max(0.3, this.wet + (this.rain > 0.05 ? this.rain * dt / 14 : -dt / 160)));
+    this.snow += (this.target - this.snow) * (1 - Math.exp(-dt / 6)); if (this.snow < 0.004) this.snow = 0;
+    this.lie = Math.min(0.85, Math.max(0.35, this.lie + (this.snow > 0.05 ? this.snow * dt / 200 : -dt / 500)));
     const drift = 0.5 + 0.32 * Math.sin(this.time * 0.043) + 0.18 * Math.sin(this.time * 0.117 + 1.3);
-    this.cloud += (Math.min(1, 0.22 + drift * 0.5 + this.rain * 0.35) - this.cloud) * Math.min(1, dt * 0.3);
+    this.cloud += (Math.min(1, 0.22 + drift * 0.5 + this.snow * 0.2) - this.cloud) * Math.min(1, dt * 0.3);
     this.moon = 1 - 0.68 * smooth(0.45, 0.95, this.cloud);
     if (this.mode !== 'dry') {
-      const gap = this.mode === 'storm' ? 7 : 22 - this.rain * 10;
-      if ((this.nextStrike -= dt) <= 0) { if (this.mode === 'storm' || this.rain > 0.25 || this.random() < 0.5) this.lightning(); this.nextStrike = gap * (0.5 + this.random() * 1.5); }
+      const gap = this.mode === 'storm' ? 7 : 34 - this.snow * 8;
+      if ((this.nextStrike -= dt) <= 0) { if (this.mode === 'storm' || this.snow > 0.25 || this.random() < 0.5) this.lightning(); this.nextStrike = gap * (0.5 + this.random() * 1.5); }
     }
     this.flash = 0;
     if (this.strike) {

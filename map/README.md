@@ -9,11 +9,13 @@ A walkable, abandoned Newent at night: the whole town, from the Market House and
 
 - `src/world/`: town data, ground heights, collisions, line of sight. No graphics code, so game logic can use it alone.
 - `src/build/`: turns that data into buildings, streets and plants.
-- `src/fx/`: materials, sky, rain, mist, lightning, sound.
+- `src/fx/`: materials, sky, snow, mist, lightning, sound.
 - `src/world/layout.js`: the town centre, placed by hand.
 - `src/world/town.js`: everything else, worked out from the mapped outlines: what each building looks like (`LOOKS`, `STREET_LOOK`), known buildings (`KNOWN`), gardens, lamps, cars, trees.
 - `src/world/names.js`: real names of public buildings and shops outside the terraces; the terraces' shop names are in `layout.js`.
 - `src/world/orbs.js`, `src/world/beast.js`: how the lake orbs and the friendly Beast behave (no drawing in either, so they can be tested alone). `src/fx/orbs.js` and `src/fx/beast.js` draw them.
+- `src/meeting.js`: what happens when you walk up to the Beast; `src/fx/closeup.js` draws his face.
+- `src/world/start.js`: picks a different street to begin on each visit.
 - `src/build/interiors.js`: the insides of the Circle Club and St Mary's. Rooms are filed with `physics.addRoom`, and `physics.roomAt` says which one you are in, ready for the puzzles.
 - `tools/pack_beast.py`: turns a new `beast-of-newent.glb` into the files in `public/models/beast`.
 - `src/world/moods.js`, `src/fx/score.js`, `src/fx/music.js`: the ambient music, composed live. `moods.js` says which part of town you are in, as a blend; `score.js` holds each mood's chords and loops (start here to change the music); `music.js` holds the instruments, echo and volume. Call `sound.music.duck(true)` while someone speaks and `duck(false)` after.

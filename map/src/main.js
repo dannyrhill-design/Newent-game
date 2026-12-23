@@ -13,6 +13,8 @@ import { Orbs } from './world/orbs.js';
 import { OrbLights } from './fx/orbs.js';
 import { Beast, network } from './world/beast.js';
 import { BeastView } from './fx/beast.js';
+import { CloseUp } from './fx/closeup.js';
+import { Meeting } from './meeting.js';
 import { share } from './fx/lights.js';
 import { marketHouse } from './build/marketHouse.js';
 import { groundMask, water, MASK_SPAN } from './build/ground.js';
@@ -21,10 +23,11 @@ import { church, churchyard } from './build/church.js';
 import { ivy, treeKit, evergreenKit, litterKit } from './build/vegetation.js';
 import { loadMaterials, weather as shared } from './fx/materials.js';
 import { sky, MOON_DIR } from './fx/sky.js';
-import { rain } from './fx/rain.js';
+import { snow } from './fx/snow.js';
 import { Post, DepthView } from './fx/post.js';
 import { Weather, Bolt } from './fx/weather.js';
 import { Sound } from './fx/audio.js';
+import { startingPlaces, pickStart } from './world/start.js';
 import { Player } from './player.js';
 import { Watcher } from './watcher.js';
 import { bindUI } from './ui.js';
@@ -35,9 +38,9 @@ const LANDMARK = /CHURCH|MARKET HOUSE|LOURDES|LIBRARY|HALL|SCHOOL|HOTEL|LION|DOG
 const BASE = import.meta.env.BASE_URL;
 const params = new URLSearchParams(location.search);
 export const QUALITY = {
-  low: { ratio: 0.75, steps: 14, samples: 0, moon: 2048, torchShadow: false, rain: 2200, plants: 0.5, lamps: 3, far: 125 },
-  medium: { ratio: 1, steps: 22, samples: 2, moon: 4096, torchShadow: true, rain: 5000, plants: 0.8, lamps: 5, far: 170 },
-  high: { ratio: 1.5, steps: 32, samples: 4, moon: 4096, torchShadow: true, rain: 9000, plants: 1, lamps: 6, far: 210 },
+  low: { ratio: 0.75, steps: 14, samples: 0, moon: 2048, torchShadow: false, snow: 5000, plants: 0.5, lamps: 3, far: 125 },
+  medium: { ratio: 1, steps: 22, samples: 2, moon: 4096, torchShadow: true, snow: 12000, plants: 0.8, lamps: 5, far: 170 },
+  high: { ratio: 1.5, steps: 32, samples: 4, moon: 4096, torchShadow: true, snow: 20000, plants: 1, lamps: 6, far: 210 },
 };
 
 async function start() {
@@ -81,10 +84,11 @@ async function start() {
   const mask = groundMask(terrain, town), gu = mats.ground.userData.u; gu.gMask.value = Object.assign(new THREE.CanvasTexture(mask.canvas), { colorSpace: THREE.NoColorSpace, anisotropy: 4 }); gu.gSize.value = MASK_SPAN; gu.gAt.value.set(NaN, 0);
   /** Repaint the ground map when the player nears the edge of the last one. */
   const repaint = (x, z) => { const at = gu.gAt.value, room = MASK_SPAN / 2 - Q.far - 12; if (Math.max(Math.abs(at.x - x), Math.abs(at.y - z)) < room) return; at.set(Math.round(x), Math.round(z)); mask.draw(at.x, at.y); gu.gMask.value.needsUpdate = true; };
-  const stream = new Stream(scene); const orbs = new Orbs({ homes: town.orbs, surface: town.surface, physics, trees: town.lakeTrees }), wisps = new OrbLights(orbs, terrain, town.surface); add(wisps.group, 198, -285, 210, Q.far); const beast = new Beast({ spots: network(town.trails, (x, z) => town.stroll(x, z) && terrain.roadEdge(x, z) > 1.5 && !physics.blocked(x, z, 0.45)), physics, terrain }), him = new BeastView(beast); scene.add(him.group); fillStream(stream, { town, terrain, mats, signs, plates, gltf, far: Q.far, plants: Q.plants, kits: { trees: treeKit(terrain, mats.wood), dark: evergreenKit(terrain), litter: litterKit(terrain, physics, Q.plants) } });
+  const stream = new Stream(scene); const orbs = new Orbs({ homes: town.orbs, surface: town.surface, physics, trees: town.lakeTrees }), wisps = new OrbLights(orbs, terrain, town.surface); add(wisps.group, 198, -285, 210, Q.far); const beast = new Beast({ seed: 1 + Math.floor(Math.random() * 1e6), spots: network(town.trails, (x, z) => town.stroll(x, z) && terrain.roadEdge(x, z) > 1.5 && !physics.blocked(x, z, 0.45)), physics, terrain }), him = new BeastView(beast); scene.add(him.group); fillStream(stream, { town, terrain, mats, signs, plates, gltf, far: Q.far, plants: Q.plants, kits: { trees: treeKit(terrain, mats.wood), dark: evergreenKit(terrain), litter: litterKit(terrain, physics, Q.plants) } });
+  const HOME = pickStart(startingPlaces(terrain, physics), physics, terrain, Math.random, beast.pos); // somewhere different every visit
   /** Have everything round a spot built before it is seen. */
   const ready = (x, z) => { repaint(x, z); stream.update(x, z); while (stream.work(1000)); };
-  await pause('Letting it rot'); repaint(8, -10); stream.update(8, -10); for (let k = 0; stream.work(60) && k < 400; k++) await new Promise((q) => setTimeout(q));
+  await pause('Letting it rot'); repaint(HOME.x, HOME.z); stream.update(HOME.x, HOME.z); for (let k = 0; stream.work(60) && k < 400; k++) await new Promise((q) => setTimeout(q));
   const flame = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 10).scale(1, 2.6, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 4.6, 1.4) })); flame.position.copy(mh.candle).y += 0.0; scene.add(flame);
 
   // --- light
@@ -100,7 +104,7 @@ async function start() {
   const booth = new THREE.PointLight(0xfff0c8, 0, 6, 1.9); booth.position.set(box.x, terrain.height(box.x, box.z) + 2, box.z); scene.add(booth);
   const pool = Array.from({ length: Q.lamps }, () => { const l = new THREE.PointLight(0xffb878, 0, 24, 1.7); scene.add(l); return l; });
 
-  // --- baked views used by the mist, rain and wet ground
+  // --- baked views used by the mist, snow and damp ground
   await pause('Waiting for dark');
   const HALF = 80, above = new THREE.OrthographicCamera(-HALF, HALF, HALF, -HALF, 0, 60); above.up.set(0, 0, -1);
   const fromMoon = new THREE.OrthographicCamera(-VIEW, VIEW, VIEW, -VIEW, 1, 290), roofs = new DepthView(2048), moonward = new DepthView(2048), unseen = [heavens.mesh, wisps.group, him.group, ...panes]; // left out of the shelter and moonbeam maps
@@ -123,13 +127,13 @@ async function start() {
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = j * N + i; heights[o * 2] = half(terrain.heights[o]); heights[o * 2 + 1] = half(terrain.edge[o]); }
   const terrainTex = new THREE.DataTexture(heights, N, N, THREE.RGFormat, THREE.HalfFloatType); terrainTex.minFilter = terrainTex.magFilter = THREE.LinearFilter; terrainTex.needsUpdate = true;
   const post = new Post(renderer, terrainTex, terrain); post.configure(Q); post.u.uFar.value = Q.far; post.u.tMoon.value = moonward.texture; post.u.uMoonVP.value = moonVP; post.u.uMoonDir.value.copy(MOON_DIR);
-  const shower = rain(mh.eaves, Q.rain); scene.add(shower.group); unseen.push(shower.group); cull(8, -10); recentre(8, -10);
-  post.u.uLamp = shower.u.uLamp; post.u.uLampCol = shower.u.uLampCol; post.fog.uniforms.uLamp = shower.u.uLamp; post.fog.uniforms.uLampCol = shower.u.uLampCol;
+  const flurry = snow(Q.snow); scene.add(flurry.group); unseen.push(flurry.group); cull(HOME.x, HOME.z); recentre(HOME.x, HOME.z);
+  post.u.uLamp = flurry.u.uLamp; post.u.uLampCol = flurry.u.uLampCol; post.fog.uniforms.uLamp = flurry.u.uLamp; post.fog.uniforms.uLampCol = flurry.u.uLampCol;
 
-  // reflections: the square as seen from its middle
-  shower.group.visible = false;
-  const cubeRT = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cube = new THREE.CubeCamera(0.3, 700, cubeRT); cube.position.set(3, terrain.height(3, -8) + 3, -8.4); scene.add(cube);
-  moon.intensity = 1.5; cube.update(renderer, scene); const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromCubemap(cubeRT.texture).texture; pm.dispose(); shower.group.visible = true;
+  // reflections: the street as seen from where you begin
+  flurry.group.visible = false;
+  const cubeRT = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cube = new THREE.CubeCamera(0.3, 700, cubeRT); cube.position.set(HOME.x, terrain.height(HOME.x, HOME.z) + 3, HOME.z); scene.add(cube);
+  moon.intensity = 1.5; cube.update(renderer, scene); const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromCubemap(cubeRT.texture).texture; pm.dispose(); flurry.group.visible = true;
 
   // --- the map in the corner
   const box4 = (p) => { const ax = p.dx * p.w, az = p.dz * p.w, bx = p.dz * p.depth, bz = -p.dx * p.depth; return [[p.x, p.z], [p.x + ax, p.z + az], [p.x + ax + bx, p.z + az + bz], [p.x + bx, p.z + bz]]; }, middle = (q) => [q.reduce((s, c) => s + c[0], 0) / 4, q.reduce((s, c) => s + c[1], 0) / 4];
@@ -144,7 +148,7 @@ async function start() {
   const wayBack = (x, z) => terrain.wayBack(x, z, (a, b) => !physics.blocked(a, b, 0.5));
   const sound = new Sound(), sky2 = new Bolt(), wx = new Weather(), player = new Player(camera, physics, canvas), watcher = new Watcher(scene, physics, mh.window); scene.add(sky2.mesh); unseen.push(sky2.mesh, watcher.roamer, watcher.window);
   window.addEventListener('pointerdown', () => sound.ctx && sound.start());
-  const HOME = { x: 8.2, z: -10.6, yaw: 0.0 }; HOME.yaw = Math.atan2(HOME.x - MARKET_HOUSE.x - 1.2, HOME.z - MARKET_HOUSE.z); player.place(HOME.x, HOME.z, HOME.yaw, 0.1);
+  player.place(HOME.x, HOME.z, HOME.yaw, 0.04);
   let torchOn = false, fade = 1, fadeTo = 0, turned = false, sinceCull = 1, scaleK = 1, playing = false, clock = 0, lit = [];
   sound.setVolume(saved.volume, saved.music); wx.reducedFlashing = saved.calm; wx.setMode(saved.weather);
   wx.onStrike = (s, dir) => { sky2.strike(dir, camera.position); bolt.target.position.copy(here); bolt.position.copy(dir).multiplyScalar(130); bolt.position.y = Math.max(50, bolt.position.y); bolt.position.add(here); bolt.shadow.needsUpdate = true; heavens.u.uFlashDir.value.copy(dir); watcher.onStrike(player.pos); };
@@ -153,7 +157,7 @@ async function start() {
   for (const f of fires) Object.assign(f, { colour: new THREE.Color(1, 0.62, 0.3), seed: (f.x * 7.3 + f.z * 3.1) % 50, reach: 13, weight: 1, base: f.power });
   const moods = new Moods(data); let mood = {}, sinceMood = 1;
   let room = null, mist = 1;
-  const surface = () => (room?.name === "St Mary's Church" ? 'stone' : player.pos.y > terrain.height(player.pos.x, player.pos.z) + 0.25 ? 'wood' : wx.wet > 0.6 ? 'wet' : 'stone'); player.onStep = () => sound.step(surface(), player.running);
+  const surface = () => (room?.name === "St Mary's Church" ? 'stone' : player.pos.y > terrain.height(player.pos.x, player.pos.z) + 0.25 ? 'wood' : !room && wx.lie > 0.45 ? 'snow' : 'stone'); player.onStep = () => sound.step(surface(), player.running);
   const resize = () => { const r = Math.min(devicePixelRatio, Q.ratio) * scaleK; renderer.setPixelRatio(1); renderer.setSize(Math.round(innerWidth * r), Math.round(innerHeight * r), false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 82 : 68; camera.updateProjectionMatrix(); post.setSize(Math.round(innerWidth * r), Math.round(innerHeight * r)); }; addEventListener('resize', resize); resize();
   // some embedded pages refuse to capture the mouse: dragging works there instead
   const noLock = () => { if (player.enabled) ui.note('Hold the mouse button and drag to look around.'); };
@@ -167,13 +171,19 @@ async function start() {
   player.sensitivity = saved.sensitivity;
   function brighten(k) { post.final.uniforms.uExposure.value = 4.4 * k; }
   brighten(saved.brightness);
-  addEventListener('keydown', (e) => { if (!player.enabled || e.repeat) return; if (e.code === 'KeyF') toggleTorch(); if (e.code === 'KeyM') map.toggle(); if (e.code === 'KeyL') wx.lightning(300 + Math.random() * 900); });
+  addEventListener('keydown', (e) => { if (!player.enabled || e.repeat) return; if (e.code === 'KeyF') toggleTorch(); if (e.code === 'KeyM') map.toggle(); if (e.code === 'KeyL' && !meeting.on) wx.lightning(300 + Math.random() * 900); });
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && player.enabled && !player.touch) ui.pause(); });
 
   const flick = (t, s) => { const a = Math.sin(t * 7.1 + s) * Math.sin(t * 3.3 + s * 2) + Math.sin(t * 23.7 + s * 3) * 0.35; const cut = Math.sin(t * 0.37 + s) * Math.sin(t * 0.91 + s * 1.7); return cut > 0.62 ? (a > 0.3 ? 0.5 : 0.04) : 0.86 + a * 0.1; };
-  const lampGlow = new THREE.Color(0xffb878), lampCol = new THREE.Color(1, 0.62, 0.30), fwd = new THREE.Vector3(), aim = new THREE.Vector3(0, 0, -1), uL = shower.u.uLamp.value, uC = shower.u.uLampCol.value;
+  const lampGlow = new THREE.Color(0xffb878), lampCol = new THREE.Color(1, 0.62, 0.30), fwd = new THREE.Vector3(), aim = new THREE.Vector3(0, 0, -1), uL = flurry.u.uLamp.value, uC = flurry.u.uLampCol.value;
 
-  function update(dt) {
+  // walking up to the Beast: he fills the screen, says his piece, and is somewhere else by the lake when it clears
+  const portrait = new CloseUp(), VOICE = `${BASE}sound/solve-the-puzzles.mp3`;
+  const meeting = new Meeting({ length: 6, speak: (t) => { sound.say(VOICE, t).catch((e) => console.warn('No voice:', e)); ui.caption('Solve the puzzles, save Newent!'); }, hush: () => { sound.hush(); ui.caption(''); }, moved: () => { beast.slipAway(camera.position); orbs.scatter(); player.held = false; sound.music?.duck?.(false); ui.note('He has slipped away. He will be somewhere else by the lake.'); } });
+
+  function update(dt, real = dt) {
+    if (meeting.on) meeting.update(real, playing && !player.enabled); else if (playing && player.enabled && portrait.ready && sound.takes?.has(VOICE) && him.ready && fade < 0.05 && meeting.meets(camera.position, beast, physics)) { player.held = true; meeting.begin(); sound.music?.duck?.(true); }
+    if (meeting.face) { clock += dt; portrait.update(meeting.t, camera.aspect, clock); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = meeting.fade; sound.update(dt, { snow: wx.snow, covered: true, time: clock, church: toChurch(), moods: mood }); return; }
     clock += dt; wx.update(dt); if (playing) { player.update(dt); if (him.ready) beast.push(player.pos); } else { player.yaw = HOME.yaw + Math.sin(clock * 0.09) * 0.10; player.sync(0); }
     camera.updateMatrixWorld();
     // the mist turns you round at the edge of the scene
@@ -183,7 +193,7 @@ async function start() {
     stream.work(turned ? 12 : 3.5); stream.tick(clock);
     fade += Math.sign(fadeTo - fade) * Math.min(Math.abs(fadeTo - fade), dt / (fadeTo ? 1.1 : 2.2));
 
-    const T = shared.uTime.value = clock; shared.uWet.value = wx.wet; shared.uRain.value = Math.min(1, wx.rain * 1.4);
+    const T = shared.uTime.value = clock; shared.uWet.value = wx.wet; shared.uSnow.value = wx.lie;
     moon.intensity = 2.3 * wx.moon; bolt.intensity = wx.flash * 7; bolt.visible = true; ambient.intensity = (room && !room.over ? 0.5 : 0) + 0.55 + 0.35 * wx.moon + wx.flash * 1.5; scene.environmentIntensity = 0.9 * (0.55 + 0.45 * wx.moon) + wx.flash * 1.8;
     heavens.u.uTime.value = T; heavens.u.uCloud.value = wx.cloud; heavens.u.uFlash.value = wx.flash; heavens.mesh.position.copy(camera.position); sky2.mesh.visible = wx.flash > 0.12 && !wx.reducedFlashing;
     const calm = wx.reducedFlashing;
@@ -206,26 +216,26 @@ async function start() {
     uL[6].set(mh.candle.x, mh.candle.y, mh.candle.z, Math.hypot(camera.position.x - mh.candle.x, camera.position.z - mh.candle.z) < 7 && camera.position.y > mh.hall.y ? cf : 0); uC[6].setRGB(0.35, 0.16, 0.05); uL[7].set(box.x, booth.position.y, box.z, booth.intensity * 0.25); uC[7].setRGB(0.9, 0.8, 0.6);
     camera.getWorldDirection(fwd); aim.lerp(fwd, 1 - Math.exp(-dt * 12)).normalize();
     torch.position.copy(camera.position).add(new THREE.Vector3(Math.cos(player.yaw) * 0.22, -0.24, -Math.sin(player.yaw) * 0.22)); torch.target.position.copy(torch.position).addScaledVector(aim, 5); torch.intensity = torchOn ? 95 : 0; torch.castShadow = Q.torchShadow && torchOn;
-    for (const u of [post.u, shower.u]) { u.uTorchPos.value.copy(torch.position); u.uTorchDir.value.copy(aim); u.uTorch.value = torchOn ? 1 : 0; u.uFlash.value = wx.flash; }
-    post.u.uTime.value = T; post.u.uMoon.value = wx.moon; mist += ((room && !room.over ? 0.4 : 1) - mist) * Math.min(1, dt * 1.5); post.u.uMist.value = (1.15 - 0.3 * wx.rain) * mist; mats.moonglass.emissiveIntensity = 0.05 + 0.12 * wx.moon + wx.flash * 1.2; shower.u.uEye.value.copy(camera.position); shower.update(wx.rain, wx.wet);
+    for (const u of [post.u, flurry.u]) { u.uTorchPos.value.copy(torch.position); u.uTorchDir.value.copy(aim); u.uTorch.value = torchOn ? 1 : 0; u.uFlash.value = wx.flash; }
+    post.u.uTime.value = T; post.u.uMoon.value = wx.moon; mist += ((room && !room.over ? 0.4 : 1) - mist) * Math.min(1, dt * 1.5); post.u.uMist.value = (1.15 - 0.2 * wx.snow) * mist; mats.moonglass.emissiveIntensity = 0.05 + 0.12 * wx.moon + wx.flash * 1.2; flurry.u.uEye.value.copy(camera.position); flurry.u.uMoon.value = wx.moon; flurry.update(wx.snow, T, 2 * Math.tan((camera.fov * Math.PI) / 360) / canvas.height);
     if (playing) map.update(dt, player.pos.x, player.pos.z, player.yaw);
     if (playing) watcher.update(dt, camera, wx.flash);
     const wd = watcher.roamer.visible ? watcher.roamer.position.distanceTo(camera.position) : 99, dread = Math.max(0, 1 - (wd - 9) / 9) * 0.6; post.final.uniforms.uDread.value += (dread - post.final.uniforms.uDread.value) * Math.min(1, dt * 1.5);
-    post.final.uniforms.uFade.value = fade; sound.update(dt, { rain: wx.rain, covered: covered(), time: T, church: toChurch(), moods: mood });
+    post.final.uniforms.uFade.value = Math.max(fade, meeting.fade); sound.update(dt, { snow: wx.snow, covered: covered(), time: T, church: toChurch(), moods: mood });
   }
   const toChurch = () => { const dx = stMary.door.x - camera.position.x, dz = stMary.door.z - camera.position.z, d = Math.hypot(dx, dz) || 1; return { near: Math.max(0, 1 - d / 160), pan: ((dx * Math.cos(player.yaw) - dz * Math.sin(player.yaw)) / d) * 0.7 }; };
   const covered = () => { if (room) return true; const c = MARKET_HOUSE, rx = camera.position.x - c.x, rz = camera.position.z - c.z; return Math.abs(rx * c.dx + rz * c.dz) < c.length / 2 && Math.abs(-rx * c.dz + rz * c.dx) < c.width / 2; };
-  const render = () => { renderer.info.reset(); post.render(scene, camera); };
+  const render = () => { renderer.info.reset(); if (meeting.face) post.portrait(portrait.scene, portrait.camera, clock); else post.render(scene, camera); };
 
   // keep it smooth: drop the picture size a little when frames run long
   let last = 0, sum = 0, n = 0;
   const frame = (now) => {
-    const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, raw || 0.016); update(dt); render();
+    const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, raw || 0.016); update(dt, Math.min(0.5, raw || 0.016)); render();
     if (raw < 0.5 && !document.hidden) { sum += raw; n++; }
     if (sum > 2.5) { const fps = n / sum; sum = n = 0; ui.fps(fps, scaleK); const to = fps < 42 ? scaleK * 0.88 : fps > 57 ? scaleK * 1.07 : scaleK, k = Math.min(1, Math.max(0.5, to)); if (Math.abs(k - scaleK) > 0.03) { scaleK = k; resize(); } }
   };
-  await pause('Listening'); await renderer.compileAsync(scene, camera); update(0.016); render(); ui.ready(); const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e));
-  if (params.has('test')) window.newent = { town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, patches, cull, recentre, post, bolt, toggleTorch, built, orbs, wisps, fires, sound, beast, him, waking, play: () => { playing = true; fade = fadeTo = 0; }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
+  await pause('Listening'); await renderer.compileAsync(scene, camera); update(0.016); render(); ui.ready(); const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e)).then(() => Promise.all([portrait.load(BASE, renderer, scene.environment).then(() => { meeting.length = portrait.length; }), sound.record(VOICE)])).catch((e) => console.warn('The Beast has lost his tongue:', e));
+  if (params.has('test')) window.newent = { town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, patches, cull, recentre, post, bolt, toggleTorch, built, orbs, wisps, fires, beast, him, waking, meeting, portrait, sound, HOME, play: () => { playing = true; fade = fadeTo = 0; }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
   else renderer.setAnimationLoop(frame);
 }
 

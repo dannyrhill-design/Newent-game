@@ -102,6 +102,13 @@ export class Post {
 
   pass(material, target) { this.quad.material = material; this.renderer.setRenderTarget(target); this.quad.render(this.renderer); }
 
+  /** A scene with no town and no mist in it, given the same finish. */
+  portrait(scene, camera, time) {
+    const R = this.renderer, b = this.blend.uniforms; this.clear ??= Object.assign(new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1), { needsUpdate: true });
+    R.setRenderTarget(this.scene); R.clear(); R.render(scene, camera); b.tDepth.value = this.scene.depthTexture; b.tScene.value = this.scene.texture; b.tFog.value = this.clear; this.pass(this.blend, this.mix);
+    this.bloom.render(R, null, this.mix, 0, false); this.final.uniforms.tColor.value = this.mix.texture; this.final.uniforms.uTime.value = time; this.pass(this.final, null);
+  }
+
   render(scene, camera) {
     const R = this.renderer, u = this.u;
     R.setRenderTarget(this.scene); R.clear(); R.render(scene, camera);

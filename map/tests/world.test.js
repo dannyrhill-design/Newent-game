@@ -12,6 +12,8 @@ import { plots, houseCollider, houseSolids } from '../src/build/houses.js';
 import { marketHouse } from '../src/build/marketHouse.js';
 import { Orbs } from '../src/world/orbs.js';
 import { Beast, network } from '../src/world/beast.js';
+import { Meeting } from '../src/meeting.js';
+import { startingPlaces, pickStart } from '../src/world/start.js';
 import { Weather } from '../src/fx/weather.js';
 
 const terrain = new Terrain(JSON.parse(fs.readFileSync(new URL('../public/data/world.json', import.meta.url))));
@@ -123,7 +125,7 @@ test('the Circle Club can be entered from Broad Street, and its walls hold', () 
 
 test('lightning never flashes more than three times a second; reduced mode is one soft glow', () => {
   for (const calm of [false, true]) {
-    const w = new Weather(); w.reducedFlashing = calm; w.setMode('storm'); w.rain = 1;
+    const w = new Weather(); w.reducedFlashing = calm; w.setMode('storm'); w.snow = 1;
     let prev = 0, rising = false; const peaks = []; let top = 0, jump = 0;
     for (let t = 0; t < 600; t += 1 / 60) { w.update(1 / 60); const up = w.flash > prev + 1e-4; if (up && !rising) peaks.push(t); rising = up; top = Math.max(top, w.flash); jump = Math.max(jump, w.flash - prev); prev = w.flash; }
     for (let i = 3; i < peaks.length; i++) assert.ok(peaks[i] - peaks[i - 3] >= 1, `four flashes inside a second at ${peaks[i]}`);
@@ -132,9 +134,9 @@ test('lightning never flashes more than three times a second; reduced mode is on
   }
 });
 
-test('random weather brings both rain and dry spells', () => {
+test('random weather brings both snow and clear spells', () => {
   const w = new Weather(); let wet = 0, dry = 0;
-  for (let t = 0; t < 3600; t += 0.1) { w.update(0.1); w.rain > 0.2 ? wet++ : w.rain < 0.02 && dry++; }
+  for (let t = 0; t < 3600; t += 0.1) { w.update(0.1); w.snow > 0.2 ? wet++ : w.snow < 0.02 && dry++; }
   assert.ok(wet > 3000 && dry > 3000, `${wet} ${dry}`);
 });
 
@@ -171,4 +173,26 @@ test('the Beast strolls the lake paths, waves when you come near, and up to thre
   spells.sort((a, b) => a - b); assert.ok(spells[spells.length >> 1] < 2.6, `dance ${spells[spells.length >> 1]} m away`);
   let waves = 0, facing = 9; for (let i = 0; i < 60 * 30; i++) { const p = beast.pos, eye = { x: p.x + 5, y: p.y + 1.66, z: p.z + 3 }; if (!physics.lineOfSight({ x: p.x, y: p.y + 1.9, z: p.z }, eye)) { beast.update(1 / 60, null); continue; } beast.update(1 / 60, eye); if (beast.doing === 'wave') { waves++; facing = Math.abs(beast.yaw - Math.atan2(5, 3)); } }
   assert.ok(waves > 60 && facing < 0.2, `waved for ${waves} frames, ${facing}`);
+});
+
+test('a visit begins on a different street each time, somewhere you can stand and see along', () => {
+  const places = startingPlaces(terrain, physics), streets = new Set(places.map((p) => p.street)); assert.ok(places.length > 500 && streets.size > 60, `${places.length} places on ${streets.size} streets`);
+  for (const p of places) assert.ok(free(p.x, p.z) && terrain.beyond(p.x, p.z) < -14 && !physics.roomAt(p.x, terrain.height(p.x, p.z) + 1.6, p.z), `${p.street} ${p.x},${p.z}`);
+  const seen = new Set(), him = { x: 150, z: -285 }; let clear = 0;
+  for (let i = 0; i < 200; i++) { const s = pickStart(places, physics, terrain, Math.random, him); seen.add(s.street); assert.ok(Math.hypot(s.x - him.x, s.z - him.z) > 40); const y = terrain.height(s.x, s.z) + 1.66, ex = s.x - Math.sin(s.yaw) * 5, ez = s.z - Math.cos(s.yaw) * 5; if (physics.lineOfSight({ x: s.x, y, z: s.z }, { x: ex, y: terrain.height(ex, ez) + 1.66, z: ez })) clear++; }
+  assert.ok(seen.size > 30, `${seen.size} streets`); assert.ok(clear > 185, `${clear} of 200 look along the street`);
+});
+
+test('meeting the Beast: he speaks once, and is far away along the lake when the screen clears', () => {
+  const spots = network(town.trails, (x, z) => town.stroll(x, z) && terrain.roadEdge(x, z) > 1.5 && !physics.blocked(x, z, 0.45)), starts = new Set();
+  for (let seed = 1; seed <= 20; seed++) {
+    const beast = new Beast({ spots, physics, terrain, seed }), p = { ...beast.pos }, log = []; starts.add(`${Math.round(p.x / 10)},${Math.round(p.z / 10)}`);
+    const eye = { x: p.x + 1.4, y: p.y + 1.66, z: p.z + 1 }, m = new Meeting({ length: 4, speak: (t) => log.push(['speak', t]), hush: () => log.push(['hush']), moved: () => { assert.equal(m.fade, 1); beast.slipAway(eye); log.push(['moved']); } });
+    assert.ok(!m.meets({ x: p.x + 9, y: eye.y, z: p.z }, beast, physics)); if (!m.meets(eye, beast, physics)) continue;
+    m.begin(); let on = 0; for (let i = 0; i < 60 * 8; i++) { const held = i > 120 && i < 160; m.update(1 / 60, held); if (m.face) on++; }
+    assert.deepEqual(log.map((l) => l[0]), ['speak', 'hush', 'speak', 'hush', 'moved']); assert.ok(log[2][1] > 1 && on > 230 && !m.on && m.fade === 0, 'picks up where he left off, then ends');
+    const q = beast.pos, d = Math.hypot(q.x - p.x, q.z - p.z); assert.ok(d > 50, `only ${d} m away`); assert.ok(!m.meets(eye, beast, physics));
+    for (let i = 0; i < 60 * 30; i++) { beast.update(1 / 60, null); assert.ok(!physics.blocked(q.x, q.z, 0.2)); }
+  }
+  assert.ok(starts.size > 12, `${starts.size} different beginnings`);
 });
