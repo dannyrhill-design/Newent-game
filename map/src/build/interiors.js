@@ -44,7 +44,7 @@ export const CLUB_DOOR = { x0: 1.15, x1: 2.2, y0: CLUB_FLOOR, y1: 2.35, door: tr
 export function clubSolids(p, terrain, physics) {
   const at = (x, z) => ({ x: p.x + p.dx * x - p.dz * z, z: p.z + p.dz * x + p.dx * z }), D = p.depth, W = p.w, C = CLUB, back = C.zf - C.depth, F = p.y + CLUB_FLOOR;
   const box = (x0, x1, z0, z1, y0 = -3, y1 = 9, o = {}) => physics.addBox({ ...at((x0 + x1) / 2, (z0 + z1) / 2), dx: p.dx, dz: p.dz, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, y0: p.y + y0, y1: p.y + y1, ...o });
-  box(0, C.x0, -D, 0.12); box(W - C.x0, W, -D, 0.12); box(0, W, -D, back); box(0, CLUB_DOOR.x0, C.zf, 0.12); box(CLUB_DOOR.x1, W, C.zf, 0.12); box(0, W, -D, 0.12, C.top, 9);
+  box(0, C.x0, -D, 0.12); box(W - C.x0, W, -D, 0.12); box(0, W, -D, back); box(0, CLUB_DOOR.x0, C.zf, 0.12); box(CLUB_DOOR.x1, W, C.zf, 0.12); box(0, W, -D, 0.12, C.top, 9); box(CLUB_DOOR.x0 + 0.02, CLUB_DOOR.x0 + 0.12, -1.2, 0); // the last is the open door
   const mid = at(W / 2, (back + 0.1) / 2), area = { dx: p.dx, dz: p.dz, ...mid, hx: W / 2, hz: (0.1 - back) / 2 };
   physics.addFloor({ ...area, y0: F }); terrain.sink({ ...area, hx: W / 2 + 0.6, ...at(W / 2 + 0.6, -D / 2 - 0.8), hz: D / 2, y: F - 0.14 });
   physics.addRoom({ name: 'The Circle Club', ...area, ...at(W / 2, (back + C.zf) / 2), hz: C.depth / 2, y0: F - 0.3, y1: p.y + C.top });

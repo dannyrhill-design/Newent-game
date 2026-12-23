@@ -8,7 +8,7 @@ import { church, churchyard } from '../src/build/church.js';
 import { boundaryWalls } from '../src/build/props.js';
 import { CHURCH, VENUES } from '../src/world/layout.js';
 import { Batch } from '../src/build/batch.js';
-import { plots, houseCollider, houseSolids } from '../src/build/houses.js';
+import { plots, house, houseCollider, houseSolids } from '../src/build/houses.js';
 import { venue, houseRoom } from '../src/build/venues.js';
 import { marketHouse } from '../src/build/marketHouse.js';
 import { Orbs } from '../src/world/orbs.js';
@@ -139,6 +139,27 @@ test('every venue can be walked into from the street and through its rooms, and 
     for (let u = 1; u < v.w - 1; u += 0.5) for (let k = 1; k < v.depth - 1; k += 0.5) { const t = at4(u, -k); if (!physics.roomAt(t.x, floor + 1.2, t.z)) continue; assert.ok(terrain.height(t.x, t.z) < floor, `${v.name}: earth through the floor at ${u},${-k}`); }
     for (const out of [[v.w + 6, -5], [-6, -5], [v.w / 2, -v.depth - 6]]) { const q = walk(p, at4(...out)); assert.ok(physics.roomAt(q.x, q.y + 1, q.z), `${v.name}: wall holds towards ${out}`); }
   }
+});
+
+test('nothing solid-looking stands across a room where you can walk: a wall seen from one side only would hide the way out', () => {
+  const drawn = [], draw = (f) => { const b = Object.assign(new Batch(), { small: new Batch(), inside: new Batch() }); f(b); drawn.push(b, b.small, b.inside); };
+  const spare = new Physics(terrain), still = Object.assign(Object.create(terrain), { sink() {} }); // draw it all again without filing it twice
+  for (const v of VENUES) draw((b) => venue(b, v, still, spare, signs)); draw((b) => marketHouse(b, still, spare)); draw((b) => church(b, still, spare));
+  for (const h of houses) draw((b) => house(b, h, signs)); draw((b) => houseRoom(b, george, still, spare, signs));
+  // every upright piece as wide as a door or wider, by the metre squares it stands over
+  const cells = new Map(), cell = (x, z) => Math.floor(x) * 8192 + Math.floor(z);
+  for (const b of drawn) for (const [mat, p] of b.parts) for (let i = 0; i < p.idx.length; i += 3) {
+    const [a, c, d] = [0, 1, 2].map((k) => p.pos.slice(p.idx[i + k] * 3, p.idx[i + k] * 3 + 3)); if (Math.abs(p.nor[p.idx[i] * 3 + 1]) > 0.7) continue;
+    const lo = (k) => Math.min(a[k], c[k], d[k]), hi = (k) => Math.max(a[k], c[k], d[k]), mid = [(lo(0) + hi(0)) / 2, (lo(1) + hi(1)) / 2, (lo(2) + hi(2)) / 2]; if (Math.max(hi(0) - lo(0), hi(2) - lo(2)) < 0.7 || !physics.rooms.some((r) => Math.hypot(mid[0] - r.x, mid[2] - r.z) < 45)) continue;
+    for (let x = Math.floor(lo(0)); x <= hi(0); x++) for (let z = Math.floor(lo(2)); z <= hi(2); z++) { const k = cell(x, z); if (!cells.has(k)) cells.set(k, []); cells.get(k).push({ mat, a, c, d }); }
+  }
+  const crosses = ({ a, c, d }, o, e) => { const s = (u, v) => [v[0] - u[0], v[1] - u[1], v[2] - u[2]], x = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2], e1 = s(a, c), e2 = s(a, d), dir = s(o, e), h = x(dir, e2), q = dot(e1, h); if (Math.abs(q) < 1e-9) return false; const w = s(a, o), u = dot(w, h) / q; if (u < 0 || u > 1) return false; const g = x(w, e1), v = dot(dir, g) / q; if (v < 0 || u + v > 1) return false; const t = dot(e2, g) / q; return t >= 0 && t <= 1; };
+  const bad = new Map(), S = 0.25; let looked = 0;
+  for (const r of physics.rooms) for (let u = -r.hx - 0.8; u <= r.hx + 0.8; u += S) for (let v = -r.hz - 0.8; v <= r.hz + 0.8; v += S) {
+    const spot = (u, v) => { const x = r.x + u * r.dx - v * r.dz, z = r.z + u * r.dz + v * r.dx, y = physics.ground(x, z, r.y0 + 0.4), p = { x, y, z }; physics.resolve(p); return Math.hypot(p.x - x, p.z - z) < 0.01 && [x, y, z]; }, here = spot(u, v); if (!here) continue;
+    for (const next of [spot(u + S, v), spot(u, v + S)]) if (next && Math.abs(next[1] - here[1]) < 0.4 && [here, next].some((q) => physics.roomAt(q[0], q[1] + 1, q[2]))) for (const up of [1, 1.6]) { looked++; const o = [here[0], here[1] + up, here[2]], e = [next[0], next[1] + up, next[2]]; for (const q of new Set([...(cells.get(cell(o[0], o[2])) || []), ...(cells.get(cell(e[0], e[2])) || [])])) if (crosses(q, o, e)) { const k = `${r.name}: ${q.mat}`; bad.set(k, [...(bad.get(k) || []), `${(u + r.hx).toFixed(1)},${(v - r.hz).toFixed(1)}`]); } }
+  }
+  assert.ok(looked > 5000, `${looked} steps looked at`); assert.deepEqual([...bad].map(([k, at]) => `${k} x${at.length} at ${at.slice(0, 6).join(' ')}`), []);
 });
 
 test('the George is entered through its coach arch, and its walls hold', () => {

@@ -180,7 +180,7 @@ function library(b, p, s) {
   const slit = (o, z) => { b.reveal('brick', o, z, 0.14, tint); b.darkness(o, z, 0.5); const x = (o.x0 + o.x1) / 2, y = (o.y0 + o.y1) / 2, h = o.y1 - o.y0; for (const e of [o.x0 + 0.03, o.x1 - 0.03]) b.box('pale', e, y, z - 0.1, 0.05, h, 0.05, null, grey); for (const e of [o.y0 + 0.03, o.y0 + h * 0.62, o.y1 - 0.03]) b.box('pale', x, e, z - 0.1, 0.5, 0.05, 0.05, null, grey); if (r.chance(0.75)) b.quad('glass', [o.x0, o.y0, z - 0.1], [o.x1, o.y0, z - 0.1], [o.x1, o.y1, z - 0.1], [o.x0, o.y1, z - 0.1]); b.box('brick', x, o.y0 - 0.05, z + 0.03, 0.62, 0.1, 0.12, null, [0.8, 0.62, 0.55]); };
   b.wall('brick', L0, L1, -2.2, H, f, [door, ...slits], tint); b.reveal('brick', door, f, T + f, tint); for (const o of slits) slit(o, f);
   b.wall('brick', 0, L0, -2.2, LOW, 0, tall.filter((o) => o.x1 < L0), tint); b.wall('brick', L1, W, -2.2, LOW, 0, tall.filter((o) => o.x0 > L1), tint);
-  for (const x of [L0, L1]) { const q = [[x, -2.2, -D - f], [x, -2.2, f], [x, H, f], [x, H, -D - f]]; x === L0 ? b.quad('brick', ...q, undefined, tint) : b.quad('brick', q[1], q[0], q[3], q[2], undefined, tint); }
+  for (const x of [L0, L1]) { for (const [z0, z1, y0] of [[-D - f, f, LOW - 0.04], [0, f, -2.2], [-D - f, -D, -2.2]]) { const q = [[x, y0, z0], [x, y0, z1], [x, H, z1], [x, H, z0]]; x === L0 ? b.quad('brick', ...q, undefined, tint) : b.quad('brick', q[1], q[0], q[3], q[2], undefined, tint); } } // only above the wings and where it stands forward: lower down it would cut across the reading room
   for (const y of [0.3, 3.55]) b.box('brick', c, y, f + 0.01, L1 - L0, 0.09, 0.05, null, [0.72, 0.52, 0.46]); // a course of darker brick
   const back = s.local.clone().multiply(frameAt(W, 0, -D, -1, 0)), rear = [3, 7, 11, 15.5, 19.5, 23.5].map((u) => ({ x0: u - 0.6, x1: u + 0.6, y0: 1.6, y1: 2.6 }));
   b.frame(back); b.wall('brick', 0, W, -2.2, LOW, 0, rear, tint); b.wall('brick', W - L1, W - L0, -2.2, H, f, rear.filter((o) => o.x0 > W - L1 && o.x1 < W - L0), tint); for (const o of rear) windowInto(b, o, 0, r, { wallMat: 'brick', boarded: r.chance(0.5), bars: [2, 2], tint });
@@ -238,10 +238,10 @@ function library(b, p, s) {
     b.frame(s.local);
   };
   for (let x = X0 + 0.15; x < X1 - 1.9; x += 1.95) { if (x + 1.85 > c - 1.7 && x < c + 1.5) continue; bookcase(x, Z0, 1, 0, 1.85, 2.15, { books: 0.88 }); s.solid(x, x + 1.85, Z0, Z0 + 0.32, F - 1, F + 2.15); }
-  for (const x of [3.4, 5.6, 7.8]) { bookcase(x, -2.2, 0, -1, 2.3, 1.5, { double: true, books: 0.8 }); s.solid(x - 0.54, x + 0.02, -4.5, -2.2, F - 1, F + 1.5, true); }
+  for (const x of [3.4, 5.6, 7.8]) { bookcase(x, -2.2, 0, -1, 2.3, 1.5, { double: true, books: 0.8 }); s.solid(x - 0.02, x + 0.54, -4.5, -2.2, F - 1, F + 1.5, true); }
   // the last case went over
   for (const x of [12.6, 13.8]) { bookcase(x, -4.6, 0, 1, 2.3, 1.5); s.solid(x - 0.28, x + 0.3, -4.6, -2.3, F - 1, F + 1.5, true); }
-  bookcase(24.9, -2.1, 0, -1, 2.3, 1.5, { lean: 1.38 }); s.solid(23.35, 24.95, -4.45, -2.05, F - 1, F + 0.4, true);
+  bookcase(24.9, -4.4, 0, 1, 2.3, 1.5, { lean: 1.38 }); s.solid(23.35, 24.95, -4.45, -2.05, F - 1, F + 0.4, true);
   for (let i = 0; i < 70; i++) { const near = r.chance(0.6), x = near ? r.range(22.2, 25.7) : r.range(1, 17), z = near ? r.range(-4.8, -1.6) : r.range(-5.9, -2.4), g = r.range(0.4, 0.9), k = r.pick([[0.55, 0.16, 0.13], [0.16, 0.26, 0.4], [0.2, 0.34, 0.22], [0.75, 0.72, 0.66]]); b.box('pale', x, F + 0.025, z, 0.16, 0.035, 0.23, [r.range(-0.08, 0.08), r() * 6.3, 0], k.map((v) => v * g)); }
   // the counter, facing the doors, with a dead screen and a date stamp
   const kz = Z0 + 1.35; b.box('darkwood', c, F + 0.5, kz, 3, 1, 0.55, null, [0.5, 0.42, 0.34]); b.box('pale', c, F + 1.03, kz, 3.15, 0.05, 0.72, null, [0.62, 0.6, 0.54]); for (let i = 0; i < 5; i++) b.box('darkwood', c - 1.2 + i * 0.6, F + 0.5, kz + 0.285, 0.54, 0.8, 0.02, null, [0.58, 0.48, 0.38]); s.solid(c - 1.55, c + 1.55, kz - 0.36, kz + 0.36, F - 1, F + 1.05, true);
