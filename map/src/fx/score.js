@@ -45,16 +45,21 @@ export const SCORE = {
       { voice: 'choir', every: 23.3, len: 11, vel: 0.5, chance: 0.8, play: [[1, 0]], pan: 0.1 },
     ],
   },
-  // The lake: glass and slow ripples, high and open, to go with the orbs
+  // The lake: water itself, then drips, ripples and glass over it, high and open to go with the orbs
   lake: {
     chords: [[48, 55, 62, 67, 72, 74, 79, 81], [43, 50, 62, 65, 69, 74, 77, 84], [41, 48, 60, 67, 69, 76, 79, 84]], hold: [40, 80],
     loops: [
-      { voice: 'air', bed: true, every: 18.7, len: 17, vel: 0.5, play: [[0, 0], [1, 2.6]] },
-      { voice: 'air', bed: true, every: 26.3, len: 18, vel: 0.4, play: [[3, 0], [2, 4.1]], pan: -0.4 },
-      { voice: 'glass', every: 9.7, len: 7, vel: 0.5, chance: 0.85, play: [[5, 0], [6, 0.62], [4, 1.51]], pan: -0.5 },
-      { voice: 'glass', every: 14.9, len: 8, vel: 0.45, chance: 0.8, play: [[7, 0], [4, 1.1]], pan: 0.55 },
-      { voice: 'glass', every: 11.3, len: 7, vel: 0.4, chance: 0.75, play: [[3, 0]], pan: 0.2 },
-      { voice: 'glass', every: 22.7, len: 9, vel: 0.36, chance: 0.7, play: [[6, 0], [7, 0.45], [5, 1.3], [3, 2.6]], pan: -0.1 },
+      { voice: 'lapping', bed: true, every: 11.9, len: 15, vel: 0.85, play: [[2, 0]], pan: -0.45 },
+      { voice: 'lapping', bed: true, every: 16.7, len: 19, vel: 0.72, play: [[4, 0]], pan: 0.5 },
+      { voice: 'deep', bed: true, every: 18.7, len: 17, vel: 0.5, play: [[0, 0], [1, 2.6]] },
+      { voice: 'deep', bed: true, every: 26.3, len: 18, vel: 0.36, play: [[3, 0], [2, 4.1]], pan: -0.3 },
+      { voice: 'drop', every: 6.7, len: 1.1, vel: 0.5, chance: 0.75, play: [[5, 0], [7, 0.31]], pan: 0.6 },
+      { voice: 'drop', every: 7.9, len: 1.3, vel: 0.44, chance: 0.75, play: [[4, 0]], pan: -0.65 },
+      { voice: 'drop', every: 12.1, len: 1, vel: 0.38, chance: 0.7, play: [[6, 0], [5, 0.19], [7, 0.52], [6, 1.37]], pan: 0.1 },
+      { voice: 'ripple', every: 19.3, len: 5, vel: 0.4, chance: 0.85, play: [[2, 0], [3, 0.17], [4, 0.33], [5, 0.52], [6, 0.74], [7, 1.02], [6, 1.38], [5, 1.85], [4, 2.5]], pan: -0.35 },
+      { voice: 'ripple', every: 33.1, len: 5.5, vel: 0.36, chance: 0.8, play: [[7, 0], [6, 0.2], [5, 0.43], [4, 0.7], [3, 1.05], [2, 1.5]], pan: 0.4 },
+      { voice: 'glass', every: 14.9, len: 8, vel: 0.4, chance: 0.75, play: [[7, 0], [4, 1.1]], pan: 0.45 },
+      { voice: 'glass', every: 22.1, len: 8, vel: 0.34, chance: 0.7, play: [[3, 0]], pan: -0.2 },
     ],
   },
   // The estates: two slow tunes going round a long echo, lonely but not unkind

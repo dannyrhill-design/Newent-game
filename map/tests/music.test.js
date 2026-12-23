@@ -39,7 +39,7 @@ function compose(seed, seconds, shares) { const s = new Score(rng(seed)), out = 
 test('every mood keeps playing, slowly, and never the same twice', () => {
   for (const mood of MOOD_NAMES) {
     const a = compose(1, 600, () => ({ [mood]: 1 })), b = compose(2, 600, () => ({ [mood]: 1 }));
-    assert.ok(a[0].at < 4, `${mood} is slow to start`); assert.ok(a.length > 60 && a.length < 700, `${mood}: ${a.length} notes`);
+    assert.ok(a[0].at < 4, `${mood} is slow to start`); assert.ok(a.length > 60 && a.length < 1000, `${mood}: ${a.length} notes`);
     for (let i = 0; i < a.length; i++) { assert.ok(a[i].at >= a[i].due - 0.001 && a[i].at < a[i].due + 0.61, 'notes are handed over on time'); if (i) assert.ok(a[i].at - a[i - 1].at < 26, `${mood} falls silent at ${a[i - 1].at}`); }
     assert.notDeepEqual(a.map((n) => n.midi), b.map((n) => n.midi));
     const half = (from) => a.filter((n) => n.at >= from && n.at < from + 300).map((n) => n.midi); assert.notDeepEqual(half(0), half(300));

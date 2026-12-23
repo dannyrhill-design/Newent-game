@@ -15,7 +15,7 @@ const DUCKED = 0.25;    // how much of the music is left while someone is speaki
 
 /** level evens out how loud the moods are; hall and echo are how much goes to each. */
 const CHANNELS = {
-  square: { level: 0.76, hall: 0.55, echo: 0.22 }, church: { level: 0.85, hall: 1, echo: 0.1 }, lake: { level: 0.95, hall: 0.8, echo: 0.5 },
+  square: { level: 0.76, hall: 0.55, echo: 0.22 }, church: { level: 0.85, hall: 1, echo: 0.1 }, lake: { level: 0.8, hall: 0.8, echo: 0.5 },
   homes: { level: 0.63, hall: 0.6, echo: 0.6 }, railway: { level: 0.85, hall: 0.9, echo: 0.3 }, fields: { level: 0.82, hall: 0.9, echo: 0.2 }, club: { level: 1, hall: 0.5, echo: 0.2 },
 };
 
@@ -45,13 +45,16 @@ export class Music {
       const input = gain(c.level), fade = gain(0), hall = gain(c.hall), echo = gain(c.echo); input.connect(fade); fade.connect(this.speech); fade.connect(hall).connect(hallCut); fade.connect(echo).connect(this.echo);
       this.channels[name] = { input, fade };
     }
+    // under the surface: two delays that keep stretching and shrinking, so the lake's notes sway as if heard through water
+    this.water = gain(1); this.water.connect(this.channels.lake.input);
+    for (const [late, deep, rate, side] of [[0.021, 0.0045, 0.31, -0.8], [0.034, 0.006, 0.23, 0.8]]) { const d = ctx.createDelay(0.1), g = gain(0.55), p = ctx.createStereoPanner(); d.delayTime.value = late; this.wobble(rate, deep).connect(d.delayTime); p.pan.value = side; this.water.connect(d).connect(g).connect(p).connect(this.channels.lake.input); }
     // the choir's mouth: three resonances that turn a buzz into an "ooh"
     this.mouth = gain(1); for (const [f, q, v] of [[380, 4, 1], [820, 7, 0.42], [2500, 9, 0.07]]) { const b = this.filter('bandpass', f, q), g = gain(v); this.mouth.connect(b).connect(g).connect(this.channels.church.input); }
   }
 
   filter(type, frequency, q = 0.5) { const f = this.ctx.createBiquadFilter(); f.type = type; f.frequency.value = frequency; f.Q.value = q; return f; }
 
-  /** A slow pitch wobble of `depth` hundredths of a semitone. */
+  /** A slow wobble: `depth` is hundredths of a semitone for pitch, seconds for a delay. */
   wobble(rate, depth) { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.frequency.value = rate; g.gain.value = depth; o.connect(g); o.start(); return g; }
 
   hiss(seconds) { const c = this.ctx, b = c.createBuffer(1, Math.round(seconds * c.sampleRate), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = this.random() * 2 - 1; return b; }
@@ -83,7 +86,7 @@ export class Music {
   }
 
   play({ mood, voice, midi, at, len, vel, pan }) {
-    const c = this.ctx, t = Math.max(at, c.currentTime + 0.01), p = c.createStereoPanner(); p.pan.value = pan; p.connect(voice === 'choir' ? this.mouth : this.channels[mood].input);
+    const c = this.ctx, t = Math.max(at, c.currentTime + 0.01), p = c.createStereoPanner(); p.pan.value = pan; p.connect(voice === 'choir' ? this.mouth : mood === 'lake' && voice !== 'lapping' ? this.water : this.channels[mood].input);
     this[voice](hertz(midi), t, len, vel, p);
   }
 
@@ -111,6 +114,33 @@ export class Music {
   }
 
   glass(f, t, len, vel, out) { for (const [k, v, d] of [[1, 0.13, 1], [2.756, 0.035, 0.45], [5.4, 0.01, 0.2]]) { const g = this.struck(t, 0.03, len * d, v * vel); g.connect(out); this.tone('sine', f * k, t, t + len * d * 1.6, g, (this.random() - 0.5) * 6); } }
+
+  /** A drop falling in: the pitch swoops up as the bubble closes, and lands on the note. Often a smaller one follows. */
+  drop(f, t, len, vel, out) {
+    const plop = (at, note, v) => {
+      const g = this.struck(at, 0.004, len, v), o = this.tone('sine', note, at, at + len * 1.6, g), h = this.struck(at, 0.002, len * 0.12, v * 0.3); g.connect(out); h.connect(out);
+      o.frequency.setValueAtTime(note * 0.5, at); o.frequency.exponentialRampToValueAtTime(note, at + 0.055); const s = this.tone('sine', note * 2, at, at + len * 0.4, h); s.frequency.setValueAtTime(note * 1.2, at); s.frequency.exponentialRampToValueAtTime(note * 2, at + 0.03);
+    };
+    plop(t, f, vel * 0.2); if (this.random() < 0.45) plop(t + 0.09 + this.random() * 0.08, f * 2, vel * 0.07);
+  }
+
+  /** One note of a run: soft and round, bending slightly into place. */
+  ripple(f, t, len, vel, out) { const g = this.struck(t, 0.022, len, vel * 0.13); g.connect(out); const o = this.tone('sine', f, t, t + len * 1.6, g); o.frequency.setValueAtTime(f * 0.94, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.09); const h = this.struck(t, 0.01, len * 0.3, vel * 0.03); h.connect(out); this.tone('sine', f * 3, t, t + len * 0.6, h); }
+
+  /** A long note from below the surface, its brightness rolling like a slow swell. */
+  deep(f, t, len, vel, out) {
+    const g = this.swelled(t, len, vel * 0.075), lid = this.filter('lowpass', 300, 3); lid.frequency.setValueAtTime(260, t); let at = t, up = true; while ((at += 1.8 + this.random() * 1.6) < t + len) { lid.frequency.linearRampToValueAtTime(up ? 700 + this.random() * 500 : 260 + this.random() * 120, at); up = !up; }
+    lid.connect(g).connect(out); for (const d of [-6, 6]) this.tone('sawtooth', f, t, t + len, lid, d);
+  }
+
+  /** Small waves on the bank: hiss that rises and falls unevenly, with a trickle of tiny bubbles. */
+  lapping(f, t, len, vel, out) {
+    const all = this.swelled(t, len, vel, 0.3, 0.35), s = this.ctx.createBufferSource(), low = this.filter('bandpass', 420, 0.8), high = this.filter('bandpass', 1500, 0.7), wave = this.ctx.createGain(), wash = this.ctx.createGain(); s.buffer = this.breath; s.loop = true; all.connect(out);
+    wave.gain.value = wash.gain.value = 0; wave.gain.setValueAtTime(0.03, t); wash.gain.setValueAtTime(0.004, t); low.frequency.setValueAtTime(380, t);
+    for (let at = t; at < t + len - 2.5;) { const rise = 0.35 + this.random() * 0.5, fall = 0.9 + this.random() * 1.1, k = 0.5 + this.random() * 0.5; wave.gain.linearRampToValueAtTime(0.3 * k, at + rise); wash.gain.linearRampToValueAtTime(0.05 * k, at + rise * 1.3); low.frequency.linearRampToValueAtTime(420 + 420 * k, at + rise); at += rise + fall; wave.gain.linearRampToValueAtTime(0.03, at); wash.gain.linearRampToValueAtTime(0.004, at); low.frequency.linearRampToValueAtTime(360, at); }
+    s.connect(low).connect(wave).connect(all); s.connect(high).connect(wash).connect(all); s.start(t, this.random() * 4); s.stop(t + len);
+    for (let at = t + len * 0.15; at < t + len * 0.8; at += 0.12 + this.random() ** 2 * 1.6) { const n = f * 2 * [1, 1.5, 2, 3][Math.floor(this.random() * 4)] * (0.97 + this.random() * 0.06), g = this.struck(at, 0.003, 0.09 + this.random() * 0.12, 0.05 * (0.3 + this.random() * 0.7)), o = this.tone('sine', n, at, at + 0.35, g); g.connect(all); o.frequency.setValueAtTime(n * 0.75, at); o.frequency.exponentialRampToValueAtTime(n * 1.15, at + 0.07); }
+  }
 
   metal(f, t, len, vel, out) { for (const [k, v, d] of [[1, 0.18, 1], [1.503, 0.07, 0.8], [2.42, 0.055, 0.6], [3.87, 0.03, 0.4], [5.31, 0.012, 0.25]]) { const g = this.struck(t, 0.05, len * d, v * vel); g.connect(out); this.tone('sine', f * k, t, t + len * d * 1.6, g, (this.random() - 0.5) * 10); } }
 
