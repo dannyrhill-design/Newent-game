@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; mkdir -p work out; P=".venv/bin/python -W ignore"; $P src/sculpt.py body & $P src/sculpt.py head & wait; $P src/build.py ${1:-1024} 2>&1 | grep -E "height|parts|Error|Trace|line"; $P src/anim.py 2>&1 | grep -v "^Info\|Read\|Saved"

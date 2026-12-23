@@ -1,0 +1,7 @@
+node_modules/
+dist/
+__pycache__/
+.venv/
+# Beast working files and renders, remade by beast/all.sh
+beast/work/
+beast/out/

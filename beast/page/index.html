@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Beast of Newent</title>
+<meta name="claude:search" content="A 3D viewer for the Beast of Newent, a seven-foot, heavily muscled creature covered in oily matted hair, with tattered moth wings, a slaughtered pig's head and human eyes. Drag to turn it round, zoom in, play its eight movements upright and on all fours, change the light and stand it beside a height post. Dark, moonlit, gory. Monster model viewer, creature turntable, game character preview.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0d10;--ink:#e9e2d6;--dim:#a79f92;--panel:#15181cee;--line:#3a3d40;--hot:#a3221b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline-offset:-4px}
+header{position:fixed;top:0;left:0;right:0;padding:18px 20px 40px;pointer-events:none;background:linear-gradient(#0b0d10cc,#0b0d1000)}
+h1{font:400 clamp(30px,5vw,46px)/1.05 "IM Fell English",Georgia,serif;margin:0}
+header p{margin:6px 0 0;color:var(--dim)}
+nav{position:fixed;bottom:0;left:0;right:0;padding:12px 16px 16px;background:var(--panel);border-top:1px solid var(--line);display:grid;gap:10px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+legend{float:left;padding:0;width:88px;color:var(--dim)}
+button{font:500 16px/1 "Alegreya Sans",system-ui,sans-serif;color:var(--ink);background:#24282d;border:1px solid var(--line);border-radius:3px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{background:#30353b}button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}
+:focus-visible{outline:2px solid #f0d9a8;outline-offset:2px}
+#wait{position:fixed;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+@media(max-width:700px){legend{float:none;width:100%}fieldset{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}button{flex:none}nav{gap:6px;padding:8px 12px 12px}legend{display:none}}
+</style></head><body>
+<canvas id="view" tabindex="0" aria-label="The Beast in 3D. Drag to turn, scroll or pinch to zoom, arrow keys to turn."></canvas>
+<header><h1>The Beast of Newent</h1><p>Drag to turn it. Scroll or pinch to get closer.</p></header>
+<p id="wait" role="status">Waking the Beast…</p>
+<nav><fieldset id="moves"><legend>Movement</legend></fieldset>
+<fieldset id="opts"><legend>View</legend><button id="night" aria-pressed="true">Moonlight</button><button id="post" aria-pressed="false">7 ft post</button><button id="face" aria-pressed="false">Face close-up</button><button id="pause" aria-pressed="false">Pause</button></fieldset></nav>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+<script type="module">
+const $ = (i) => document.getElementById(i), wait = $('wait');
+// name, button, loops, what follows, ground speed in m/s
+const MOVES = [['idle_stand', 'Stand', 1, '', 0], ['walk_upright', 'Walk', 1, '', 1.067], ['drop_to_fours', 'Drop down', 0, 'idle_fours', 0], ['idle_fours', 'On all fours', 1, '', 0], ['prowl_fours', 'Prowl', 1, '', .85], ['charge_fours', 'Charge', 1, '', 4.8], ['rise_to_stand', 'Rise', 0, 'idle_stand', 0], ['spotted_scream', 'It sees you', 0, 'idle_stand', 0]];
+$('moves').insertAdjacentHTML('beforeend', MOVES.map(([id, t]) => `<button id="${id}" aria-pressed="false">${t}</button>`).join(''));
+try {
+  const THREE = await import('three'), { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'), { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+  const canvas = $('view'), r = new THREE.WebGLRenderer({ canvas, antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.shadowMap.enabled = true; r.toneMapping = THREE.AgXToneMapping;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .05, 60), ctl = new OrbitControls(cam, canvas); ctl.enableDamping = true; ctl.minDistance = .7; ctl.maxDistance = 9; ctl.maxPolarAngle = 1.62; ctl.enablePan = false; ctl.listenToKeyEvents?.(canvas);
+  const hemi = new THREE.HemisphereLight(), key = new THREE.DirectionalLight(), rim = new THREE.DirectionalLight(), fill = new THREE.DirectionalLight(); rim.position.set(2.6, 3.6, -3); key.position.set(-2.4, 3.2, 3.2); fill.position.set(2.5, 1, 3); scene.add(hemi, key, rim, fill);
+  key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0006; key.shadow.normalBias = .02; Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2.4, bottom: -1.6, near: .5, far: 10 });
+  // cobbles, drawn once
+  const g = Object.assign(document.createElement('canvas'), { width: 512, height: 512 }), x = g.getContext('2d'); let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647; x.fillStyle = '#0d0e0f'; x.fillRect(0, 0, 512, 512);
+  for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const l = 26 + rnd() * 20, cx = i * 64 + (j % 2) * 32, cy = j * 64; for (const ox of [0, -512]) { x.fillStyle = `rgb(${l},${l + 1},${l + 4})`; x.beginPath(); x.roundRect(cx + ox + 4, cy + 4, 56, 56, 14 + rnd() * 6); x.fill(); } }
+  const tex = new THREE.CanvasTexture(g); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(24, 24); tex.anisotropy = 8;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshStandardMaterial({ map: tex, color: 0x77757a, roughness: .95 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  // height post, a mark each foot
+  const post = new THREE.Group(); for (let f = 0; f < 7; f++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.07, .3048, .07), new THREE.MeshStandardMaterial({ color: f % 2 ? 0x8d1b15 : 0xd9d0c0, roughness: .7 })); m.position.y = (f + .5) * .3048; m.castShadow = true; post.add(m); } post.position.set(-.85, 0, 0); post.visible = false; scene.add(post);
+  const light = (n) => { const c = n ? 0x0b0d10 : 0x4b4d50; scene.background = new THREE.Color(c); scene.fog = new THREE.Fog(c, n ? 5 : 8, n ? 13 : 16); hemi.color.set(n ? 0x5f7ba6 : 0xffffff); hemi.groundColor.set(n ? 0x0a0a0c : 0x55504a); hemi.intensity = n ? .9 : 1.5; key.color.set(n ? 0xb9cdf0 : 0xfff0dd); key.intensity = n ? 2.6 : 3.4; rim.color.set(n ? 0x86a9e8 : 0xcfdcff); rim.intensity = n ? 3.0 : 2.6; fill.color.set(n ? 0x7a6a5a : 0xffffff); fill.intensity = n ? 1.1 : .9; r.toneMappingExposure = n ? 1.25 : 1; }; light(true);
+
+  const res = await fetch('beast-of-newent.glb'); if (!res.ok) throw Error(`model file: ${res.status}`);
+  const size = +res.headers.get('content-length') || 0, rd = res.body.getReader(), parts = []; let got = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; wait.textContent = `Waking the Beast… ${(got / 1e6).toFixed(1)} MB${size >= got ? ` of ${(size / 1e6).toFixed(1)}` : ''}`; }
+  const loader = new GLTFLoader(); loader.register((p) => { p.textureLoader = new THREE.TextureLoader(p.options.manager); return { name: 'plain-images' }; });
+  const gltf = await loader.parseAsync(await new Blob(parts).arrayBuffer(), ''), beast = gltf.scene; scene.add(beast); beast.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; if (o.material.map) o.material.map.anisotropy = 8; } });
+  beast.updateMatrixWorld(true);
+  const bone = (n) => beast.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(n)), head = bone('head'), eyes = [bone('eye.L'), bone('eye.R')], q = () => new THREE.Quaternion(), headRest = head.getWorldQuaternion(q()).invert(), eyeRest = eyes.map((e) => e.getWorldQuaternion(q()));
+  const mix = new THREE.AnimationMixer(beast), acts = {}; for (const [id, , loop] of MOVES) { const a = mix.clipAction(THREE.AnimationClip.findByName(gltf.animations, id)); if (!loop) { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; } acts[id] = a; }
+  let now = '', speed = 0;
+  const low = new Set(['idle_fours', 'prowl_fours', 'charge_fours', 'drop_to_fours']);
+  const play = (id, fade = .3) => { const a = acts[id]; if (now === id && a.isRunning() && a.loop !== THREE.LoopOnce) return; const old = acts[now]; a.reset().play(); if (old && old !== a) old.crossFadeTo(a, fade, false); now = id; speed = MOVES.find((m) => m[0] === id)[4]; for (const [m] of MOVES) $(m).setAttribute('aria-pressed', m === id); };
+  mix.addEventListener('finished', () => { const n = MOVES.find((m) => m[0] === now); if (n[3]) play(n[3], .2); }); play('idle_stand', 0);
+  for (const [id] of MOVES) $(id).onclick = () => play(id);
+  const toggle = (id, fn) => { $(id).onclick = (e) => { const v = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', v); fn(v); }; };
+  let close = false, paused = false; const frame = () => { const wide = innerWidth / innerHeight; if (close) cam.position.set(-.25, 1.95, 1.75); else cam.position.set(-1.7, 1.45, 4.6 * Math.max(1, .66 / wide)); const far = cam.position.length(); scene.fog.near = far + 1.5; scene.fog.far = far + 9; }; frame();
+  toggle('night', (v) => { light(v); const far = cam.position.length(); scene.fog.near = far + 1.5; scene.fog.far = far + 9; }); toggle('post', (v) => { post.visible = v; }); toggle('face', (v) => { close = v; frame(); }); toggle('pause', (v) => { paused = v; });
+  const size2 = () => { const w = innerWidth, h = innerHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.setViewOffset(w, h, 0, Math.round(document.querySelector('nav').offsetHeight * .38), w, h); cam.updateProjectionMatrix(); }; addEventListener('resize', size2); size2();
+  const hw = q(), d = new THREE.Vector3(), aim = new THREE.Vector3(0, 1.05, 0), P = new THREE.Vector3(), e = new THREE.Euler(0, 0, 0, 'YXZ'), look = { y: 0, p: 0 }, t = new THREE.Timer();
+  const step = (dt) => {
+    mix.update(dt); tex.offset.y += speed * dt * tex.repeat.y / 24;
+    beast.updateMatrixWorld(true); head.getWorldPosition(P); head.getWorldQuaternion(hw); const turn = hw.clone().multiply(headRest);
+    if (close) aim.copy(P).add(d.set(0, .06, .12)); else aim.set(0, low.has(now) ? .72 : 1.05, 0); ctl.target.lerp(aim, dt ? 1 - Math.exp(-dt * 5) : 1);
+    // the eyes follow the viewer while they are in front of it
+    d.copy(cam.position).sub(P).applyQuaternion(turn.clone().invert()); let yaw = Math.atan2(d.x, d.z), pit = -Math.atan2(d.y - .1, Math.hypot(d.x, d.z)); const see = Math.abs(yaw) < 1.4; yaw = see ? THREE.MathUtils.clamp(yaw, -.5, .5) : 0; pit = see ? THREE.MathUtils.clamp(pit, -.3, .3) : 0; const k = dt ? 1 - Math.exp(-dt * 9) : 1; look.y += (yaw - look.y) * k; look.p += (pit - look.p) * k;
+    const inv = hw.clone().invert(); eyes.forEach((b, i) => { b.quaternion.copy(inv).multiply(turn).multiply(q().setFromEuler(e.set(look.p, look.y, 0))).multiply(eyeRest[i]); });
+    ctl.update(); r.render(scene, cam);
+  };
+  wait.remove(); window.beast = { step, play, cam, ctl, mix, acts, face: () => $('face').click() };
+  if (!window.noLoop) r.setAnimationLoop((ms) => { t.update(ms); step(paused ? 0 : Math.min(t.getDelta(), .1)); }); 
+} catch (err) { console.error(err); wait.textContent = 'The Beast could not be loaded here. Reload the page, or try a browser with 3D graphics turned on.'; }
+</script></body></html>

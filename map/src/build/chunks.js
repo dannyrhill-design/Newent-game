@@ -1,0 +1,52 @@
+import * as THREE from 'three';
+import { CHUNK } from '../world/town.js';
+import { Batch } from './batch.js';
+import { building, barrier, column, prop } from './estate.js';
+import { ironLamp, car } from './props.js';
+import { ivy } from './vegetation.js';
+import { groundTile, coarseTile, kerbs } from './ground.js';
+
+const TILE = 32, ROUGH = 128;
+
+/** Hand every patch of the town to the stream: ground, houses and gardens, greenery, litter. */
+export function fillStream(stream, { town, terrain, mats, signs, plates, gltf, far, plants, kits }) {
+  const { cx, cz, half } = terrain, bulbShape = new THREE.BoxGeometry(0.5, 0.05, 0.15), rust = new THREE.MeshStandardMaterial({ color: 0x3a3630, roughness: 0.7, metalness: 0.5 });
+  for (let i = Math.floor((cx - half) / TILE) + 1; (i + 1) * TILE < cx + half; i++) for (let j = Math.floor((cz - half) / TILE) + 1; (j + 1) * TILE < cz + half; j++) {
+    const x0 = i * TILE, z0 = j * TILE, x = x0 + TILE / 2, z = z0 + TILE / 2; if (terrain.beyond(x, z) > 40) continue;
+    stream.add({ x, z, radius: 22, reach: Math.min(110, far * 0.7), make: function* () {
+      const ground = yield* groundTile(terrain, mats.ground, x0, z0, TILE, Math.hypot(x, z) < 40 ? 0.4 : 0.8), b = new Batch(); kerbs(b, terrain, x0, z0, TILE); yield;
+      const k = b.build(mats); k.traverse((o) => { o.castShadow = false; }); return [ground, k];
+    } });
+    if (terrain.beyond(x, z) < 14) stream.add({ x, z, radius: 22, reach: 48, make: function* () { return yield* kits.litter(i, j); } });
+  }
+  for (let x0 = cx - half; x0 < cx + half - 4; x0 += ROUGH) for (let z0 = cz - half; z0 < cz + half - 4; z0 += ROUGH) stream.add({ x: x0 + ROUGH / 2, z: z0 + ROUGH / 2, radius: 91, reach: far + 30, make: function* () { return [yield* coarseTile(terrain, mats.ground, x0, z0, ROUGH, 4)]; } });
+
+  for (const c of town.chunks.values()) {
+    // big things can be seen from as far as anything; small ones only from close by
+    if (c.buildings.length || c.trees.length || c.evergreens.length) stream.add({ x: c.x, z: c.z, radius: CHUNK * 0.72, reach: far, make: function* () {
+      const b = new Batch(), green = []; for (const p of c.buildings) { green.push(...building(b, p, signs)); yield; }
+      const out = [b.build(mats)]; yield; if (green.length) { out.push(ivy(green, plants * 0.7)); yield; }
+      out.push(...kits.trees(c.trees), ...kits.dark.trees(c.evergreens)); return out;
+    } });
+    if (c.barriers.length || c.hedges.length || c.cars.length || c.lamps.length || c.props.length) stream.add({ x: c.x, z: c.z, radius: CHUNK * 0.72, reach: Math.min(100, far * 0.62), make: function* () {
+      const b = new Batch(), out = [], small = new Batch(); let n = 0;
+      for (const q of c.barriers) { barrier(b, q); if (++n % 12 === 0) yield; }
+      for (const q of c.props) { const moving = prop(small, q, terrain, plates); if (moving?.length) out.push(...moving.map(mover(rust))); if (++n % 8 === 0) yield; }
+      for (const l of c.lamps) {
+        if (l.iron) { out.push(ironLamp(gltf, l)); l.top = l.y + 3.26; l.px = l.x; l.pz = l.z; continue; }
+        const at = column(b, l); l.top = at.y; l.px = at.x; l.pz = at.z;
+        if (l.glow !== 'dead') { l.bulb = new THREE.Mesh(bulbShape, new THREE.MeshBasicMaterial({ color: 0 })); l.bulb.position.copy(at); l.bulb.rotation.y = -Math.atan2(l.dz, l.dx); out.push(l.bulb); }
+      }
+      yield; for (const q of c.cars) out.push(car(gltf, terrain, q));
+      out.push(b.build(mats), small.build(mats), ...kits.dark.hedges(c.hedges)); return out;
+    }, gone: () => { for (const l of c.lamps) l.bulb = l.glass = null; } });
+  }
+}
+
+/** Playground parts that go on moving with nobody there. */
+const mover = (material) => (m) => {
+  const o = new THREE.Mesh(m.geometry, material), hold = new THREE.Group(); hold.matrixAutoUpdate = false; hold.matrix.copy(m.frame); hold.add(o);
+  o.position.set(m.x || 0, m.y, 0); o.castShadow = false; o.receiveShadow = true; o.userData.own = true;
+  hold.userData.tick = (t) => { if (m.spin) o.rotation.y = t * 0.22 + Math.sin(t * 0.13) * 1.4; else o.rotation.x = Math.sin(t * 1.9 + m.phase) * (0.1 + 0.16 * Math.max(0, Math.sin(t * 0.07 + m.phase))); };
+  return hold;
+};

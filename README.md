@@ -1,0 +1,23 @@
+# Newent in 3D
+
+A haunted, abandoned Newent, Gloucestershire, to explore in a web browser, and the Beast that will hide in it.
+
+- [`map/`](map/): the town. Three.js, built with Vite. Its [README](map/README.md) covers running, testing and building it; [`map/deploy/`](map/deploy/) covers hosting it on a Proxmox server.
+- [`map/map-extracts/`](map/map-extracts/): the open map data the town is made from, with the scripts that downloaded it.
+- [`beast/`](beast/): the Beast of Newent. Python that builds the model in Blender, a viewer page, and the finished game file in `beast/model/`. Its [README](beast/README.md) lists the movements and speeds. The Beast is not in the map yet.
+
+## Quick start
+
+    cd map
+    npm install
+    npm run dev
+
+## Rebuilding the town data
+
+Needs Python with numpy, Pillow and shapely. From `map/`:
+
+    python tools/build_data.py map-extracts public/data/world.json
+
+## Data and credits
+
+Full sources are in [`map/public/credits.html`](map/public/credits.html). In short: © OpenStreetMap contributors and Microsoft building footprints through the Overture Maps Foundation (ODbL); contains OS data © Crown copyright and database right 2026, and Environment Agency data, under the Open Government Licence v3.0; textures and models from Poly Haven (CC0).

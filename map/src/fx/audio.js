@@ -1,0 +1,64 @@
+/** Every sound is synthesised, so there are no recordings to license or download. */
+export class Sound {
+  constructor() { this.volume = 0.8; }
+
+  start() {
+    if (this.ctx) return this.ctx.resume();
+    const c = (this.ctx = new (window.AudioContext || window.webkitAudioContext)());
+    this.out = c.createGain(); this.out.gain.value = this.volume;
+    const comp = c.createDynamicsCompressor(); this.out.connect(comp).connect(c.destination);
+    const n = c.sampleRate * 4; this.white = c.createBuffer(2, n, c.sampleRate); this.brown = c.createBuffer(2, n, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const w = this.white.getChannelData(ch), b = this.brown.getChannelData(ch); let l = 0; for (let i = 0; i < n; i++) { w[i] = Math.random() * 2 - 1; l = (l + 0.02 * w[i]) / 1.02; b[i] = l * 3.5; } }
+    this.wind = this.loop(this.brown, 'bandpass', 380, 0.7); this.howl = this.loop(this.white, 'bandpass', 620, 14); this.rainHi = this.loop(this.white, 'highpass', 2600, 0.3); this.rainLo = this.loop(this.brown, 'lowpass', 900, 0.3);
+    this.drone = c.createGain(); this.drone.gain.value = 0.035; this.drone.connect(this.out);
+    for (const f of [41, 41.4, 61.7, 87.1]) { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f; const g = c.createGain(); g.gain.value = f > 80 ? 0.18 : 0.5; o.connect(g).connect(this.drone); o.start(); }
+    this.nextBell = 18; this.nextCreak = 9;
+  }
+
+  setVolume(v) { this.volume = v; if (this.out) this.out.gain.setTargetAtTime(v, this.ctx.currentTime, 0.1); }
+
+  loop(buffer, type, freq, q) {
+    const c = this.ctx, s = c.createBufferSource(); s.buffer = buffer; s.loop = true; const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(f).connect(g).connect(this.out); s.start(0, Math.random() * 3); return { f, g };
+  }
+
+  burst(buffer, type, f0, f1, peak, dur, pan = 0, attack = 0.004, delay = 0) {
+    const c = this.ctx, t = c.currentTime + delay, s = c.createBufferSource(); s.buffer = buffer; s.loop = true; const f = c.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); const p = c.createStereoPanner(); p.pan.value = pan; s.connect(f).connect(g).connect(p).connect(this.out); s.start(t, Math.random() * 3); s.stop(t + dur + 0.05);
+  }
+
+  update(dt, { rain, covered, time, church }) {
+    if (!this.ctx) return; const t = this.ctx.currentTime, gust = 0.5 + 0.5 * Math.sin(time * 0.23) * Math.sin(time * 0.071 + 2);
+    this.wind.g.gain.setTargetAtTime(0.10 + gust * 0.2 + rain * 0.06, t, 0.8); this.wind.f.frequency.setTargetAtTime(260 + gust * 420, t, 0.8);
+    this.howl.g.gain.setTargetAtTime(Math.max(0, gust - 0.55) * 0.16, t, 1); this.howl.f.frequency.setTargetAtTime(430 + gust * 380, t, 1.3);
+    this.rainHi.g.gain.setTargetAtTime(rain * (covered ? 0.018 : 0.06), t, 0.4); this.rainLo.g.gain.setTargetAtTime(rain * (covered ? 0.75 : 0.42), t, 0.4);
+    if ((this.nextBell -= dt) < 0) { this.bell(church); this.nextBell = 70 + Math.random() * 90; }
+    if ((this.nextCreak -= dt) < 0) { this.creak(); this.nextCreak = 10 + Math.random() * 28; }
+  }
+
+  thunder(distance) {
+    if (!this.ctx) return; const near = Math.max(0, 1 - distance / 3600), pan = Math.random() * 1.4 - 0.7;
+    if (distance < 900) this.burst(this.white, 'lowpass', 5200, 260, 0.75 * near, 0.7, pan, 0.003);
+    this.burst(this.brown, 'lowpass', 130 + near * 420, 45, 0.7 + near * 0.9, 3.5 + (1 - near) * 4, pan, 0.05 + (1 - near) * 0.7);
+    for (let i = 0; i < 4; i++) this.burst(this.brown, 'lowpass', 100 + Math.random() * 130, 40, 0.3 + Math.random() * 0.5, 1.5 + Math.random() * 2, -pan * Math.random(), 0.2, 0.3 + Math.random() * 3);
+  }
+
+  step(surface, run) {
+    if (!this.ctx) return; const k = run ? 1.4 : 1, p = Math.random() * 0.2 - 0.1;
+    if (surface === 'wood') { this.burst(this.brown, 'lowpass', 420, 90, 0.85 * k, 0.16, p); this.burst(this.white, 'bandpass', 900, 500, 0.05 * k, 0.05, p); if (Math.random() < 0.18) this.creak(0.05, p); }
+    else { this.burst(this.white, 'bandpass', 1500 + Math.random() * 700, 600, 0.085 * k, 0.09, p); this.burst(this.brown, 'lowpass', 260, 80, 0.4 * k, 0.1, p); if (surface === 'wet') this.burst(this.white, 'highpass', 3200, 5200, 0.04 * k, 0.17, p, 0.03); }
+  }
+
+  creak(peak = 0.028, pan = Math.random() * 1.6 - 0.8) {
+    const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter(), p = c.createStereoPanner(); o.type = 'sawtooth'; f.type = 'bandpass'; f.frequency.value = 760; f.Q.value = 7; p.pan.value = pan;
+    const d = 0.5 + Math.random() * 0.9, b = 48 + Math.random() * 40; o.frequency.setValueAtTime(b, t); o.frequency.linearRampToValueAtTime(b * (1.3 + Math.random()), t + d * 0.6); o.frequency.linearRampToValueAtTime(b * 0.8, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + d * 0.3); g.gain.linearRampToValueAtTime(0, t + d); o.connect(f).connect(g).connect(p).connect(this.out); o.start(t); o.stop(t + d);
+  }
+
+  /** St Mary's strikes. Louder the nearer you are, from the side it stands on. */
+  bell({ near = 0.3, pan = 0.5 } = {}) {
+    const c = this.ctx, t = c.currentTime, f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 650 + near * 1500; const p = c.createStereoPanner(); p.pan.value = pan; f.connect(p).connect(this.out);
+    for (const [r, a, d] of [[0.5, 0.05, 9], [1, 0.055, 7], [1.19, 0.03, 5], [1.5, 0.022, 4], [2, 0.03, 3.4], [2.74, 0.012, 2]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 233 * r * (1 + (Math.random() - 0.5) * 0.002); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a * (0.7 + near * 2), t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(f); o.start(t); o.stop(t + d); }
+  }
+
+  whisper() { if (this.ctx) for (let i = 0; i < 7; i++) this.burst(this.white, 'bandpass', 1400 + Math.random() * 1800, 900 + Math.random() * 2200, 0.05, 0.12 + Math.random() * 0.22, Math.random() * 2 - 1, 0.05, i * 0.17); }
+}
