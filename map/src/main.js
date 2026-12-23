@@ -180,7 +180,7 @@ async function start() {
   const meeting = new Meeting({ length: 6, speak: (t) => { sound.say(VOICE, t).catch((e) => console.warn('No voice:', e)); ui.caption('Solve the puzzles, save Newent!'); }, hush: () => { sound.hush(); ui.caption(''); }, moved: () => { beast.slipAway(camera.position); orbs.scatter(); player.held = false; sound.music?.duck?.(false); ui.note('He has slipped away. He will be somewhere else by the lake.'); } });
 
   function update(dt, real = dt) {
-    if (meeting.on) meeting.update(real, playing && !player.enabled); else if (playing && player.enabled && portrait.ready && him.ready && fade < 0.05 && meeting.meets(camera.position, beast, physics)) { player.held = true; meeting.begin(); sound.music?.duck?.(true); }
+    if (meeting.on) meeting.update(real, playing && !player.enabled); else if (playing && player.enabled && portrait.ready && sound.takes?.has(VOICE) && him.ready && fade < 0.05 && meeting.meets(camera.position, beast, physics)) { player.held = true; meeting.begin(); sound.music?.duck?.(true); }
     if (meeting.face) { clock += dt; portrait.update(meeting.t, camera.aspect, clock); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = meeting.fade; sound.update(dt, { snow: wx.snow, covered: true, time: clock, church: toChurch() }); return; }
     clock += dt; wx.update(dt); if (playing) { player.update(dt); if (him.ready) beast.push(player.pos); } else { player.yaw = HOME.yaw + Math.sin(clock * 0.09) * 0.10; player.sync(0); }
     camera.updateMatrixWorld();

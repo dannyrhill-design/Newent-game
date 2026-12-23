@@ -254,10 +254,8 @@ export function marketHouse(b, terrain, physics) {
   physics.addRoom({ name: 'The Market House', ...at(1.5, 0), dx: M.dx, dz: M.dz, hx: L + 1.5, hz: W, y0: base + FLOOR - 0.3, y1: base + EAVE + 2, over: true });
 
   const world = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(local);
-  const eaves = [];
-  for (let i = 0; i < 60; i++) { const s = i % 2 ? 1 : -1, x = r.range(-L, L); if (s < 0 && Math.abs(x) < 3.1) continue; eaves.push(world(x, EAVE - 0.38, s * (W + 0.36))); }
   return {
-    base, local, eaves, lights: [{ ...at(lx + 0.33, lz), y: base + foot + 1.66, power: 2.8 }],
+    base, local, lights: [{ ...at(lx + 0.33, lz), y: base + foot + 1.66, power: 2.8 }],
     candle: world(table.x + 0.35, F + 0.98, table.z), vane: { at: world(vane.x, vane.y, vane.z) },
     chair: world(L + 2.2, F, 0), window: world(0, F, -W + 0.75), hall: world(0, F, 0),
     ivy: [
