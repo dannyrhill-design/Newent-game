@@ -79,7 +79,7 @@ export const TERRACES = [
   { id: 'broad-street-north', from: [-36, -28], to: [-18.6, -29.2], depth: 9, plots: [
     h(9, 2, 'plaster', 'clay', { shop: 'FLOWERCRAFT FLORIST', dormers: 1, listed: '9 to 17 Broad Street' }), h(8.4, 3, 'plaster', 'clay', { label: 'ASHTON & DANIEL OPTOMETRIST', windows: 4, ivy: 0.6, hole: 0.3, listed: '3 and 5 Broad Street' })] },
   { id: 'broad-street-north-west', from: [-60, -38.5], to: [-38, -29.5], depth: 9, plots: [
-    h(8, 3, 'brick', 'slate', { label: 'NEWENT CIRCLE CLUB' }), h(4, 2, 'plaster', 'clay', { shop: 'TO LET' }), h(4, 2, 'plaster', 'clay', { shop: 'GO LOCAL' }), h(7.7, 3, 'brick', 'clay', { shop: 'DAY LEWIS PHARMACY', hole: 0.3 })] },
+    h(8, 3, 'brick', 'slate', { label: 'NEWENT CIRCLE CLUB', enter: true }), h(4, 2, 'plaster', 'clay', { shop: 'TO LET' }), h(4, 2, 'plaster', 'clay', { shop: 'GO LOCAL' }), h(7.7, 3, 'brick', 'clay', { shop: 'DAY LEWIS PHARMACY', hole: 0.3 })] },
   { id: 'broad-street-bend', street: 'broad', side: 1, s: [134, 80], off: 6.4, depth: 9, plots: [
     h(8, 2, 'brick', 'clay', { shop: 'GREAT OAKS HOSPICE SHOP', dormers: 1, windows: 2, listed: '39 Broad Street' }), h(9, 3, 'brick', 'slate', { shop: 'ZAZA PIZZA', ivy: 0.5 }),
     h(7.5, 2, 'plaster', 'clay', { shop: 'YOU BY MICA B', jetty: 0.3, dormers: 1, listed: '35 Broad Street' }), h(8, 2, 'timber', 'clay', { shop: 'INGRAMS', jetty: 0.35, dormers: 1, sag: 0.3, listed: '31 and 33 Broad Street' }),

@@ -3,6 +3,7 @@ import { rng } from '../world/rng.js';
 import { MARKET_HOUSE as M } from '../world/layout.js';
 import { frameAt } from './batch.js';
 import { roof } from './houses.js';
+import { lantern } from './interiors.js';
 
 /**
  * The Market House, from its listing description, its mapped outline and openly
@@ -248,11 +249,15 @@ export function marketHouse(b, terrain, physics) {
   b.tube('pale', table.x + 0.35, F + 0.785, table.z, 0.03, 0.026, 0.15, 10, [0.85, 0.8, 0.66]);
   b.tube('iron', table.x + 0.35, F + 0.78, table.z, 0.07, 0.06, 0.02, 12);
 
+  // a lantern at the foot of the steps shows the way up
+  const lx = STAIR.x0 + 0.12, lz = STAIR.z1 + 0.06; b.box('darkwood', lx, foot + 1, lz, 0.1, 2.3, 0.1, null, oak(r)); b.beam('iron', [lx, foot + 2.08, lz], [lx + 0.36, foot + 2.08, lz], 0.03); lantern(b, lx + 0.33, foot + 1.68, lz, 0.14); solid(lx, lz, 0.07, 0.07, -0.5, foot + 2.2, pass);
+  physics.addRoom({ name: 'The Market House', ...at(1.5, 0), dx: M.dx, dz: M.dz, hx: L + 1.5, hz: W, y0: base + FLOOR - 0.3, y1: base + EAVE + 2, over: true });
+
   const world = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(local);
   const eaves = [];
   for (let i = 0; i < 60; i++) { const s = i % 2 ? 1 : -1, x = r.range(-L, L); if (s < 0 && Math.abs(x) < 3.1) continue; eaves.push(world(x, EAVE - 0.38, s * (W + 0.36))); }
   return {
-    base, local, eaves,
+    base, local, eaves, lights: [{ ...at(lx + 0.33, lz), y: base + foot + 1.66, power: 2.8 }],
     candle: world(table.x + 0.35, F + 0.98, table.z), vane: { at: world(vane.x, vane.y, vane.z) },
     chair: world(L + 2.2, F, 0), window: world(0, F, -W + 0.75), hall: world(0, F, 0),
     ivy: [

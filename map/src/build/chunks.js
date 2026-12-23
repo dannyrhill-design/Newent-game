@@ -23,11 +23,15 @@ export function fillStream(stream, { town, terrain, mats, signs, plates, gltf, f
 
   for (const c of town.chunks.values()) {
     // big things can be seen from as far as anything; small ones only from close by
-    if (c.buildings.length || c.trees.length || c.evergreens.length) stream.add({ x: c.x, z: c.z, radius: CHUNK * 0.72, reach: far, make: function* () {
+    if (c.buildings.length || c.evergreens.length) stream.add({ x: c.x, z: c.z, radius: CHUNK * 0.72, reach: far, make: function* () {
       const b = new Batch(), green = []; for (const p of c.buildings) { green.push(...building(b, p, signs)); yield; }
       const out = [b.build(mats)]; yield; if (green.length) { out.push(ivy(green, plants * 0.7)); yield; }
-      out.push(...kits.trees(c.trees), ...kits.dark.trees(c.evergreens)); return out;
+      out.push(...kits.dark.trees(c.evergreens)); return out;
     } });
+    if (c.trees.length) { // full trees nearby, plainer ones beyond
+      stream.add({ x: c.x, z: c.z, radius: CHUNK * 0.72, reach: 22, make: function* () { return kits.trees(c.trees); } });
+      stream.add({ x: c.x, z: c.z, radius: CHUNK * 0.72, reach: far, from: 22, make: function* () { return kits.trees(c.trees, true); } });
+    }
     if (c.barriers.length || c.hedges.length || c.cars.length || c.lamps.length || c.props.length) stream.add({ x: c.x, z: c.z, radius: CHUNK * 0.72, reach: Math.min(100, far * 0.62), make: function* () {
       const b = new Batch(), out = [], small = new Batch(); let n = 0;
       for (const q of c.barriers) { barrier(b, q); if (++n % 12 === 0) yield; }

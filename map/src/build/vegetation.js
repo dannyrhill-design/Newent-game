@@ -62,18 +62,18 @@ function instances(geo, mat, list) {
 /** Bare winter trees, grown from a few seeds. Returns a function that makes the meshes for one patch of them. */
 export function treeKit(terrain, barkMap) {
   const mat = weatherise(new THREE.MeshStandardMaterial({ map: barkMap.map, normalMap: barkMap.normalMap, color: 0x6a5f52, roughness: 0.95 }), { key: 'bark', porous: 0.9 });
-  const variants = [3, 11, 23, 42].map((seed) => {
+  const grow = (light) => [3, 11, 23, 42].map((seed) => { // `light`: the same trees without their finest twigs, for a distance
     const r = rng(seed), pos = [], nor = [], uv = [], idx = [];
     const limb = (a, dir, len, r0, depth) => {
       const segs = [6, 4, 3, 2, 1][depth], sides = [9, 6, 4, 3, 3][depth];
-      let p = a.clone(), d = dir.clone(), base = pos.length / 3;
+      const drawn = !light || depth < 4; let p = a.clone(), d = dir.clone(), base = pos.length / 3;
       const r1 = r0 * (depth === 0 ? 0.55 : 0.4), kids = [];
       for (let i = 0; i <= segs; i++) {
         const t = i / segs, rad = r0 + (r1 - r0) * t + (depth === 0 && i === 0 ? r0 * 0.5 : 0);
         const x = new THREE.Vector3(1, 0.3, 0.2).cross(d).normalize(), z = x.clone().cross(d).normalize();
-        for (let s = 0; s <= sides; s++) { const g = (s / sides) * Math.PI * 2, n = x.clone().multiplyScalar(Math.cos(g)).addScaledVector(z, Math.sin(g)); pos.push(p.x + n.x * rad, p.y + n.y * rad, p.z + n.z * rad); nor.push(n.x, n.y, n.z); uv.push(s / sides, (t * len) / 1.2); }
+        if (drawn) for (let s = 0; s <= sides; s++) { const g = (s / sides) * Math.PI * 2, n = x.clone().multiplyScalar(Math.cos(g)).addScaledVector(z, Math.sin(g)); pos.push(p.x + n.x * rad, p.y + n.y * rad, p.z + n.z * rad); nor.push(n.x, n.y, n.z); uv.push(s / sides, (t * len) / 1.2); }
         if (i < segs) {
-          for (let s = 0; s < sides; s++) { const o = base + i * (sides + 1) + s; idx.push(o, o + sides + 1, o + 1, o + 1, o + sides + 1, o + sides + 2); }
+          if (drawn) for (let s = 0; s < sides; s++) { const o = base + i * (sides + 1) + s; idx.push(o, o + sides + 1, o + 1, o + 1, o + sides + 1, o + sides + 2); }
           p.addScaledVector(d, len / segs); const k = 0.16 + depth * 0.05;
           d.add(new THREE.Vector3(r.range(-k, k), r.range(-0.02, depth > 1 ? 0.16 : 0.08), r.range(-k, k))).normalize();
           if (depth ? t > 0.1 : t > 0.45) kids.push([p.clone(), d.clone(), rad]);
@@ -92,9 +92,9 @@ export function treeKit(terrain, barkMap) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
     return g;
   });
-  const white = new THREE.Color(1, 1, 1);
-  return (spots) => {
-    const lists = variants.map(() => []);
+  const full = grow(false), sparse = grow(true), white = new THREE.Color(1, 1, 1);
+  return (spots, light = false) => {
+    const variants = light ? sparse : full, lists = variants.map(() => []);
     for (const [x, z, s] of spots) {
       const r = rng(Math.floor(x * 31 + z * 977) >>> 0), y = terrain.height(x, z);
       lists[r.int(0, 3)].push(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, r() * 6.3, 0)), new THREE.Vector3(s, s, s)), white);
@@ -155,7 +155,7 @@ export function litterKit(terrain, physics, scale) {
     for (n = 0; n < 900 * scale; n++) {
       if (n % 150 === 149) { yield; r = own; }
       const x = (i + r()) * P, z = (j + r()) * P, ed = terrain.roadEdge(x, z);
-      if ((Math.abs(ed) > 0.5 && r.chance(0.6)) || physics.blocked(x, z)) continue;
+      if ((Math.abs(ed) > 0.5 && r.chance(0.6)) || physics.blocked(x, z) || (terrain.trailLines?.distance(x, z) < 0.1 && r.chance(0.8))) continue;
       m.compose(v.set(x, terrain.height(x, z) + 0.012, z), q.setFromEuler(e.set(r.range(-0.4, 0.4), r() * 6.3, r.range(-0.4, 0.4))), s.setScalar(r.range(0.05, 0.12)));
       leaves.push(m.clone(), c.setHSL(r.range(0.05, 0.1), 0.4, r.range(0.3, 0.75)).clone());
     }
@@ -163,7 +163,7 @@ export function litterKit(terrain, physics, scale) {
     for (n = 0; n < 1300 * wild * scale; n++) {
       if (n % 150 === 149) { yield; r = own; }
       const x = (i + r()) * P, z = (j + r()) * P, ed = terrain.roadEdge(x, z), yard = inside(CHURCHYARD.bounds, x, z);
-      if (yard) { if (pathDistance(x, z) > 1.1) grass(x, z, r.range(0.2, 0.7)); } else if (r.chance(0.6)) { if (Math.abs(ed) < 0.2) grass(x, z, r.range(0.08, 0.25)); else if (ed > 3.6 && terrain.pathLines.distance(x, z) > 0.2 && !physics.blocked(x, z) && !water(x, z)) grass(x, z, r.range(0.2, 0.5 + 0.4 * r())); }
+      if (yard) { if (pathDistance(x, z) > 1.1 && !physics.blocked(x, z)) grass(x, z, r.range(0.2, 0.7)); } else if (r.chance(0.6)) { if (Math.abs(ed) < 0.2) grass(x, z, r.range(0.08, 0.25)); else if (ed > 3.6 && terrain.pathLines.distance(x, z) > 0.2 && !(terrain.trailLines?.distance(x, z) < 0.12) && !physics.blocked(x, z) && !water(x, z)) grass(x, z, r.range(0.2, 0.5 + 0.4 * r())); }
     }
     yield; r = own;
     const seen = new Set();

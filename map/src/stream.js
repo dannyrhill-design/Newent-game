@@ -8,15 +8,15 @@ const SPARE = 55; // metres past its reach before a patch is thrown away
 export class Stream {
   constructor(scene) { this.scene = scene; this.jobs = []; this.queue = []; this.live = new Set(); }
 
-  /** `make()` yields as it goes and returns a list of objects. `gone()` is told when they are removed. */
-  add({ x, z, radius, reach, make, gone }) { this.jobs.push({ x, z, radius, reach, make, gone, state: 'idle', objects: null, run: null }); }
+  /** `from`: hidden when nearer than this, where a finer patch takes over. `make()` yields as it goes and returns a list of objects. `gone()` is told when they are removed. */
+  add({ x, z, radius, reach, from = -Infinity, make, gone }) { this.jobs.push({ x, z, radius, reach, from, make, gone, state: 'idle', objects: null, run: null }); }
 
   /** Decide what is wanted, wanted soon, or no longer wanted around (x, z). */
   update(x, z) {
     const queue = [];
     for (const j of this.jobs) {
       const d = Math.hypot(j.x - x, j.z - z) - j.radius; j.d = d;
-      if (j.state === 'ready') { if (d > j.reach + SPARE) this.drop(j); else for (const o of j.objects) o.visible = d < j.reach; }
+      if (j.state === 'ready') { if (d > j.reach + SPARE) this.drop(j); else for (const o of j.objects) o.visible = d < j.reach && d >= j.from; }
       else if (d < j.reach + 14) queue.push(j); else if (j.run) { j.run = null; j.state = 'idle'; }
     }
     this.queue = queue.sort((a, b) => b.d - a.d);
@@ -26,7 +26,7 @@ export class Stream {
     if (!j.run) { j.run = j.make(); j.state = 'building'; }
     const { done, value } = j.run.next(); if (!done) return false;
     j.run = null; j.state = 'ready'; j.objects = (value || []).filter(Boolean);
-    for (const o of j.objects) { o.visible = j.d < j.reach; o.updateMatrixWorld(true); this.scene.add(o); }
+    for (const o of j.objects) { o.visible = j.d < j.reach && j.d >= j.from; o.updateMatrixWorld(true); this.scene.add(o); }
     this.live.add(j); return true;
   }
 

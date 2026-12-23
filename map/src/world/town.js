@@ -89,7 +89,7 @@ function clearPart(p, taken) {
 }
 
 export function town(data, terrain, physics) {
-  const chunks = new Map(), out = { chunks, buildings: [], lamps: [], cars: [], drives: [], plates: [] };
+  const chunks = new Map(), out = { chunks, buildings: [], lamps: [], cars: [], drives: [], plates: [], trails: [], orbs: [] };
   const chunk = (x, z) => { const i = Math.floor(x / CHUNK), j = Math.floor(z / CHUNK), k = i + ',' + j; let c = chunks.get(k); if (!c) chunks.set(k, (c = { x: (i + 0.5) * CHUNK, z: (j + 0.5) * CHUNK, buildings: [], barriers: [], lamps: [], cars: [], trees: [], evergreens: [], hedges: [], props: [] })); return c; };
   const areas = data.areas.map((a) => { const xs = a.pts.map((p) => p[0]), zs = a.pts.map((p) => p[1]); return { ...a, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; });
   const inArea = (x, z, re) => areas.find((a) => re.test(a.cls) && x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1 && inPoly(a.pts, x, z));
@@ -97,6 +97,11 @@ export function town(data, terrain, physics) {
   const wet = (x, z, pad) => lakeLines.distance(x, z) < pad || terrain.streamLines.distance(x, z) < Math.min(pad, 3.5) || inLake(x, z);
   const open = (x, z, pad) => !physics.blocked(x, z, pad) && !wet(x, z, 2);
   const free = [];
+  // the lake and its park: paths there are laid with gravel between boards
+  const lake = data.lakes.reduce((a, b) => (b.pts.length > a.pts.length ? b : a)), shore = new Lines([{ pts: [...lake.pts, lake.pts[0]] }], 48), park = areas.find((a) => a.cls === 'park' && lake.pts.some(([x, z]) => inPoly(a.pts, x + 6, z) || inPoly(a.pts, x, z - 6)));
+  const byLake = (x, z) => shore.distance(x, z) < 44 || (park && inPoly(park.pts, x, z));
+  for (const pts of data.paths) { let run = null; for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]]; if (byLake((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) { if (!run) out.trails.push((run = [a])); run.push(b); } else run = null; } }
+  out.byLake = byLake; out.stroll = (x, z) => shore.distance(x, z) < 20; terrain.trailLines = new Lines(out.trails.map((pts) => ({ pts, hw: 1 })), 3);
   // the churchyard and square are laid out by hand
   const byHand = (x, z) => inPoly(CHURCHYARD.bounds, x, z) || Math.hypot(x, z) < 24;
 
@@ -255,10 +260,41 @@ export function town(data, terrain, physics) {
     if (a > p || !spacious(x, z, 1.4)) continue;
     b < ever ? dark([x, z, wood.range(6, 14), wood.range(3, 5)]) : plant(x, z, wood.range(0.7, 1.35));
   }
-  for (const c of chunks.values()) {
+  // the lakeside grows thick, holly under bare branches, with gaps here and there to see the water
+  const copse = rng(707), stand = new Map(), key = (x, z) => Math.floor(x / 4) * 4096 + Math.floor(z / 4), crowded = (x, z, gap) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [u, v] of stand.get(key(x + i * 4, z + j * 4)) || []) if (Math.hypot(u - x, v - z) < gap) return true; return false; };
+  const note = (x, z) => { const k = key(x, z); stand.has(k) ? stand.get(k).push([x, z]) : stand.set(k, [[x, z]]); }, box = { x0: Math.min(...lake.pts.map((p) => p[0])) - 48, x1: Math.max(...lake.pts.map((p) => p[0])) + 48, z0: Math.min(...lake.pts.map((p) => p[1])) - 48, z1: Math.max(...lake.pts.map((p) => p[1])) + 48 };
+  for (const c of chunks.values()) for (const t of [...c.trees, ...c.evergreens]) note(t[0], t[1]);
+  for (let gx = box.x0; gx < box.x1; gx += 3.7) for (let gz = box.z0; gz < box.z1; gz += 3.7) {
+    const x = gx + copse.range(-1.9, 1.9), z = gz + copse.range(-1.9, 1.9), a = copse(), b = copse(), d = shore.distance(x, z), here = park && inPoly(park.pts, x, z); if (d > 46 && !here) continue;
+    const view = Math.sin(x * 0.11 + z * 0.05) > 0.72 && d < 11, p = view ? 0.06 : d < 26 ? 0.74 : here ? 0.5 : 0.36;
+    if (a > p || !(here || d < 20 || inArea(x, z, /^(park|grass|farmland)$/)) || inArea(x, z, /^playground$/) || terrain.trailLines.distance(x, z) < 0.75 || crowded(x, z, 2.7) || !spacious(x, z, 1)) continue;
+    note(x, z); b < 0.17 ? dark([x, z, copse.range(1.3, 2.6), copse.range(1.5, 2.6)]) : b < 0.3 ? dark([x, z, copse.range(6, 13), copse.range(3, 4.8)]) : plant(x, z, copse.range(0.75, 1.5));
+  }
+  for (const c of chunks.values()) { // nothing leans over a lake path so far that you can't get by
+    c.trees = c.trees.filter(([x, z, s]) => terrain.trailLines.distance(x, z) > 0.3 + 0.24 * s); c.evergreens = c.evergreens.filter(([x, z, , w]) => terrain.trailLines.distance(x, z) > w * 0.42);
     for (const [x, z, s] of c.trees) { const y = terrain.height(x, z); physics.addBox({ x, z, hx: 0.24 * s, hz: 0.24 * s, y0: y - 1, y1: y + 4, seeThrough: true }); }
     for (const [x, z, h, w] of c.evergreens) { const y = terrain.height(x, z); physics.addBox({ x, z, hx: w * 0.24, hz: w * 0.24, y0: y - 1, y1: y + h * 0.8 }); }
   }
+
+  // --- boards along the lake paths, posts to find them by, benches facing the water
+  const laid = rng(808), clear = (x, z) => terrain.trailLines.distance(x, z) > 0.02 && terrain.roadEdge(x, z) > 0.8 && terrain.streamLines.distance(x, z) > 2.4 && !physics.blocked(x, z, 0.12); let sat = 0;
+  for (const pts of out.trails) { let run = 7; for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1], [bx, bz] = pts[i], len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / 2.2)), dx = (bx - ax) / len, dz = (bz - az) / len, w = len / n;
+    for (let k = 0; k < n; k++) for (const s of [-1, 1]) {
+      const x = ax + dx * (k + 0.5) * w - dz * s * 1.08, z = az + dz * (k + 0.5) * w + dx * s * 1.08, half = w / 2; run += w / 2;
+      if (![-half, 0, half].every((u) => clear(x + dx * u, z + dz * u))) continue;
+      if (!laid.chance(0.05)) chunk(x, z).props.push({ kind: 'edging', x, z, dx, dz, w, seed: Math.floor(laid() * 1e6) });
+      if (s > 0 && run > 15 && open(x - dz * 0.25, z + dx * 0.25, 0.2)) { run = 0; const px = x - dz * 0.22, pz = z + dx * 0.22, y = terrain.height(px, pz); chunk(px, pz).props.push({ kind: 'waymark', x: px, z: pz, dx, dz, seed: Math.floor(laid() * 1e6) }); physics.addBox({ x: px, z: pz, hx: 0.08, hz: 0.08, y0: y - 1, y1: y + 0.95, seeThrough: true }); }
+      const sx = x - dz * s * 1.0, sz = z + dx * s * 1.0, near = shore.distance(sx, sz); // the seat stands back from the path and looks at the lake across it
+      if ((sat += w) > 34 && near < 13 && shore.distance(sx + dz * s * 3, sz - dx * s * 3) < near - 1.5 && [-0.8, 0, 0.8].every((u) => open(sx + dx * u, sz + dz * u, 0.4))) { sat = 0; const y = terrain.height(sx, sz), f = { dx: -dx * s, dz: -dz * s }; chunk(sx, sz).props.push({ kind: 'bench', x: sx, z: sz, ...f, seed: Math.floor(laid() * 1e6) }); physics.addBox({ x: sx, z: sz, dx, dz, hx: 0.85, hz: 0.3, y0: y - 1, y1: y + 0.9, seeThrough: true }); }
+    }
+  } }
+
+  // --- where the lights over the lake live: along its banks, its paths and out on the water
+  const glowing = rng(1212), homes = out.orbs, apart = (x, z, d) => homes.every(([u, v]) => Math.hypot(u - x, v - z) > d);
+  for (let tries = 0; homes.length < 110 && tries < 9000; tries++) { const x = glowing.range(box.x0, box.x1), z = glowing.range(box.z0, box.z1), d = shore.distance(x, z), afloat = inPoly(lake.pts, x, z); if (d > (afloat ? 14 : 16) && !(terrain.trailLines.distance(x, z) < 2.5 && glowing.chance(0.6))) continue; if (apart(x, z, 8) && !physics.blocked(x, z, 0.8) && terrain.roadEdge(x, z) > 6) homes.push([x, z]); }
+  out.surface = (x, z) => { const y = terrain.height(x, z); return x > box.x0 && x < box.x1 && z > box.z0 && z < box.z1 && inPoly(lake.pts, x, z) ? Math.max(y, lake.y) : y; };
+  out.lakeTrees = []; for (const c of chunks.values()) { for (const [x, z, s] of c.trees) if (byLake(x, z)) out.lakeTrees.push({ x, z, trunk: 0.34 * s, r: 1.5 * s, y0: 1.9 * s, y1: 9 * s }); for (const [x, z, h, w] of c.evergreens) if (byLake(x, z)) out.lakeTrees.push({ x, z, trunk: w * 0.5, r: w * 0.5, y0: 0, y1: h }); }
 
   // --- the odd things: graves, goalposts, swings, the station
   const prop = (kind, x, z, o = {}) => { chunk(x, z).props.push({ kind, x, z, ...o }); };

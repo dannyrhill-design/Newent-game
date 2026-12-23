@@ -48,11 +48,22 @@ export class Terrain {
       .map((r) => ({ ...r, hw: HALF_WIDTH[r.cls], kerbed: KERBED.has(r.cls) }));
     this.roadLines = new Lines(this.roads, FAR);
     this.pathLines = new Lines(data.paths.map((pts) => ({ pts, hw: 0.8 })), 6);
+    this.sunk = [];
     this.streamLines = new Lines(data.streams.map((pts) => ({ pts })), 4);
   }
 
-  /** Lidar heights, smoothly interpolated, before any stream is cut into them. */
+  /** Dig a rectangle down to at most height y, for a floor laid into a slope. */
+  sink(o) { this.sunk.push(o); }
+
+  /** Ground heights before any stream is cut into them. */
   bank(x, z) {
+    let y = this.survey(x, z);
+    for (const b of this.sunk) { const rx = x - b.x, rz = z - b.z; if (y > b.y && Math.abs(rx * b.dx + rz * b.dz) < b.hx && Math.abs(-rx * b.dz + rz * b.dx) < b.hz) y = b.y; }
+    return y;
+  }
+
+  /** Surveyed heights, smoothly interpolated. */
+  survey(x, z) {
     const { n, step } = this.data, heights = this.heights;
     const fx = Math.min(Math.max((x - this.cx + this.half) / step, 1), n - 2.001);
     const fz = Math.min(Math.max((z - this.cz + this.half) / step, 1), n - 2.001);

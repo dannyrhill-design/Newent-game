@@ -34,7 +34,7 @@ export class Watcher {
     } else if ((this.wait -= dt) < 0) {
       for (let i = 0; i < 14; i++) {
         const a = Math.random() * 6.283, d = 15 + Math.random() * 13, p = new THREE.Vector3(eye.x + Math.cos(a) * d, 0, eye.z + Math.sin(a) * d); p.y = this.physics.ground(p.x, p.z);
-        if (this.physics.terrain.beyond(p.x, p.z) > -4 || this.inView(camera, p)) continue; const q = p.clone(); this.physics.resolve(q, 0.5); if (q.distanceTo(p) > 0.01 || !this.physics.lineOfSight({ x: eye.x, y: eye.y, z: eye.z }, { x: p.x, y: p.y + 1.6, z: p.z })) continue;
+        if (this.physics.terrain.beyond(p.x, p.z) > -4 || this.physics.blocked(p.x, p.z) || this.inView(camera, p)) continue; const q = p.clone(); this.physics.resolve(q, 0.5); if (q.distanceTo(p) > 0.01 || !this.physics.lineOfSight({ x: eye.x, y: eye.y, z: eye.z }, { x: p.x, y: p.y + 1.6, z: p.z })) continue;
         r.position.copy(p); r.visible = true; this.seen = 0; break;
       }
       if (!r.visible) this.wait = 1.5;

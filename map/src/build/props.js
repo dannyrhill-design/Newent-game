@@ -102,12 +102,16 @@ function glb(doc) {
   return out.buffer;
 }
 
+/** Fetch and unpack one model: its scene and any movements. */
+export async function packed(dir, file) {
+  const res = await fetch(dir + file); if (!res.ok) throw new Error(`${file}: ${res.status}`);
+  return new GLTFLoader().parseAsync(glb(await res.json()), dir);
+}
+
 export async function models(base, onStep) {
-  const loader = new GLTFLoader(), out = {};
+  const out = {};
   await Promise.all(['street_lamp_01', 'covered_car', 'old_tyre', 'fern_02', 'dry_branches_medium_01'].map(async (n) => {
-    const dir = `${base}models/${n}/`, res = await fetch(`${dir}${n}_1k.json`);
-    if (!res.ok) throw new Error(`${n}: ${res.status}`);
-    const { scene } = await loader.parseAsync(glb(await res.json()), dir);
+    const { scene } = await packed(`${base}models/${n}/`, `${n}_1k.json`);
     scene.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (!o.material.transparent) weatherise(o.material, { key: n }); } });
     out[n] = scene; onStep();
   }));

@@ -6,7 +6,13 @@ import { town as layTown } from './world/town.js';
 import { Stream } from './stream.js';
 import { fillStream } from './build/chunks.js';
 import { Batch } from './build/batch.js';
-import { plots, house, houseCollider } from './build/houses.js';
+import { plots, house, houseSolids } from './build/houses.js';
+import { club } from './build/interiors.js';
+import { Orbs } from './world/orbs.js';
+import { OrbLights } from './fx/orbs.js';
+import { Beast, network } from './world/beast.js';
+import { BeastView } from './fx/beast.js';
+import { share } from './fx/lights.js';
 import { marketHouse } from './build/marketHouse.js';
 import { groundMask, water, MASK_SPAN } from './build/ground.js';
 import { signAtlas, kiosk, ringSeat, boundaryWalls, models, debris } from './build/props.js';
@@ -53,8 +59,8 @@ async function start() {
   // radius -1: small things on the ground, seen only close to.
   const patches = [], add = (o, x, z, radius, reach) => { scene.add(o); patches.push({ o, x, z, radius, reach }); };
   await pause('Raising the houses');
-  const built = plots(terrain), rows = new Map();
-  for (const p of built) { if (!rows.has(p.terrace)) rows.set(p.terrace, { b: new Batch(), ivy: [], plots: [] }); const t = rows.get(p.terrace); t.ivy.push(...house(t.b, p, signs)); t.plots.push(p); physics.addBox(houseCollider(p)); }
+  const fires = [], built = plots(terrain), rows = new Map();
+  for (const p of built) { if (!rows.has(p.terrace)) rows.set(p.terrace, { b: new Batch(), ivy: [], plots: [] }); const t = rows.get(p.terrace); t.ivy.push(...house(t.b, p, signs)); t.plots.push(p); houseSolids(p, terrain, physics); if (p.enter) { const b = new Batch(), c = club(b, p); add(b.build(mats), c.door.x, c.door.z, 9, 45); fires.push(...c.lights); } }
   await pause('Framing the Market House');
   const hall = new Batch(), mh = marketHouse(hall, terrain, physics); rows.set('market-house', { b: hall, ivy: mh.ivy, plots: [] });
   const street = new Batch(); boundaryWalls(street, terrain, physics);
@@ -62,7 +68,8 @@ async function start() {
   ringSeat(street, 8.7, terrain.height(8.7, 5.6), 5.6, physics); add(street.build(mats), -10, -90, 250);
   await pause('Ringing the changes');
   const minster = new Batch(), yard = new Batch(), stMary = church(minster, terrain, physics); churchyard(yard, terrain, physics);
-  add(minster.build(mats), 88, -118, 30, 320); add(yard.build(mats), 97, -112, 48);
+  fires.push(...stMary.lights, ...mh.lights);
+  const nave = minster.build(mats), panes = nave.children.filter((o) => o.name === 'moonglass'); add(nave, 88, -118, 30, 320); add(yard.build(mats), 97, -112, 48);
   for (const t of rows.values()) {
     const mid = t.plots.map((p) => [p.x + (p.dx * p.w) / 2, p.z + (p.dz * p.w) / 2]), n = mid.length || 1, x = mid.reduce((s, m) => s + m[0], 0) / n, z = mid.reduce((s, m) => s + m[1], 0) / n, radius = 12 + Math.max(0, ...mid.map((m) => Math.hypot(m[0] - x, m[1] - z)));
     add(t.b.build(mats), x, z, radius); t.b = null; const green = ivy(t.ivy, Q.plants); if (green) add(green, x, z, radius);
@@ -73,7 +80,7 @@ async function start() {
   const mask = groundMask(terrain, town), gu = mats.ground.userData.u; gu.gMask.value = Object.assign(new THREE.CanvasTexture(mask.canvas), { colorSpace: THREE.NoColorSpace, anisotropy: 4 }); gu.gSize.value = MASK_SPAN; gu.gAt.value.set(NaN, 0);
   /** Repaint the ground map when the player nears the edge of the last one. */
   const repaint = (x, z) => { const at = gu.gAt.value, room = MASK_SPAN / 2 - Q.far - 12; if (Math.max(Math.abs(at.x - x), Math.abs(at.y - z)) < room) return; at.set(Math.round(x), Math.round(z)); mask.draw(at.x, at.y); gu.gMask.value.needsUpdate = true; };
-  const stream = new Stream(scene); fillStream(stream, { town, terrain, mats, signs, plates, gltf, far: Q.far, plants: Q.plants, kits: { trees: treeKit(terrain, mats.wood), dark: evergreenKit(terrain), litter: litterKit(terrain, physics, Q.plants) } });
+  const stream = new Stream(scene); const orbs = new Orbs({ homes: town.orbs, surface: town.surface, physics, trees: town.lakeTrees }), wisps = new OrbLights(orbs, terrain, town.surface); add(wisps.group, 198, -285, 210, Q.far); const beast = new Beast({ spots: network(town.trails, (x, z) => town.stroll(x, z) && terrain.roadEdge(x, z) > 1.5 && !physics.blocked(x, z, 0.45)), physics, terrain }), him = new BeastView(beast); scene.add(him.group); fillStream(stream, { town, terrain, mats, signs, plates, gltf, far: Q.far, plants: Q.plants, kits: { trees: treeKit(terrain, mats.wood), dark: evergreenKit(terrain), litter: litterKit(terrain, physics, Q.plants) } });
   /** Have everything round a spot built before it is seen. */
   const ready = (x, z) => { repaint(x, z); stream.update(x, z); while (stream.work(1000)); };
   await pause('Letting it rot'); repaint(8, -10); stream.update(8, -10); for (let k = 0; stream.work(60) && k < 400; k++) await new Promise((q) => setTimeout(q));
@@ -95,7 +102,7 @@ async function start() {
   // --- baked views used by the mist, rain and wet ground
   await pause('Waiting for dark');
   const HALF = 80, above = new THREE.OrthographicCamera(-HALF, HALF, HALF, -HALF, 0, 60); above.up.set(0, 0, -1);
-  const fromMoon = new THREE.OrthographicCamera(-VIEW, VIEW, VIEW, -VIEW, 1, 290), roofs = new DepthView(2048), moonward = new DepthView(2048), unseen = [heavens.mesh];
+  const fromMoon = new THREE.OrthographicCamera(-VIEW, VIEW, VIEW, -VIEW, 1, 290), roofs = new DepthView(2048), moonward = new DepthView(2048), unseen = [heavens.mesh, wisps.group, him.group, ...panes]; // left out of the shelter and moonbeam maps
   shared.uCoverInfo.value.set(HALF, 40, 60); const here = new THREE.Vector3(NaN, 0, 0), moonVP = new THREE.Matrix4();
   /** Keep the shadows, shelter and moonbeams centred near the player, moving them in strides. */
   const recentre = (x, z) => {
@@ -130,7 +137,7 @@ async function start() {
   const cAt = (a, c) => [CHURCH.x + CHURCH.dx * a + CHURCH.dz * c, CHURCH.z + CHURCH.dz * a - CHURCH.dx * c]; outlines.push({ pts: [cAt(-6, 0), cAt(32, 0), cAt(32, 17), cAt(-6, 17)], name: "ST MARY'S CHURCH" });
   const places = outlines.filter((o) => o.name).map((o) => { const [x, z] = middle(o.pts); return { x, z, name: o.name, first: LANDMARK.test(o.name) }; }).filter((p) => !/^\d/.test(p.name)); places.push({ x: 180, z: -290, name: 'NEWENT LAKE', first: true }, { x: -228, z: -512, name: 'OLD STATION', first: true });
   const streetAt = (x, z) => { let best = '', bd = 45; for (const r of terrain.roads) if (r.name) for (let i = 1; i < r.pts.length; i++) { const [ax, az] = r.pts[i - 1], [bx, bz] = r.pts[i], ux = bx - ax, uz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))), d = Math.hypot(ax + ux * t - x, az + uz * t - z) - r.hw; if (d < bd) { bd = d; best = r.name; } } return best; };
-  const map = new MiniMap(document.querySelector('#map'), data, outlines, places, streetAt); document.querySelector('#map').onclick = () => { map.toggle(); document.activeElement?.blur(); };
+  const map = new MiniMap(document.querySelector('#map'), data, outlines, places, streetAt, town.trails); document.querySelector('#map').onclick = () => { map.toggle(); document.activeElement?.blur(); };
 
   // --- life
   const wayBack = (x, z) => terrain.wayBack(x, z, (a, b) => !physics.blocked(a, b, 0.5));
@@ -141,7 +148,10 @@ async function start() {
   sound.setVolume(saved.volume); wx.reducedFlashing = saved.calm; wx.setMode(saved.weather);
   wx.onStrike = (s, dir) => { sky2.strike(dir, camera.position); bolt.target.position.copy(here); bolt.position.copy(dir).multiplyScalar(130); bolt.position.y = Math.max(50, bolt.position.y); bolt.position.add(here); bolt.shadow.needsUpdate = true; heavens.u.uFlashDir.value.copy(dir); watcher.onStrike(player.pos); };
   wx.onThunder = (d) => sound.thunder(d); watcher.onVanish = () => sound.whisper();
-  const surface = () => (player.pos.y > terrain.height(player.pos.x, player.pos.z) + 0.25 ? 'wood' : wx.wet > 0.6 ? 'wet' : 'stone'); player.onStep = () => sound.step(surface(), player.running);
+  orbs.onTouch = (o) => { const d = Math.hypot(o.x - camera.position.x, o.y - camera.position.y, o.z - camera.position.z); if (d < 14) sound.chime(1 - d / 14); };
+  for (const f of fires) Object.assign(f, { colour: new THREE.Color(1, 0.62, 0.3), seed: (f.x * 7.3 + f.z * 3.1) % 50, reach: 13, weight: 1, base: f.power });
+  let room = null, mist = 1;
+  const surface = () => (room?.name === "St Mary's Church" ? 'stone' : player.pos.y > terrain.height(player.pos.x, player.pos.z) + 0.25 ? 'wood' : wx.wet > 0.6 ? 'wet' : 'stone'); player.onStep = () => sound.step(surface(), player.running);
   const resize = () => { const r = Math.min(devicePixelRatio, Q.ratio) * scaleK; renderer.setPixelRatio(1); renderer.setSize(Math.round(innerWidth * r), Math.round(innerHeight * r), false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 82 : 68; camera.updateProjectionMatrix(); post.setSize(Math.round(innerWidth * r), Math.round(innerHeight * r)); }; addEventListener('resize', resize); resize();
   // some embedded pages refuse to capture the mouse: dragging works there instead
   const noLock = () => { if (player.enabled) ui.note('Hold the mouse button and drag to look around.'); };
@@ -159,10 +169,10 @@ async function start() {
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && player.enabled && !player.touch) ui.pause(); });
 
   const flick = (t, s) => { const a = Math.sin(t * 7.1 + s) * Math.sin(t * 3.3 + s * 2) + Math.sin(t * 23.7 + s * 3) * 0.35; const cut = Math.sin(t * 0.37 + s) * Math.sin(t * 0.91 + s * 1.7); return cut > 0.62 ? (a > 0.3 ? 0.5 : 0.04) : 0.86 + a * 0.1; };
-  const lampCol = new THREE.Color(1, 0.62, 0.30), fwd = new THREE.Vector3(), aim = new THREE.Vector3(0, 0, -1), uL = shower.u.uLamp.value, uC = shower.u.uLampCol.value;
+  const lampGlow = new THREE.Color(0xffb878), lampCol = new THREE.Color(1, 0.62, 0.30), fwd = new THREE.Vector3(), aim = new THREE.Vector3(0, 0, -1), uL = shower.u.uLamp.value, uC = shower.u.uLampCol.value;
 
   function update(dt) {
-    clock += dt; wx.update(dt); if (playing) player.update(dt); else { player.yaw = HOME.yaw + Math.sin(clock * 0.09) * 0.10; player.sync(0); }
+    clock += dt; wx.update(dt); if (playing) { player.update(dt); if (him.ready) beast.push(player.pos); } else { player.yaw = HOME.yaw + Math.sin(clock * 0.09) * 0.10; player.sync(0); }
     camera.updateMatrixWorld();
     // the mist turns you round at the edge of the scene
     if (!turned && terrain.beyond(player.pos.x, player.pos.z) > 0) { fadeTo = 1; turned = true; sound.whisper(); }
@@ -172,31 +182,36 @@ async function start() {
     fade += Math.sign(fadeTo - fade) * Math.min(Math.abs(fadeTo - fade), dt / (fadeTo ? 1.1 : 2.2));
 
     const T = shared.uTime.value = clock; shared.uWet.value = wx.wet; shared.uRain.value = Math.min(1, wx.rain * 1.4);
-    moon.intensity = 2.3 * wx.moon; bolt.intensity = wx.flash * 7; bolt.visible = true; ambient.intensity = 0.55 + 0.35 * wx.moon + wx.flash * 1.5; scene.environmentIntensity = 0.9 * (0.55 + 0.45 * wx.moon) + wx.flash * 1.8;
+    moon.intensity = 2.3 * wx.moon; bolt.intensity = wx.flash * 7; bolt.visible = true; ambient.intensity = (room && !room.over ? 0.5 : 0) + 0.55 + 0.35 * wx.moon + wx.flash * 1.5; scene.environmentIntensity = 0.9 * (0.55 + 0.45 * wx.moon) + wx.flash * 1.8;
     heavens.u.uTime.value = T; heavens.u.uCloud.value = wx.cloud; heavens.u.uFlash.value = wx.flash; heavens.mesh.position.copy(camera.position); sky2.mesh.visible = wx.flash > 0.12 && !wx.reducedFlashing;
     const calm = wx.reducedFlashing;
     for (const l of lit) {
       l.k = l.glow === 'dead' ? 0 : l.glow === 'flicker' && !calm ? flick(T, l.seed) : 0.92 + 0.05 * Math.sin(T * 1.7 + l.seed); if (!l.iron) l.k *= 0.9;
-      l.bulb?.material.color.setRGB(26 * l.k, (l.iron ? 13 : 11) * l.k, (l.iron ? 4.6 : 2.2) * l.k); if (l.glass) l.glass.material.emissiveIntensity = l.k * 0.55; l.d = (l.x - camera.position.x) ** 2 + (l.z - camera.position.z) ** 2 + (l.glow === 'dead' ? 1e6 : 0);
+      l.bulb?.material.color.setRGB(26 * l.k, (l.iron ? 13 : 11) * l.k, (l.iron ? 4.6 : 2.2) * l.k); if (l.glass) l.glass.material.emissiveIntensity = l.k * 0.55;
     }
-    const near = lit.sort((a, b) => a.d - b.d);
-    pool.forEach((p, i) => { const l = near[i]; if (!l) { p.intensity = 0; return; } p.position.set(l.px, l.top - (l.iron ? 0.12 : 0.2), l.pz); p.intensity = l.k * (l.iron ? 26 : 42); });
+    const inside = physics.roomAt(player.pos.x, camera.position.y, player.pos.z); if (inside?.name !== room?.name) { room = inside; if (room && playing) ui.note(room.name); }
+    // walls don't stop these lights, so street lamps are put out indoors, and candles while you are away from their door
+    const sources = [], lakeside = wisps.group.visible;
+    if (!room || room.over) for (const l of lit) if (l.glow !== 'dead') { const s = (l.source ??= { colour: lampGlow, haze: lampCol, reach: 24, weight: 1 }); s.x = l.px; s.y = l.top - (l.iron ? 0.12 : 0.2); s.z = l.pz; s.power = l.k * (l.iron ? 26 : 42); s.halo = l.k; sources.push(s); }
+    for (const f of fires) { const d = Math.hypot(f.x - camera.position.x, f.z - camera.position.z), away = f.room ? (room ? (f.room === room.name ? 1 : 0) : Math.min(1, Math.max(0, (15 - d) / 5))) : room && !room.over ? 0 : Math.min(1, Math.max(0, (60 - d) / 10)); if (!away) continue; const w = 0.86 + 0.09 * Math.sin(T * 8.3 + f.seed) * Math.sin(T * 5.1 + f.seed) + 0.05 * Math.sin(T * 16 + f.seed); f.power = f.base * w * away * 1.6; f.halo = 0.12 * w * away; sources.push(f); }
+    beast.update(dt, playing ? camera.position : null); him.update(dt, camera.position, Q.far, !moon.shadow.needsUpdate && !bolt.shadow.needsUpdate);
+    if (lakeside) { const h = watcher.roamer, b = beast.pos; orbs.update(dt, [{ x: b.x, z: b.z, y0: b.y, y1: b.y + 2.3, r: 0.9 }, { x: player.pos.x, z: player.pos.z, y0: player.pos.y, y1: player.pos.y + 1.8, r: 0.32 }, ...(h.visible ? [{ x: h.position.x, z: h.position.z, y0: h.position.y, y1: h.position.y + 1.9, r: 0.36 }] : [])], him.ready ? beast : null); wisps.update(camera); sources.push(...wisps.sources); }
+    share(sources, camera.position, pool, uL, uC);
     const cf = 0.82 + 0.1 * Math.sin(T * 9.1) * Math.sin(T * 5.3) + 0.08 * Math.sin(T * 17); candle.intensity = 4.2 * cf; flame.scale.set(1, 0.85 + cf * 0.25, 1);
     mats.stain.emissiveIntensity = 0.035 * (0.8 + 0.2 * Math.sin(T * 1.9) * Math.sin(T * 0.7)) * (Math.sin(T * 0.11) > 0.2 ? 1 : 0.25);
     booth.intensity = 1.6 * (calm ? 1 : flick(T * 1.3, 40)); mats.opal.emissiveIntensity = booth.intensity * 0.55;
-    for (let i = 0; i < 6; i++) { const l = near[i]; l ? uL[i].set(l.px, l.top, l.pz, l.k) : uL[i].set(0, -99, 0, 0); uC[i].copy(lampCol).multiplyScalar(4.2); }
     uL[6].set(mh.candle.x, mh.candle.y, mh.candle.z, Math.hypot(camera.position.x - mh.candle.x, camera.position.z - mh.candle.z) < 7 && camera.position.y > mh.hall.y ? cf : 0); uC[6].setRGB(0.35, 0.16, 0.05); uL[7].set(box.x, booth.position.y, box.z, booth.intensity * 0.25); uC[7].setRGB(0.9, 0.8, 0.6);
     camera.getWorldDirection(fwd); aim.lerp(fwd, 1 - Math.exp(-dt * 12)).normalize();
     torch.position.copy(camera.position).add(new THREE.Vector3(Math.cos(player.yaw) * 0.22, -0.24, -Math.sin(player.yaw) * 0.22)); torch.target.position.copy(torch.position).addScaledVector(aim, 5); torch.intensity = torchOn ? 95 : 0; torch.castShadow = Q.torchShadow && torchOn;
     for (const u of [post.u, shower.u]) { u.uTorchPos.value.copy(torch.position); u.uTorchDir.value.copy(aim); u.uTorch.value = torchOn ? 1 : 0; u.uFlash.value = wx.flash; }
-    post.u.uTime.value = T; post.u.uMoon.value = wx.moon; post.u.uMist.value = 1.15 - 0.3 * wx.rain; shower.u.uEye.value.copy(camera.position); shower.update(wx.rain, wx.wet);
+    post.u.uTime.value = T; post.u.uMoon.value = wx.moon; mist += ((room && !room.over ? 0.4 : 1) - mist) * Math.min(1, dt * 1.5); post.u.uMist.value = (1.15 - 0.3 * wx.rain) * mist; mats.moonglass.emissiveIntensity = 0.05 + 0.12 * wx.moon + wx.flash * 1.2; shower.u.uEye.value.copy(camera.position); shower.update(wx.rain, wx.wet);
     if (playing) map.update(dt, player.pos.x, player.pos.z, player.yaw);
     if (playing) watcher.update(dt, camera, wx.flash);
     const wd = watcher.roamer.visible ? watcher.roamer.position.distanceTo(camera.position) : 99, dread = Math.max(0, 1 - (wd - 9) / 9) * 0.6; post.final.uniforms.uDread.value += (dread - post.final.uniforms.uDread.value) * Math.min(1, dt * 1.5);
     post.final.uniforms.uFade.value = fade; sound.update(dt, { rain: wx.rain, covered: covered(), time: T, church: toChurch() });
   }
   const toChurch = () => { const dx = stMary.door.x - camera.position.x, dz = stMary.door.z - camera.position.z, d = Math.hypot(dx, dz) || 1; return { near: Math.max(0, 1 - d / 160), pan: ((dx * Math.cos(player.yaw) - dz * Math.sin(player.yaw)) / d) * 0.7 }; };
-  const covered = () => { const c = MARKET_HOUSE, rx = camera.position.x - c.x, rz = camera.position.z - c.z; return Math.abs(rx * c.dx + rz * c.dz) < c.length / 2 && Math.abs(-rx * c.dz + rz * c.dx) < c.width / 2; };
+  const covered = () => { if (room) return true; const c = MARKET_HOUSE, rx = camera.position.x - c.x, rz = camera.position.z - c.z; return Math.abs(rx * c.dx + rz * c.dz) < c.length / 2 && Math.abs(-rx * c.dz + rz * c.dx) < c.width / 2; };
   const render = () => { renderer.info.reset(); post.render(scene, camera); };
 
   // keep it smooth: drop the picture size a little when frames run long
@@ -206,8 +221,8 @@ async function start() {
     if (raw < 0.5 && !document.hidden) { sum += raw; n++; }
     if (sum > 2.5) { const fps = n / sum; sum = n = 0; ui.fps(fps, scaleK); const to = fps < 42 ? scaleK * 0.88 : fps > 57 ? scaleK * 1.07 : scaleK, k = Math.min(1, Math.max(0.5, to)); if (Math.abs(k - scaleK) > 0.03) { scaleK = k; resize(); } }
   };
-  await pause('Listening'); await renderer.compileAsync(scene, camera); update(0.016); render(); ui.ready();
-  if (params.has('test')) window.newent = { town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, patches, cull, recentre, post, bolt, toggleTorch, built, play: () => { playing = true; fade = fadeTo = 0; }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
+  await pause('Listening'); await renderer.compileAsync(scene, camera); update(0.016); render(); ui.ready(); const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e));
+  if (params.has('test')) window.newent = { town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, patches, cull, recentre, post, bolt, toggleTorch, built, orbs, wisps, fires, beast, him, waking, play: () => { playing = true; fade = fadeTo = 0; }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
   else renderer.setAnimationLoop(frame);
 }
 

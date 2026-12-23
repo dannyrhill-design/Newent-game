@@ -103,6 +103,9 @@ export async function loadMaterials(base, onStep, anisotropy) {
     sheet: std({ map: sets.plaster.map, normalMap: sets.plaster.normalMap, normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.55, metalness: 0.25, color: 0xb0b0ac, side: THREE.DoubleSide }),
     ember: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.32, 0.15, 0.045) }),
     water: std({ roughness: 0.05, metalness: 0, color: 0x05080a, envMapIntensity: 1.6, normalMap: sets.plaster.normalMap, normalScale: new THREE.Vector2(0.22, 0.22) }, { porous: 0.2, key: 'glass' }),
+    // south windows of the church: moonlight passes through
+    moonglass: std({ ...stainedGlass(), roughness: 0.3, color: 0x8a8a8a, emissive: 0xffffff, emissiveIntensity: 0.1, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide }, { porous: 0.2, key: 'glass' }),
+    flame: new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 4.6, 1.4) }),
     void: new THREE.MeshBasicMaterial({ color: 0x010102, side: THREE.DoubleSide }),
     opal: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffd9a0, emissiveIntensity: 0.6, vertexColors: true }),
   };
@@ -134,12 +137,14 @@ async function groundMaterial(loader, base, onStep, anisotropy) {
       vec2 mu_ = vec2(xz_.x - gAt.x + wob_.x * .5, -(xz_.y - gAt.y + wob_.y * .5)) / gSize + .5; vec3 mk_ = texture2D(gMask, mu_).rgb;
       vec4 w_ = vec4(mk_, clamp(1. - mk_.r - mk_.g - mk_.b, 0., 1.));
       float litter_ = smoothstep(.62, .82, vnoise(xz_ * .42 + 3.) * .7 + vnoise(xz_ * 2.1) * .3);
-      w_ = mix(w_, vec4(0., 0., 0., 1.), litter_ * .85); w_ /= dot(w_, vec4(1.));
+      float gravel_ = smoothstep(.16, .42, min(mk_.r, mk_.g)); w_ = mix(w_, vec4(1., 0., 0., 0.), gravel_);
+      w_ = mix(w_, vec4(0., 0., 0., 1.), litter_ * (.85 - .72 * gravel_)); w_ /= dot(w_, vec4(1.));
       vec2 u_[4]; u_[0] = xz_ / 3.4; u_[1] = xz_ / 2.3; u_[2] = xz_ / 2.6; u_[3] = xz_ / 2.4;
       vec3 col_ = vec3(0.), nm_ = vec3(0.), arm_ = vec3(0.);
       for (int i = 0; i < 4; i++){ vec3 q = vec3(u_[i].x, -u_[i].y, float(i)); col_ += texture(gDiff, q).rgb * w_[i]; nm_ += (texture(gNor, q).xyz * 2. - 1.) * w_[i]; arm_ += texture(gArm, q).rgb * w_[i]; }
       float big_ = vnoise(xz_ * .13) * .5 + vnoise(xz_ * .7) * .5;
       col_ *= mix(.5, .95, big_) * mix(vec3(1.), vec3(.72, .84, .62), w_.z * smoothstep(.55, .9, vnoise(xz_ * 1.3 + 9.)));
+      col_ *= mix(vec3(1.), vec3(2.7, 2.35, 1.8), gravel_ * w_.x);
       float open_ = skyOpen(vWPos + vec3(0., .15, 0.), 2.6);
       float wet_ = uWet * smoothstep(.1, .7, open_);
       float pud_ = smoothstep(.60, .70, vnoise(xz_ * .36 + 11.) * .62 + vnoise(xz_ * 1.4) * .24 + (1. - arm_.r) * .2 + w_.x * .07 - .22 * w_.w) * smoothstep(.25, .9, wet_);

@@ -60,5 +60,11 @@ export class Sound {
     for (const [r, a, d] of [[0.5, 0.05, 9], [1, 0.055, 7], [1.19, 0.03, 5], [1.5, 0.022, 4], [2, 0.03, 3.4], [2.74, 0.012, 2]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 233 * r * (1 + (Math.random() - 0.5) * 0.002); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a * (0.7 + near * 2), t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(f); o.start(t); o.stop(t + d); }
   }
 
+  /** A tiny glassy note as an orb goes out. */
+  chime(near) {
+    if (!this.ctx) return; const c = this.ctx, t = c.currentTime, f = [1175, 1397, 1568, 1760, 2093][Math.floor(Math.random() * 5)];
+    for (const [k, v] of [[1, 0.035], [2.76, 0.012]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * near * near, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4 / k); o.connect(g).connect(this.out); o.start(t); o.stop(t + 1.5); }
+  }
+
   whisper() { if (this.ctx) for (let i = 0; i < 7; i++) this.burst(this.white, 'bandpass', 1400 + Math.random() * 1800, 900 + Math.random() * 2200, 0.05, 0.12 + Math.random() * 0.22, Math.random() * 2 - 1, 0.05, i * 0.17); }
 }

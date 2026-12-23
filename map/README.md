@@ -13,6 +13,9 @@ A walkable, abandoned Newent at night: the whole town, from the Market House and
 - `src/world/layout.js`: the town centre, placed by hand.
 - `src/world/town.js`: everything else, worked out from the mapped outlines: what each building looks like (`LOOKS`, `STREET_LOOK`), known buildings (`KNOWN`), gardens, lamps, cars, trees.
 - `src/world/names.js`: real names of public buildings and shops outside the terraces; the terraces' shop names are in `layout.js`.
+- `src/world/orbs.js`, `src/world/beast.js`: how the lake orbs and the friendly Beast behave (no drawing in either, so they can be tested alone). `src/fx/orbs.js` and `src/fx/beast.js` draw them.
+- `src/build/interiors.js`: the insides of the Circle Club and St Mary's. Rooms are filed with `physics.addRoom`, and `physics.roomAt` says which one you are in, ready for the puzzles.
+- `tools/pack_beast.py`: turns a new `beast-of-newent.glb` into the files in `public/models/beast`.
 - `src/minimap.js`: the map in the corner (press M for the bigger one).
 - `src/stream.js`: builds the town in patches around the player and throws distant ones away.
 - To cover more ground: widen `SIZE` in `tools/build_data.py` and run it again.

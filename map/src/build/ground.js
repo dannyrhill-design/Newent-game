@@ -24,6 +24,7 @@ function paint(g, k, x0, z0, terrain, town) {
   g.lineCap = 'butt'; for (const [ax, az, bx, bz, w] of town.drives) line({ pts: [[ax, az], [bx, bz]] }, w, w > 2 ? '#900' : '#00c'); g.lineCap = 'round';
   for (const r of terrain.roads) if (r.kerbed) line(r, (r.hw + 1.9 + (Math.hypot(r.pts[0][0], r.pts[0][1]) < 420 ? 1.3 : 0)) * 2, '#00f');
   for (const pts of terrain.data.paths) line({ pts }, 1.7, '#a00');
+  for (const pts of town.trails) line({ pts }, 2.2, '#880'); // half and half reads as pale gravel
   for (const pts of CHURCHYARD.paths) line({ pts }, 2.1, '#00f');
   // natural stone on the south and west of the square, running under the building
   g.fillStyle = '#0f0'; g.beginPath();

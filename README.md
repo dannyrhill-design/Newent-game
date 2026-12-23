@@ -4,7 +4,7 @@ A haunted, abandoned Newent, Gloucestershire, to explore in a web browser, and t
 
 - [`map/`](map/): the town. Three.js, built with Vite. Its [README](map/README.md) covers running, testing and building it; [`map/deploy/`](map/deploy/) covers hosting it on a Proxmox server.
 - [`map/map-extracts/`](map/map-extracts/): the open map data the town is made from, with the scripts that downloaded it.
-- [`beast/`](beast/): the Beast of Newent. Python that builds the model in Blender, a viewer page, and the finished game file in `beast/model/`. Its [README](beast/README.md) lists the movements and speeds. The Beast is not in the map yet.
+- [`beast/`](beast/): the Beast of Newent. Python that builds the model in Blender, a viewer page, and the finished game file in `beast/model/`. Its [README](beast/README.md) lists the movements and speeds. He strolls round the lake in the map: `map/tools/pack_beast.py` brings in a new model.
 
 ## Quick start
 

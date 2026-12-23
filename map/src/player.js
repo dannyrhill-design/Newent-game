@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const EYE = 1.66, WALK = 1.9, RUN = 3.9;
+const EYE = 1.66, WALK = 2.7, RUN = 5.6, STRIDE = 1;
 
 /** First-person controls: keyboard and mouse, or two thumbs on a touch screen. */
 export class Player {
@@ -40,14 +40,14 @@ export class Player {
       if (g >= this.pos.y - 0.4) { this.pos.y = g; this.vel.y = 0; } else { this.vel.y -= (9.8 * dt) / steps; this.pos.y = Math.max(g, this.pos.y + (this.vel.y * dt) / steps); }
     }
     this.speed = Math.hypot(this.pos.x - x0, this.pos.z - z0) / Math.max(dt, 1e-4);
-    const before = Math.floor(this.walked / 0.74); if (this.speed > 0.3) this.walked += this.speed * dt * (this.running ? 0.72 : 1);
-    if (Math.floor(this.walked / 0.74) !== before) this.onStep?.();
+    const before = Math.floor(this.walked / STRIDE); if (this.speed > 0.3) this.walked += this.speed * dt * (this.running ? 0.68 : 1);
+    if (Math.floor(this.walked / STRIDE) !== before) this.onStep?.();
     this.sync(dt);
   }
 
   sync(dt) {
     this.eye += (this.pos.y - this.eye) * (dt ? 1 - Math.exp(-dt * 13) : 1);
-    const b = (this.walked / 0.74) * Math.PI, k = Math.min(1, (this.speed || 0) / WALK);
+    const b = (this.walked / STRIDE) * Math.PI, k = Math.min(1, (this.speed || 0) / WALK);
     this.camera.position.set(this.pos.x + Math.cos(this.yaw) * Math.cos(b) * 0.012 * k, this.eye + EYE + Math.abs(Math.sin(b)) * 0.028 * k, this.pos.z - Math.sin(this.yaw) * Math.cos(b) * 0.012 * k);
     this.camera.rotation.set(this.pitch, this.yaw, Math.cos(b) * 0.0016 * k, 'YXZ');
   }

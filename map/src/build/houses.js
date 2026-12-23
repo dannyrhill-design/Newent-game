@@ -2,6 +2,7 @@ import { rng } from '../world/rng.js';
 import { TERRACES } from '../world/layout.js';
 import { beside } from '../world/streets.js';
 import { frameAt } from './batch.js';
+import { CLUB_DOOR, clubSolids } from './interiors.js';
 
 const STOREY = { ground: 2.9, upper: 2.55 };
 const GRIME = [[1, 1, 1], [0.86, 0.84, 0.8], [0.95, 0.9, 0.84], [0.75, 0.76, 0.74], [0.9, 0.82, 0.76]];
@@ -61,6 +62,7 @@ function windowInto(b, o, z, r, { wallMat, boarded, bars = [2, 4], tint }) {
 function doorInto(b, o, z, r, wallMat, tint) {
   const { x0, x1, y0, y1 } = o, w = x1 - x0, h = y1 - y0;
   b.reveal(wallMat, o, z, 0.2, tint);
+  if (o.x0 === CLUB_DOOR.x0 && o.y0 === CLUB_DOOR.y0) { b.box('door', x0 + 0.06, y0 + h / 2, z - 0.7, 0.05, h, w, [0, -0.12, 0], [0.42, 0.3, 0.26]); return; } // one you can walk through
   b.darkness(o, z - 0.05, 1.2);
   const ajar = r.chance(0.35) ? r.range(0.25, 0.9) : 0, c = r.pick([[0.5, 0.55, 0.5], [0.6, 0.42, 0.4], [0.42, 0.45, 0.55], [0.7, 0.68, 0.62]]);
   b.box('door', x0 + (Math.cos(ajar) * w) / 2, y0 + h / 2, z - 0.15 - (Math.sin(ajar) * w) / 2, w, h, 0.05, [0, ajar, 0], c);
@@ -198,6 +200,7 @@ export function house(b, p, signs) {
     const wx = dx < W / 2 ? W * 0.62 : W * 0.3;
     groundOpen.push({ x0: wx - 0.6, x1: wx + 0.6, y0: 0.9, y1: 2.25 });
   }
+  if (p.enter) Object.assign(groundOpen[0], CLUB_DOOR), Object.assign(groundOpen[1], { x0: W * 0.62, x1: W * 0.62 + 1.2 });
   const shopHole = p.shop ? [{ x0: 0.3, x1: W - 0.3, y0: -0.3, y1: top0 - 0.3 }] : [];
   const low = p.wall === 'timber' ? 'plaster' : wallMat;
   b.wall(low, 0, W, -1.6, top0, 0, [...groundOpen, ...shopHole], tint);
@@ -303,3 +306,6 @@ export function houseCollider(p) {
   const cx = p.w / 2, cz = -p.depth / 2 + 0.06;
   return { x: p.x + p.dx * cx - p.dz * cz, z: p.z + p.dz * cx + p.dx * cz, dx: p.dx, dz: p.dz, hx: p.w / 2, hz: p.depth / 2 + 0.06, y0: p.y - 3, y1: p.y + 9 };
 }
+
+/** File a house's walls: one solid block, unless it has a room to go into. */
+export function houseSolids(p, terrain, physics) { p.enter ? clubSolids(p, terrain, physics) : physics.addBox(houseCollider(p)); }

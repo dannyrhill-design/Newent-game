@@ -6,19 +6,24 @@ import { Physics } from '../src/world/physics.js';
 import { town as layTown } from '../src/world/town.js';
 import { church, churchyard } from '../src/build/church.js';
 import { boundaryWalls } from '../src/build/props.js';
+import { CHURCH } from '../src/world/layout.js';
 import { Batch } from '../src/build/batch.js';
-import { plots, houseCollider } from '../src/build/houses.js';
+import { plots, houseCollider, houseSolids } from '../src/build/houses.js';
 import { marketHouse } from '../src/build/marketHouse.js';
+import { Orbs } from '../src/world/orbs.js';
+import { Beast, network } from '../src/world/beast.js';
 import { Weather } from '../src/fx/weather.js';
 
 const terrain = new Terrain(JSON.parse(fs.readFileSync(new URL('../public/data/world.json', import.meta.url))));
 const physics = new Physics(terrain), houses = plots(terrain);
-houses.forEach((p) => physics.addBox(houseCollider(p)));
+houses.forEach((p) => houseSolids(p, terrain, physics));
 const mh = marketHouse(new Batch(), terrain, physics);
 const stMary = church(new Batch(), terrain, physics); churchyard(new Batch(), terrain, physics); boundaryWalls(new Batch(), terrain, physics);
 const town = layTown(terrain.data, terrain, physics), chunks = [...town.chunks.values()];
 const at = (x, z) => mh.hall.clone().set(x, 0, z).applyMatrix4(mh.local);
 const free = (x, z, r = 0.3) => { const p = { x, y: physics.ground(x, z, terrain.height(x, z)), z }; physics.resolve(p, r); return Math.hypot(p.x - x, p.z - z) < 0.01; };
+
+const at2 = (x, z) => ({ x: CHURCH.x + x * CHURCH.dx - z * CHURCH.dz, z: CHURCH.z + x * CHURCH.dz + z * CHURCH.dx });
 
 /** Walk in a straight line, as the player does. */
 function walk(from, to) {
@@ -100,9 +105,20 @@ test('nobody can wade into the lake', () => {
   assert.ok(!reached(cx, cz, 2));
 });
 
-test('you cannot walk into the church or through its railings', () => {
+test('the church railings hold, but its tower door lets you in, as far as the altar rail and the chapel', () => {
   const inYard = walk({ x: 118, y: 1, z: -78 }, { x: 108, y: 0, z: -92 }); assert.ok(terrain.roadEdge(inYard.x, inYard.z) < 4, 'railings hold');
-  const nave = walk({ x: stMary.door.x, y: stMary.base, z: stMary.door.z + 3 }, { x: stMary.door.x - 2, y: 0, z: stMary.door.z - 12 }); assert.ok(Math.hypot(nave.x - stMary.door.x, nave.z - stMary.door.z) < 2.5, 'tower door holds');
+  let p = { x: stMary.door.x, y: terrain.height(stMary.door.x, stMary.door.z), z: stMary.door.z }; const { porch, nave, chancel, chapel } = stMary.inside;
+  for (const [name, q] of Object.entries({ porch, aisle: at2(8.3, -2.2), corner: at2(15.2, -2.4), nave, chancel, back: nave, chapel })) { p = walk(p, q); assert.ok(Math.hypot(p.x - q.x, p.z - q.z) < 0.3 && Math.abs(p.y - stMary.floor) < 0.05, `reached the ${name}`); }
+  assert.equal(physics.roomAt(p.x, p.y + 1.6, p.z).name, "St Mary's Church");
+  const wall = at2(17.5, -26), out = walk({ ...nave, y: stMary.floor }, wall); assert.ok(physics.roomAt(out.x, out.y + 1, out.z), 'walls hold from inside');
+});
+
+test('the Circle Club can be entered from Broad Street, and its walls hold', () => {
+  const h = houses.find((q) => q.enter), at3 = (x, z) => ({ x: h.x + h.dx * x - h.dz * z, z: h.z + h.dz * x + h.dx * z }), start = at3(1.68, 2.2);
+  assert.ok(free(start.x, start.z) && reached(start.x, start.z, 1), 'street door is clear');
+  let p = walk({ ...start, y: terrain.height(start.x, start.z) }, at3(1.68, -3)); const q = at3(1.68, -3); assert.ok(Math.hypot(p.x - q.x, p.z - q.z) < 0.3); assert.equal(physics.roomAt(p.x, p.y + 1.6, p.z).name, 'The Circle Club');
+  for (let u = 0.5; u < 7.5; u += 0.5) for (let v = -7; v < -0.6; v += 0.5) { const t = at3(u, v); assert.ok(terrain.height(t.x, t.z) < physics.ground(t.x, t.z, h.y + 1), `earth through the floor at ${u},${v}`); }
+  p = walk(p, at3(1.68, -12)); assert.ok(physics.roomAt(p.x, p.y + 1, p.z), 'back wall holds');
 });
 
 test('lightning never flashes more than three times a second; reduced mode is one soft glow', () => {
@@ -120,4 +136,39 @@ test('random weather brings both rain and dry spells', () => {
   const w = new Weather(); let wet = 0, dry = 0;
   for (let t = 0; t < 3600; t += 0.1) { w.update(0.1); w.rain > 0.2 ? wet++ : w.rain < 0.02 && dry++; }
   assert.ok(wet > 3000 && dry > 3000, `${wet} ${dry}`);
+});
+
+test('lake orbs roam without passing through anything: a touch puts one out, and it returns a few metres away', () => {
+  assert.ok(town.orbs.length > 60, `${town.orbs.length} orbs`);
+  const orbs = new Orbs({ homes: town.orbs, surface: town.surface, physics, trees: town.lakeTrees }), gone = new Map(), hops = []; let touches = 0, moved = 0;
+  orbs.onTouch = (o) => { touches++; gone.set(o, [o.x, o.z]); };
+  for (let i = 0; i < 60 * 240; i++) {
+    const was = orbs.list.map((o) => o.lit && [o.x, o.z]); orbs.update(1 / 60);
+    orbs.list.forEach((o, k) => {
+      if (!o.lit) return; assert.ok(Number.isFinite(o.x + o.y + o.z)); assert.ok(!orbs.touching(o.x, o.y, o.z, 0.05, [], o), 'an orb is inside something'); assert.ok(Math.hypot(o.x - o.hx, o.z - o.hz) < 16 && o.y - town.surface(o.x, o.z) < 4.5, 'strayed');
+      if (gone.has(o)) { const [x, z] = gone.get(o); hops.push(Math.hypot(o.x - x, o.z - z)); gone.delete(o); } else if (was[k]) moved = Math.max(moved, Math.hypot(o.x - was[k][0], o.z - was[k][1]) * 60);
+    });
+  }
+  assert.ok(touches > 40, `${touches} touches`); assert.ok(hops.every((d) => d > 2.4 && d < 6.1), 'comes back 2.5 to 6 m away'); assert.ok(moved < 2.5, `fastest ${moved.toFixed(2)} m/s`);
+  assert.ok(orbs.list.filter((o) => o.lit).length > orbs.list.length * 0.8, 'most are lit at any time');
+  const o = orbs.list.find((q) => q.lit); let hit = false; orbs.onTouch = (q) => { hit ||= q === o; }; orbs.update(1 / 60, [{ x: o.x, z: o.z, y0: o.y - 1, y1: o.y + 0.8, r: 0.32 }]); assert.ok(hit && !o.lit, 'touching the player puts it out');
+});
+
+test('the lakeside is wooded, and nothing grows on or blocks its paths', () => {
+  assert.ok(town.lakeTrees.length > 650, `${town.lakeTrees.length} trees`);
+  for (const t of town.lakeTrees) assert.ok(terrain.trailLines.distance(t.x, t.z) > 0.3, `tree on the path at ${t.x},${t.z}`);
+});
+
+test('the Beast strolls the lake paths, waves when you come near, and up to three orbs take turns to dance round him', () => {
+  const ok = (x, z) => town.stroll(x, z) && terrain.roadEdge(x, z) > 1.5 && !physics.blocked(x, z, 0.45), spots = network(town.trails, ok); assert.ok(spots.length > 250, `${spots.length} spots`);
+  const beast = new Beast({ spots, physics, terrain }), orbs = new Orbs({ homes: town.orbs, surface: town.surface, physics, trees: town.lakeTrees }), been = new Set(), danced = new Set(), spells = []; let most = 0, three = 0, n = 0, walked = 0;
+  for (let i = 0; i < 60 * 600; i++) {
+    beast.update(1 / 60, null); const p = beast.pos; orbs.update(1 / 60, [{ x: p.x, z: p.z, y0: p.y, y1: p.y + 2.3, r: 0.9 }], beast); been.add(`${Math.round(p.x / 10)},${Math.round(p.z / 10)}`); if (beast.doing === 'walk') walked++;
+    assert.ok(!physics.blocked(p.x, p.z, 0.2) && Math.hypot(beast.vx, beast.vz) < 1.1, `stuck at ${p.x},${p.z}`);
+    const now = orbs.list.filter((o) => o.dance > 0); most = Math.max(most, now.length); n++; if (now.length === 3) three++; now.forEach((o) => { danced.add(o); if (o.dance < 5) spells.push(Math.hypot(o.x - p.x, o.z - p.z)); });
+  }
+  assert.ok(been.size > 25 && walked > n * 0.6, `went to ${been.size} places`); assert.equal(most, 3); assert.ok(three > n * 0.25, `three dancing ${(100 * three / n).toFixed()}% of the time`); assert.ok(danced.size > 25, `${danced.size} took a turn`);
+  spells.sort((a, b) => a - b); assert.ok(spells[spells.length >> 1] < 2.6, `dance ${spells[spells.length >> 1]} m away`);
+  let waves = 0, facing = 9; for (let i = 0; i < 60 * 30; i++) { const p = beast.pos, eye = { x: p.x + 5, y: p.y + 1.66, z: p.z + 3 }; if (!physics.lineOfSight({ x: p.x, y: p.y + 1.9, z: p.z }, eye)) { beast.update(1 / 60, null); continue; } beast.update(1 / 60, eye); if (beast.doing === 'wave') { waves++; facing = Math.abs(beast.yaw - Math.atan2(5, 3)); } }
+  assert.ok(waves > 60 && facing < 0.2, `waved for ${waves} frames, ${facing}`);
 });

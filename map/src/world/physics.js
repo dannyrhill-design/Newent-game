@@ -5,11 +5,14 @@
  */
 const CELL = 8, EMPTY = { boxes: [], floors: [] };
 
+const within = (b, x, z, pad) => { const rx = x - b.x, rz = z - b.z; return Math.abs(rx * b.dx + rz * b.dz) < b.hx + pad && Math.abs(-rx * b.dz + rz * b.dx) < b.hz + pad; };
+
 export class Physics {
   constructor(terrain) {
     this.terrain = terrain;
     this.boxes = [];
     this.floors = [];
+    this.rooms = []; // insides of buildings you can enter
     this.cells = new Map(); // boxes and floors by 8 m square, so a whole town of walls stays cheap
   }
 
@@ -25,8 +28,14 @@ export class Physics {
   /** Everything within a metre of the 8 m square round a point. */
   near(x, z) { return this.cells.get(Math.floor(x / CELL) * 4096 + Math.floor(z / CELL)) || EMPTY; }
 
+  /** The inside of a building, as a rectangle between two heights. Nothing gets planted, parked or spawned there, unless it is `over` open ground. */
+  addRoom(o) { this.rooms.push(o); }
+
+  /** Which room a point is in, if any. */
+  roomAt(x, y, z) { return this.rooms.find((b) => y > b.y0 && y < b.y1 && within(b, x, z, 0)); }
+
   /** Is the point inside something solid (or within `pad` metres of it)? */
-  blocked(x, z, pad = 0) { return this.near(x, z).boxes.some((b) => { const rx = x - b.x, rz = z - b.z; return Math.abs(rx * b.dx + rz * b.dz) < b.hx + pad && Math.abs(-rx * b.dz + rz * b.dx) < b.hz + pad; }); }
+  blocked(x, z, pad = 0) { return this.rooms.some((b) => !b.over && within(b, x, z, pad)) || this.near(x, z).boxes.some((b) => { const rx = x - b.x, rz = z - b.z; return Math.abs(rx * b.dx + rz * b.dz) < b.hx + pad && Math.abs(-rx * b.dz + rz * b.dx) < b.hz + pad; }); }
 
   /** Solid box. (dx,dz) is its unit x-axis; hx/hz half sizes; y0..y1 vertical span. */
   addBox({ x, z, dx = 1, dz = 0, hx, hz, y0, y1, seeThrough = false }) {
