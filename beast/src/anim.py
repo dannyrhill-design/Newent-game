@@ -4,7 +4,7 @@ from mathutils import Matrix
 from rigdef import *
 from sdf import euler as _e, smooth
 FPS = 30; E = lambda x=0, y=0, z=0: _e(x, y, z).astype(float); BN = bones(); HEADS = {n: b[0] for n, b in BN.items()}; MIR = np.diag([-1., 1, 1])
-bpy.ops.wm.open_mainfile(filepath=os.path.abspath('work/beast_rigged.blend')); rig = bpy.data.objects['BeastRig']; bpy.context.scene.render.fps = FPS
+bpy.ops.wm.open_mainfile(filepath=os.path.abspath(os.environ.get('BEAST_BLEND', 'work/beast_rigged.blend'))); rig = bpy.data.objects['BeastRig']; bpy.context.scene.render.fps = FPS
 
 def axis(a, deg): a = unit(a); t = np.radians(deg); K = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]]); return np.eye(3) + np.sin(t) * K + (1 - np.cos(t)) * K @ K
 def fr(d, n): d = unit(d); n = unit(np.asarray(n, float) - d * (np.asarray(n) @ d)); return np.stack([d, n, np.cross(d, n)], 1)

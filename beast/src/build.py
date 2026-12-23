@@ -5,7 +5,7 @@ import parts
 from rigdef import *
 from sdf import normals, smooth, noise
 T0 = time.time(); log = lambda *a: print(f'[{time.time() - T0:.0f}s]', *a, flush=True)
-W = os.path.abspath('work'); TEX = W + '/tex'; os.makedirs(TEX, exist_ok=True); SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 2048
+W = os.path.abspath('work'); SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 2048; FACE = '--face' in sys.argv; WINGS = '--wings' in sys.argv; TEX = W + ('/tex_face' if FACE else '/tex'); os.makedirs(TEX, exist_ok=True); del sys.argv[2:]      # --face: the close-up version, a finer head on a cropped body, saved as work/face_rigged.blend
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; C = bpy.context
 S.unit_settings.system = 'METRIC'
 srgb = lambda x: np.where(x <= .0031308, x * 12.92, 1.055 * np.maximum(x, 1e-9) ** (1 / 2.4) - .055)
@@ -53,7 +53,7 @@ def skin(part, tris, size):
     col = bake('EMIT', a.outputs['Color'], 4); rough = bake('EMIT', a.outputs['Alpha'])[..., 0]; nrm = bake('NORMAL', None, 4); S.world = S.world or bpy.data.worlds.new('w'); ao = bake('AO', None, 24)[..., 0]
     miss = (col.sum(-1) < 1e-5) | (rough < .01) | (nrm[..., 2] < .62); col, rough, nrm, ao = (heal(x, miss) for x in (col, rough, nrm, ao)); ao = np.clip(ao, 0, 1) ** .8; col = col * (.45 + .55 * ao[..., None]); orm = np.stack([ao, np.clip(rough, .04, 1), 0 * ao], -1)
     lo.data.materials.clear(); lo.data.materials.append(material('Beast' + part.capitalize(), image(part + '_colour', col, True), image(part + '_orm', orm, False), image(part + '_normal', nrm, False))); bpy.data.objects.remove(hi); return lo
-body, head = skin('body', 17000, SIZE), skin('head', 9000, SIZE)
+body, head = skin('body', 17000, SIZE // 2 if FACE else SIZE), skin('head', 30000 if FACE else 9000, SIZE)
 
 # ---------- skeleton ----------
 arm = bpy.data.armatures.new('BeastRig'); rig = bpy.data.objects.new('BeastRig', arm); S.collection.objects.link(rig); only(rig); bpy.ops.object.mode_set(mode='EDIT'); BN = bones()
@@ -101,21 +101,30 @@ weigh(head, HW); attach(head); log('skinned')
 # ---------- parts ----------
 def part_obj(name, d, mat, vc=False):
     o = mesh(name, d['v'], d['f'], d['uv'], d['c'] if vc else None); o.data.materials.append(mat); weigh(o, d['w']); attach(o); return o
-bits = part_obj('Beast_ClawsTeethTongue', parts.bits(), material('BeastBits', vcol=True, rough=.46), True)
-d, c, r = parts.eyes(); eyes = part_obj('Beast_Eyes', d, material('BeastEyes', image('eyes_colour', c, True), image('eyes_orm', np.stack([np.ones_like(r), r, 0 * r], -1), False), double=False))
-if os.path.exists(W + '/wings.npz') and '--wings' not in sys.argv: z = np.load(W + '/wings.npz'); c, a, n = z['c'], z['a'], z['n']; d = parts.wings_mesh()
+def crop(d, keep):
+    """Keep only the triangles whose corners all pass."""
+    f = d['f'][keep[d['f']].all(1)]; u = np.unique(f); m = np.zeros(len(keep), int); m[u] = np.arange(len(u)); return {k: [x[i] for i in u] if k == 'w' else x[u] for k, x in d.items() if k != 'f'} | dict(f=m[f])
+LOW = 1.22                                                                                 # the close-up stops at the ribs
+bits_ = parts.bits(tongue_in=FACE); bits_ = crop(bits_, np.array([not any(k.startswith(('claw', 'toe')) for k in w) for w in bits_['w']])) if FACE else bits_
+bits = part_obj('Beast_ClawsTeethTongue', bits_, material('BeastBits', vcol=True, rough=.46), True)
+d, c, r = parts.eyes(FACE); eyes = part_obj('Beast_Eyes', d, material('BeastEyes', image('eyes_colour', c, True), image('eyes_orm', np.stack([np.ones_like(r), r, 0 * r], -1), False), double=False))
+if FACE: pass
+elif os.path.exists(W + '/wings.npz') and not WINGS: z = np.load(W + '/wings.npz'); c, a, n = z['c'], z['a'], z['n']; d = parts.wings_mesh()
 else: d, c, a, n = parts.wings(); np.savez(W + '/wings.npz', c=c.astype(np.float32), a=a, n=n.astype(np.float32))
-wings = part_obj('Beast_Wings', d, material('BeastWings', image('wings_colour', np.dstack([c, a * 1.]) if False else np.dstack([c, np.where(a, 1., 0.)]), True), None, image('wings_normal', n * .5 + .5, False), rough=.85, alpha=True, double=True))
+if not FACE: wings = part_obj('Beast_Wings', d, material('BeastWings', image('wings_colour', np.dstack([c, a * 1.]) if False else np.dstack([c, np.where(a, 1., 0.)]), True), None, image('wings_normal', n * .5 + .5, False), rough=.85, alpha=True, double=True))
 c, a, nm, ro = parts.fur_texture(); fmat = material('BeastFur', image('fur_colour', np.dstack([c, a]), True), image('fur_orm', np.dstack([np.ones_like(ro), ro, 0 * ro]), False), image('fur_normal', nm * .5 + .5, False), rough=.44, alpha=True, double=True); fmat.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = .5
 from sculpt import flow, headflow
 from scipy.spatial import cKDTree
 def hair_of(part, v): d = np.load(f'{W}/{part}_hi.npz'); return d['fur'][cKDTree(d['v']).query(v)[1]]
 v, f = arrays(body); nn = normals(v, f); g = flow(v, nn); ax = np.abs(v[:, 0]); z = v[:, 2]; hb = hair_of('body', v)
 mane = smooth(1.60, 1.70, z + .35 * (v[:, 1] - .02)) * (ax < .33); back = smooth(.10, .17, v[:, 1]) * smooth(1.0, 1.3, z) * (ax < .30); fringe = smooth(.55, .70, ax) * smooth(.0, .5, nn[:, 1] - .3 * nn[:, 2]) ; calf = smooth(.62, .5, z) * smooth(.0, .5, nn[:, 1]); big = np.maximum.reduce([mane, .55 * back, .55 * fringe, .5 * calf, .35 * smooth(1.5, 1.6, z) * (ax < .4)])
-d1 = parts.fur(v, f, nn, g, BW, hb, .074 + .062 * big, .0235 + .006 * big, .27 + .20 * big, 11)
+d1 = parts.fur(v, f, nn, g, BW, hb * (v[:, 2] > 1.2), .070 + .058 * big, .0155 + .004 * big, .27 + .20 * big, 11, np.full(len(v), .5)) if FACE else parts.fur(v, f, nn, g, BW, hb, .074 + .062 * big, .0235 + .006 * big, .27 + .20 * big, 11)
 v, f = arrays(head); nn = normals(v, f); lv = np.linalg.solve(np.array([to_world(e_) - HEAD_AT for e_ in np.eye(3)]).T, (v - HEAD_AT).T).T.astype(np.float32); g = headflow(lv, nn); hh = hair_of('head', v); er = smooth(.10, .14, np.abs(lv[:, 0])) * (lv[:, 2] > 0); hh = hh * (1 - er * (nn[:, 1] < .2)); bk = smooth(-.08, .06, lv[:, 1])
-d2 = parts.fur(v, f, nn, g, HW, hh, .034 + .040 * bk, .0155 + .007 * bk, .20 + .12 * bk, 12)
+d2 = parts.fur(v, f, nn, g, HW, hh, .024 + .044 * bk, .0062 + .0068 * bk, .20 + .12 * bk, 12, .38 + .22 * bk) if FACE else parts.fur(v, f, nn, g, HW, hh, .034 + .040 * bk, .0155 + .007 * bk, .20 + .12 * bk, 12)
+if FACE: d1 = crop(d1, d1['v'][:, 2] > LOW)
 for nme, d in (('Beast_Fur', d1), ('Beast_HeadFur', d2)): o = part_obj(nme, d, fmat); o.data.normals_split_custom_set_from_vertices([tuple(x) for x in d['n']]); log(nme, len(d['f']))
 log('parts', {o.name: len(arrays(o)[1]) for o in S.collection.objects if o.type == 'MESH'})
 zs = np.concatenate([arrays(o)[0][:, 2] for o in (body, head, bits, eyes)]); log('height', zs.min(), zs.max(), 'feet', (zs.max() - zs.min()) / .3048)
-bpy.ops.wm.save_as_mainfile(filepath=W + '/beast_rigged.blend'); log('saved')
+if FACE:
+    import bmesh; b = bmesh.new(); b.from_mesh(body.data); bmesh.ops.delete(b, geom=[x for x in b.verts if x.co.z < LOW], context='VERTS'); b.to_mesh(body.data); b.free(); [bpy.data.actions.remove(a) for a in list(bpy.data.actions)]
+bpy.ops.wm.save_as_mainfile(filepath=W + ('/face_rigged.blend' if FACE else '/beast_rigged.blend')); log('saved')

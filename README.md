@@ -20,4 +20,4 @@ Needs Python with numpy, Pillow and shapely. From `map/`:
 
 ## Data and credits
 
-Full sources are in [`map/public/credits.html`](map/public/credits.html). In short: © OpenStreetMap contributors and Microsoft building footprints through the Overture Maps Foundation (ODbL); contains OS data © Crown copyright and database right 2026, and Environment Agency data, under the Open Government Licence v3.0; textures and models from Poly Haven (CC0).
+Full sources are in [`map/public/credits.html`](map/public/credits.html). In short: © OpenStreetMap contributors and Microsoft building footprints through the Overture Maps Foundation (ODbL); contains OS data © Crown copyright and database right 2026, and Environment Agency data, under the Open Government Licence v3.0; textures and models from Poly Haven (CC0); the Beast's voice made with Kokoro-82M (Apache License 2.0).
