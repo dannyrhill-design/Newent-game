@@ -1,7 +1,7 @@
 import { rng } from './rng.js';
 import { Lines } from './terrain.js';
 import { NAMES } from './names.js';
-import { TREES, EVERGREENS, LAMPS, CARS, CHURCHYARD } from './layout.js';
+import { TREES, EVERGREENS, LAMPS, CARS, CHURCHYARD, VENUES } from './layout.js';
 
 /**
  * The rest of Newent, worked out from the mapped outlines: which kind of building
@@ -53,7 +53,6 @@ const KNOWN = [
   { name: 'Our Lady of Lourdes', at: [-418, -336], kind: 'rc' },
   { name: 'Cemetery chapels', at: [-630, 336], kind: 'chapel', set: { stone: true } },
   { name: 'Cemetery lodge', at: [-589, 334], kind: 'old', set: { storeys: 2, wall: 'stone', roof: 'clay', cross: true } },
-  { name: 'United Reformed Church', at: [-109, -58], kind: 'chapel', set: { turrets: true } },
 ];
 
 export const inPoly = (pts, x, z) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [ax, az] = pts[i], [bx, bz] = pts[j]; if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) c = !c; } return c; };
@@ -89,7 +88,7 @@ function clearPart(p, taken) {
 }
 
 export function town(data, terrain, physics) {
-  const chunks = new Map(), out = { chunks, buildings: [], lamps: [], cars: [], drives: [], plates: [], trails: [], orbs: [] };
+  const chunks = new Map(), out = { chunks, buildings: [], lamps: [], cars: [], drives: VENUES.map((v) => [...v.way, 1.6]), plates: [], trails: [], orbs: [] };
   const chunk = (x, z) => { const i = Math.floor(x / CHUNK), j = Math.floor(z / CHUNK), k = i + ',' + j; let c = chunks.get(k); if (!c) chunks.set(k, (c = { x: (i + 0.5) * CHUNK, z: (j + 0.5) * CHUNK, buildings: [], barriers: [], lamps: [], cars: [], trees: [], evergreens: [], hedges: [], props: [] })); return c; };
   const areas = data.areas.map((a) => { const xs = a.pts.map((p) => p[0]), zs = a.pts.map((p) => p[1]); return { ...a, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; });
   const inArea = (x, z, re) => areas.find((a) => re.test(a.cls) && x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1 && inPoly(a.pts, x, z));
@@ -121,11 +120,14 @@ export function town(data, terrain, physics) {
   }
   raw.sort((a, b) => known.has(b) - known.has(a) || labels.has(b) - labels.has(a)); // buildings we know get their ground first
   let count = 0;
+  const onPath = (x, z) => terrain.pathLines.distance(x, z) < 0.15;
   const taken = (x, z) => byHand(x, z) || physics.blocked(x, z, 0.3);
   // one at a time, so that each is trimmed against those already standing
   for (const whole of raw) for (let bit = 0; bit < 3; bit++) {
     // keep the clear part of an outline that overlaps the hand-placed centre or a neighbour
-    const p = clearPart(whole, taken), i = count++; if (!p) break; const trimmed = p !== whole; p.wing ||= bit > 0;
+    let p = clearPart(whole, taken); const i = count++; if (!p) break;
+    { const q = clearPart(p, (x, z) => taken(x, z) || onPath(x, z)), all = p.w * p.depth, some = q ? q.w * q.depth : 0; if (some > all * 0.7) p = q; else if (all < 42 && some < all) { if (!q) break; p = q; } } // off the mapped paths, unless one runs clean through it
+    const trimmed = p !== whole; p.wing ||= bit > 0;
     if (p.depth < 5.5 && p.w > 10) { // a sliver of a terrace: give it back its depth where there is room behind
       const extra = 7 - p.depth, back = clearPart({ ...p, x: p.x - p.nx * (p.depth + 0.4), z: p.z - p.nz * (p.depth + 0.4), depth: extra }, (x, z) => taken(x, z) || terrain.roadEdge(x, z) < 1);
       if (back && back.w > p.w - 0.1 && back.depth > extra - 0.1) { p.depth += extra; p.cx -= (p.nx * extra) / 2; p.cz -= (p.nz * extra) / 2; }
@@ -178,11 +180,12 @@ export function town(data, terrain, physics) {
       const down = type !== 'hedge' && r.chance(type === 'fence' ? 0.13 : 0.05), y = terrain.height(x, z), c = chunk(x, z), hh = h * r.range(0.96, 1.04);
       const item = { type, x, z, y, dx, dz, w: step, h: hh, down, seed: Math.floor(r() * 1e9) };
       (type === 'hedge' ? c.hedges : c.barriers).push(item); fresh.push(postKey(x, z));
-      if (!down) pending.push({ x, z, dx, dz, hx: step / 2 + 0.02, hz: type === 'hedge' ? 0.4 : 0.07, y0: y - 1, y1: y + hh });
+      const solid = down ? null : { x, z, dx, dz, hx: step / 2 + 0.02, hz: type === 'hedge' ? 0.4 : 0.07, y0: y - 1, y1: y + hh };
+      if (solid) pending.push([solid, item]); put.push(item);
     }
   };
-  let fresh = [], pending = [];
-  const settle = () => { for (const k of fresh) posts.add(k); for (const b of pending) physics.addBox(b); fresh = []; pending = []; }; // a house's own fences may meet
+  let fresh = [], pending = []; const put = [], solids = new Map();
+  const settle = () => { for (const k of fresh) posts.add(k); for (const [b, item] of pending) solids.set(item, physics.addBox(b)); fresh = []; pending = []; }; // a house's own fences may meet
   for (const p of free) {
     const r = rng(p.seed + 5), at = (u, v) => [p.x + p.dx * u + p.nx * v, p.z + p.dz * u + p.nz * v], mid = at(p.w / 2, 0), street = hash(p.street || 'x');
     let f = 0; while (f < 16 && terrain.roadEdge(...at(p.w / 2, f + 0.5)) > 2.1 && !physics.blocked(...at(p.w / 2, f + 1), 0.2)) f += 0.5;
@@ -217,6 +220,11 @@ export function town(data, terrain, physics) {
     }
     settle(); void mid;
   }
+
+  // a neighbour's fence never stands across somebody's front path or drive
+  const fronts = [1.1, 1.6, 2.9].map((w) => new Lines(out.drives.filter((d) => d[4] === w).map(([ax, az, bx, bz]) => ({ pts: [[ax, az], [bx, bz]], hw: w / 2 })), 2)), across = new Set();
+  for (const i of put) if ([-0.5, -0.25, 0, 0.25, 0.5].some((f) => fronts.some((l) => l.distance(i.x + i.dx * i.w * f, i.z + i.dz * i.w * f) < 0.12))) { across.add(i); if (solids.has(i)) physics.removeBox(solids.get(i)); }
+  for (const c of chunks.values()) { c.barriers = c.barriers.filter((i) => !across.has(i)); c.hedges = c.hedges.filter((i) => !across.has(i)); }
 
   // --- street lamps: iron ones in the old streets, plain steel columns on the estates
   for (const l of LAMPS) out.lamps.push({ ...l, iron: true });
@@ -272,12 +280,13 @@ export function town(data, terrain, physics) {
   }
   for (const c of chunks.values()) { // nothing leans over a lake path so far that you can't get by
     c.trees = c.trees.filter(([x, z, s]) => terrain.trailLines.distance(x, z) > 0.3 + 0.24 * s); c.evergreens = c.evergreens.filter(([x, z, , w]) => terrain.trailLines.distance(x, z) > w * 0.42);
+    c.trees = c.trees.filter(([x, z, s]) => terrain.offWays(x, z, 0.1 + 0.24 * s, 0.1 + 0.24 * s) && fronts.every((l) => l.distance(x, z) > 0.3 * s)); c.evergreens = c.evergreens.filter(([x, z, , w]) => terrain.offWays(x, z, w * 0.24, w * 0.3) && fronts.every((l) => l.distance(x, z) > w * 0.24));
     for (const [x, z, s] of c.trees) { const y = terrain.height(x, z); physics.addBox({ x, z, hx: 0.24 * s, hz: 0.24 * s, y0: y - 1, y1: y + 4, seeThrough: true }); }
     for (const [x, z, h, w] of c.evergreens) { const y = terrain.height(x, z); physics.addBox({ x, z, hx: w * 0.24, hz: w * 0.24, y0: y - 1, y1: y + h * 0.8 }); }
   }
 
   // --- boards along the lake paths, posts to find them by, benches facing the water
-  const laid = rng(808), clear = (x, z) => terrain.trailLines.distance(x, z) > 0.02 && terrain.roadEdge(x, z) > 0.8 && terrain.streamLines.distance(x, z) > 2.4 && !physics.blocked(x, z, 0.12); let sat = 0;
+  const laid = rng(808), clear = (x, z) => terrain.trailLines.distance(x, z) > 0.02 && terrain.pathLines.distance(x, z) > 0.15 && terrain.roadEdge(x, z) > 0.8 && terrain.streamLines.distance(x, z) > 2.4 && !physics.blocked(x, z, 0.12); let sat = 0;
   for (const pts of out.trails) { let run = 7; for (let i = 1; i < pts.length; i++) {
     const [ax, az] = pts[i - 1], [bx, bz] = pts[i], len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / 2.2)), dx = (bx - ax) / len, dz = (bz - az) / len, w = len / n;
     for (let k = 0; k < n; k++) for (const s of [-1, 1]) {
@@ -286,7 +295,7 @@ export function town(data, terrain, physics) {
       if (!laid.chance(0.05)) chunk(x, z).props.push({ kind: 'edging', x, z, dx, dz, w, seed: Math.floor(laid() * 1e6) });
       if (s > 0 && run > 15 && open(x - dz * 0.25, z + dx * 0.25, 0.2)) { run = 0; const px = x - dz * 0.22, pz = z + dx * 0.22, y = terrain.height(px, pz); chunk(px, pz).props.push({ kind: 'waymark', x: px, z: pz, dx, dz, seed: Math.floor(laid() * 1e6) }); physics.addBox({ x: px, z: pz, hx: 0.08, hz: 0.08, y0: y - 1, y1: y + 0.95, seeThrough: true }); }
       const sx = x - dz * s * 1.0, sz = z + dx * s * 1.0, near = shore.distance(sx, sz); // the seat stands back from the path and looks at the lake across it
-      if ((sat += w) > 34 && near < 13 && shore.distance(sx + dz * s * 3, sz - dx * s * 3) < near - 1.5 && [-0.8, 0, 0.8].every((u) => open(sx + dx * u, sz + dz * u, 0.4))) { sat = 0; const y = terrain.height(sx, sz), f = { dx: -dx * s, dz: -dz * s }; chunk(sx, sz).props.push({ kind: 'bench', x: sx, z: sz, ...f, seed: Math.floor(laid() * 1e6) }); physics.addBox({ x: sx, z: sz, dx, dz, hx: 0.85, hz: 0.3, y0: y - 1, y1: y + 0.9, seeThrough: true }); }
+      if ((sat += w) > 34 && near < 13 && shore.distance(sx + dz * s * 3, sz - dx * s * 3) < near - 1.5 && [-0.8, 0, 0.8].every((u) => open(sx + dx * u, sz + dz * u, 0.4) && terrain.pathLines.distance(sx + dx * u, sz + dz * u) > 0.45)) { sat = 0; const y = terrain.height(sx, sz), f = { dx: -dx * s, dz: -dz * s }; chunk(sx, sz).props.push({ kind: 'bench', x: sx, z: sz, ...f, seed: Math.floor(laid() * 1e6) }); physics.addBox({ x: sx, z: sz, dx, dz, hx: 0.85, hz: 0.3, y0: y - 1, y1: y + 0.9, seeThrough: true }); }
     }
   } }
 

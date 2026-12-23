@@ -17,6 +17,7 @@ A walkable, abandoned Newent at night: the whole town, from the Market House and
 - `src/meeting.js`: what happens when you walk up to the Beast; `src/fx/closeup.js` draws his face.
 - `src/world/start.js`: picks a different street to begin on each visit.
 - `src/build/interiors.js`: the insides of the Circle Club and St Mary's. Rooms are filed with `physics.addRoom`, and `physics.roomAt` says which one you are in, ready for the puzzles.
+- `src/build/venues.js`: Chamber 22 and Newent Library, outside and in; where they stand is `VENUES` in `layout.js`.
 - `tools/pack_beast.py`: turns a new `beast-of-newent.glb` into the files in `public/models/beast`, and `beast-face.glb` with his voice into `public/models/beast-face` (usage at the top of the file).
 - `src/world/moods.js`, `src/fx/score.js`, `src/fx/music.js`: the ambient music, composed live. `moods.js` says which part of town you are in, as a blend; `score.js` holds each mood's chords and loops (start here to change the music); `music.js` holds the instruments, echo and volume. Call `sound.music.duck(true)` while someone speaks and `duck(false)` after.
 - `src/minimap.js`: the map in the corner (press M for the bigger one).

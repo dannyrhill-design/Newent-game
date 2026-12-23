@@ -104,6 +104,9 @@ export class Terrain {
   /** Distance beyond the edge of the nearest road (negative = on the road), up to FAR metres. */
   roadEdge(x, z) { return this.roadLines.distance(x, z); }
 
+  /** Is this spot clear of every road by `road` metres and of every path by `path` metres? */
+  offWays(x, z, road = 0.5, path = 0.35) { return this.roadEdge(x, z) > road && this.pathLines.distance(x, z) > path; }
+
   /** Walkable ground, including the raised pavement either side of a road. */
   height(x, z) {
     const e = this.roadEdge(x, z);

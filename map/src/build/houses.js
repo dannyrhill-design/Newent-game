@@ -31,7 +31,7 @@ export function plots(terrain) {
 }
 
 /** Hand-made window: frame, glazing bars, glass, sill. Some are boarded or smashed. */
-function windowInto(b, o, z, r, { wallMat, boarded, bars = [2, 4], tint }) {
+export function windowInto(b, o, z, r, { wallMat, boarded, bars = [2, 4], tint }) {
   const { x0, x1, y0, y1 } = o, w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   b.reveal(wallMat, o, z, 0.16, tint);
   b.darkness(o, z, 0.5);
@@ -287,7 +287,7 @@ export function house(b, p, signs) {
 }
 
 /** Small gabled window standing on the front slope of a roof. (y, z) is the middle of its sill. */
-function dormer(b, x, y, z, pitch, p, r, tint) {
+export function dormer(b, x, y, z, pitch, p, r, tint) {
   const w = 1.15, h = 1.05, back = z - (h + 0.35) / pitch - 0.2, peak = y + h + 0.5, wall = p.wall === 'brick' ? 'slate' : 'plaster';
   const o = { x0: x - w / 2 + 0.12, x1: x + w / 2 - 0.12, y0: y + 0.12, y1: y + h - 0.06 };
   b.wall('pale', x - w / 2, x + w / 2, y - 0.25, y + h, z, [o], [0.7, 0.68, 0.62]);

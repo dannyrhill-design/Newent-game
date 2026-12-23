@@ -162,7 +162,7 @@ export function church(b, terrain, physics) {
 }
 
 /** A wall with square openings and pointed arches ([x, y, w, h]) cut through it. */
-function pierced(b, mat, x0, x1, y0, y1, z, { open = [], arches = [] } = {}, tint) {
+export function pierced(b, mat, x0, x1, y0, y1, z, { open = [], arches = [] } = {}, tint) {
   b.wall(mat, x0, x1, y0, y1, z, [...open, ...arches.map(([x, y, w, h]) => ({ x0: x - w / 2, x1: x + w / 2, y0: y, y1: y + h }))], tint);
   for (const [x, y, w, h] of arches) { // fill the square corners over each arch
     const p = outline(x, y, w, h), n = (p.length - 1) / 2;
@@ -171,13 +171,13 @@ function pierced(b, mat, x0, x1, y0, y1, z, { open = [], arches = [] } = {}, tin
 }
 
 /** The thickness of the wall round an arch, going back from z. */
-function archReveal(b, mat, x, y, w, h, z, depth, tint) {
+export function archReveal(b, mat, x, y, w, h, z, depth, tint) {
   const p = outline(x, y, w, h); for (let i = 1; i < p.length; i++) { const [a, c] = [p[i - 1], p[i]]; b.quad(mat, [...a, z], [...a, z - depth], [...c, z - depth], [...c, z], undefined, tint); }
   b.quad(mat, [x - w / 2, y, z], [x + w / 2, y, z], [x + w / 2, y, z - depth], [x - w / 2, y, z - depth], undefined, tint);
 }
 
 /** Outline of a pointed arch, from its left foot round to its right foot. */
-function outline(x, y, w, h, n = 7) {
+export function outline(x, y, w, h, n = 7) {
   const spring = Math.max(h - w * 0.87, h * 0.45), up = h - spring, pts = [[x - w / 2, y], [x - w / 2, y + spring]];
   const R = (up * up + (w / 2) ** 2) / w, a1 = Math.asin(Math.min(1, up / R)); // each side is an arc centred on the springing line
   for (let i = 1; i <= n; i++) { const a = (a1 * i) / n; pts.push([x - w / 2 + R - R * Math.cos(a), y + spring + R * Math.sin(a)]); }
@@ -189,7 +189,7 @@ export function pointed(b, mat, x, y, w, h, z, tint) {
   for (let i = 0; i < (n - 1) / 2; i++) b.quad(mat, [p[i][0], p[i][1], z], [p[n - 1 - i][0], p[n - 1 - i][1], z], [p[n - 2 - i][0], p[n - 2 - i][1], z], [p[i + 1][0], p[i + 1][1], z], undefined, tint);
 }
 
-function arch(b, x, y, w, h, z, thick) {
+export function arch(b, x, y, w, h, z, thick) {
   const p = outline(x, y, w, h);
   for (let i = 1; i < p.length; i++) b.beam('stone', [...p[i - 1], z], [...p[i], z], thick, thick, DRESSED);
 }
@@ -245,7 +245,7 @@ export function churchyard(b, terrain, physics) {
   const r = rng(1349), { bounds, front, gate } = CHURCHYARD;
   const taken = [...TREES.map(([x, z]) => [x, z, 0.7]), ...EVERGREENS.map(([x, z, , w]) => [x, z, w * 0.4]), ...LAMPS.map((l) => [l.x, l.z, 0.5]), [93.6, -98.4, 1.6]];
   const free = (x, z, rad) => {
-    if (!inside(bounds, x, z) || physics.blocked(x, z, rad) || pathDistance(x, z) < 1.7 + rad || taken.some(([u, v, q]) => Math.hypot(u - x, v - z) < q + rad)) return false;
+    if (!inside(bounds, x, z) || physics.blocked(x, z, rad) || pathDistance(x, z) < 1.7 + rad || !terrain.offWays(x, z, 0.5 + rad, 0.4 + rad) || taken.some(([u, v, q]) => Math.hypot(u - x, v - z) < q + rad)) return false;
     const p = { x, y: terrain.height(x, z), z }; physics.resolve(p, rad + 0.5); return Math.hypot(p.x - x, p.z - z) < 0.01;
   };
   const xs = bounds.map((p) => p[0]), zs = bounds.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
@@ -278,7 +278,7 @@ export function churchyard(b, terrain, physics) {
   // railings on a low wall, bent and gapped, with stone gate piers
   for (let s = front[0]; s < front[1]; s += 1.6) {
     const [ax, az] = beside('church', s, -1, 5.6), [bx, bz] = beside('church', s + 1.6, -1, 5.6), cx = (ax + bx) / 2, cz = (az + bz) / 2;
-    if (Math.hypot(cx - gate[0], cz - gate[1]) < 2.1) continue;
+    if (Math.hypot(cx - gate[0], cz - gate[1]) < 2.1 || ![[ax, az], [cx, cz], [bx, bz]].every(([x, z]) => terrain.offWays(x, z, 0.3, 0.25))) continue;
     const len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len, y = terrain.height(cx, cz), lost = r.chance(0.07);
     b.frame(frameAt(cx, y, cz, dx, dz));
     b.box('stone', 0, 0.1, 0, len + 0.03, 0.9, 0.34, null, [0.8, 0.76, 0.7]); b.box('concrete', 0, 0.58, 0, len + 0.04, 0.1, 0.42, null, [0.75, 0.73, 0.7]);

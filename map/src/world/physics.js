@@ -42,6 +42,12 @@ export class Physics {
     const b = { x, z, dx, dz, hx, hz, y0, y1, seeThrough, r: Math.hypot(hx, hz) }; this.boxes.push(b); this.file('boxes', b); return b;
   }
 
+  /** Take a solid box away again. */
+  removeBox(b) {
+    this.boxes.splice(this.boxes.indexOf(b), 1);
+    const r = b.r + 1; for (let i = Math.floor((b.x - r) / CELL); i <= Math.floor((b.x + r) / CELL); i++) for (let j = Math.floor((b.z - r) / CELL); j <= Math.floor((b.z + r) / CELL); j++) { const c = this.cells.get(i * 4096 + j), k = c ? c.boxes.indexOf(b) : -1; if (k >= 0) c.boxes.splice(k, 1); }
+  }
+
   /** Walkable rectangle whose height runs from y0 to y1 along its x-axis. */
   addFloor({ x, z, dx = 1, dz = 0, hx, hz, y0, y1 = y0 }) {
     const f = { x, z, dx, dz, hx, hz, y0, y1 }; this.floors.push(f); this.file('floors', f);

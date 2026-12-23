@@ -76,12 +76,16 @@ export function boundaryWalls(b, terrain, physics) {
   const r = rng(12);
   for (const w of WALLS) for (let i = 1; i < w.pts.length; i++) {
     const [ax, az] = w.pts[i - 1], [bx, bz] = w.pts[i], len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len, n = Math.ceil(len / 1.6);
+    // a wall stops short of any road or path it would cross, and no stub is left standing between two gaps
+    const stands = Array.from({ length: n }, (_, k) => [0, 0.25, 0.5, 0.75, 1].every((f) => { const u = ((k + f) * len) / n; return terrain.offWays(ax + dx * u, az + dz * u); }));
+    for (let k = 0, from = 0; k <= n; k++) if (!stands[k]) { if (k - from < 3 && k - from < n) stands.fill(false, from, k); from = k + 1; }
     for (let k = 0; k < n; k++) {
+      const bumps = [r(), r(), r()]; if (!stands[k]) continue;
       const u = ((k + 0.5) * len) / n, x = ax + dx * u, z = az + dz * u, y = terrain.height(x, z), collapsed = w.gap && Math.abs(k / n - w.gap) < 0.05;
-      const h = collapsed ? r.range(0.4, 0.8) : w.h + r.range(-0.05, 0.03);
+      const h = collapsed ? 0.4 + bumps[0] * 0.4 : w.h + bumps[1] * 0.08 - 0.05;
       b.frame(frameAt(x, y, z, dx, dz));
       b.box('brick', 0, h / 2 - 0.5, 0, len / n + 0.01, h + 1, 0.24, null, [0.8, 0.78, 0.76]);
-      if (!collapsed) b.box('concrete', 0, h + 0.04, 0, len / n + 0.02, 0.08, 0.34, [0, 0, r.range(-0.02, 0.02)], [0.75, 0.75, 0.73]);
+      if (!collapsed) b.box('concrete', 0, h + 0.04, 0, len / n + 0.02, 0.08, 0.34, [0, 0, bumps[2] * 0.04 - 0.02], [0.75, 0.75, 0.73]);
       physics.addBox({ x, z, dx, dz, hx: len / n / 2, hz: 0.14, y0: y - 2, y1: y + h });
     }
   }

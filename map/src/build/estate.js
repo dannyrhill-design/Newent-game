@@ -160,12 +160,11 @@ function works(b, p) {
 
 /** Small Victorian chapel, its pointed windows and door in the gable that faces the road. */
 function chapel(b, p) {
-  const r = rng(p.seed), front = p.w <= p.depth || p.turrets, W = front ? p.w : p.depth, D = front ? p.depth : p.w, H = 4.6, rise = (W / 2) * 1.05, [x, z, dx, dz] = front ? [p.x, p.z, p.dx, p.dz] : around(p)[3];
+  const r = rng(p.seed), front = p.w <= p.depth, W = front ? p.w : p.depth, D = front ? p.depth : p.w, H = 4.6, rise = (W / 2) * 1.05, [x, z, dx, dz] = front ? [p.x, p.z, p.dx, p.dz] : around(p)[3];
   const long = { x: x - dz * 0 , z, dx, dz }; b.frame(frameAt(long.x, p.y, long.z, dx, dz)); const S = [1, 0.95, 0.86];
   b.wall('stone', 0, W, -2.2, H, 0, [], S); b.tri('stone', [0, H, 0], [W, H, 0], [W / 2, H + rise, 0], S);
   gothic(b, W / 2, 0.1, 1.7, 2.9, 1, 'void'); gothic(b, W / 2, 3.9, Math.min(2.2, W * 0.4), 3, 2); if (W > 7) for (const s of [0.2, 0.8]) gothic(b, W * s, 1.4, 1, 2.6, 1); finial(b, W / 2, H + rise, -0.1);
-  if (p.turrets) for (const u of [0, W]) { b.tube('stone', u, -2, 0, 0.55, 0.5, H + 3.6, 8, S); b.tube('stone', u, H + 1.6, 0, 0.62, 0.05, 1.3, 8, S); }
-  for (const s of [1, -1]) { b.frame(frameAt(x + (s > 0 ? dx * W : 0) + (s > 0 ? 0 : dz * D), p.y, z + (s > 0 ? dz * W : 0) + (s > 0 ? 0 : -dx * D), s > 0 ? dz : -dz, s > 0 ? -dx : dx)); b.wall(p.turrets ? 'brick' : 'stone', 0, D, -2.2, H, 0, [], S); const n = Math.max(1, Math.round(D / 3.6)); for (let i = 0; i < n; i++) gothic(b, (D * (i + 0.5)) / n, 1.5, 1, 2.5, 1); }
+  for (const s of [1, -1]) { b.frame(frameAt(x + (s > 0 ? dx * W : 0) + (s > 0 ? 0 : dz * D), p.y, z + (s > 0 ? dz * W : 0) + (s > 0 ? 0 : -dx * D), s > 0 ? dz : -dz, s > 0 ? -dx : dx)); b.wall('stone', 0, D, -2.2, H, 0, [], S); const n = Math.max(1, Math.round(D / 3.6)); for (let i = 0; i < n; i++) gothic(b, (D * (i + 0.5)) / n, 1.5, 1, 2.5, 1); }
   b.frame(frameAt(x + dx * W + dz * D, p.y, z + dz * W - dx * D, -dx, -dz)); b.wall('stone', 0, W, -2.2, H, 0, [], S); b.tri('stone', [0, H, 0], [W, H, 0], [W / 2, H + rise, 0], S);
   b.frame(frameAt(x + dx * W, p.y, z + dz * W, dz, -dx)); roof(b, 'slate', -0.1, D + 0.1, 0, -W, H, rise, r, { hole: 0.25, sag: 0.12, cell: 1, ny: 5 });
 }

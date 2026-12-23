@@ -2,13 +2,14 @@ import * as THREE from 'three';
 import { Terrain } from './world/terrain.js';
 import { Moods } from './world/moods.js';
 import { Physics } from './world/physics.js';
-import { TERRACES, MARKET_HOUSE, CHURCH } from './world/layout.js';
+import { TERRACES, MARKET_HOUSE, CHURCH, VENUES } from './world/layout.js';
 import { town as layTown } from './world/town.js';
 import { Stream } from './stream.js';
 import { fillStream } from './build/chunks.js';
 import { Batch } from './build/batch.js';
 import { plots, house, houseSolids } from './build/houses.js';
 import { club } from './build/interiors.js';
+import { venue } from './build/venues.js';
 import { Orbs } from './world/orbs.js';
 import { OrbLights } from './fx/orbs.js';
 import { Beast, network } from './world/beast.js';
@@ -34,7 +35,7 @@ import { bindUI } from './ui.js';
 import { MiniMap } from './minimap.js';
 import { NAMES } from './world/names.js';
 
-const LANDMARK = /CHURCH|MARKET HOUSE|LOURDES|LIBRARY|HALL|SCHOOL|HOTEL|LION|DOG|ARMS|HEALTH|FIRE|COMMUNITY|CO-OP|CHAPEL/; // named first when the big map is crowded
+const LANDMARK = /CHURCH|CHAMBER|MARKET HOUSE|LOURDES|LIBRARY|HALL|SCHOOL|HOTEL|LION|DOG|ARMS|HEALTH|FIRE|COMMUNITY|CO-OP|CHAPEL/; // named first when the big map is crowded
 const BASE = import.meta.env.BASE_URL;
 const params = new URLSearchParams(location.search);
 export const QUALITY = {
@@ -58,13 +59,14 @@ async function start() {
 
   // --- the town
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(68, 1, 0.08, 900), terrain = new Terrain(data), physics = new Physics(terrain);
-  const names = [...new Set(TERRACES.flatMap((t) => t.plots.flatMap((p) => [p.shop, p.label, p.plate])).filter(Boolean).concat('KINGS ARMS', NAMES.map((n) => n[2])))], signs = signAtlas(names, 'sign', 64); mats.sign = signs.material;
+  const names = [...new Set(TERRACES.flatMap((t) => t.plots.flatMap((p) => [p.shop, p.label, p.plate])).filter(Boolean).concat('KINGS ARMS', VENUES.map((v) => v.name), NAMES.map((n) => n[2])))], signs = signAtlas(names, 'sign', 64); mats.sign = signs.material;
   // Everything is added in patches with a middle and a radius, so what is far off in the mist can be skipped.
   // radius -1: small things on the ground, seen only close to.
   const patches = [], add = (o, x, z, radius, reach) => { scene.add(o); patches.push({ o, x, z, radius, reach }); };
   await pause('Raising the houses');
   const fires = [], built = plots(terrain), rows = new Map();
   for (const p of built) { if (!rows.has(p.terrace)) rows.set(p.terrace, { b: new Batch(), ivy: [], plots: [] }); const t = rows.get(p.terrace); t.ivy.push(...house(t.b, p, signs)); t.plots.push(p); houseSolids(p, terrain, physics); if (p.enter) { const b = new Batch(), c = club(b, p); add(b.build(mats), c.door.x, c.door.z, 9, 45); fires.push(...c.lights); } }
+  for (const v of VENUES) { const b = new Batch(), c = venue(b, v, terrain, physics, signs), x = v.x + (v.dx * v.w - v.dz * -v.depth) / 2, z = v.z + (v.dz * v.w + v.dx * -v.depth) / 2; add(b.build(mats), x, z, 16); fires.push(...c.lights); }
   await pause('Framing the Market House');
   const hall = new Batch(), mh = marketHouse(hall, terrain, physics); rows.set('market-house', { b: hall, ivy: mh.ivy, plots: [] });
   const street = new Batch(); boundaryWalls(street, terrain, physics);
@@ -137,7 +139,7 @@ async function start() {
 
   // --- the map in the corner
   const box4 = (p) => { const ax = p.dx * p.w, az = p.dz * p.w, bx = p.dz * p.depth, bz = -p.dx * p.depth; return [[p.x, p.z], [p.x + ax, p.z + az], [p.x + ax + bx, p.z + az + bz], [p.x + bx, p.z + bz]]; }, middle = (q) => [q.reduce((s, c) => s + c[0], 0) / 4, q.reduce((s, c) => s + c[1], 0) / 4];
-  const called = (p) => p.label || (p.shop && p.shop !== 'TO LET' ? p.shop : '') || (p.sign === 'dog' ? 'THE BLACK DOG' : '') || (p.name ? p.name.toUpperCase() : ''), outlines = [...built, ...town.buildings].map((p) => ({ pts: box4(p), name: called(p) }));
+  const called = (p) => p.label || (p.shop && p.shop !== 'TO LET' ? p.shop : '') || (p.sign === 'dog' ? 'THE BLACK DOG' : '') || (p.name ? p.name.toUpperCase() : ''), outlines = [...built, ...VENUES, ...town.buildings].map((p) => ({ pts: box4(p), name: called(p) }));
   const mk = MARKET_HOUSE, hallAt = (a, c) => [mk.x + mk.dx * a - mk.dz * c, mk.z + mk.dz * a + mk.dx * c]; outlines.push({ pts: [hallAt(-mk.length / 2, -mk.width / 2), hallAt(mk.length / 2, -mk.width / 2), hallAt(mk.length / 2, mk.width / 2), hallAt(-mk.length / 2, mk.width / 2)], name: 'MARKET HOUSE' });
   const cAt = (a, c) => [CHURCH.x + CHURCH.dx * a + CHURCH.dz * c, CHURCH.z + CHURCH.dz * a - CHURCH.dx * c]; outlines.push({ pts: [cAt(-6, 0), cAt(32, 0), cAt(32, 17), cAt(-6, 17)], name: "ST MARY'S CHURCH" });
   const places = outlines.filter((o) => o.name).map((o) => { const [x, z] = middle(o.pts); return { x, z, name: o.name, first: LANDMARK.test(o.name) }; }).filter((p) => !/^\d/.test(p.name)); places.push({ x: 180, z: -290, name: 'NEWENT LAKE', first: true }, { x: -228, z: -512, name: 'OLD STATION', first: true });

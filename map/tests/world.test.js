@@ -6,9 +6,10 @@ import { Physics } from '../src/world/physics.js';
 import { town as layTown } from '../src/world/town.js';
 import { church, churchyard } from '../src/build/church.js';
 import { boundaryWalls } from '../src/build/props.js';
-import { CHURCH } from '../src/world/layout.js';
+import { CHURCH, VENUES } from '../src/world/layout.js';
 import { Batch } from '../src/build/batch.js';
 import { plots, houseCollider, houseSolids } from '../src/build/houses.js';
+import { venue } from '../src/build/venues.js';
 import { marketHouse } from '../src/build/marketHouse.js';
 import { Orbs } from '../src/world/orbs.js';
 import { Beast, network } from '../src/world/beast.js';
@@ -19,6 +20,7 @@ import { Weather } from '../src/fx/weather.js';
 const terrain = new Terrain(JSON.parse(fs.readFileSync(new URL('../public/data/world.json', import.meta.url))));
 const physics = new Physics(terrain), houses = plots(terrain);
 houses.forEach((p) => houseSolids(p, terrain, physics));
+const signs = { get: () => ({ w: 400, h: 64, uv: undefined }) }; VENUES.forEach((v) => venue(new Batch(), v, terrain, physics, signs));
 const mh = marketHouse(new Batch(), terrain, physics);
 const stMary = church(new Batch(), terrain, physics); churchyard(new Batch(), terrain, physics); boundaryWalls(new Batch(), terrain, physics);
 const town = layTown(terrain.data, terrain, physics), chunks = [...town.chunks.values()];
@@ -40,7 +42,7 @@ function walk(from, to) {
 
 test('known places carry their real names, on real buildings', () => {
   const got = new Set(town.buildings.map((b) => b.label).filter(Boolean));
-  for (const n of ['MEMORIAL HALL', 'NEWENT LIBRARY', 'PICKLENASH SCHOOL', 'FIRE STATION', 'THE CO-OPERATIVE FOOD']) assert.ok(got.has(n), n);
+  for (const n of ['MEMORIAL HALL', 'PICKLENASH SCHOOL', 'FIRE STATION', 'THE CO-OPERATIVE FOOD']) assert.ok(got.has(n), n);
   assert.ok(town.buildings.length > 2300, `${town.buildings.length} buildings`);
 });
 
@@ -121,6 +123,28 @@ test('the Circle Club can be entered from Broad Street, and its walls hold', () 
   let p = walk({ ...start, y: terrain.height(start.x, start.z) }, at3(1.68, -3)); const q = at3(1.68, -3); assert.ok(Math.hypot(p.x - q.x, p.z - q.z) < 0.3); assert.equal(physics.roomAt(p.x, p.y + 1.6, p.z).name, 'The Circle Club');
   for (let u = 0.5; u < 7.5; u += 0.5) for (let v = -7; v < -0.6; v += 0.5) { const t = at3(u, v); assert.ok(terrain.height(t.x, t.z) < physics.ground(t.x, t.z, h.y + 1), `earth through the floor at ${u},${v}`); }
   p = walk(p, at3(1.68, -12)); assert.ok(physics.roomAt(p.x, p.y + 1, p.z), 'back wall holds');
+});
+
+test('Chamber 22 and the library can be walked into from the street, and their walls hold', () => {
+  const inside = { chamber: [[5.75, -3.4], [5, -8]], library: [[13.2, -3.4], [9.2, -5.4]] };
+  for (const v of VENUES) {
+    const at4 = (x, z) => ({ x: v.x + v.dx * x - v.dz * z, z: v.z + v.dz * x + v.dx * z }), [x0, z0, x1, z1] = v.way, start = { x: x1, y: terrain.height(x1, z1), z: z1 }; void x0; void z0;
+    assert.ok(reached(x1, z1, 2), `${v.name}: the way in can be reached`);
+    let p = walk(start, at4(v.door, 0.6)); for (const to of inside[v.kind]) { const t = at4(...to); p = walk(p, t); assert.ok(Math.hypot(p.x - t.x, p.z - t.z) < 0.3, `${v.name}: stuck on the way to ${to}`); }
+    assert.equal(physics.roomAt(p.x, p.y + 1.6, p.z)?.name, v.room); const floor = p.y;
+    for (let u = 1; u < v.w - 1; u += 0.5) for (let k = 1; k < v.depth - 1; k += 0.5) { const t = at4(u, -k); assert.ok(terrain.height(t.x, t.z) < floor, `${v.name}: earth through the floor at ${u},${-k}`); }
+    for (const out of [[v.w + 6, -5], [-6, -5], [v.w / 2, -v.depth - 6]]) { const q = walk(p, at4(...out)); assert.ok(physics.roomAt(q.x, q.y + 1, q.z), `${v.name}: wall holds towards ${out}`); }
+  }
+});
+
+test('no wall, fence, hedge, railing, grave or tree stands on any road, path or drive', () => {
+  const parked = (b) => Math.abs(b.hx - 2.15) < 0.001 && Math.abs(b.hz - 0.86) < 0.001, built = new Set([...houses.map((h) => houseCollider(h)), ...town.buildings.map((b) => b.box)]), bad = new Set();
+  const banks = (b) => b.hz === 0.25; // the lake's edge, where a path runs out over the water
+  const check = (pts, hw, what) => { for (let i = 1; i < pts.length; i++) { const [ax, az] = pts[i - 1], [bx, bz] = pts[i], l = Math.hypot(bx - ax, bz - az) || 1, dx = (bx - ax) / l, dz = (bz - az) / l; for (let s = 0; s <= l; s += 0.25) for (const o of [-hw, 0, hw]) { const x = ax + dx * s - dz * o, z = az + dz * s + dx * o; if (terrain.beyond(x, z) > 0) continue; for (const b of physics.near(x, z).boxes) { if (parked(b) || banks(b) || built.has(b) || b.y1 - b.y0 > 8) continue; const rx = x - b.x, rz = z - b.z; if (Math.abs(rx * b.dx + rz * b.dz) < b.hx && Math.abs(-rx * b.dz + rz * b.dx) < b.hz) bad.add(`${what} at ${x.toFixed()},${z.toFixed()}`); } } } };
+  for (const r of terrain.roads) check(r.pts, r.hw - 0.3, r.name || r.cls); for (const p of terrain.data.paths) check(p, 0.5, 'path'); assert.deepEqual([...bad], []);
+  // fallen fences have nothing solid about them, so look at every piece too
+  const ways = (x, z) => terrain.roadEdge(x, z) > 0 && terrain.pathLines.distance(x, z) > 0;
+  for (const c of chunks) for (const i of [...c.barriers, ...c.hedges]) for (const f of [-0.5, 0, 0.5]) { const x = i.x + i.dx * i.w * f, z = i.z + i.dz * i.w * f; assert.ok(ways(x, z), `${i.type} at ${x.toFixed()},${z.toFixed()}`); for (const [ax, az, bx, bz, w] of town.drives) { const l = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / l, dz = (bz - az) / l, s = (x - ax) * dx + (z - az) * dz; assert.ok(s < 0 || s > l || Math.abs(-(x - ax) * dz + (z - az) * dx) > w / 2, `${i.type} across a drive at ${x.toFixed()},${z.toFixed()}`); } }
 });
 
 test('lightning never flashes more than three times a second; reduced mode is one soft glow', () => {

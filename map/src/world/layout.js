@@ -88,8 +88,6 @@ export const TERRACES = [
     h(9, 2, 'brick', 'clay', { ivy: 0.7 }), h(10, 3, 'brick', 'slate', { shop: 'THE CO-OPERATIVE FOOD', quoins: true }), h(8, 2, 'whitebrick', 'clay', { shop: "NICO'S HAIR", hole: 0.5, sag: 0.3 }), h(9, 3, 'plaster', 'slate', { shop: 'KAM WAH' })] },
   { id: 'broad-street-top-west', street: 'broad', side: -1, s: [128, 147], off: 7, depth: 9, plots: [
     h(5, 3, 'brick', 'slate', { shop: 'GMT COMPUTING', ivy: 0.4 }), h(5, 3, 'brick', 'slate', { shop: "BROADY'S HAIR & BEAUTY" }), h(4.5, 2, 'plaster', 'clay', { shop: 'THE NEWENT TANDOORI', sag: 0.25 }), h(4.5, 2, 'plaster', 'clay', { shop: 'THE CHILLOUT ZONE', sag: 0.25 })] },
-  { id: 'vicarage', street: 'broad', side: -1, s: [153, 171], off: 10.5, depth: 10, plots: [
-    h(18, 2, 'brick', 'clay', { windows: 6, dormers: 2, ivy: 0.9, sag: 0.2, sideWindows: true })] },
   { id: 'high-street-foot', street: 'high', side: 1, s: [34, 5], off: 6, depth: 9, plots: [
     h(11, 2, 'timber', 'clay', { jetty: 0.35, dormers: 1, sag: 0.35, listed: "Verger's House" }), h(9, 2, 'brick', 'clay', { windows: 3, listed: "house beside the Verger's House" }), h(9, 3, 'brick', 'slate', { shop: 'STEVE GOOCH' })] },
   { id: 'high-street-east', street: 'high', side: 1, s: [84, 44], off: 8, depth: 9, plots: [
@@ -133,6 +131,15 @@ export const WALLS = [
   { pts: [[-17.8, 6.9], [-24.5, 5.5]], h: 2.2 },
 ];
 
+/** Front left corner, direction and size of a mapped outline, given its middle and the way it faces. */
+const outline = (cx, cz, nx, nz, w, depth) => { const l = Math.hypot(nx, nz), n = [nx / l, nz / l], dx = n[1], dz = -n[0]; return { x: cx + (n[0] * depth - dx * w) / 2, z: cz + (n[1] * depth - dz * w) / 2, dx, dz, w, depth }; };
+const venue = (v, door, out) => { const at = (x, z) => [v.x + v.dx * x - v.dz * z, v.z + v.dz * x + v.dx * z]; return { ...v, door, way: [...at(door, 1.4), ...at(door, out)] }; };
+/** Two more buildings to walk into, on their mapped outlines. `door` is how far along the front the way in is; `way` the path up to it. */
+export const VENUES = [
+  { name: 'CHAMBER 22', room: 'Chamber 22', kind: 'chamber', ...venue(outline(-113.4, -57.4, 0.86, -0.51, 11.5, 19.7), 5.75, 14) },
+  { name: 'NEWENT LIBRARY', room: 'Newent Library', kind: 'library', ...venue(outline(-120.5, -110.4, 0.897, -0.442, 26.5, 7.3), 13.2, 3.4) },
+];
+
 /** glow: 'steady' | 'flicker' | 'dead'. Positions checked against the kerb line. */
 export const LAMPS = [
   { x: 3.6, z: -2.3, glow: 'flicker' },
@@ -170,9 +177,9 @@ export const EVERGREENS = [
 export const CHURCH = { x: 76.1, z: -111.4, dx: 0.985, dz: -0.172 };
 export const CHURCHYARD = {
   bounds: [[94, -71], [137, -101], [130.5, -128], [111, -156], [71, -151], [56.5, -139], [58.5, -112], [73.5, -92], [85, -71.5]],
-  paths: [[[92.6, -66.5], [90.4, -72], [86.6, -98], [85.6, -105.6]], [[86.8, -98], [104, -107], [120, -119], [121, -130]]],
+  paths: [[[93.5, -66.5], [91.6, -74], [86.6, -98], [85.6, -105.6]], [[86.8, -98], [104, -107], [120, -119], [121, -130]]],
   /** Railed front along Church Street, from here to here. */
-  front: [104.5, 164], gate: [91.2, -70.6],
+  front: [104.5, 164], gate: [92.35, -71.36],
 };
 
 export const CARS = [
