@@ -292,8 +292,9 @@ export function town(data, terrain, physics) {
 
   // --- where the lights over the lake live: along its banks, its paths and out on the water
   const glowing = rng(1212), homes = out.orbs, apart = (x, z, d) => homes.every(([u, v]) => Math.hypot(u - x, v - z) > d);
-  for (let tries = 0; homes.length < 110 && tries < 9000; tries++) { const x = glowing.range(box.x0, box.x1), z = glowing.range(box.z0, box.z1), d = shore.distance(x, z), afloat = inPoly(lake.pts, x, z); if (d > (afloat ? 14 : 16) && !(terrain.trailLines.distance(x, z) < 2.5 && glowing.chance(0.6))) continue; if (apart(x, z, 8) && !physics.blocked(x, z, 0.8) && terrain.roadEdge(x, z) > 6) homes.push([x, z]); }
-  out.surface = (x, z) => { const y = terrain.height(x, z); return x > box.x0 && x < box.x1 && z > box.z0 && z < box.z1 && inPoly(lake.pts, x, z) ? Math.max(y, lake.y) : y; };
+  for (let tries = 0; homes.length < 85 && tries < 9000; tries++) { const x = glowing.range(box.x0, box.x1), z = glowing.range(box.z0, box.z1), d = shore.distance(x, z), afloat = inPoly(lake.pts, x, z); if (afloat) continue; if (d > 16 && !(terrain.trailLines.distance(x, z) < 2.5 && glowing.chance(0.6))) continue; if (apart(x, z, 8) && !physics.blocked(x, z, 0.8) && terrain.roadEdge(x, z) > 6) homes.push([x, z]); }
+  const ashore = homes.length; for (let tries = 0; homes.length < ashore + 72 && tries < 9000; tries++) { const x = glowing.range(box.x0, box.x1), z = glowing.range(box.z0, box.z1); if (inPoly(lake.pts, x, z) && shore.distance(x, z) > 2.5 && apart(x, z, 7.5)) homes.push([x, z, (homes.length - ashore) % 2 ? 'orange' : 'green']); } // brighter, coloured ones over the water
+  out.surface = (x, z) => { if (x > box.x0 && x < box.x1 && z > box.z0 && z < box.z1 && shore.distance(x, z) > 4 && inPoly(lake.pts, x, z)) return lake.y; const y = terrain.height(x, z); return x > box.x0 && x < box.x1 && z > box.z0 && z < box.z1 && inPoly(lake.pts, x, z) ? Math.max(y, lake.y) : y; };
   out.lakeTrees = []; for (const c of chunks.values()) { for (const [x, z, s] of c.trees) if (byLake(x, z)) out.lakeTrees.push({ x, z, trunk: 0.34 * s, r: 1.5 * s, y0: 1.9 * s, y1: 9 * s }); for (const [x, z, h, w] of c.evergreens) if (byLake(x, z)) out.lakeTrees.push({ x, z, trunk: w * 0.5, r: w * 0.5, y0: 0, y1: h }); }
 
   // --- the odd things: graves, goalposts, swings, the station

@@ -139,7 +139,7 @@ test('random weather brings both rain and dry spells', () => {
 });
 
 test('lake orbs roam without passing through anything: a touch puts one out, and it returns a few metres away', () => {
-  assert.ok(town.orbs.length > 60, `${town.orbs.length} orbs`);
+  assert.ok(town.orbs.length > 110, `${town.orbs.length} orbs`); for (const c of ['green', 'orange']) assert.ok(town.orbs.filter((o) => o[2] === c && town.surface(o[0], o[1]) > terrain.height(o[0], o[1])).length > 18, `${c} orbs over the water`);
   const orbs = new Orbs({ homes: town.orbs, surface: town.surface, physics, trees: town.lakeTrees }), gone = new Map(), hops = []; let touches = 0, moved = 0;
   orbs.onTouch = (o) => { touches++; gone.set(o, [o.x, o.z]); };
   for (let i = 0; i < 60 * 240; i++) {

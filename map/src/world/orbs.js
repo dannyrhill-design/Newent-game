@@ -12,20 +12,23 @@ const DANCERS = 3;
 
 export class Orbs {
   /**
-   * `homes`: [x, z] spots they stay near. `surface(x, z)`: height of the ground or water.
+   * `homes`: [x, z, colour] spots they stay near; the colour is optional. `surface(x, z)`: height of the ground or water.
    * `trees`: { x, z, trunk, r, y0, y1 }, solid between two heights above the ground out to r, with a bare trunk below.
    */
   constructor({ homes, surface, physics, trees = [], seed = 909 }) {
     this.surface = surface; this.physics = physics; this.r = rng(seed); this.onTouch = null; this.time = 0; this.invite = 2;
-    this.grid = new Map(); for (const t of trees) for (let i = Math.floor((t.x - t.r - 1) / CELL); i <= Math.floor((t.x + t.r + 1) / CELL); i++) for (let j = Math.floor((t.z - t.r - 1) / CELL); j <= Math.floor((t.z + t.r + 1) / CELL); j++) { const k = i * 4096 + j; this.grid.has(k) ? this.grid.get(k).push(t) : this.grid.set(k, [t]); }
-    this.list = homes.map(([hx, hz]) => ({ hx, hz, x: hx, y: 0, z: hz, vx: 0, vy: 0, vz: 0, heading: this.r() * 6.283, turn: 0, speed: 0.4, climb: 0, change: 0, phase: this.r() * 9, beat: this.r.range(2.6, 5.2), dance: 0, tired: 0, lit: false, wait: this.r() * 2, glow: 0, flare: 0 }));
+    this.grid = new Map(); for (const t of trees) t.g = surface(t.x, t.z); for (const t of trees) for (let i = Math.floor((t.x - t.r - 1) / CELL); i <= Math.floor((t.x + t.r + 1) / CELL); i++) for (let j = Math.floor((t.z - t.r - 1) / CELL); j <= Math.floor((t.z + t.r + 1) / CELL); j++) { const k = i * 4096 + j; this.grid.has(k) ? this.grid.get(k).push(t) : this.grid.set(k, [t]); }
+    this.list = homes.map(([hx, hz, colour]) => ({ hx, hz, colour, x: hx, y: 0, z: hz, vx: 0, vy: 0, vz: 0, heading: this.r() * 6.283, turn: 0, speed: 0.4, climb: 0, change: 0, phase: this.r() * 9, beat: this.r.range(2.6, 5.2), dance: 0, tired: 0, lit: false, wait: this.r() * 2, glow: 0, flare: 0 }));
   }
+
+  /** Height below an orb, worked out afresh only once it has moved a hand's breadth. */
+  under(o, x = o.x, z = o.z) { if (!(Math.abs(x - o.gx) < 0.12 && Math.abs(z - o.gz) < 0.12)) { o.gx = x; o.gz = z; o.g = this.surface(x, z); } return o.g; }
 
   /** Does something at this point touch ground, water, a wall, a tree or one of `others` ({x, y0, y1, z, r})? */
   touching(x, y, z, pad, others = [], self) {
-    const g = this.surface(x, z); if (y - pad < g) return true;
+    if (y - pad < (self ? this.under(self, x, z) : this.surface(x, z))) return true;
     for (const b of this.physics.near(x, z).boxes) { if (y + pad < b.y0 || y - pad > b.y1) continue; const rx = x - b.x, rz = z - b.z; if (Math.abs(rx * b.dx + rz * b.dz) < b.hx + pad && Math.abs(-rx * b.dz + rz * b.dx) < b.hz + pad) return true; }
-    for (const t of this.grid.get(Math.floor(x / CELL) * 4096 + Math.floor(z / CELL)) || []) { const h = y - this.surface(t.x, t.z), d = Math.hypot(x - t.x, z - t.z); if (h < t.y1 && d < (h > t.y0 ? t.r : t.trunk) + pad) return true; }
+    for (const t of this.grid.get(Math.floor(x / CELL) * 4096 + Math.floor(z / CELL)) || []) { const h = y - t.g, d = Math.hypot(x - t.x, z - t.z); if (h < t.y1 && d < (h > t.y0 ? t.r : t.trunk) + pad) return true; }
     for (const o of others) if (y + pad > o.y0 && y - pad < o.y1 && Math.hypot(x - o.x, z - o.z) < o.r + pad) return true;
     for (const o of this.list) if (o !== self && o.lit && Math.abs(o.x - x) < pad * 2 && Math.hypot(o.x - x, o.y - y, o.z - z) < ORB + pad) return true;
     return false;
@@ -66,7 +69,7 @@ export class Orbs {
         let ux = p.x + Math.cos(a) * R - o.x, uz = p.z + Math.sin(a) * R - o.z; const far = Math.hypot(ux, uz), go = Math.min(2.3, far * 2.6) / (far || 1), k = 1 - Math.exp(-dt * 6), up = p.y + 1.4 + 0.6 * Math.sin(this.time * 1.15 + o.phase * 2);
         o.vx += (ux * go + host.vx - o.vx) * k; o.vz += (uz * go + host.vz - o.vz) * k; o.vy += (Math.max(-0.9, Math.min(0.9, (up - o.y) * 1.8)) - o.vy) * k; o.heading = Math.atan2(o.vz, o.vx); o.change = 0;
       } else {
-      const h = o.y - this.surface(o.x, o.z), lift = h < LOW ? (LOW - h) * 1.6 : h > HIGH ? (HIGH - h) * 0.9 : 0, k = 1 - Math.exp(-dt * 2.6);
+      const h = o.y - this.under(o), lift = h < LOW ? (LOW - h) * 1.6 : h > HIGH ? (HIGH - h) * 0.9 : 0, k = 1 - Math.exp(-dt * 2.6);
       o.vx += (Math.cos(o.heading) * o.speed - o.vx) * k; o.vz += (Math.sin(o.heading) * o.speed - o.vz) * k; o.vy += (o.climb + lift + Math.sin(this.time * 1.7 + o.phase * 3) * 0.12 - o.vy) * k;
       }
       o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt;
