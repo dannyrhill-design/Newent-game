@@ -1,4 +1,4 @@
-const DEFAULTS = { quality: 'medium', weather: 'random', calm: false, volume: 0.8, sensitivity: 1, brightness: 1 };
+const DEFAULTS = { quality: 'medium', weather: 'random', calm: false, volume: 0.8, music: 0.7, sensitivity: 1, brightness: 1 };
 const $ = (q) => document.querySelector(q);
 
 /** Title screen, pause menu and settings. */
@@ -11,7 +11,7 @@ export function bindUI() {
   const enter = () => { if (body.dataset.state !== 'ready' && body.dataset.state !== 'paused') return; body.dataset.state = 'playing'; document.activeElement?.blur(); cb.enter?.(); };
   const pause = () => { if (body.dataset.state !== 'playing') return; body.dataset.state = 'paused'; $('#enter').textContent = 'Go back out'; cb.leave?.(); $('#enter').focus(); };
   form.onsubmit = (e) => { e.preventDefault(); enter(); };
-  form.oninput = (e) => { const f = form.elements; s = { quality: f.quality.value, weather: f.weather.value, calm: f.calm.checked, volume: +f.volume.value, sensitivity: +f.sensitivity.value, brightness: +f.brightness.value }; try { localStorage.setItem('newent', JSON.stringify(s)); } catch { /* private browsing */ } e.target.name === 'quality' ? cb.quality?.(s.quality) : cb.settings?.(s); };
+  form.oninput = (e) => { const f = form.elements; s = { quality: f.quality.value, weather: f.weather.value, calm: f.calm.checked, volume: +f.volume.value, music: +f.music.value, sensitivity: +f.sensitivity.value, brightness: +f.brightness.value }; try { localStorage.setItem('newent', JSON.stringify(s)); } catch { /* private browsing */ } e.target.name === 'quality' ? cb.quality?.(s.quality) : cb.settings?.(s); };
   addEventListener('keydown', (e) => { if (e.code === 'Escape' || e.code === 'KeyP') pause(); });
   $('#pause').onclick = pause; $('#torch').onclick = () => cb.torch?.();
   return {
