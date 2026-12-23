@@ -2,12 +2,12 @@ import * as THREE from 'three';
 
 /** Uniforms shared by every surface so weather changes reach the whole town at once. */
 export const weather = {
-  uTime: { value: 0 }, uWet: { value: 0.35 }, uRain: { value: 0 },
+  uTime: { value: 0 }, uWet: { value: 0.35 }, uSnow: { value: 0 },
   uCover: { value: null }, uCoverInfo: { value: new THREE.Vector3(80, 40, 60) }, uCoverAt: { value: new THREE.Vector2() },
 };
 
 const COMMON = /* glsl */`
-uniform float uTime, uWet, uRain; uniform sampler2D uCover; uniform vec3 uCoverInfo; uniform vec2 uCoverAt;
+uniform float uTime, uWet, uSnow; uniform sampler2D uCover; uniform vec3 uCoverInfo; uniform vec2 uCoverAt;
 varying vec3 vWPos;
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
@@ -19,18 +19,15 @@ float skyOpen(vec3 p, float spread){
   for (int i = 0; i < 7; i++){ float r = spread * sqrt((float(i) + .5) / 7.); vec2 o = vec2(cos(a), sin(a)) * r; s += 1. - smoothstep(.25, .6 + r * 1.3, coverY(p.xz + o) - p.y); a += 2.4; }
   return s / 7.;
 }
-vec2 ripple(vec2 p){
-  vec2 n = vec2(0.);
-  for (int k = 0; k < 2; k++){
-    vec2 q = p * (k == 0 ? 3.1 : 4.7) + float(k) * 7.3, c = floor(q); float t = uTime * 1.6 + h21(c + 3.) * 9., life = fract(t);
-    vec2 o = q - c - .5 - (vec2(h21(c + floor(t)), h21(c - floor(t) + 9.)) - .5) * .5; float d = length(o);
-    n += o / max(d, .02) * sin((d - life * .5) * 42.) * smoothstep(.09, 0., abs(d - life * .5)) * (1. - life);
-  }
-  return n;
+const vec3 SNOW = vec3(.60, .65, .74);
+// a thin, broken covering: how much of it is snow here, with a nudge up or down for what lies beneath
+float settled(vec2 p, float nudge){
+  float n = vnoise(p * .9) * .30 + vnoise(p * 3.7 + 5.) * .34 + vnoise(p * 14. + 9.) * .36 + nudge, t = 1.05 - uSnow;
+  return smoothstep(t - .10, t + .16, n);
 }
 `;
 
-function patch(material, { ground = false, porous = 0.5, key = '' } = {}, extra) {
+function patch(material, { ground = false, porous = 0.5, snow = 1, key = '' } = {}, extra) {
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, weather);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
@@ -50,11 +47,14 @@ function patch(material, { ground = false, porous = 0.5, key = '' } = {}, extra)
         float open_ = skyOpen(vWPos + gN_ * .35, 1.6);
         float wet_ = uWet * open_ * ${porous.toFixed(2)};
         float grime_ = vnoise(vWPos.xz * .55 + vWPos.y * .31) * .6 + vnoise(vec2(vWPos.x + vWPos.z, vWPos.y * .25) * 2.3) * .4;
-        diffuseColor.rgb *= mix(.62, 1.08, grime_) * mix(1., .52, wet_);`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, roughnessFactor * .42 + .04, wet_ * (.55 + .45 * abs(gN_.y)));');
+        diffuseColor.rgb *= mix(.62, 1.08, grime_) * mix(1., .52, wet_);
+        float lies_ = ${snow.toFixed(2)} * smoothstep(.3, .75, gN_.y) * smoothstep(.3, .8, open_) * settled(vWPos.xz, .15);
+        diffuseColor.rgb = mix(diffuseColor.rgb, SNOW, lies_ * .92);`)
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1. - lies_;')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, roughnessFactor * .42 + .04, wet_ * (.55 + .45 * abs(gN_.y))); roughnessFactor = mix(roughnessFactor, .92, lies_);');
     extra?.(s);
   };
-  material.customProgramCacheKey = () => `newent-${ground}-${porous}-${key}`;
+  material.customProgramCacheKey = () => `newent-${ground}-${porous}-${snow}-${key}`;
   return material;
 }
 export { patch as weatherise };
@@ -95,16 +95,16 @@ export async function loadMaterials(base, onStep, anisotropy) {
     metal: std({ roughness: 0.5, metalness: 0.65, color: 0x7d7a74 }), iron: std({ roughness: 0.55, metalness: 0.7, color: 0x24262a }),
     red: std({ roughness: 0.42, metalness: 0.1, color: 0x7a120e, normalMap: sets.plaster.normalMap }),
     lead: std({ roughness: 0.6, metalness: 0.4, color: 0x5a5e66 }),
-    glass: std({ roughness: 0.14, metalness: 0, color: 0x0b0f14, envMapIntensity: 2.2, normalMap: sets.plaster.normalMap, normalScale: new THREE.Vector2(0.12, 0.12), side: THREE.DoubleSide }, { porous: 0.2, key: 'glass' }),
-    leaded: std({ roughness: 0.22, color: 0x26302e, transparent: true, opacity: 0.62, envMapIntensity: 2, side: THREE.DoubleSide, depthWrite: false }, { porous: 0.2, key: 'glass' }),
+    glass: std({ roughness: 0.14, metalness: 0, color: 0x0b0f14, envMapIntensity: 2.2, normalMap: sets.plaster.normalMap, normalScale: new THREE.Vector2(0.12, 0.12), side: THREE.DoubleSide }, { porous: 0.2, snow: 0.5, key: 'glass' }),
+    leaded: std({ roughness: 0.22, color: 0x26302e, transparent: true, opacity: 0.62, envMapIntensity: 2, side: THREE.DoubleSide, depthWrite: false }, { porous: 0.2, snow: 0.5, key: 'glass' }),
     lines: std({ map: sets.concrete.map, color: 0xffe27a, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
-    stain: std({ ...stainedGlass(), roughness: 0.3, color: 0x6a6a6a, emissive: 0xffffff, emissiveIntensity: 0.05, side: THREE.DoubleSide }, { porous: 0.2, key: 'glass' }),
+    stain: std({ ...stainedGlass(), roughness: 0.3, color: 0x6a6a6a, emissive: 0xffffff, emissiveIntensity: 0.05, side: THREE.DoubleSide }, { porous: 0.2, snow: 0.5, key: 'glass' }),
     thatch: std({ map: sets.wood.map, normalMap: sets.wood.normalMap, normalScale: new THREE.Vector2(2, 2), color: 0x9a8a68, roughness: 1, side: THREE.DoubleSide }),
     sheet: std({ map: sets.plaster.map, normalMap: sets.plaster.normalMap, normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.55, metalness: 0.25, color: 0xb0b0ac, side: THREE.DoubleSide }),
     ember: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.32, 0.15, 0.045) }),
-    water: std({ roughness: 0.05, metalness: 0, color: 0x05080a, envMapIntensity: 1.6, normalMap: sets.plaster.normalMap, normalScale: new THREE.Vector2(0.22, 0.22) }, { porous: 0.2, key: 'glass' }),
+    water: std({ roughness: 0.05, metalness: 0, color: 0x05080a, envMapIntensity: 1.6, normalMap: sets.plaster.normalMap, normalScale: new THREE.Vector2(0.22, 0.22) }, { porous: 0.2, snow: 0, key: 'glass' }),
     // south windows of the church: moonlight passes through
-    moonglass: std({ ...stainedGlass(), roughness: 0.3, color: 0x8a8a8a, emissive: 0xffffff, emissiveIntensity: 0.1, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide }, { porous: 0.2, key: 'glass' }),
+    moonglass: std({ ...stainedGlass(), roughness: 0.3, color: 0x8a8a8a, emissive: 0xffffff, emissiveIntensity: 0.1, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide }, { porous: 0.2, snow: 0.5, key: 'glass' }),
     flame: new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 4.6, 1.4) }),
     void: new THREE.MeshBasicMaterial({ color: 0x010102, side: THREE.DoubleSide }),
     opal: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffd9a0, emissiveIntensity: 0.6, vertexColors: true }),
@@ -149,12 +149,13 @@ async function groundMaterial(loader, base, onStep, anisotropy) {
       float wet_ = uWet * smoothstep(.1, .7, open_);
       float pud_ = smoothstep(.60, .70, vnoise(xz_ * .36 + 11.) * .62 + vnoise(xz_ * 1.4) * .24 + (1. - arm_.r) * .2 + w_.x * .07 - .22 * w_.w) * smoothstep(.25, .9, wet_);
       col_ *= mix(1., .5, wet_); col_ *= mix(1., .45, pud_);
+      float lies_ = smoothstep(.3, .85, open_) * settled(xz_, .15 * w_.w + .10 * w_.z - .10 * w_.x - .12 * gravel_ + .22 * (1. - arm_.r)) * (1. - .9 * pud_);
+      col_ = mix(col_, SNOW * (.9 + .1 * vnoise(xz_ * 23.)), lies_ * .92);
       diffuseColor.rgb = col_;`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(arm_.g, arm_.g * .5 + .03, wet_), .035, pud_);')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(arm_.g, arm_.g * .5 + .03, wet_), .035, pud_); roughnessFactor = mix(roughnessFactor, .92, lies_);')
       .replace('#include <normal_fragment_maps>', /* glsl */`
         vec3 wn_ = inverseTransformDirection(normal, viewMatrix);
-        vec2 rp_ = ripple(xz_) * uRain * wet_ * .5;
-        wn_ = normalize(wn_ + vec3(nm_.x, 0., -nm_.y) * mix(1., .04, pud_) + vec3(rp_.x, 0., rp_.y) * (.25 + .75 * pud_));
+        wn_ = normalize(wn_ + vec3(nm_.x, 0., -nm_.y) * mix(1., .04, pud_) * (1. - .55 * lies_));
         normal = normalize((viewMatrix * vec4(wn_, 0.)).xyz);`)
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= arm_.r;\n#include <aomap_fragment>')
       .replace('#include <common>', '#include <common>\nuniform mediump sampler2DArray gDiff, gNor, gArm; uniform sampler2D gMask; uniform float gSize; uniform vec2 gAt; varying float vKeep;');

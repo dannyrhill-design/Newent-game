@@ -55,6 +55,13 @@ export class Beast {
     p.y += (this.terrain.height(p.x, p.z) - p.y) * (1 - Math.exp(-dt * 12)); if (dt) { this.vx = (p.x - x0) / dt; this.vz = (p.z - z0) / dt; }
   }
 
+  /** Slip away to somewhere else on the lake paths, well away from `eye` and out of its sight if there is such a place. */
+  slipAway(eye) {
+    const far = this.spots.map((s, i) => ({ i, d: Math.hypot(s.x - eye.x, s.z - eye.z), s })), most = Math.max(...far.map((f) => f.d)), away = far.filter((f) => f.d > Math.min(70, most * 0.7));
+    let to = this.r.pick(away); for (let k = 0; k < 30 && this.physics.lineOfSight(eye, { x: to.s.x, y: this.terrain.height(to.s.x, to.s.z) + 1.9, z: to.s.z }); k++) to = this.r.pick(away);
+    const p = this.pos; p.x = to.s.x; p.z = to.s.z; p.y = this.terrain.height(p.x, p.z); this.from = this.next = to.i; this.yaw = this.r() * 6.283; this.doing = 'walk'; this.left = 0; this.watching = false; this.rest = this.r.range(22, 50); this.shy = 0; this.hail = 0; this.vx = this.vz = 0; this.choose();
+  }
+
   /** Keep someone from walking through him. */
   push(q, radius = 0.85) { const dx = q.x - this.pos.x, dz = q.z - this.pos.z, d = Math.hypot(dx, dz); if (d < radius && d > 1e-4 && Math.abs(q.y - this.pos.y) < 2) { q.x += (dx / d) * (radius - d); q.z += (dz / d) * (radius - d); } }
 }

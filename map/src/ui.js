@@ -5,6 +5,7 @@ const $ = (q) => document.querySelector(q);
 export function bindUI() {
   let s = { ...DEFAULTS, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, quality: matchMedia('(pointer: coarse)').matches ? 'low' : 'medium' };
   try { s = { ...s, ...JSON.parse(localStorage.getItem('newent') || '{}') }; } catch { /* private browsing */ }
+  if (s.weather === 'rain') s.weather = 'snow'; // saved before the snow came
   const form = $('form'), body = document.body; let cb = {}, noteTimer;
   for (const [k, v] of Object.entries(s)) { const f = form.elements[k]; if (f) f.type === 'checkbox' ? (f.checked = v) : (f.value = v); }
   const enter = () => { if (body.dataset.state !== 'ready' && body.dataset.state !== 'paused') return; body.dataset.state = 'playing'; document.activeElement?.blur(); cb.enter?.(); };
@@ -19,6 +20,7 @@ export function bindUI() {
     ready: () => { body.dataset.state = 'ready'; $('#enter').disabled = false; $('#enter').focus({ preventScroll: true }); },
     fail: (m) => { body.dataset.state = 'failed'; $('#status').textContent = m; },
     note: (t) => { const n = $('#note'); n.textContent = t; n.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), 4200); },
+    caption: (t) => { $('#caption').textContent = t; body.classList.toggle('meeting', !!t); },
     torch: (on) => $('#torch').setAttribute('aria-pressed', on), fps: (f, k) => { $('#fps').textContent = `${Math.round(f)} fps, ${Math.round(k * 100)}% size`; },
   };
 }

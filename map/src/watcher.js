@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { weatherise } from './fx/materials.js';
 
 function figure() {
-  const g = new THREE.Group(), mat = weatherise(new THREE.MeshStandardMaterial({ color: 0x08080a, roughness: 1 }), { key: 'cloak' });
+  const g = new THREE.Group(), mat = weatherise(new THREE.MeshStandardMaterial({ color: 0x08080a, roughness: 1 }), { key: 'cloak', snow: 0 });
   const cloak = new THREE.LatheGeometry([[0.36, 0], [0.33, 0.3], [0.25, 0.9], [0.24, 1.25], [0.27, 1.42], [0.17, 1.54], [0.09, 1.6]].map(([x, y]) => new THREE.Vector2(x, y)), 22);
   const p = cloak.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + 0.09 * Math.sin(a * 9) * (1 - p.getY(i) / 1.7); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k * 0.74); } cloak.computeVertexNormals();
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 14), mat); head.scale.set(0.86, 1.22, 1); head.position.set(0, 1.71, 0.03); head.rotation.z = 0.17;

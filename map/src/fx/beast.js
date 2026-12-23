@@ -8,7 +8,7 @@ export class BeastView {
 
   async load(base, renderer, scene, camera) {
     const { scene: body, animations } = await packed(`${base}models/beast/`, 'beast.json'); this.body = body;
-    body.traverse((o) => { if (!o.isMesh) return; o.frustumCulled = false; o.receiveShadow = true; this.meshes.push(o); if (o.material.map) o.material.map.anisotropy = 4; if (!/Eyes/.test(o.material.name)) weatherise(o.material, { key: 'beast', porous: 0.5 }); });
+    body.traverse((o) => { if (!o.isMesh) return; o.frustumCulled = false; o.receiveShadow = true; this.meshes.push(o); if (o.material.map) o.material.map.anisotropy = 4; if (!/Eyes/.test(o.material.name)) weatherise(o.material, { key: 'beast', porous: 0.5, snow: 0.3 }); });
     body.updateMatrixWorld(true); const q = () => new THREE.Quaternion(), bone = (n) => body.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(n));
     this.head = bone('head'); this.eyes = [bone('eye.L'), bone('eye.R')]; this.headRest = this.head.getWorldQuaternion(q()).invert(); this.eyeRest = this.eyes.map((e) => e.getWorldQuaternion(q()));
     this.mix = new THREE.AnimationMixer(body); const clip = (re) => animations.find((a) => re.test(a.name));

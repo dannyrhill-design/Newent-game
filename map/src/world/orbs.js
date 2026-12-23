@@ -53,6 +53,9 @@ export class Orbs {
     if (best) Object.assign(best, { dance: r.range(11, 20), angle: Math.atan2(best.z - p.z, best.x - p.x), spin: r.range(0.9, 1.6) * (r.chance(0.5) ? 1 : -1), wide: r.range(1.75, 2.05) });
   }
 
+  /** The dance is over: everyone drifts off. */
+  scatter() { for (const o of this.list) if (o.dance > 0) o.dance = 1e-6; }
+
   update(dt, others = [], host = null) {
     const { r } = this; this.time += dt; if (host) this.ask(dt, host);
     for (const o of this.list) {
