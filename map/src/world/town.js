@@ -1,4 +1,5 @@
 import { rng } from './rng.js';
+import { past } from './area.js';
 import { Lines } from './terrain.js';
 import { NAMES } from './names.js';
 import { noise } from './lake.js';
@@ -40,14 +41,23 @@ const STREET_LOOK = [
 const PAINTED = [[1.05, 1.03, 0.98], [1.05, 0.9, 0.62], [0.9, 0.82, 0.8], [0.8, 0.88, 0.92], [0.95, 0.95, 0.85]];
 
 /** Buildings known from their listings or photographs. `at` is the listed position; the nearest outline within 26 m takes the description. */
+const PALE = [0.95, 0.94, 0.9];
 const KNOWN = [
-  { name: 'Tan House', at: [-108, 120], kind: 'old', set: { storeys: 2, wall: 'brick', roof: 'slate', windows: 5, quoins: true, steps: true, pediment: true, ivy: 0.5 } },
+  { name: 'Tan House', at: [-108, 120], kind: 'old', set: { storeys: 2, wall: 'brick', roof: 'slate', paint: [0.95, 0.72, 0.64], hipped: true, windows: 5, ground: 'wwdww', doorcase: true, cornice: PALE, trim: PALE, lintel: null, tall: 0.5 } },
+  { name: 'Tannery', at: [-106.7, 102.2], kind: 'old', set: { storeys: 2, wall: 'brick', roof: 'slate', paint: [1, 0.82, 0.72], windows: 2, ground: 'w.w', lintel: null, tall: 0.4 } },
+  { name: 'Wesleyan chapel', at: [-103, 45.7], kind: 'chapel', face: [1, 0.17], label: 'THE OLD CHAPEL', set: { mat: 'brick', tint: [1.05, 0.82, 0.72], porch: true } },
+  { name: 'Culver Street semis', at: [-82.7, 127.9], face: [-1, -0.13], kind: 'old', set: { storeys: 3, wall: 'brick', roof: 'slate', paint: [1.05, 0.8, 0.7], windows: 4, ground: 'dwwd', trim: PALE } },
+  { name: 'Redwood House', at: [-109.7, -205.4], kind: 'old', split: [[13, { windows: 3, ground: 'www' }], [21, { windows: 5, ground: 'wwdww', doorcase: true, dormers: 2, tall: 0.5, label: 'REDWOOD HOUSE' }]], set: { storeys: 2, wall: 'brick', roof: 'slate', paint: [1, 0.8, 0.72], trim: PALE, lintel: PALE } },
+  { name: 'Cleeve House', at: [-127.6, -220.8], kind: 'old', set: { storeys: 2, wall: 'brick', roof: 'slate', paint: [1, 0.74, 0.66], windows: 6, ground: 'wbwdbw', dormers: 3, tall: 0.5, sideWindows: true, trim: PALE, lintel: null } },
+  { name: 'Ivy House', at: [-212.4, -320.7], kind: 'old', set: { storeys: 2, wall: 'brick', roof: 'clay', paint: [1.05, 0.8, 0.7], windows: 3, ground: 'wdw', steps: true, trim: PALE, lintel: null, ivy: 0.5, label: 'IVY HOUSE' } },
+  { name: 'Town House', at: [275.5, -60.9], kind: 'old', set: { storeys: 2, wall: 'brick', roof: 'slate', paint: [1.05, 0.8, 0.7], hipped: true, windows: 3, ground: 'wdw', keystones: true, trim: PALE, lintel: PALE } },
+  { name: 'Kebab house', at: [61.8, -9.5], kind: 'old', set: { storeys: 2, wall: 'brick', roof: 'slate', paint: [1, 0.8, 0.72], windows: 3, ground: 'wdwdw', lintel: [0.2, 0.2, 0.22], trim: [0.3, 0.1, 0.1] } },
+  { name: 'Nicholson House', at: [-34.2, -116.6], kind: 'court' },
   { name: '32 Culver Street', at: [-82, 78], kind: 'old', set: { storeys: 2, wall: 'plaster', roof: 'clay', dormers: 1, windows: 2 } },
-  { name: '50 and 52 Culver Street', at: [-88, 139], kind: 'old', set: { storeys: 2, wall: 'timber', roof: 'slate' } },
-  { name: '62 to 70 Culver Street', at: [-95, 173], kind: 'old', set: { storeys: 2, wall: 'timber', roof: 'clay', sag: 0.3 } },
-  { name: 'Albion House', at: [8, 41], kind: 'old', set: { storeys: 2, wall: 'brick', roof: 'slate', windows: 3, steps: true } },
+  { name: '50 and 52 Culver Street', at: [-89.8, 144.3], kind: 'old', set: { storeys: 2, wall: 'timber', roof: 'slate', paint: [1.02, 0.74, 0.8], windows: 2, ground: 'wdw', tall: 0.4 } },
+  { name: '62 to 70 Culver Street', at: [-91, 165], kind: 'old', set: { storeys: 2, wall: 'timber', roof: 'clay', paint: [1.05, 1.03, 0.98], ground: 'dw', windows: 2, base: [0.08, 0.08, 0.085], trim: PALE, sag: 0.3 } },
+  { name: '62 to 70 Culver Street', at: [-94, 180], kind: 'old', set: { storeys: 2, wall: 'timber', roof: 'clay', paint: [1.05, 1.03, 0.98], ground: 'dw', windows: 2, base: [0.08, 0.08, 0.085], trim: PALE, sag: 0.3 } },
   { name: 'Bury Bar House', at: [113, 176], kind: 'old', set: { storeys: 2, wall: 'plaster', roof: 'clay', windows: 3, dormers: 3, steps: true, ivy: 0.6 } },
-  { name: 'Linwood Cottage and Noent House', at: [-165, -238], kind: 'old', set: { storeys: 2, wall: 'timber', roof: 'clay', dormers: 2, sag: 0.3 } },
   { name: "Queen Anne's Cottage", at: [-291, 895], kind: 'old', set: { storeys: 2, wall: 'timber', roof: 'thatch', sag: 0.25 } },
   { name: 'Bradfords Cottage', at: [-921, 169], kind: 'old', set: { storeys: 2, wall: 'timber', roof: 'thatch', sag: 0.3 } },
   { name: 'Southerns', at: [128, 981], kind: 'old', set: { storeys: 2, wall: 'brick', roof: 'slate', windows: 5 } },
@@ -108,9 +118,9 @@ export function town(data, terrain, physics) {
   const byHand = (x, z) => inPoly(CHURCHYARD.bounds, x, z) || Math.hypot(x, z) < 24;
 
   // --- buildings
-  const raw = data.buildings.map((b) => ({ ...frontage(b), h: b[6], cls: data.classes[b[7]], street: data.streets[b[8]], roadGap: b[9], wing: b[10] === 1 }));
+  const raw = data.buildings.map((b) => ({ ...frontage(b), h: b[6], cls: data.classes[b[7]], street: data.streets[b[8]], roadGap: b[9], wing: b[10] === 1 })).filter((p) => [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]].every(([u, v]) => past(p.cx + p.dx * p.w * u + p.nx * p.depth * v, p.cz + p.dz * p.w * u + p.nz * p.depth * v) < -1)); // none that the glass would cut through
   const known = new Map();
-  for (const k of KNOWN) { let best = null, bd = 26; for (const p of raw) { if (p.w * p.depth < 45 || p.wing) continue; const d = Math.hypot(p.cx - k.at[0], p.cz - k.at[1]); if (d < bd) { bd = d; best = p; } } if (best && !known.has(best)) known.set(best, k); }
+  for (const k of KNOWN) { let best = null, bd = 26; for (const p of raw) { if (p.w < 10 && (p.w * p.depth < 45 || p.wing)) continue; const d = Math.hypot(p.cx - k.at[0], p.cz - k.at[1]); if (d < bd) { bd = d; best = p; } } if (best && !known.has(best)) known.set(best, k); }
   const labels = new Map(); // each known name goes on the nearest building that isn't a shed or garage
   for (const [x, z, name] of NAMES) {
     let best = null, bd = 20;
@@ -120,6 +130,9 @@ export function town(data, terrain, physics) {
       if (d < bd) { bd = d; best = p; }
     }
     if (best) labels.set(best, name);
+  }
+  for (const [p, k] of known) if (k.face) { // turn an outline so that the front is the side the photographs show
+    const [fx, fz] = k.face, turn = [[p.nx, p.nz, p.w, p.depth], [-p.nx, -p.nz, p.w, p.depth], [-p.nz, p.nx, p.depth, p.w], [p.nz, -p.nx, p.depth, p.w]].sort((a, b) => b[0] * fx + b[1] * fz - (a[0] * fx + a[1] * fz))[0]; Object.assign(p, frontage([p.cx, p.cz, ...turn]));
   }
   raw.sort((a, b) => known.has(b) - known.has(a) || labels.has(b) - labels.has(a)); // buildings we know get their ground first
   let count = 0;
@@ -135,7 +148,7 @@ export function town(data, terrain, physics) {
       const extra = 7 - p.depth, back = clearPart({ ...p, x: p.x - p.nx * (p.depth + 0.4), z: p.z - p.nz * (p.depth + 0.4), depth: extra }, (x, z) => taken(x, z) || terrain.roadEdge(x, z) < 1);
       if (back && back.w > p.w - 0.1 && back.depth > extra - 0.1) { p.depth += extra; p.cx -= (p.nx * extra) / 2; p.cz -= (p.nz * extra) / 2; }
     }
-    const area = p.w * p.depth, r = rng(i * 7919 + 13), k = bit ? undefined : known.get(whole), label = bit ? undefined : labels.get(whole);
+    const area = p.w * p.depth, r = rng(i * 7919 + 13), k = bit ? undefined : known.get(whole), label = bit ? undefined : k?.label || labels.get(whole);
     const school = inArea(p.cx, p.cz, /^school$/), works = inArea(p.cx, p.cz, /industrial/), min = Math.min(p.w, p.depth);
     const oldStreet = OLD.test(p.street) || (p.street === 'Culver Street' && p.cz < 330) || Math.hypot(p.cx, p.cz) < 150;
     let kind = k?.kind || (label && PUBLIC.test(label) ? 'block' : area < 13 || min < 2.3 ? 'hut' : area < 42 || min < 4 ? 'garage' : works || /industrial|garages/.test(p.cls) || area > 620 && !school ? 'works' : school || area > 420 || /school|civic|retail|library/.test(p.cls) ? 'block' : oldStreet && p.depth < 14 ? 'old' : 'estate');
@@ -146,6 +159,7 @@ export function town(data, terrain, physics) {
     if (kind === 'old') {
       const s = k?.set || {}, n = k && !/62 to 70|50 and 52/.test(k.name) ? 1 : Math.max(1, Math.round(p.w / 7.5)), storeys = s.storeys || (p.h > 6.8 && r.chance(0.6) ? 3 : 2);
       o.plots = Array.from({ length: n }, (_, j) => { const w = p.w / n; return { x: p.x + p.dx * w * j, z: p.z + p.dz * w * j, y, dx: p.dx, dz: p.dz, w, depth: p.depth, storeys, wall: r.pick(['brick', 'brick', 'plaster', 'whitebrick', 'timber']), roof: r.pick(['clay', 'clay', 'slate']), sag: r.range(0.05, 0.25), hole: r.chance(0.2) ? r.range(0.2, 0.6) : 0, ivy: r.chance(0.28) ? r.range(0.3, 0.8) : 0, boarded: r.chance(0.15), paint: undefined, ...s, seed: o.seed + j * 31, first: j === 0, last: j === n - 1, dist: 999, listed: k?.name }; });
+      if (k?.split) { const all = k.split.reduce((s, q) => s + q[0], 0); let at = 0; o.plots = k.split.map(([v, more], j) => { const w = (p.w * v) / all, q = { ...o.plots[0], x: p.x + p.dx * at, z: p.z + p.dz * at, w, ...more, seed: o.seed + j * 31, first: j === 0, last: j === k.split.length - 1 }; at += w; return q; }); }
       top = 9;
     } else if (kind === 'estate') {
       const look = (STREET_LOOK.find(([re]) => re.test(p.street)) || [0, ['council', 'redbrick', 'buff', 'boarded', 'redbrick'][h % 5]])[1], L = LOOKS[look];
@@ -240,7 +254,7 @@ export function town(data, terrain, physics) {
       for (let t = 0; t < len; t += 1.5) {
         if ((gap += 1.5) < 36) continue;
         const x = ax + dx * t - dz * side * (road.hw + 0.6), z = az + dz * t + dx * side * (road.hw + 0.6), e = terrain.roadEdge(x, z);
-        if (terrain.beyond(x, z) > 12 || e < 0.35 || physics.blocked(x, z, 0.4) || byHand(x, z) || terrain.pathLines.distance(x, z) < 0.4 || out.lamps.some((l) => Math.hypot(l.x - x, l.z - z) < 24)) continue;
+        if (terrain.beyond(x, z) > -1.5 || e < 0.35 || physics.blocked(x, z, 0.4) || byHand(x, z) || terrain.pathLines.distance(x, z) < 0.4 || out.lamps.some((l) => Math.hypot(l.x - x, l.z - z) < 24)) continue;
         const iron = old && Math.hypot(x, z) < 420, u = dull();
         out.lamps.push({ x, z, dx: dz * side, dz: -dx * side, iron, glow: u < (iron ? 0.5 : 0.42) ? 'steady' : u < (iron ? 0.74 : 0.6) ? 'flicker' : 'dead' }); gap = 0; side = -side;
       }
@@ -254,7 +268,7 @@ export function town(data, terrain, physics) {
     const [ax, az] = road.pts[i - 1], [bx, bz] = road.pts[i], len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len;
     if (len < 7 || !dull.chance(len / 260)) continue;
     const s = dull.chance(0.5) ? 1 : -1, t = dull.range(3, len - 3), x = ax + dx * t - dz * s * (road.hw - 1), z = az + dz * t + dx * s * (road.hw - 1);
-    if (terrain.beyond(x, z) < 0 && [-1.9, 0, 1.9].every((q) => open(x + dx * q, z + dz * q, 1)) && out.cars.every((c) => Math.hypot(c.x - x, c.z - z) > 7)) out.cars.push({ x, z, a: Math.atan2(dx, dz) + dull.range(-0.09, 0.09) });
+    if (terrain.beyond(x, z) < -4 && [-1.9, 0, 1.9].every((q) => open(x + dx * q, z + dz * q, 1)) && out.cars.every((c) => Math.hypot(c.x - x, c.z - z) > 7)) out.cars.push({ x, z, a: Math.atan2(dx, dz) + dull.range(-0.09, 0.09) });
   }
   out.cars = out.cars.filter((c) => { const y = terrain.height(c.x, c.z); chunk(c.x, c.z).cars.push(c); physics.addBox({ x: c.x, z: c.z, dx: Math.sin(c.a), dz: Math.cos(c.a), hx: 2.15, hz: 0.86, y0: y - 1, y1: y + 1.4 }); return true; });
 
@@ -265,10 +279,10 @@ export function town(data, terrain, physics) {
   const spacious = (x, z, pad) => open(x, z, pad) && !byHand(x, z) && terrain.roadEdge(x, z) > 2.2 && terrain.pathLines.distance(x, z) > 1.2;
   const { cx, cz, half } = terrain, site = { out, chunk, terrain, physics, shore, byLake, spacious }, { clear, rim } = planLake(site); Object.assign(site, { clear, rim });
   for (let gx = cx - half + S; gx < cx + half - S; gx += S) for (let gz = cz - half + S; gz < cz + half - S; gz += S) {
-    const x = gx + wood.range(-3.4, 3.4), z = gz + wood.range(-3.4, 3.4), a = wood(), b = wood(), edge = terrain.beyond(x, z); if (edge > 45) continue;
+    const x = gx + wood.range(-3.4, 3.4), z = gz + wood.range(-3.4, 3.4), a = wood(), b = wood(), edge = terrain.beyond(x, z); if (edge > -3.5) continue;
     const place = inArea(x, z, /^(park|grass|recreation_ground|cemetery|school|farmland|playground)$/), lake = lakeLines.distance(x, z), track = rail.distance(x, z);
     let p = 0.015, ever = 0.12;
-    if (/Arboretum/.test(place?.name)) { p = 0.5; ever = 0.2; } else if (track < 16) { p = track < 4.5 ? 0 : 0.6; ever = 0.3; } else if (lake < 14) { p = 0.7; ever = 0.3; } else if (place?.cls === 'park') { p = 0.4; ever = 0.25; } else if (place?.cls === 'cemetery') { p = 0.14; ever = 0.75; } else if (place?.cls === 'grass') p = 0.1; else if (place?.cls === 'school' || place?.cls === 'recreation_ground') p = edge > -9 ? 0.4 : 0.02; else if (terrain.streamLines.distance(x, z) < 4) p = 0.5; else if (edge > 6) p = 0.09; else p = shore.distance(x, z) < 47 ? 0.3 : noise(x / 34 + 5, z / 34) > 0.6 ? 0.26 : 0.045;
+    if (/Arboretum/.test(place?.name)) { p = 0.5; ever = 0.2; } else if (track < 16) { p = track < 4.5 ? 0 : 0.6; ever = 0.3; } else if (lake < 14) { p = 0.7; ever = 0.3; } else if (place?.cls === 'park') { p = 0.4; ever = 0.25; } else if (place?.cls === 'cemetery') { p = 0.14; ever = 0.75; } else if (place?.cls === 'grass') p = 0.1; else if (place?.cls === 'school' || place?.cls === 'recreation_ground') p = edge > -9 ? 0.4 : 0.02; else if (terrain.streamLines.distance(x, z) < 4) p = 0.5; else p = shore.distance(x, z) < 47 ? 0.3 : noise(x / 34 + 5, z / 34) > 0.6 ? 0.26 : 0.045;
     if (a > p || !spacious(x, z, 1.4) || clear(x, z, 1)) continue;
     b < ever ? dark([x, z, wood.range(6, 14), wood.range(3, 5)]) : plant(x, z, wood.range(0.7, 1.35));
   }
@@ -323,12 +337,12 @@ export function town(data, terrain, physics) {
     if (a.cls === 'playground') { const x = (a.x0 + a.x1) / 2, z = (a.z0 + a.z1) / 2; for (const [k, ox, oz] of [['swings', -3.4, 0], ['slide', 3.6, 1.5], ['roundabout', 1, -4.2]]) if (spacious(x + ox, z + oz, 1.6)) prop(k, x + ox, z + oz, { seed: Math.floor(wood() * 1e6) }); }
     if (a.cls === 'pitch' && a.x1 - a.x0 > 40) { // goals at both ends of the longer axis
       const mx = (a.x0 + a.x1) / 2, mz = (a.z0 + a.z1) / 2, long = a.pts.map((p, i) => { const q = a.pts[(i + 1) % a.pts.length]; return [q[0] - p[0], q[1] - p[1]]; }).sort((p, q) => Math.hypot(...q) - Math.hypot(...p))[0], L = Math.hypot(...long), dx = long[0] / L, dz = long[1] / L;
-      for (const s of [-1, 1]) { const x = mx + dx * s * (L / 2 - 6), z = mz + dz * s * (L / 2 - 6); if (terrain.beyond(x, z) < 6 && spacious(x, z, 1)) prop('goal', x, z, { dx: -dz * s, dz: dx * s }); }
+      for (const s of [-1, 1]) { const x = mx + dx * s * (L / 2 - 6), z = mz + dz * s * (L / 2 - 6); if (terrain.beyond(x, z) < -3 && spacious(x, z, 1)) prop('goal', x, z, { dx: -dz * s, dz: dx * s }); }
     }
   }
   const [sx, sz] = [-228, -512]; let line = null, best = 40; // Newent station: two platforms beside the old line
   for (const pts of data.rail) for (let i = 1; i < pts.length; i++) { const [ax, az] = pts[i - 1], [bx, bz] = pts[i], l = Math.hypot(bx - ax, bz - az), t = Math.max(0, Math.min(1, ((sx - ax) * (bx - ax) + (sz - az) * (bz - az)) / (l * l))), d = Math.hypot(ax + (bx - ax) * t - sx, az + (bz - az) * t - sz); if (d < best) { best = d; line = { x: ax + (bx - ax) * t, z: az + (bz - az) * t, dx: (bx - ax) / l, dz: (bz - az) / l }; } }
-  if (line && terrain.beyond(sx, sz) < 20) for (const s of [-1, 1]) {
+  if (line && terrain.beyond(sx, sz) < -8) for (const s of [-1, 1]) {
     const L = 52, ox = line.x - line.dx * 30 - line.dz * s * 3.6, oz = line.z - line.dz * 30 + line.dx * s * 3.6, n = 13;
     for (let i = 0; i < n; i++) {
       const u = ((i + 0.5) / n - 0.5) * L, x = ox + line.dx * u, z = oz + line.dz * u; if (terrain.roadEdge(x, z) < 1.5 || physics.blocked(x, z, 1.6)) continue;
@@ -348,7 +362,7 @@ export function town(data, terrain, physics) {
     const pts = end ? [...road.pts].reverse() : road.pts, len = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]), dx = (pts[1][0] - pts[0][0]) / len, dz = (pts[1][1] - pts[0][1]) / len;
     for (const [t, s] of [[9, 1], [9, -1], [13, 1], [13, -1], [6, 1], [6, -1]]) {
       const x = pts[0][0] + dx * t - dz * s * (road.hw + 1.9), z = pts[0][1] + dz * t + dx * s * (road.hw + 1.9);
-      if (terrain.beyond(x, z) > 4 || terrain.roadEdge(x, z) < 1.4 || physics.blocked(x, z, 0.8) || terrain.pathLines.distance(x, z) < 0.6 || byHand(x, z)) continue;
+      if (terrain.beyond(x, z) > -2 || terrain.roadEdge(x, z) < 1.4 || physics.blocked(x, z, 0.8) || terrain.pathLines.distance(x, z) < 0.6 || byHand(x, z)) continue;
       prop('plate', x, z, { name: name.toUpperCase(), dx: -dx * s, dz: -dz * s, lean: dull.range(-0.09, 0.09) }); out.plates.push(name.toUpperCase()); break;
     }
   }

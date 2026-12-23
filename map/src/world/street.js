@@ -24,7 +24,7 @@ export function dressStreets({ out, chunk, terrain, physics, free, open, byHand,
 
   // --- gardens gone wild, front and back
   for (const p of free) {
-    if (terrain.beyond(p.cx, p.cz) > 12) continue; const at = (u, v) => [p.x + p.dx * u + p.nx * v, p.z + p.dz * u + p.nz * v], wild = r.range(0.35, 0.85);
+    if (terrain.beyond(p.cx, p.cz) > 0) continue; const at = (u, v) => [p.x + p.dx * u + p.nx * v, p.z + p.dz * u + p.nz * v], wild = r.range(0.35, 0.85);
     const bed = (v0, v1) => { for (let u = -0.6; u < p.w + 0.6; u += 1.25) for (let v = v0; v < v1; v += 1.25) {
       const [x, z] = at(u + r.range(-0.5, 0.5), v + r.range(-0.5, 0.5)), a = r(), b = r(); if (a > wild || !open(x, z, 0.22) || !terrain.offWays(x, z, 1.9, 0.6) || !offDrive(x, z, 0.35) || byHand(x, z)) continue;
       const n = noise(x / 5 + 9, z / 5), k = r.range(0.55, 1.05);
@@ -53,7 +53,7 @@ export function dressStreets({ out, chunk, terrain, physics, free, open, byHand,
     for (let t = 0; t < len; t += 1.5) for (const s of [-1, 1]) {
       if ((run += 0.75) < 5.5) continue; const [kind, , hx, hz, h] = choose(LEFT), nx = -dz * s, nz = dx * s, X = (v) => [ax + dx * t + nx * v, az + dz * t + nz * v];
       let v = road.hw + 1.1; while (v < road.hw + 6 && !wall(...X(v))) v += 0.12; v -= hz + 0.1; if (v > road.hw + 5.6) continue; const [x, z] = X(v);
-      if (terrain.beyond(x, z) > 4 || !terrain.offWays(x, z, hz + 0.75, hx + 0.35) || !offDrive(x, z, hx + 0.3) || byDoor(x, z, 3.2) || spots.some(([a, b]) => Math.hypot(a - x, b - z) < 5) || [-1, 0, 1].some((q) => physics.blocked(x + dx * q * hx * 0.9 - nx * hz * 0.8, z + dz * q * hx * 0.9 - nz * hz * 0.8, 0.05))) continue;
+      if (terrain.beyond(x, z) > -2 || !terrain.offWays(x, z, hz + 0.75, hx + 0.35) || !offDrive(x, z, hx + 0.3) || byDoor(x, z, 3.2) || spots.some(([a, b]) => Math.hypot(a - x, b - z) < 5) || [-1, 0, 1].some((q) => physics.blocked(x + dx * q * hx * 0.9 - nx * hz * 0.8, z + dz * q * hx * 0.9 - nz * hz * 0.8, 0.05))) continue;
       spots.push([x, z]); run = -r.range(0, 9); drop(kind, x, z, -dx * s, -dz * s, hx, hz, h);
     }
   } }
@@ -67,7 +67,7 @@ export function dressStreets({ out, chunk, terrain, physics, free, open, byHand,
     for (let t = 0; t < len; t += 1.5) {
       if ((gap += 1.5) < 34) continue;
       for (const s of [-1, 1]) for (const off of [1.7, 1.2, 2.3]) {
-        const x = ax + dx * t - dz * s * (road.hw + off), z = az + dz * t + dx * s * (road.hw + off); if (gap < 34 || terrain.beyond(x, z) > 20 || terrain.roadEdge(x, z) < 1 || !open(x, z, 0.4) || byHand(x, z) || byDoor(x, z, 3) || !terrain.offWays(x, z, 0.9, 0.5) || !offDrive(x, z, 0.4) || poles.some((q) => Math.hypot(q.x - x, q.z - z) < 24) || out.lamps.some((l) => Math.hypot(l.x - x, l.z - z) < 4)) continue;
+        const x = ax + dx * t - dz * s * (road.hw + off), z = az + dz * t + dx * s * (road.hw + off); if (gap < 34 || terrain.beyond(x, z) > -3 || terrain.roadEdge(x, z) < 1 || !open(x, z, 0.4) || byHand(x, z) || byDoor(x, z, 3) || !terrain.offWays(x, z, 0.9, 0.5) || !offDrive(x, z, 0.4) || poles.some((q) => Math.hypot(q.x - x, q.z - z) < 24) || out.lamps.some((l) => Math.hypot(l.x - x, l.z - z) < 4)) continue;
         const y = terrain.height(x, z), p = { kind: 'pole', x, z, y, dx: dz, dz: -dx, wires: [], seed: Math.floor(r() * 1e6) }, over = (last) => airy([x, y + 7.4, z], [last.x, last.y + 7.4, last.z]); if (last && Math.hypot(last.x - x, last.z - z) < 58 && over(last)) p.wires.push(...[-0.45, 0.45].map((k) => [last.x + last.dx * k, last.y + 7.42, last.z + last.dz * k, k]));
         poles.push(p); chunk(x, z).props.push(p); physics.addBox({ x, z, hx: 0.13, hz: 0.13, y0: y - 1, y1: y + 7, seeThrough: true }); last = p; gap = 0;
       }

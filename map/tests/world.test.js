@@ -46,7 +46,7 @@ function walk(from, to) {
 test('known places carry their real names, on real buildings', () => {
   const got = new Set(town.buildings.map((b) => b.label).filter(Boolean));
   for (const n of ['MEMORIAL HALL', 'HOLTS HEALTH CENTRE', 'NEWENT COMMUNITY CENTRE', 'THE CO-OPERATIVE FOOD']) assert.ok(got.has(n), n);
-  assert.ok(town.buildings.length > 800, `${town.buildings.length} buildings`);
+  assert.ok(town.buildings.length > 600, `${town.buildings.length} buildings`);
 });
 
 test('ground is finite and the kerb is a step, not a cliff', () => {
@@ -98,13 +98,14 @@ test('every street in town can be walked to from the Market House', () => {
   for (const [name, x, z] of [['church door', stMary.door.x - 0.1, stMary.door.z + 1.2], ['north of the church', 100, -146], ['lake side', 160, -262], ['far side of the lake', 364, -366], ['Bury Bar House', 100, 160], ['the west', -230, 60]]) assert.ok(reached(x, z, 12), name);
 });
 
-test('the mist always puts you back somewhere you can stand, inside the town', () => {
-  let tried = 0; const ok = (x, z) => !physics.blocked(x, z, 0.5);
-  for (let x = -300; x <= 460; x += 11) for (let z = -460; z <= 224; z += 11) {
-    if (terrain.beyond(x, z) < 0 || terrain.beyond(x, z) > 12) continue;
-    const p = terrain.wayBack(x, z, ok); tried++; assert.ok(terrain.beyond(p.x, p.z) < -10 && free(p.x, p.z) && reached(p.x, p.z), `${x},${z} -> ${p.x.toFixed(1)},${p.z.toFixed(1)}`);
+test('nobody can walk out through the glass, and it can be reached on every side', () => {
+  const mx = (AREA.x0 + AREA.x1) / 2, mz = (AREA.z0 + AREA.z1) / 2; let near = 0;
+  for (let a = 0; a < 360; a += 3) {
+    const c = Math.cos((a * Math.PI) / 180), d = Math.sin((a * Math.PI) / 180); let r = 100; while (past(mx + c * r, mz + d * r) < 0) r += 1;
+    if (reached(mx + c * (r - 4), mz + d * (r - 4), 8)) near++;
+    for (const far of [-0.2, 0.3, 3, 40]) { const p = { x: mx + c * (r + far), y: 0, z: mz + d * (r + far) }; p.y = terrain.height(p.x, p.z); physics.resolve(p); assert.ok(past(p.x, p.z) < 0.01, `${a} degrees, ${far}: ${past(p.x, p.z)}`); }
   }
-  assert.ok(tried > 100, `${tried}`);
+  assert.ok(near > 60, `${near} of 120 directions lead right up to the glass`);
 });
 
 test('nobody can wade into the lake', () => {
@@ -249,4 +250,24 @@ test('you walk at one speed, and there is no torch', () => {
   const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'); assert.equal(typeof Player, 'function');
   assert.match(read('src/player.js'), /SPEED = 5\.6/); assert.ok(!/shift/i.test(read('src/player.js')), 'no running key');
   for (const f of ['src/main.js', 'src/player.js', 'src/ui.js', 'src/fx/post.js', 'src/fx/materials.js', 'index.html']) assert.ok(!/torch/i.test(read(f)), f);
+});
+
+test('whatever comes out of the lake is back under within ten seconds', () => {
+  let seed = 4; const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647, deck = town.decks[0], eye = { x: deck.x, z: deck.z }; let shows = 0;
+  for (const kind of ['peek', 'arm', 'several']) for (let k = 0; k < 40; k++) {
+    const deep = new Deep(terrain.lake, random); let first = null, last = 0, t = 0; deep.wait = 1e9; deep.onBreak = () => { first ??= t; }; deep.onGone = () => { last = t; };
+    if (!deep.stir(eye, 0, kind)) continue; for (; t < 40; t += 1 / 60) deep.update(1 / 60, eye, 0);
+    assert.ok(first !== null && last > first && !deep.arms.length, `${kind} came and went`); assert.ok(last - first <= 10, `${kind} was up for ${(last - first).toFixed(1)} s`); shows++;
+  }
+  assert.ok(shows > 100, `${shows}`);
+});
+
+test('nothing in the game can ask for a microphone or a camera', () => {
+  const read = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? read(new URL(`${f.name}/`, dir)) : /\.(js|html)$/.test(f.name) ? [[f.name, fs.readFileSync(new URL(f.name, dir), 'utf8')]] : []));
+  for (const [name, text] of [...read(new URL('../src/', import.meta.url)), ['index.html', fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8')]]) assert.ok(!/getUserMedia|mediaDevices|SpeechRecognition|MediaRecorder/.test(text), name);
+});
+
+test('fronts set out from photographs use only the letters the builder knows', () => {
+  let n = 0; for (const p of [...houses, ...town.buildings.flatMap((b) => b.plots || [])]) if (p.ground !== undefined) { n++; assert.match(p.ground, /^[wdab.]+$/, p.terrace || p.listed); assert.ok(p.w / p.ground.length > 1.1, `${p.terrace || p.listed}: ${p.w.toFixed(1)} m for ${p.ground}`); }
+  assert.ok(n > 40, `${n} fronts`);
 });

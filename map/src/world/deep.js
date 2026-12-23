@@ -3,7 +3,8 @@
  * comes up out of the deep water: sometimes only the tip, sometimes all of it, once in a
  * while more than one. No rendering in here, so it can be tested on its own.
  */
-export const CLIPS = { peek: { length: 7, up: 1.5, gone: 5.5 }, rise: { length: 4, up: 1.5 }, sway: { length: 8 }, slap: { length: 5.2, hit: 2.1 }, sink: { length: 3.6, gone: 2.6 } };
+export const CLIPS = { peek: { length: 7, up: 1.5, gone: 5.5 }, rise: { length: 4, up: 1.5 }, sway: { length: 8 }, slap: { length: 5.2, hit: 2.1, rate: 1.12 }, sink: { length: 3.6, gone: 2.6 } };
+export const UP = 10; // seconds: whatever comes up together is back under within this
 const NEAR = 42, OMEN = 2.6; // metres from the water that count as being at the lake; seconds of bubbles first
 
 export class Deep {
@@ -31,8 +32,8 @@ export class Deep {
     const n = kind === 'several' ? 2 + Math.floor(this.random() * 2) : 1, first = this.place(eye, yaw); if (!first) return false;
     for (let i = 0; i < n; i++) {
       let at = first; if (i) { at = null; for (let k = 0; k < 30 && !at; k++) { const a = this.random() * 6.283, d = this.range(4.5, 9), x = first.x + Math.cos(a) * d, z = first.z + Math.sin(a) * d; if (this.lake.signed(x, z) < -5 && this.arms.every((o) => Math.hypot(o.x - x, o.z - z) > 4)) at = { x, z, yaw: first.yaw + this.range(-0.9, 0.9) }; } if (!at) continue; }
-      const plan = kind === 'peek' ? ['peek'] : ['rise', 'sway', ...(this.random() < 0.4 ? ['sway'] : []), ...(!i && this.random() < 0.6 ? ['slap', 'sway'] : []), 'sink'];
-      this.arms.push({ x: at.x, z: at.z, yaw: at.yaw, size: i ? this.range(1.1, 1.4) : this.range(1.6, 1.95), plan, step: -1, clip: null, t: -(OMEN + i * this.range(0.6, 1.8)), stirred: false, up: false, hit: false });
+      const late = i * this.range(0.5, 1.1), plan = kind === 'peek' ? ['peek'] : ['rise', !i && this.random() < 0.55 ? 'slap' : 'sway', 'sink'], sway = UP - 0.35 - late - (CLIPS.rise.length - CLIPS.rise.up) - CLIPS.sink.gone; // those that follow the first go down with it
+      this.arms.push({ x: at.x, z: at.z, yaw: at.yaw, sway, size: i ? this.range(1.1, 1.4) : this.range(1.6, 1.95), plan, step: -1, clip: null, t: -(OMEN + late), stirred: false, up: false, hit: false });
     }
     return true;
   }
@@ -43,9 +44,9 @@ export class Deep {
   update(dt, eye, yaw) {
     if (!this.arms.length && eye && this.away(eye) < NEAR && (this.wait -= dt) <= 0) this.wait = this.stir(eye, yaw) ? this.range(45, 150) : 3;
     for (const a of this.arms) {
-      a.t += dt; if (!a.stirred) { a.stirred = true; this.onStir?.(a); }
+      a.t += dt * (a.rate = CLIPS[a.clip]?.rate || 1); if (!a.stirred) { a.stirred = true; this.onStir?.(a); }
       if (a.step < 0) { if (a.t < 0) continue; a.step = 0; a.clip = a.plan[0]; }
-      let c = CLIPS[a.clip]; while (c && a.t >= c.length) { a.t -= c.length; a.clip = a.plan[++a.step]; a.hit = false; c = CLIPS[a.clip]; if (!c) a.done = true; }
+      const lasts = () => (a.clip === 'sway' ? a.sway : c.length); let c = CLIPS[a.clip]; while (c && a.t >= lasts()) { a.t -= lasts(); a.clip = a.plan[++a.step]; a.hit = false; c = CLIPS[a.clip]; if (!c) a.done = true; }
       if (!c) continue;
       if (!a.up && c.up && a.t >= c.up && !(c.gone && a.t >= c.gone)) { a.up = true; this.onBreak?.(a); }
       if (a.up && c.gone && a.t >= c.gone) { a.up = false; this.onGone?.(a); }

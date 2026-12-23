@@ -165,12 +165,39 @@ function works(b, p) {
 /** Small Victorian chapel, its pointed windows and door in the gable that faces the road. */
 function chapel(b, p) {
   const r = rng(p.seed), front = p.w <= p.depth, W = front ? p.w : p.depth, D = front ? p.depth : p.w, H = 4.6, rise = (W / 2) * 1.05, [x, z, dx, dz] = front ? [p.x, p.z, p.dx, p.dz] : around(p)[3];
-  const long = { x: x - dz * 0 , z, dx, dz }; b.frame(frameAt(long.x, p.y, long.z, dx, dz)); const S = [1, 0.95, 0.86];
-  b.wall('stone', 0, W, -2.2, H, 0, [], S); b.tri('stone', [0, H, 0], [W, H, 0], [W / 2, H + rise, 0], S);
-  gothic(b, W / 2, 0.1, 1.7, 2.9, 1, 'void'); gothic(b, W / 2, 3.9, Math.min(2.2, W * 0.4), 3, 2); if (W > 7) for (const s of [0.2, 0.8]) gothic(b, W * s, 1.4, 1, 2.6, 1); finial(b, W / 2, H + rise, -0.1);
-  for (const s of [1, -1]) { b.frame(frameAt(x + (s > 0 ? dx * W : 0) + (s > 0 ? 0 : dz * D), p.y, z + (s > 0 ? dz * W : 0) + (s > 0 ? 0 : -dx * D), s > 0 ? dz : -dz, s > 0 ? -dx : dx)); b.wall('stone', 0, D, -2.2, H, 0, [], S); const n = Math.max(1, Math.round(D / 3.6)); for (let i = 0; i < n; i++) gothic(b, (D * (i + 0.5)) / n, 1.5, 1, 2.5, 1); }
-  b.frame(frameAt(x + dx * W + dz * D, p.y, z + dz * W - dx * D, -dx, -dz)); b.wall('stone', 0, W, -2.2, H, 0, [], S); b.tri('stone', [0, H, 0], [W, H, 0], [W / 2, H + rise, 0], S);
+  const long = { x: x - dz * 0 , z, dx, dz }; b.frame(frameAt(long.x, p.y, long.z, dx, dz)); const S = p.tint || [1, 0.95, 0.86], M = p.mat || 'stone';
+  b.wall(M, 0, W, -2.2, H, 0, [], S); b.tri(M, [0, H, 0], [W, H, 0], [W / 2, H + rise, 0], S);
+  if (p.porch) { // gabled brick porch with its double doors
+    const w = 3, d = 1.3, e = 2.7, t = 4.5; b.wall(M, W / 2 - w / 2, W / 2 + w / 2, -2.2, e, d, [], S); b.tri(M, [W / 2 - w / 2, e, d], [W / 2 + w / 2, e, d], [W / 2, t, d], S);
+    for (const s of [-1, 1]) { const x = W / 2 + (s * w) / 2, q = [[x, -2.2, d], [x, -2.2, 0], [x, e, 0], [x, e, d]], f = [[x + s * 0.2, e - 0.24, d + 0.2], [x + s * 0.2, e - 0.24, 0], [W / 2, t + 0.05, 0], [W / 2, t + 0.05, d + 0.2]]; s > 0 ? b.quad(M, ...q, undefined, S) : b.quad(M, q[1], q[0], q[3], q[2], undefined, S); s > 0 ? b.quad('slate', ...f) : b.quad('slate', f[1], f[0], f[3], f[2]); }
+    b.m.multiply(new THREE.Matrix4().makeTranslation(0, 0, d)); gothic(b, W / 2, 0.1, 1.7, 2.7, 1, 'void'); for (const s of [-1, 1]) b.box('door', W / 2 + s * 0.42, 1.05, -0.06, 0.8, 2, 0.05, [0, s * 0.12, 0], [1.1, 0.8, 0.5]); b.frame(frameAt(long.x, p.y, long.z, dx, dz));
+  } else gothic(b, W / 2, 0.1, 1.7, 2.9, 1, 'void'); gothic(b, W / 2, p.porch ? 5.1 : 3.9, p.porch ? 1.3 : Math.min(2.2, W * 0.4), p.porch ? 1.7 : 3, p.porch ? 1 : 2); if (W > 7) for (const s of [0.2, 0.8]) gothic(b, W * s, 1.4, 1, 2.6, 1); finial(b, W / 2, H + rise, -0.1);
+  for (const s of [1, -1]) { b.frame(frameAt(x + (s > 0 ? dx * W : 0) + (s > 0 ? 0 : dz * D), p.y, z + (s > 0 ? dz * W : 0) + (s > 0 ? 0 : -dx * D), s > 0 ? dz : -dz, s > 0 ? -dx : dx)); b.wall(M, 0, D, -2.2, H, 0, [], S); const n = Math.max(1, Math.round(D / 3.6)); for (let i = 0; i < n; i++) gothic(b, (D * (i + 0.5)) / n, 1.5, 1, 2.5, 1); }
+  b.frame(frameAt(x + dx * W + dz * D, p.y, z + dz * W - dx * D, -dx, -dz)); b.wall(M, 0, W, -2.2, H, 0, [], S); b.tri(M, [0, H, 0], [W, H, 0], [W / 2, H + rise, 0], S);
   b.frame(frameAt(x + dx * W, p.y, z + dz * W, dz, -dx)); roof(b, 'slate', -0.1, D + 0.1, 0, -W, H, rise, r, { hole: 0.25, sag: 0.12, cell: 1, ny: 5 });
+}
+
+/** The old court and police station: striped brick, a steep gable with a round window, a low range beside it with an arched porch. */
+function court(b, p) {
+  const r = rng(p.seed), W = p.w, D = p.depth, T = [1.08, 0.78, 0.66], INK = [0.2, 0.2, 0.24], H = 3.5, gw = Math.min(8.6, W * 0.32), gx = W - 4 - gw / 2, G = 4.6, rise = gw * 0.86, base = frameAt(p.x, p.y, p.z, p.dx, p.dz), open = [], n = 5, run = gx - gw / 2;
+  for (let i = 0; i < n; i++) { const c = (run * (i + 0.5)) / n; open.push(i === 2 ? { x0: c - 0.75, x1: c + 0.75, y0: 0.05, y1: 2.5, door: true } : { x0: c - 0.75, x1: c + 0.75, y0: 0.9, y1: 2.4 }); }
+  around(p).forEach(([x, z, dx, dz, w], side) => {
+    b.frame(frameAt(x, p.y, z, dx, dz)); b.wall('brick', 0, w, -2.4, H, 0, side ? [] : open, T); for (const y of [0.9, 1.7, 2.6]) for (const [a, c] of side ? [[0, w]] : [[0, open[0].x0], ...open.slice(1).map((o, i) => [open[i].x1, o.x0])]) b.box('brick', (a + c) / 2, y, 0.005, c - a, 0.16, 0.03, null, INK);
+    if (side % 2) b.tri('brick', [0, H, 0], [w, H, 0], [w / 2, H + D * 0.46, 0], T); else if (side) for (let i = 1; i < w / 4; i++) { const o = { x0: i * 4 - 0.6, x1: i * 4 + 0.6, y0: 1, y1: 2.4 }; b.quad('void', [o.x0, o.y0, 0.01], [o.x1, o.y0, 0.01], [o.x1, o.y1, 0.01], [o.x0, o.y1, 0.01]); casement(b, o, 0.09, r, { mat: 'pale', tint: [0.7, 0.68, 0.62], fate: 'left' }); }
+  });
+  b.frame(base); for (const o of open) { o.door ? frontDoor(b, o, 0, r, { mat: 'stone', tint: [0.9, 0.86, 0.78], fate: 'boarded' }) : casement(b, o, 0, r, { mat: 'stone', tint: [0.9, 0.86, 0.78], fate: 'left' }); b.box('stone', (o.x0 + o.x1) / 2, o.y1 + 0.13, 0.02, 1.9, 0.26, 0.08, null, [0.95, 0.9, 0.8]); }
+  roof(b, 'clay', -0.25, W + 0.25, 0, -D, H, D * 0.46, r, { sag: 0.08, tint: [0.85, 0.75, 0.7], cell: 1, ny: 5 });
+  const gable = (x, w, h, up, z) => { // a gable standing forward of the range, its roof running back
+    const a = x - w / 2, c = x + w / 2; b.wall('brick', a, c, -2.4, h, z, [], T); b.tri('brick', [a, h, z], [c, h, z], [x, h + up, z], T);
+    for (const s of [-1, 1]) { const e = x + (s * w) / 2, q = [[e, -2.4, z], [e, -2.4, 0], [e, h, 0], [e, h, z]], f = [[e + s * 0.3, h - 0.5, z + 0.35], [e + s * 0.3, h - 0.5, -D * 0.5], [x, h + up + 0.05, -D * 0.5], [x, h + up + 0.05, z + 0.35]]; s > 0 ? b.quad('brick', ...q, undefined, T) : b.quad('brick', q[1], q[0], q[3], q[2], undefined, T); s > 0 ? b.quad('clay', ...f, undefined, [0.85, 0.75, 0.7]) : b.quad('clay', f[1], f[0], f[3], f[2], undefined, [0.85, 0.75, 0.7]); b.beam('darkwood', [e + s * 0.3, h - 0.5, z + 0.36], [x, h + up + 0.02, z + 0.36], 0.24, 0.07, [0.4, 0.3, 0.26]); }
+  };
+  gable(gx, gw, G, rise, 1.4); const z = 1.4; for (const y of [0.9, 1.7, 3.6, 4.4]) b.box('brick', gx, y, z + 0.005, gw, 0.16, 0.03, null, INK); for (const y of [5.6, 8.6]) { const w = gw * (1 - (y - G) / rise); if (w > 0.6) b.box('brick', gx, y, z + 0.005, w, 0.16, 0.03, null, INK); }
+  const R = 1.25, cy = G + rise * 0.34, ring = (i, k) => [gx + Math.cos((i / 20) * 6.283) * k, cy + Math.sin((i / 20) * 6.283) * k];
+  for (let i = 0; i < 20; i++) { const [ax, ay] = ring(i, R), [bx, by] = ring(i + 1, R), [cx, dy] = ring(i + 1, R + 0.28), [ex, ey] = ring(i, R + 0.28); b.quad('stone', [ax, ay, z + 0.05], [ex, ey, z + 0.05], [cx, dy, z + 0.05], [bx, by, z + 0.05], undefined, [0.95, 0.9, 0.8]); b.tri('void', [gx, cy, z + 0.02], [ax, ay, z + 0.02], [bx, by, z + 0.02]); b.tri('glass', [gx, cy, z + 0.03], [ax, ay, z + 0.03], [bx, by, z + 0.03]); }
+  for (const up of [1, -1]) for (let i = 0; i < 3; i++) { const at = (k) => { const a = (k / 3) * 6.283 + (up * Math.PI) / 2; return [gx + Math.cos(a) * R, cy + Math.sin(a) * R, z + 0.06]; }; b.beam('pale', at(i), at(i + 1), 0.09, 0.05, [0.9, 0.88, 0.8]); }
+  for (const s of [-1, 1]) gothic(b, gx + s * gw * 0.24, 1.5, 0.75, 2.1, 1); gothic(b, gx, G + rise * 0.68, 0.45, 0.9, 1, 'void');
+  const px = (open[2].x0 + open[2].x1) / 2; for (const s of [-1, 1]) b.box('stone', px + s * 1, 1.3, 0.3, 0.35, 2.7, 0.7, null, [0.95, 0.9, 0.8]); b.tri('stone', [px - 1.4, 2.7, 0.62], [px + 1.4, 2.7, 0.62], [px, 4.5, 0.62], [0.95, 0.9, 0.8]); for (const s of [-1, 1]) { const f = [[px + s * 1.6, 2.5, 0.75], [px + s * 1.6, 2.5, -0.6], [px, 4.6, -2.4], [px, 4.6, 0.75]]; s > 0 ? b.quad('clay', ...f) : b.quad('clay', f[1], f[0], f[3], f[2]); }
+  for (const u of [0.1, 0.38, 0.55]) chimney(b, W * u, H + D * 0.4, -D / 2, 2.1, r, T);
 }
 
 /** Our Lady of Lourdes: golden brick under one big roof, plain windows in pairs, glazed west front. */
@@ -190,7 +217,7 @@ export function building(b, p, signs) {
   if (p.label && p.kind !== 'old') { const big = p.kind === 'block' || p.kind === 'works'; b.frame(frameAt(p.x, p.y, p.z, p.dx, p.dz)); nameBoard(b, signs, p.label, p.w / 2, big ? 2.75 : 2.62, 0.16, p.w - 0.6, big ? 0.6 : 0.4); }
   if (p.kind === 'old') return p.plots.flatMap((q) => house(b, q, signs));
   if (p.kind === 'estate') return estateHouse(b, p);
-  ({ hut: outhouse, garage: outhouse, block, works, chapel, rc: lourdes })[p.kind](b, p); return [];
+  ({ hut: outhouse, garage: outhouse, block, works, chapel, court, rc: lourdes })[p.kind](b, p); return [];
 }
 
 /** One panel of fence, wall or railing. */

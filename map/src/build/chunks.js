@@ -13,7 +13,7 @@ const TILE = 32, ROUGH = 128;
 export function fillStream(stream, { town, terrain, mats, signs, plates, gltf, far, plants, kits }) {
   const { cx, cz, half } = terrain, bulbShape = new THREE.BoxGeometry(0.5, 0.05, 0.15), rust = new THREE.MeshStandardMaterial({ color: 0x3a3630, roughness: 0.7, metalness: 0.5 });
   for (let i = Math.floor((cx - half) / TILE) + 1; (i + 1) * TILE < cx + half; i++) for (let j = Math.floor((cz - half) / TILE) + 1; (j + 1) * TILE < cz + half; j++) {
-    const x0 = i * TILE, z0 = j * TILE, x = x0 + TILE / 2, z = z0 + TILE / 2; if (terrain.beyond(x, z) > 40) continue;
+    const x0 = i * TILE, z0 = j * TILE, x = x0 + TILE / 2, z = z0 + TILE / 2; if (terrain.beyond(x, z) > 26) continue;
     stream.add({ x, z, radius: 22, reach: Math.min(110, far * 0.7), make: function* () {
       const ground = yield* groundTile(terrain, mats.ground, x0, z0, TILE, Math.hypot(x, z) < 40 ? 0.4 : terrain.lake?.near(x, z, 20) ? 0.64 : 0.8), b = new Batch(); kerbs(b, terrain, x0, z0, TILE); markings(b, terrain, x0, z0, TILE); yield;
       const k = b.build(mats); k.traverse((o) => { o.castShadow = false; }); return [ground, k];

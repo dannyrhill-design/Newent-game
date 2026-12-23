@@ -51,7 +51,7 @@ export class Post {
           vec2 tg = texture2D(tTerrain, (p.xz - uTerrain.xy) / uTerrain.z * .5 + .5).rg; float gy = tg.r, h = p.y - gy;
           float n = texture(tNoise, p * vec3(.035, .07, .035) + wind).r, n2 = texture(tNoise, p * vec3(.13, .26, .13) - wind * 2.7).r;
           float low = exp(-max(h, 0.) / 1.5) * smoothstep(.36, .72, n * .72 + n2 * .28) * clamp(exp(-gy * .12), .5, 1.35);
-          float d = (.0085 + .15 * low + .022 * exp(-max(h, 0.) / 7.) * n) * uMist + smoothstep(-13., 6., tg.g) * .075 * exp(-max(h, 0.) / 14.);
+          float d = (.0085 + .15 * low + .022 * exp(-max(h, 0.) / 7.) * n) * uMist + smoothstep(-26., 0., tg.g) * .006 * exp(-max(h, 0.) / 14.);
           vec4 q = uMoonVP * vec4(p, 1.); q.xyz = q.xyz * .5 + .5; float lit = max(step(q.z - .0015, texture2D(tMoon, q.xy).r), step(.5, max(abs(q.x - .5), abs(q.y - .5))));
           vec3 L = vec3(.60, .74, 1.) * uMoon * (phase * lit + .012);
           float a = 1. - exp(-d * dt); S += T * a * L; T *= 1. - a; mean += d * dt;

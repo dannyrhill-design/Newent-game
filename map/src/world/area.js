@@ -11,7 +11,10 @@ export function past(x, z) {
   return Math.min(Math.max(u, v), 0) + Math.hypot(Math.max(u, 0), Math.max(v, 0)) - round;
 }
 
-const SEEN = 75; // metres past the edge that still show through the mist
+/** The way back in from the nearest edge, as a unit vector. */
+export function inward(x, z) { const e = 0.05, a = past(x + e, z) - past(x - e, z), b = past(x, z + e) - past(x, z - e), l = Math.hypot(a, b) || 1; return [-a / l, -b / l]; }
+
+const SEEN = 30; // metres past the edge still worked out, so that streets and ground run cleanly up to the glass
 
 /** The parts of the survey that can be seen from inside the area. */
 export function trim(data) {

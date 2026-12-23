@@ -10,11 +10,14 @@ A walkable, abandoned Newent at night: the centre round the Market House and St 
 - `src/world/`: town data, ground heights, collisions, line of sight. No graphics code, so game logic can use it alone.
 - `src/build/`: turns that data into buildings, streets and plants.
 - `src/fx/`: materials, sky, snow, mist, sound.
-- `src/world/layout.js`: the town centre, placed by hand.
+- `src/world/layout.js`: the town centre, placed by hand from photographs. `src/build/houses.js` draws a front from its options: `ground: 'wdb'` sets out a window, a door and a bow window, and `paint`, `trim`, `lintel`, `parapet`, `arched` and others do the rest.
 - `src/world/town.js`: everything else, worked out from the mapped outlines: what each building looks like (`LOOKS`, `STREET_LOOK`), known buildings (`KNOWN`), gardens, lamps, cars, trees.
 - `src/world/names.js`: real names of public buildings and shops outside the terraces; the terraces' shop names are in `layout.js`.
 - `src/world/orbs.js`, `src/world/beast.js`: how the lake orbs and the friendly Beast behave (no drawing in either, so they can be tested alone). `src/fx/orbs.js` and `src/fx/beast.js` draw them.
 - `src/meeting.js`: what happens when you walk up to the Beast; `src/fx/closeup.js` draws his face.
+- `src/fx/title.js`: the view before the game begins, the whole town as a model in a snow globe, and the flight down through the glass to the street.
+- `src/fx/globe.js`, `src/fx/figure.js`: the glass wall at the edge of the town, and the warping reflection of the player in it. `physics.js` keeps everyone inside.
+- `src/found.js`: remembers, in the browser, which rooms the player has found, for the mini map.
 - `src/world/start.js`: picks a different street to begin on each visit.
 - `src/build/interiors.js`: the insides of the Circle Club and St Mary's. Rooms are filed with `physics.addRoom`, and `physics.roomAt` says which one you are in, ready for the puzzles.
 - `src/build/venues.js`: Chamber 22 and Newent Library, outside and in; where they stand is `VENUES` in `layout.js`.
@@ -31,4 +34,4 @@ A walkable, abandoned Newent at night: the centre round the Market House and St 
 - `tools/build_data.py`: makes `public/data/world.json` from Overture Maps extracts and terrain tiles.
 - `deploy/`: files for hosting it.
 
-Add `?q=low`, `?q=medium` or `?q=high` to the address to force a picture quality.
+Add `?q=low`, `?q=medium`, `?q=high` or `?q=ultra` to the address to force a picture quality. Ultra holds nothing back and is meant for a strong graphics card on the local network. The levels are `QUALITY` in `src/main.js`.

@@ -6,6 +6,7 @@ export class Sound {
 
   start() {
     if (this.ctx) return this.ctx.resume();
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not every browser has it */ } // this page only ever plays sound: tell the system it never listens
     const c = (this.ctx = new (window.AudioContext || window.webkitAudioContext)());
     this.out = c.createGain(); this.out.gain.value = this.volume;
     const comp = c.createDynamicsCompressor(); this.out.connect(comp).connect(c.destination);
@@ -90,6 +91,9 @@ export class Sound {
     if (!this.ctx) return; const c = this.ctx, t = c.currentTime, f = [1175, 1397, 1568, 1760, 2093][Math.floor(Math.random() * 5)];
     for (const [k, v] of [[1, 0.035], [2.76, 0.012]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * near * near, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4 / k); o.connect(g).connect(this.out); o.start(t); o.stop(t + 1.5); }
   }
+
+  /** Knuckles on thick glass, and the whole globe ringing after it. */
+  glass() { if (!this.ctx) return; const c = this.ctx, t = c.currentTime; this.burst(this.brown, 'lowpass', 900, 200, 0.5, 0.05); for (const [f, v, d] of [[311, 0.05, 2.6], [847, 0.03, 1.9], [1672, 0.018, 1.2], [2743, 0.01, 0.7]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * (1 + Math.random() * 0.004); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(this.out); o.start(t); o.stop(t + d + 0.05); } }
 
   whisper() { if (this.ctx) for (let i = 0; i < 7; i++) this.burst(this.white, 'bandpass', 1400 + Math.random() * 1800, 900 + Math.random() * 2200, 0.05, 0.12 + Math.random() * 0.22, Math.random() * 2 - 1, 0.05, i * 0.17); }
 }

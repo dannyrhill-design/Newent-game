@@ -91,20 +91,6 @@ export class Terrain {
     return (g[o] * (1 - u) + g[o + 1] * u) * (1 - v) + (g[o + n] * (1 - u) + g[o + n + 1] * u) * v;
   }
 
-  /** Where the mist puts you back: on the nearest road a little way into town, facing inwards. `ok(x, z)` can turn a spot down. */
-  wayBack(x, z, ok = () => true) {
-    if (!this.returns) {
-      this.returns = [];
-      for (const r of this.roads) if (r.kerbed) for (let i = 1; i < r.pts.length; i++) {
-        const [ax, az] = r.pts[i - 1], [bx, bz] = r.pts[i], len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len;
-        for (let t = 0; t < len; t += 3) { const px = ax + dx * t, pz = az + dz * t; if (this.beyond(px, pz) < -14) this.returns.push([px, pz, dx, dz]); }
-      }
-    }
-    const near = this.returns.map((p) => [Math.hypot(p[0] - x, p[1] - z), p]).sort((a, b) => a[0] - b[0]);
-    const [px, pz, dx, dz] = (near.find(([, p]) => ok(p[0], p[1])) || near[0])[1], s = this.beyond(px + dx * 10, pz + dz * 10) < this.beyond(px - dx * 10, pz - dz * 10) ? 1 : -1;
-    return { x: px, z: pz, yaw: Math.atan2(-dx * s, -dz * s) };
-  }
-
   /** Distance beyond the edge of the nearest road (negative = on the road), up to FAR metres. */
   roadEdge(x, z) { return this.roadLines.distance(x, z); }
 

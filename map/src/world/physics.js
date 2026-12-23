@@ -3,9 +3,13 @@
  * Kept free of rendering code so it can drive the player, creatures, and
  * "can it see me?" checks alike.
  */
+import { past, inward } from './area.js';
+
 const CELL = 8, EMPTY = { boxes: [], floors: [] };
 
 const within = (b, x, z, pad) => { const rx = x - b.x, rz = z - b.z; return Math.abs(rx * b.dx + rz * b.dz) < b.hx + pad && Math.abs(-rx * b.dz + rz * b.dx) < b.hz + pad; };
+
+const GLASS = 0.12; // how thick the glass round the town is, on this side of its middle
 
 export class Physics {
   constructor(terrain) {
@@ -87,6 +91,7 @@ export class Physics {
         p.z += nu * b.dz + nv * b.dx;
         hit = true;
       }
+      const over = past(p.x, p.z) + radius + GLASS; if (over > 0) { const n = inward(p.x, p.z); p.x += n[0] * over; p.z += n[1] * over; hit = true; } // the glass
       if (!hit) break;
     }
     return p;
