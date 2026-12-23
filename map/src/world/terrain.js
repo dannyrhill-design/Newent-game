@@ -2,6 +2,9 @@
  * Ground heights, roads, paths, water and the limits of the town. No rendering
  * code in here: game logic (movement, line of sight, AI) can use it on its own.
  */
+import { Lake } from './lake.js';
+import { trim, past } from './area.js';
+
 const HALF_WIDTH = { secondary: 3.1, tertiary: 3.0, residential: 2.6, unclassified: 2.3, service: 1.8 };
 const KERBED = new Set(['secondary', 'tertiary', 'residential', 'unclassified']);
 export const KERB_HEIGHT = 0.11;
@@ -37,12 +40,12 @@ const unpack = (text, Type) => { const s = atob(text), u = new Uint8Array(s.leng
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export class Terrain {
-  constructor(data) {
-    this.data = data;
+  constructor(survey) {
+    const data = (this.data = trim(survey));
     this.half = data.size / 2;
     [this.cx, this.cz] = data.center;
     this.heights = Float32Array.from(unpack(data.heights, Int16Array), (v) => v / 100);
-    this.edge = Float32Array.from(unpack(data.edge, Int8Array), (v) => v / 2);
+    this.edge = Float32Array.from({ length: data.n ** 2 }, (_, k) => Math.min(60, past(this.cx - this.half + (k % data.n) * data.step, this.cz - this.half + Math.floor(k / data.n) * data.step)));
     this.roads = data.roads
       .filter((r) => HALF_WIDTH[r.cls])
       .map((r) => ({ ...r, hw: HALF_WIDTH[r.cls], kerbed: KERBED.has(r.cls) }));
@@ -50,6 +53,7 @@ export class Terrain {
     this.pathLines = new Lines(data.paths.map((pts) => ({ pts, hw: 0.8 })), 6);
     this.sunk = [];
     this.streamLines = new Lines(data.streams.map((pts) => ({ pts })), 4);
+    if (data.lakes.length) this.lake = new Lake(data.lakes.reduce((a, b) => (b.pts.length > a.pts.length ? b : a)), (x, z) => Math.min(this.pathLines.distance(x, z), this.roadEdge(x, z)), KERB_HEIGHT);
   }
 
   /** Dig a rectangle down to at most height y, for a floor laid into a slope. */
@@ -57,7 +61,7 @@ export class Terrain {
 
   /** Ground heights before any stream is cut into them. */
   bank(x, z) {
-    let y = this.survey(x, z);
+    let y = this.survey(x, z); if (this.lake) y = this.lake.shape(x, z, y);
     for (const b of this.sunk) { const rx = x - b.x, rz = z - b.z; if (y > b.y && Math.abs(rx * b.dx + rz * b.dz) < b.hx && Math.abs(-rx * b.dz + rz * b.dx) < b.hz) y = b.y; }
     return y;
   }

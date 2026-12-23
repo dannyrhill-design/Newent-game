@@ -1,4 +1,6 @@
 /** The little map in the corner: a drawing of the town, and an arrow for the player. */
+import { AREA } from './world/area.js';
+
 const SCALE = 1.5, SPAN = 230; // drawing pixels per metre; metres across the small map
 const ROAD = { secondary: 8, tertiary: 7, residential: 6, unclassified: 5.5, service: 3.5 };
 
@@ -7,7 +9,8 @@ function drawTown(data, shapes, trails) {
   const [cx, cz] = data.center, S = SCALE, half = data.size / 2, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = data.size * S;
   const X = (x) => (x - cx + half) * S, Z = (z) => (z - cz + half) * S;
   const trace = (pts, close) => { g.beginPath(); pts.forEach(([x, z], i) => (i ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z)))); if (close) g.closePath(); };
-  g.fillStyle = 'rgba(16, 22, 24, .3)'; g.fillRect(0, 0, c.width, c.height); g.lineJoin = g.lineCap = 'round';
+  // only the part of town that is in the game
+  g.beginPath(); g.roundRect(X(AREA.x0), Z(AREA.z0), (AREA.x1 - AREA.x0) * S, (AREA.z1 - AREA.z0) * S, AREA.round * S); g.save(); g.clip(); g.fillStyle = 'rgba(16, 22, 24, .3)'; g.fillRect(0, 0, c.width, c.height); g.lineJoin = g.lineCap = 'round';
   for (const a of data.areas) { if (a.cls === 'farmland' || a.cls === 'industrial') continue; trace(a.pts, true); g.fillStyle = /cemetery|grave/.test(a.cls) ? 'rgba(70, 82, 72, .3)' : 'rgba(62, 88, 66, .3)'; g.fill(); }
   g.strokeStyle = '#31506a'; g.lineWidth = 1.6 * S; for (const s of data.streams) { trace(s); g.stroke(); }
   g.fillStyle = '#31506a'; for (const l of data.lakes) { trace(l.pts, true); g.fill(); }
@@ -15,6 +18,7 @@ function drawTown(data, shapes, trails) {
   g.strokeStyle = '#d8c48c'; g.lineWidth = 2.2 * S; for (const p of trails) { trace(p); g.stroke(); }
   for (const [extra, colour] of [[1.6, '#11161a'], [0, '#7d7a6e']]) for (const r of data.roads) { if (!ROAD[r.cls]) continue; trace(r.pts); g.strokeStyle = colour; g.lineWidth = (ROAD[r.cls] + extra) * S; g.stroke(); }
   for (const { pts, name } of shapes) { trace(pts, true); g.fillStyle = name ? '#d9b26a' : '#a39c8a'; g.fill(); }
+  g.restore(); g.beginPath(); g.roundRect(X(AREA.x0), Z(AREA.z0), (AREA.x1 - AREA.x0) * S, (AREA.z1 - AREA.z0) * S, AREA.round * S); g.strokeStyle = 'rgba(216, 196, 140, .5)'; g.lineWidth = 2; g.stroke();
   return { canvas: c, X, Z };
 }
 
@@ -32,7 +36,7 @@ export class MiniMap {
     if ((this.wait -= dt) > 0) return; this.wait = 0.05;
     const c = this.canvas, ratio = Math.min(2, devicePixelRatio || 1), px = Math.round(c.clientWidth * ratio); if (!px) return;
     if (c.width !== px) c.width = c.height = px;
-    const g = c.getContext('2d'), { canvas, X, Z } = this.town, span = this.big ? 620 : SPAN, k = px / (span * SCALE), mid = px / 2;
+    const g = c.getContext('2d'), { canvas, X, Z } = this.town, span = this.big ? 720 : SPAN, k = px / (span * SCALE), mid = px / 2;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, px, px); g.globalAlpha = this.big ? 0.8 : 0.72; // the town shows through; the arrow and names stay solid
     g.drawImage(canvas, 0, 0, canvas.width, canvas.height, mid - X(x) * k, mid - Z(z) * k, canvas.width * k, canvas.height * k); g.globalAlpha = 1;
     if (this.big) this.names(g, x, z, px / span, ratio, px);

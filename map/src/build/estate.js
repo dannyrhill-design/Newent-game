@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { rng } from '../world/rng.js';
 import { LOOKS } from '../world/town.js';
 import { frameAt } from './batch.js';
+import { LAKESIDE } from './lakeside.js';
+import { STREET, fittings } from './street.js';
 import { house, nameBoard, roof, chimney } from './houses.js';
 import { gothic, finial, headstone } from './church.js';
 
@@ -60,10 +62,10 @@ function garageDoor(b, o, z, r) {
 function estateHouse(b, p) {
   const r = rng(p.seed), L = LOOKS[p.look], burnt = p.fate === 'burnt', g = r.range(0.86, 1.04), mat = p.wallMat || L.wall, tint = (p.tint || L.tint).map((v) => (burnt ? v * 0.62 : v * g)), W = p.w, D = p.depth, n = p.units, U = W / n;
   const G = 2.55, H = G * p.storeys + 0.12, two = p.storeys === 2, base = frameAt(p.x, p.y, p.z, p.dx, p.dz), rearM = frameAt(p.x + p.dx * W - p.nx * D, p.y, p.z + p.dz * W - p.nz * D, -p.dx, -p.dz);
-  const upper = L.upper && two && !p.wallMat ? L.upper : null, ut = upper && L.upperTint.map((v) => (burnt ? v * 0.4 : v * g)), rise = (D / 2) * L.pitch, ivy = [], doors = [];
+  const upper = L.upper && two && !p.wallMat ? L.upper : null, ut = upper && L.upperTint.map((v) => (burnt ? v * 0.4 : v * g)), rise = (D / 2) * L.pitch, ivy = [], doors = []; let front;
   for (const back of [false, true]) {
     b.frame(back ? rearM : base);
-    const open = [];
+    const open = []; if (!back) front = open;
     for (let u = 0; u < n; u++) {
       const x = (back ? n - 1 - u : u) * U, flip = (u % 2 === 1) === back, X = (a, c) => (flip ? { x0: x + U - c, x1: x + U - a } : { x0: x + a, x1: x + c }), lit = p.ember === u, wide = U > 8.6;
       const at = U * 0.62; // the door, where the garden path arrives
@@ -101,13 +103,15 @@ function estateHouse(b, p) {
     if (r.chance(0.6)) { b.frame(x ? frameAt(p.x + p.dx * W, p.y, p.z + p.dz * W, p.dz, -p.dx) : frameAt(p.x + p.dz * D, p.y, p.z - p.dx * D, -p.dz, p.dx)); const o = { x0: D * 0.5, x1: D * 0.5 + 0.65, y0: two ? G + 1 : 1.1, y1: two ? G + 2 : 2.1 }; b.quad('void', [o.x0, o.y0, 0.008], [o.x1, o.y0, 0.008], [o.x1, o.y1, 0.008], [o.x0, o.y1, 0.008]); casement(b, o, 0.09, r, { mat: 'pale', tint: [0.7, 0.7, 0.66], fate: p.fate }); b.frame(base); }
   }
   const rt = L.roofTint.map((v) => (burnt ? v * 0.55 : v * g)), ridge = roof(b, L.roof, -0.22, W + 0.22, 0, -D, H, rise, r, { sag: burnt ? 0.5 : r.range(0.02, 0.09), hole: burnt ? 1.6 : r.chance(0.12) ? r.range(0.2, 0.7) : 0, tint: rt, cell: burnt ? 0.6 : 1.3, ny: burnt ? 8 : 4, over: 0.3 });
-  if (L.chimney) for (let u = 0; u < n; u += 2) if (r.chance(L.chimney)) chimney(b, Math.min(W - 0.6, Math.max(0.6, n > 1 ? (u + 1) * U : 0.6)), ridge(0.5) - 0.2, -D / 2, r.range(0.7, 1.1), r, tint);
+  const stacks = []; if (L.chimney) for (let u = 0; u < n; u += 2) if (r.chance(L.chimney)) { const x = Math.min(W - 0.6, Math.max(0.6, n > 1 ? (u + 1) * U : 0.6)), h = r.range(0.7, 1.1); chimney(b, x, ridge(0.5) - 0.2, -D / 2, h, r, tint); stacks.push([x, ridge(0.5) - 0.2 + h, -D / 2]); }
+  if (!stacks.length) for (let u = 0; u < n; u++) stacks.push([(u + 0.3) * U, ridge(0.5) - 0.1, -D / 2 - 0.33]);
   for (const o of doors) { // porch
     const c = (o.x0 + o.x1) / 2, paint = burnt ? SOOT : [0.75, 0.74, 0.7];
     if (L.porch === 'slab') { b.box('concrete', c, 2.42, 0.42, 1.7, 0.12, 0.9, null, [0.6, 0.59, 0.56]); if (r.chance(0.5)) b.beam('iron', [c + 0.75, 0, 0.8], [c + 0.75, 2.4, 0.8], 0.05); }
     else if (L.porch === 'lean') { const w = Math.min(2.3, U * 0.42), e = Math.min(W - w / 2, Math.max(w / 2, c)); b.quad(L.roof, [e - w / 2, 2.3, 0.95], [e + w / 2, 2.3, 0.95], [e + w / 2, 2.85, 0.02], [e - w / 2, 2.85, 0.02], undefined, rt); b.box('pale', e, 2.27, 0.95, w, 0.14, 0.04, null, paint); for (const s of [-1, 1]) b.beam('pale', [e + s * (w / 2 - 0.05), 2.28, 0.9], [e + s * (w / 2 - 0.05), 1.75, 0.02], 0.07, 0.07, paint); }
     else { for (const s of [-1, 1]) { const q = [[c + s * 0.95, 2.35, 0.85], [c + s * 0.95, 2.35, 0], [c, 2.95, 0], [c, 2.95, 0.85]]; s > 0 ? b.quad(L.roof, ...q, undefined, rt) : b.quad(L.roof, q[1], q[0], q[3], q[2], undefined, rt); b.beam('pale', [c + s * 0.8, 2.36, 0.8], [c + s * 0.8, 1.8, 0.02], 0.07, 0.07, paint); } b.tri('pale', [c - 0.9, 2.36, 0.8], [c + 0.9, 2.36, 0.8], [c, 2.9, 0.8], paint); }
   }
+  fittings(b, base, rng(p.seed + 77), { W, D, H, storeys: p.storeys, front: upper ? 0.05 : 0, doors, open: front, stacks, gutter: false, mat, tint });
   if (r.chance(0.35)) { const x = r.range(0.4, W - 0.4), y = H - 0.5; b.beam('iron', [x, y, 0.02], [x, y, 0.35], 0.03); b.box('metal', x, y + 0.02, 0.4, 0.55, 0.55, 0.03, [-0.35, r.range(-0.7, 0.7), 0.7], [0.5, 0.5, 0.5]); } // satellite dish
   return ivy;
 }
@@ -213,9 +217,10 @@ const ramp = (b, q) => { const { w, y0, y1 } = q, h = w / 2, a = y0 - q.y, c = y
 
 /** Bins, boards, graves, playground things, platforms. Returns anything that moves by itself. */
 export function prop(b, q, terrain, plates) {
-  const r = rng(q.seed || 3), y = q.kind === 'platform' ? q.y : terrain.height(q.x, q.z), dx = q.dx ?? Math.cos(q.a || 0), dz = q.dz ?? Math.sin(q.a || 0); b.frame(frameAt(q.x, y, q.z, dx, dz));
+  const r = rng(q.seed || 3), y = q.y ?? terrain.height(q.x, q.z), dx = q.dx ?? Math.cos(q.a || 0), dz = q.dz ?? Math.sin(q.a || 0); b.frame(frameAt(q.x, y, q.z, dx, dz));
   const post = (x0, y0, z0, x1, y1, z1, w = 0.06, mat = 'metal', t = [0.5, 0.42, 0.36]) => b.beam(mat, [x0, y0, z0], [x1, y1, z1], w, w, t);
-  if (q.kind === 'bin') { const c = r.pick([[0.12, 0.13, 0.13], [0.12, 0.22, 0.15], [0.3, 0.16, 0.12]]); if (q.over) { b.box('pale', 0, 0.28, 0, 1, 0.55, 0.52, [0, 0, 0.03], c); b.box('pale', 0.62, 0.12, 0.1, 0.5, 0.04, 0.5, [0, 0.3, 0.12], c); for (let i = 0; i < 4; i++) b.box('void', 0.8 + r() * 0.7, 0.1, r.range(-0.5, 0.5), 0.3, 0.2, 0.28, [0, r() * 3, 0]); } else { b.box('pale', 0, 0.52, 0, 0.55, 0.95, 0.6, null, c, 1.12); b.box('pale', 0, 1.02, 0.02, 0.62, 0.06, 0.7, [r.range(-0.06, 0.02), 0, 0], c); } }
+  if (LAKESIDE[q.kind]) LAKESIDE[q.kind](b, q, terrain, plates, y, r); else if (STREET[q.kind]) STREET[q.kind](b, q, terrain, plates, y, r);
+  else if (q.kind === 'bin') { const c = r.pick([[0.12, 0.13, 0.13], [0.12, 0.22, 0.15], [0.3, 0.16, 0.12]]); if (q.over) { b.box('pale', 0, 0.28, 0, 1, 0.55, 0.52, [0, 0, 0.03], c); b.box('pale', 0.62, 0.12, 0.1, 0.5, 0.04, 0.5, [0, 0.3, 0.12], c); for (let i = 0; i < 4; i++) b.box('void', 0.8 + r() * 0.7, 0.1, r.range(-0.5, 0.5), 0.3, 0.2, 0.28, [0, r() * 3, 0]); } else { b.box('pale', 0, 0.52, 0, 0.55, 0.95, 0.6, null, c, 1.12); b.box('pale', 0, 1.02, 0.02, 0.62, 0.06, 0.7, [r.range(-0.06, 0.02), 0, 0], c); } }
   else if (q.kind === 'board') { b.m.multiply(new THREE.Matrix4().makeRotationZ(q.lean)); b.box('wood', 0, 1.2, 0, 0.08, 2.8, 0.08); b.box('pale', 0.42, 2.1, 0.05, 0.8, 0.6, 0.03, null, [0.72, 0.7, 0.62]); b.box('red', 0.42, 2.24, 0.07, 0.66, 0.16, 0.01); }
   else if (q.kind === 'grave') { const g = r.range(0.45, 0.85); headstone(b, r, [g, g * 0.98, g * 0.9]); }
   else if (q.kind === 'edging') { const h = (u) => terrain.height(q.x + dx * u, q.z + dz * u) - y, e = q.w / 2, g = r.range(0.5, 0.8), c = [g, g * 0.92, g * 0.8]; b.beam('wood', [-e, h(-e) + 0.05, 0], [e, h(e) + 0.05 + r.range(0, 0.03), r.range(-0.03, 0.03)], 0.06, 0.2, c, Math.PI / 2); b.box('wood', e - 0.1, h(e) + 0.06, 0, 0.09, 0.3, 0.12, null, c); }

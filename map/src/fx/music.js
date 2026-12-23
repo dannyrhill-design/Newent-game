@@ -25,7 +25,7 @@ export class Music {
   constructor(ctx, { volume = 0.7, random = Math.random, destination = ctx.destination } = {}) {
     this.ctx = ctx; this.random = random; this.score = new Score(random); this.shares = null; this.last = 0; this.volume = volume;
     const gain = (v) => { const g = ctx.createGain(); g.gain.value = v; return g; };
-    // a gentle ceiling, apart from the other sounds so footsteps and thunder don't pump the music
+    // a gentle ceiling, apart from the other sounds so footsteps don't pump the music
     const ceiling = ctx.createDynamicsCompressor(); ceiling.threshold.value = -12; ceiling.knee.value = 12; ceiling.ratio.value = 4; ceiling.attack.value = 0.05; ceiling.release.value = 0.6;
     this.master = gain(0); this.speech = gain(1); this.speech.connect(this.master).connect(ceiling).connect(destination);
     this.master.gain.setTargetAtTime(volume ** 1.5, ctx.currentTime, 2.5);

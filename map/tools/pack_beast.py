@@ -1,9 +1,9 @@
-"""Split the Beast's .glb into one .json (with its geometry and movements) and separate pictures.
+"""Split a .glb into one .json (with its geometry and movements) and separate pictures.
 
 Usage: python3 tools/pack_beast.py beast-of-newent.glb public/models/beast
        python3 tools/pack_beast.py beast-face.glb public/models/beast-face voice.mp3
 
-A third file, his voice, goes beside them as voice.json: some hosts won't serve sound files.
+A third file, the Beast's voice, goes beside them as voice.json: some hosts won't serve sound files.
 """
 import base64, json, pathlib, struct, sys
 

@@ -1,15 +1,15 @@
 # Newent After Dark
 
-A walkable, abandoned Newent at night: the whole town, from the Market House and St Mary's to the lake, the old station and the estates. Three.js, built with Vite.
+A walkable, abandoned Newent at night: the centre round the Market House and St Mary's, and the whole of the lake. Three.js, built with Vite.
 
     npm install
     npm run dev      # work on it
-    npm test         # movement, placement and flash-safety checks
+    npm test         # movement, placement and weather checks
     npm run build    # writes dist/
 
 - `src/world/`: town data, ground heights, collisions, line of sight. No graphics code, so game logic can use it alone.
 - `src/build/`: turns that data into buildings, streets and plants.
-- `src/fx/`: materials, sky, snow, mist, lightning, sound.
+- `src/fx/`: materials, sky, snow, mist, sound.
 - `src/world/layout.js`: the town centre, placed by hand.
 - `src/world/town.js`: everything else, worked out from the mapped outlines: what each building looks like (`LOOKS`, `STREET_LOOK`), known buildings (`KNOWN`), gardens, lamps, cars, trees.
 - `src/world/names.js`: real names of public buildings and shops outside the terraces; the terraces' shop names are in `layout.js`.
@@ -22,7 +22,11 @@ A walkable, abandoned Newent at night: the whole town, from the Market House and
 - `src/world/moods.js`, `src/fx/score.js`, `src/fx/music.js`: the ambient music, composed live. `moods.js` says which part of town you are in, as a blend; `score.js` holds each mood's chords and loops (start here to change the music); `music.js` holds the instruments, echo and volume. Call `sound.music.duck(true)` while someone speaks and `duck(false)` after.
 - `src/minimap.js`: the map in the corner (press M for the bigger one).
 - `src/stream.js`: builds the town in patches around the player and throws distant ones away.
-- To cover more ground: widen `SIZE` in `tools/build_data.py` and run it again.
+- `src/world/area.js`: how much of the town is in the game. The survey covers all of it, so widening `AREA` brings more back.
+- `src/world/lake.js`, `src/world/lakeside.js`: the shape of the lake, and what stands and grows round it. `FINDS` lists the hidden statues, bird baths and pergolas by id, with their clearings and solid parts; `src/build/finds.js` fetches and shows them (each is a group named after its id). `tools/pack_finds.py` prepares their models.
+- `src/world/deep.js`: when and where a tentacle comes up; `src/fx/tentacle.js` draws it. `src/fx/water.js`: the lake's surface and reflections.
+- `src/world/street.js`: overgrown gardens and scrub, telegraph poles, things left against walls; `src/build/street.js` draws them, and the pipes, aerials and lamps on the houses.
+- To cover more ground than the survey: widen `SIZE` in `tools/build_data.py` and run it again.
 - `tools/thin_model.mjs`, `tools/pack_models.py`: prepare 3D models.
 - `tools/build_data.py`: makes `public/data/world.json` from Overture Maps extracts and terrain tiles.
 - `deploy/`: files for hosting it.

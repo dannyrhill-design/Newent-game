@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Newent After Dark</title>
-<meta name="claude:search" content="A first-person 3D walk around the whole of Newent at night, abandoned and haunted: the Market House, St Mary's, the lake, the old station and every estate. Walk with the keyboard and mouse or by touch, climb into the upper hall, use a torch, and set the weather. Moonlight, drifting mist, gas lamps, light snow and lightning; a spooky walking simulator.">
+<meta name="claude:search" content="A first-person 3D walk around the middle of Newent and its lake at night, abandoned and haunted: the Market House, St Mary's, the old streets, and the woods round the water with things hidden in them. Walk with the keyboard and mouse or by touch, climb into the upper hall, and set the weather. Moonlight, drifting mist, gas lamps and light snow; a spooky walking simulator.">
 <meta name="description" content="Walk around the town of Newent at night, abandoned and haunted.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%2310151c'/><circle cx='9' cy='7' r='4' fill='%23e8dfc6'/></svg>">
 <link rel="stylesheet" href="/src/style.css">
@@ -12,26 +12,26 @@
 <body data-state="loading">
 <canvas aria-label="Newent at night"></canvas>
 <form id="menu">
-  <header><h1>Newent</h1><p>The whole town, some time after everyone left.</p></header>
+  <header><h1>Newent</h1><p>The town and its lake, some time after everyone left.</p></header>
   <button id="enter" disabled>Go out</button>
   <div id="load"><span id="status" role="status">Finding the way</span><i><b id="bar"></b></i></div>
-  <label class="check"><input type="checkbox" name="calm"><span>Reduce flashing<small>Lightning becomes one slow glow and lamps stop flickering. Turn this on if flashing lights affect you.</small></span></label>
+  <label class="check"><input type="checkbox" name="calm"><span>Steady lights<small>Street lamps stop flickering. Turn this on if flickering lights affect you.</small></span></label>
   <fieldset>
-    <label>Weather<select name="weather"><option value="random">Comes and goes</option><option value="dry">Clear</option><option value="snow">Light snow</option><option value="storm">Snow and lightning</option></select></label>
+    <label>Weather<select name="weather"><option value="random">Comes and goes</option><option value="dry">Clear</option><option value="snow">Light snow</option></select></label>
     <label>Picture quality<select name="quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
     <label>Volume<input type="range" name="volume" min="0" max="1" step="0.05"></label>
     <label>Music<input type="range" name="music" min="0" max="1" step="0.05"></label>
     <label>Look speed<input type="range" name="sensitivity" min="0.3" max="2.5" step="0.1"></label>
     <label>Brightness<input type="range" name="brightness" min="0.6" max="2.2" step="0.1"></label>
   </fieldset>
-  <p class="keys mouse"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>Shift</kbd> run <kbd>F</kbd> torch <kbd>M</kbd> bigger map <kbd>L</kbd> lightning <kbd>Esc</kbd> stop</p>
-  <p class="keys touch">Left thumb walks, right thumb looks. Push the left thumb further to run.</p>
+  <p class="keys mouse"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>M</kbd> bigger map <kbd>Esc</kbd> stop</p>
+  <p class="keys touch">Left thumb walks, right thumb looks.</p>
   <footer><span id="fps"></span><a href="./credits.html">Sources and credits</a></footer>
 </form>
 <p id="note" role="status"></p>
 <p id="caption" aria-live="assertive"></p>
 <button id="map" type="button" aria-label="Map. Press to make it bigger or smaller" aria-pressed="false"><canvas></canvas><span></span></button>
-<nav><button id="torch" type="button" aria-pressed="false">Torch</button><button id="pause" type="button">Stop</button></nav>
+<nav><button id="pause" type="button">Stop</button></nav>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

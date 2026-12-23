@@ -1,6 +1,6 @@
 import { rng } from '../world/rng.js';
 import { frameAt } from './batch.js';
-import { roof, nameBoard, dormer, windowInto, chimney } from './houses.js';
+import { roof, nameBoard, windowInto } from './houses.js';
 import { gothic, pointed, pierced, archReveal, arch, buttress } from './church.js';
 import { candle, lantern, floor, walls } from './interiors.js';
 
@@ -134,41 +134,66 @@ function shelf(b, r, x0, x1, y, z, deep, face) {
   for (let x = x0; x < x1 - 0.05;) { if (r.chance(0.13)) { x += r.range(0.1, 0.4); continue; } const w = Math.min(x1 - x, r.range(0.05, 0.16)), h = r.range(0.19, 0.28), g = r.range(0.3, 0.9), c = r.pick([[0.55, 0.16, 0.13], [0.16, 0.26, 0.4], [0.2, 0.34, 0.22], [0.62, 0.55, 0.4], [0.4, 0.3, 0.22], [0.75, 0.72, 0.66], [0.35, 0.2, 0.35]]); b.box('pale', x + w / 2, y + h / 2, z + face * r.range(0, 0.03), w - 0.004, h, deep, [0, 0, r.chance(0.08) ? r.range(-0.25, 0.25) : 0], c.map((v) => v * g)); x += w; }
 }
 
+/** Four slopes meeting at a short ridge, over a block that runs from zf back to zb. */
+function hipped(b, mat, x0, x1, zf, zb, eave, rise, over, tint) {
+  const a = x0 - over, c = x1 + over, f = zf + over, k = zb - over, half = Math.min(c - a, f - k) / 2, y = eave - 0.1, t = eave + rise, l = [a + half, t, (f + k) / 2 + Math.max(0, (f - k) / 2 - half)], r = [c - half, t, (f + k) / 2 - Math.max(0, (f - k) / 2 - half)];
+  b.quad(mat, [a, y, f], [c, y, f], r, l, undefined, tint); b.quad(mat, [c, y, k], [a, y, k], l, r, undefined, tint); b.quad(mat, [a, y, k], [a, y, f], l, l, undefined, tint); b.quad(mat, [c, y, f], [c, y, k], r, r, undefined, tint);
+  for (const [m, n] of [[[a, y, f], l], [[a, y, k], l], [[c, y, f], r], [[c, y, k], r], [l, r]]) if (m[0] !== n[0]) b.beam('clay', [m[0], m[1] + 0.03, m[2]], [n[0], n[1] + 0.03, n[2]], 0.2, 0.09, tint.map((v) => v * 0.85));
+  for (const [m, n] of [[[a, y, f], [c, y, f]], [[c, y, f], [c, y, k]], [[c, y, k], [a, y, k]], [[a, y, k], [a, y, f]]]) { b.beam('pale', [m[0], y - 0.05, m[2]], [n[0], y - 0.05, n[2]], 0.05, 0.2, [0.3, 0.24, 0.2]); b.beam('iron', [m[0], y + 0.02, m[2]], [n[0], y + 0.02, n[2]], 0.11, 0.09); }
+  b.quad('pale', [a, y - 0.12, k], [c, y - 0.12, k], [c, y - 0.12, f], [a, y - 0.12, f], undefined, [0.3, 0.25, 0.21]);
+}
+
 /**
- * Newent Library, once the vicarage: late seventeenth-century red brick with a
- * gabled timber porch, curving steps and colour-patterned glass, as the council's
- * conservation appraisal describes it. The ramp, the two sets of automatic doors
- * and a public library all on one floor are real too; how many windows it has and
- * how it is fitted out are made up.
+ * Newent Library as photographed from the road (Geograph 3063550): a square
+ * red-brick block of two storeys under a hipped roof of brown tiles, slit windows
+ * in pairs, a porch with a white gable on brick piers, and long low wings whose
+ * windows rise into little gables. How it is fitted out inside is made up.
  */
 function library(b, p, s) {
-  const r = rng(1690), W = p.w, D = p.depth, F = 0.36, H = 5.9, RISE = 2.9, T = 0.32, X0 = T, X1 = W - T, Z1 = -T, Z0 = -D + T, C = 2.95 + F, c = p.door, door = { x0: c - 0.9, x1: c + 0.9, y0: F, y1: F + 2.3, door: true }, tint = [1, 0.8, 0.72], tiles = [0.92, 0.82, 0.78];
-  // --- outside: two storeys of old red brick under a tiled roof
-  const bays = [1.7, 4.8, 7.9, 17.2, 20.3, 23.4], tall = bays.map((x) => ({ x0: x, x1: x + 1.4, y0: F + 0.75, y1: F + 2.55 })), upper = [...bays, 12.5].map((x) => ({ x0: x + 0.08, x1: x + 1.32, y0: 4, y1: 5.5 }));
-  b.wall('brick', 0, W, -2.2, H, 0, [door, ...tall, ...upper], tint); b.reveal('brick', door, 0, T, tint);
-  for (const o of upper) windowInto(b, o, 0, r, { wallMat: 'brick', boarded: r.chance(0.2), bars: [2, 4], tint });
-  for (const o of tall) { // coloured glass above, plain below
-    const n = 2, w = (o.x1 - o.x0) / n, y = o.y0 + 1.1; b.reveal('brick', o, 0, T, tint); b.box('stone', (o.x0 + o.x1) / 2, o.y0 - 0.06, 0.05, 1.65, 0.13, 0.26, null, [0.85, 0.82, 0.75]);
-    for (let i = 0; i <= n; i++) b.box('pale', o.x0 + w * i, (o.y0 + o.y1) / 2, -0.14, 0.07, o.y1 - o.y0, 0.07, null, [0.75, 0.74, 0.7]); for (const h of [o.y0 + 0.03, y, o.y1 - 0.03]) b.box('pale', (o.x0 + o.x1) / 2, h, -0.14, 1.4, 0.07, 0.07, null, [0.75, 0.74, 0.7]);
-    b.quad('moonglass', [o.x0, y, -0.14], [o.x1, y, -0.14], [o.x1, o.y1, -0.14], [o.x0, o.y1, -0.14]); if (r.chance(0.8)) b.quad('leaded', [o.x0, o.y0, -0.14], [o.x1, o.y0, -0.14], [o.x1, y, -0.14], [o.x0, y, -0.14]); else b.box('wood', (o.x0 + o.x1) / 2, (o.y0 + y) / 2, 0.02, 1.5, 1.15, 0.03, null, [0.8, 0.74, 0.62]);
+  const r = rng(1690), W = p.w, D = p.depth, F = 0.36, T = 0.32, X0 = T, X1 = W - T, Z1 = -T, Z0 = -D + T, C = 2.95 + F, c = p.door, door = { x0: c - 0.9, x1: c + 0.9, y0: F, y1: F + 2.3, door: true }, tint = [1.02, 0.8, 0.7], tiles = [0.62, 0.56, 0.5];
+  // --- outside: the block in the middle stands a little forward of its wings
+  const L0 = c - 4.4, L1 = c + 4.4, H = 5.9, LOW = 3.45, UP = 2.5, f = 0.1, grey = [0.34, 0.36, 0.38], bays = [1.2, 3.85, 6.5, 18.5, 21.15, 23.8], tall = bays.map((x) => ({ x0: x, x1: x + 1.3, y0: F + 0.45, y1: F + 2.75 }));
+  const slits = [-3.2, -2.45, 1.95, 2.7].map((x) => ({ x0: c + x, x1: c + x + 0.5, y0: 3.95, y1: 5.2 }));
+  const slit = (o, z) => { b.reveal('brick', o, z, 0.14, tint); b.darkness(o, z, 0.5); const x = (o.x0 + o.x1) / 2, y = (o.y0 + o.y1) / 2, h = o.y1 - o.y0; for (const e of [o.x0 + 0.03, o.x1 - 0.03]) b.box('pale', e, y, z - 0.1, 0.05, h, 0.05, null, grey); for (const e of [o.y0 + 0.03, o.y0 + h * 0.62, o.y1 - 0.03]) b.box('pale', x, e, z - 0.1, 0.5, 0.05, 0.05, null, grey); if (r.chance(0.75)) b.quad('glass', [o.x0, o.y0, z - 0.1], [o.x1, o.y0, z - 0.1], [o.x1, o.y1, z - 0.1], [o.x0, o.y1, z - 0.1]); b.box('brick', x, o.y0 - 0.05, z + 0.03, 0.62, 0.1, 0.12, null, [0.8, 0.62, 0.55]); };
+  b.wall('brick', L0, L1, -2.2, H, f, [door, ...slits], tint); b.reveal('brick', door, f, T + f, tint); for (const o of slits) slit(o, f);
+  b.wall('brick', 0, L0, -2.2, LOW, 0, tall.slice(0, 3), tint); b.wall('brick', L1, W, -2.2, LOW, 0, tall.slice(3), tint);
+  for (const x of [L0, L1]) { const q = [[x, -2.2, -D - f], [x, -2.2, f], [x, H, f], [x, H, -D - f]]; x === L0 ? b.quad('brick', ...q, undefined, tint) : b.quad('brick', q[1], q[0], q[3], q[2], undefined, tint); }
+  for (const y of [0.3, 3.55]) b.box('brick', c, y, f + 0.01, L1 - L0, 0.09, 0.05, null, [0.72, 0.52, 0.46]); // a course of darker brick
+  const back = s.local.clone().multiply(frameAt(W, 0, -D, -1, 0)), rear = [3, 7, 11, 15.5, 19.5, 23.5].map((u) => ({ x0: u - 0.6, x1: u + 0.6, y0: 1.6, y1: 2.6 }));
+  b.frame(back); b.wall('brick', 0, W, -2.2, LOW, 0, rear, tint); b.wall('brick', W - L1, W - L0, -2.2, H, f, rear.filter((o) => o.x0 > W - L1 && o.x1 < W - L0), tint); for (const o of rear) windowInto(b, o, 0, r, { wallMat: 'brick', boarded: r.chance(0.5), bars: [2, 2], tint });
+  // the wings, their roofs, and a small gable over every window
+  const pitch = UP / (D / 2);
+  for (const [u, v, end] of [[0, L0, 0], [L1, W, W]]) {
+    b.frame(s.local.clone().multiply(end ? frameAt(W, 0, 0, 0, -1) : frameAt(0, 0, -D, 0, 1))); b.wall('brick', 0, D, -2.2, LOW, 0, [], tint); b.tri('brick', [0, LOW, 0], [D, LOW, 0], [D / 2, LOW + UP, 0], tint); for (const k of [-1, 1]) b.beam('pale', [D / 2 + k * (D / 2 + 0.3), LOW - 0.2, 0.12], [D / 2, LOW + UP + 0.02, 0.12], 0.06, 0.2, [0.3, 0.24, 0.2]);
+    b.frame(s.local); roof(b, 'clay', u - (end ? 0 : 0.3), v + (end ? 0.3 : 0), 0, -D, LOW, UP, r, { sag: 0.07, over: 0.35, cell: 0.8, hole: 0.12, tint: tiles, cut: (x, side, k) => side > 0 && k < 0.05 && bays.some((q) => Math.abs(x - q - 0.65) < 0.8) });
+    b.beam('iron', [u, LOW - 0.08, 0.36], [v, LOW - 0.08, 0.36], 0.1, 0.09); for (const x of end ? [W - 0.18] : [0.18]) b.beam('iron', [x, 0, 0.09], [x, LOW - 0.1, 0.2], 0.08);
   }
-  for (const o of [...tall, ...upper]) for (let i = 0; i < 9; i++) { const u = (i - 4) / 4; b.box('brick', (o.x0 + o.x1) / 2 + u * 0.68, o.y1 + 0.13, 0.02, 0.12, 0.26, 0.05, [0, 0, -u * 0.3], [1.15, 0.85, 0.74]); } // rubbed brick over each window
-  b.box('brick', W / 2, 3.35, 0.05, W, 0.2, 0.12, null, [1.05, 0.82, 0.74]); b.box('pale', W / 2, H - 0.06, 0.14, W + 0.2, 0.2, 0.3, null, [0.6, 0.58, 0.52]);
-  for (let y = 0.4; y < H - 0.2; y += 0.44) for (const x of [0.17, W - 0.17]) b.box('stone', x, y, 0.02, y % 0.88 < 0.44 ? 0.34 : 0.46, 0.38, 0.06, null, [0.85, 0.81, 0.73]);
-  for (const [x, z, dx, dz, w] of [[W, 0, 0, -1, D], [W, -D, -1, 0, W], [0, -D, 0, 1, D]]) { b.frame(s.local.clone().multiply(frameAt(x, 0, z, dx, dz))); b.wall('brick', 0, w, -2.2, H, 0, [], tint); if (w < 10) b.tri('brick', [0, H, 0], [w, H, 0], [w / 2, H + RISE, 0], tint); else for (const u of [2.4, 6.8, 13, 19, 23]) { const o = { x0: u, x1: u + 1.1, y0: 4, y1: 5.4 }; b.quad('void', [o.x0, o.y0, 0.006], [o.x1, o.y0, 0.006], [o.x1, o.y1, 0.006], [o.x0, o.y1, 0.006]); windowInto(b, o, 0.17, r, { wallMat: 'brick', boarded: r.chance(0.5), bars: [2, 4], tint }); } }
-  b.frame(s.local); roof(b, 'clay', -0.25, W + 0.25, 0, -D, H, RISE, r, { sag: 0.22, over: 0.35, cell: 0.9, hole: 0.15, tint: tiles }); const pitch = RISE / (D / 2);
-  for (const x of [5.5, W / 2, W - 5.5]) dormer(b, x, H + 0.55, -0.75, pitch, { wall: 'brick', roof: 'clay' }, r, tiles); for (const x of [0.75, 9.4, W - 0.75]) chimney(b, x, H + RISE - 0.35, -D / 2, 1.2, r, tint);
-  // gabled timber porch
-  for (const k of [-1, 1]) { const x = c + k * 1.3; b.box('darkwood', x, F + 1.2, 1.4, 0.16, 2.4, 0.16, null, OAK); b.beam('darkwood', [x, F + 1.8, 1.4], [x - k * 0.55, F + 2.36, 1.4], 0.1, 0.12, OAK); b.box('darkwood', x, F + 2.42, 0.78, 0.16, 0.18, 1.6, null, OAK); s.solid(x - 0.09, x + 0.09, 1.31, 1.49, -1, F + 2.4, true); const e = c + k * 1.75, y = F + 2.3, t = F + 3.75; const q = [[e, y, 1.75], [e, y, 0], [c, t, 0], [c, t, 1.75]]; k > 0 ? b.quad('clay', ...q, [[0, 0], [1.75, 0], [1.75, 2.2], [0, 2.2]], tiles) : b.quad('clay', q[1], q[0], q[3], q[2], [[1.75, 0], [0, 0], [0, 2.2], [1.75, 2.2]], tiles); b.beam('darkwood', [e, y - 0.06, 1.78], [c, t - 0.02, 1.78], 0.2, 0.07, [0.5, 0.4, 0.31]); }
-  for (let i = 0; i < 9; i++) b.box('darkwood', c + 1.13, F + 0.45, 0.2 + i * 0.13, 0.045, 0.8, 0.045, null, OAK); b.box('darkwood', c + 1.13, F + 0.88, 0.72, 0.09, 0.07, 1.3, null, OAK); s.solid(c + 1.08, c + 1.2, 0, 1.4, -1, F + 0.9, true);
-  b.box('darkwood', c, F + 2.5, 1.4, 2.8, 0.2, 0.16, null, OAK); b.box('darkwood', c, F + 3.05, 1.4, 0.12, 0.95, 0.1, null, OAK); b.tri('plaster', [c - 1.35, F + 2.6, 1.36], [c + 1.35, F + 2.6, 1.36], [c, F + 3.6, 1.36], [0.75, 0.71, 0.62]);
-  nameBoard(b, s.signs, p.name, c, F + 2.52, 1.55, 2.7, 0.3); lantern(b, c, F + 1.98, 1.95, 0.75); b.beam('iron', [c, F + 3, 1.4], [c, F + 3, 1.98], 0.035);
-  for (let i = 0; i < 2; i++) b.tube('stone', c, -1, 1.35, 1.85 - i * 0.32, 1.85 - i * 0.32, 1 + (F * (i + 1)) / 3, 28, [0.82, 0.79, 0.72]); // steps that curve round it
+  for (const o of tall) {
+    const m = (o.x0 + o.x1) / 2, e = 1.0, y = LOW - 0.12, t = LOW + 1.05, z = 0.34, k = -(t - LOW) / pitch, n = 2, w = (o.x1 - o.x0) / n;
+    b.tri('brick', [m - 0.86, LOW - 0.1, 0.012], [m + 0.86, LOW - 0.1, 0.012], [m, t - 0.1, 0.012], tint); b.tri('glass', [m - 0.42, LOW + 0.04, 0.02], [m + 0.42, LOW + 0.04, 0.02], [m, LOW + 0.56, 0.02]);
+    for (const q of [-1, 1]) { const g = [[m + q * e, y, z], [m + q * e, y, 0.05], [m, t, k], [m, t, z]]; q > 0 ? b.quad('clay', ...g, undefined, tiles) : b.quad('clay', g[1], g[0], g[3], g[2], undefined, tiles); b.beam('pale', [m + q * e, y - 0.06, z], [m, t - 0.04, z], 0.05, 0.17, [0.3, 0.24, 0.2]); b.beam('pale', [m + q * 0.44, LOW + 0.03, 0.04], [m, LOW + 0.58, 0.04], 0.05, 0.05, grey); }
+    b.reveal('brick', o, 0, T, tint); b.box('brick', m, o.y0 - 0.05, 0.05, 1.5, 0.11, 0.2, null, [0.8, 0.62, 0.55]); for (let i = 0; i <= n; i++) b.box('pale', o.x0 + w * i, (o.y0 + o.y1) / 2, -0.14, 0.06, o.y1 - o.y0, 0.07, null, grey); for (const h of [o.y0 + 0.03, o.y0 + 1.5, o.y1 - 0.03]) b.box('pale', m, h, -0.14, 1.3, 0.06, 0.07, null, grey);
+    if (r.chance(0.8)) b.quad('leaded', [o.x0, o.y0, -0.14], [o.x1, o.y0, -0.14], [o.x1, o.y1, -0.14], [o.x0, o.y1, -0.14]); else b.box('wood', m, (o.y0 + o.y1) / 2, 0.02, 1.45, 1.9, 0.03, [0, 0, 0.03], [0.8, 0.74, 0.62]);
+  }
+  hipped(b, 'clay', L0, L1, f, -D - f, H, 2.5, 0.55, tiles); for (const x of [L0 + 0.15, L1 - 0.15]) b.beam('iron', [x, 0, f + 0.08], [x, H - 0.2, f + 0.12], 0.08);
+  b.box('pale', L0 + 0.7, H - 0.75, f + 0.1, 0.24, 0.32, 0.12, null, [0.9, 0.9, 0.84]); // burglar alarm, silent
+  // porch: a white gable on two brick piers, red rails between them and the wall
+  for (const k of [-1, 1]) {
+    const x = c + k * 1.42; b.box('brick', x, F + 0.72, 1.95, 0.46, 3.44, 0.46, null, tint); b.box('concrete', x, F + 2.42, 1.95, 0.54, 0.08, 0.54, null, [0.6, 0.58, 0.54]); s.solid(x - 0.23, x + 0.23, 1.72, 2.18, -1, F + 2.4); b.box('darkwood', x, F + 2.5, 1.05, 0.18, 0.18, 2.1, null, [0.4, 0.33, 0.28]);
+    const e = c + k * 2.05, y = F + 2.45, t = F + 3.8, q = [[e, y, 2.4], [e, y, 0], [c, t, 0], [c, t, 2.4]]; k > 0 ? b.quad('clay', ...q, undefined, tiles) : b.quad('clay', q[1], q[0], q[3], q[2], undefined, tiles); b.beam('pale', [e, y - 0.05, 2.4], [c, t - 0.02, 2.4], 0.05, 0.18, [0.92, 0.91, 0.85]);
+  }
+  b.box('pale', c, F + 2.52, 2.2, 3.7, 0.16, 0.12, null, [0.92, 0.91, 0.85]); b.tri('pale', [c - 1.85, F + 2.58, 2.2], [c + 1.85, F + 2.58, 2.2], [c, F + 3.76, 2.2], [0.95, 0.94, 0.88]); b.quad('pale', [c - 1.9, F + 2.56, 0.1], [c + 1.9, F + 2.56, 0.1], [c + 1.9, F + 2.56, 2.2], [c - 1.9, F + 2.56, 2.2], undefined, [0.5, 0.49, 0.45]);
+  for (const h of [0.35, 0.65, 0.95]) b.beam('red', [c + 1.42, F + h, 0.1], [c + 1.42, F + h, 1.75], 0.05); for (let i = 0; i < 4; i++) b.beam('red', [c + 1.42, F, 0.3 + i * 0.42], [c + 1.42, F + 0.95, 0.3 + i * 0.42], 0.04); s.solid(c + 1.36, c + 1.48, 0, 1.75, -1, F + 0.95, true);
+  b.box('iron', c + 3, F + 1.55, f + 0.05, 2.1, 0.62, 0.06, null, [0.7, 0.7, 0.7]); nameBoard(b, s.signs, p.name, c + 3, F + 1.55, f + 0.09, 1.95, 0.3); lantern(b, c, F + 2.02, 1.6, 0.6);
+  b.box('brick', c, F / 4 - 0.5, 1.95, 2.38, F / 2 + 1, 1, null, [0.9, 0.72, 0.64]); // one deep step
   // landing, and a ramp with a handrail coming up from the left
-  const L = 4.6; b.box('concrete', c, F / 2 - 0.5, 0.75, 2.4, F + 0.98, 1.5, null, [0.7, 0.69, 0.65]); b.quad('concrete', [c - 1.2 - L, 0.02, 1.45], [c - 1.2, F - 0.01, 1.45], [c - 1.2, F - 0.01, 0.1], [c - 1.2 - L, 0.02, 0.1], undefined, [0.68, 0.67, 0.63]); b.quad('concrete', [c - 1.2 - L, -1, 1.45], [c - 1.2, -1, 1.45], [c - 1.2, F - 0.01, 1.45], [c - 1.2 - L, 0.02, 1.45], undefined, [0.6, 0.59, 0.55]);
-  for (let i = 0; i <= 5; i++) { const x = c - 1.2 - (L * i) / 5, y = F * (1 - i / 5); b.beam('metal', [x, y - 0.1, 1.4], [x, y + 0.95, 1.4], 0.045); } for (const h of [0.55, 0.95]) b.beam('metal', [c - 1.2, F + h, 1.4], [c - 1.2 - L, h, 1.4], 0.05);
-  s.deck(c - 1.2, c + 1.2, -T - 0.1, 1.5, F); s.deck(c - 1.2, c + 1.3, 1.45, 2.4, F / 2); s.slope(c - 1.2 - L, 0.78, c - 1.15, 0.78, 1.35, 0, F); s.solid(c - 1.2 - L, c - 1.2, 1.38, 1.44, -1, F + 0.95, true);
+  const L = 4.6; b.box('brick', c, F / 2 - 0.5, 0.75, 2.4, F + 0.98, 1.5, null, [0.8, 0.68, 0.62]); b.quad('concrete', [c - 1.2 - L, 0.02, 1.45], [c - 1.2, F - 0.01, 1.45], [c - 1.2, F - 0.01, 0.1], [c - 1.2 - L, 0.02, 0.1], undefined, [0.68, 0.67, 0.63]); b.quad('brick', [c - 1.2 - L, -1, 1.45], [c - 1.2, -1, 1.45], [c - 1.2, F - 0.01, 1.45], [c - 1.2 - L, 0.02, 1.45], undefined, [0.8, 0.68, 0.62]);
+  for (let i = 0; i <= 5; i++) { const x = c - 1.2 - (L * i) / 5, y = F * (1 - i / 5); b.beam('iron', [x, y - 0.1, 1.4], [x, y + 0.95, 1.4], 0.045); } for (const h of [0.55, 0.95]) b.beam('iron', [c - 1.2, F + h, 1.4], [c - 1.2 - L, h, 1.4], 0.05);
+  s.deck(c - 1.2, c + 1.2, -T - 0.1, 1.5, F); s.deck(c - 1.2, c + 1.3, 1.45, 2.45, F / 2); s.slope(c - 1.2 - L, 0.78, c - 1.15, 0.78, 1.35, 0, F); s.solid(c - 1.2 - L, c - 1.2, 1.38, 1.44, -1, F + 0.95, true);
   for (const k of [-1, 1]) { b.box('metal', c + k * 0.86, F + 1.15, -0.2, 0.07, 2.3, 0.08, null, [0.55, 0.56, 0.58]); b.box('metal', c + k * 0.72, F + 1.1, -0.27, 0.05, 2.2, 0.05, null, [0.55, 0.56, 0.58]); } // outer doors, stuck open
+  // the flagpole, with what the weather has left of the flag
+  const fx = c + 6.2, fz = 1.5; b.tube('pale', fx, -0.6, fz, 0.07, 0.035, 8.6, 10, [1, 1, 0.96]); b.tube('concrete', fx, -0.3, fz, 0.2, 0.18, 0.4, 12); s.solid(fx - 0.1, fx + 0.1, fz - 0.1, fz + 0.1, -1, 4, true);
+  for (let i = 0; i < 6; i++) { const u = i * 0.12, y = 7.5 - i * 0.1, h = 0.9 - i * 0.08 - r() * 0.16, q = [fx + 0.05 + u, fx + 0.17 + u], z = [Math.sin(i * 1.2) * 0.09, Math.sin((i + 1) * 1.2) * 0.09]; b.quad(i % 3 === 1 ? 'pale' : 'red', [q[0], y - h, fz + z[0]], [q[1], y - h - 0.1, fz + z[1]], [q[1], y - 0.1, fz + z[1]], [q[0], y, fz + z[0]], undefined, i % 3 === 1 ? [0.7, 0.7, 0.66] : [0.8, 0.8, 0.8]); }
 
   // --- the reading room
   const backs = tall.map((o) => ({ ...o, x0: X1 - o.x1, x1: X1 - o.x0 })), way = { ...door, x0: X1 - door.x1, x1: X1 - door.x0, y0: F - 0.1 }; walls(b, s.local, { x0: X0, x1: X1, z0: Z0, z1: Z1, y0: F - 0.1, y1: C }, 'plaster', [0.66, 0.65, 0.58], { s: [way, ...backs] });

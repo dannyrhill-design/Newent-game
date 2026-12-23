@@ -2,11 +2,10 @@ import * as THREE from 'three';
 import { weather } from './materials.js';
 
 const LIGHTS = /* glsl */`
-uniform vec4 uLamp[8]; uniform vec3 uLampCol[8]; uniform vec3 uTorchPos, uTorchDir; uniform float uTorch, uFlash, uMoon;
+uniform vec4 uLamp[8]; uniform vec3 uLampCol[8]; uniform float uMoon;
 vec3 glow(vec3 p){
-  vec3 c = vec3(.05, .062, .085) * (.45 + .55 * uMoon) + uFlash * vec3(.5, .6, .8);
+  vec3 c = vec3(.05, .062, .085) * (.45 + .55 * uMoon);
   for (int i = 0; i < 8; i++){ vec3 d = p - uLamp[i].xyz; c += uLampCol[i] * uLamp[i].w * .55 / (1.2 + dot(d, d)); }
-  vec3 t = p - uTorchPos; float l = length(t); c += vec3(1., .93, .8) * uTorch * smoothstep(.90, .97, dot(t / l, uTorchDir)) * 2.2 / (1. + l * l * .12);
   return c;
 }`;
 const COVER = 'uniform sampler2D uCover; uniform vec3 uCoverInfo; uniform vec2 uCoverAt; float coverY(vec2 xz){ xz -= uCoverAt; return uCoverInfo.y - texture2D(uCover, vec2(xz.x, -xz.y) / uCoverInfo.x * .5 + .5).r * uCoverInfo.z; }';
@@ -18,8 +17,7 @@ const COVER = 'uniform sampler2D uCover; uniform vec3 uCoverInfo; uniform vec2 u
  */
 export function snow(count) {
   const u = { ...weather, uAmount: { value: 0 }, uDrift: { value: new THREE.Vector2() }, uEye: { value: new THREE.Vector3() }, uPixel: { value: 0.002 }, uMoon: { value: 1 },
-    uLamp: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uLampCol: { value: Array.from({ length: 8 }, () => new THREE.Color()) },
-    uTorchPos: { value: new THREE.Vector3() }, uTorchDir: { value: new THREE.Vector3(0, 0, 1) }, uTorch: { value: 0 }, uFlash: { value: 0 } };
+    uLamp: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uLampCol: { value: Array.from({ length: 8 }, () => new THREE.Color()) } };
   const g = new THREE.InstancedBufferGeometry(), seed = new Float32Array(count * 4); for (let i = 0; i < seed.length; i++) seed[i] = Math.random();
   g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
   g.setAttribute('seed', new THREE.InstancedBufferAttribute(seed, 4)); g.instanceCount = count;

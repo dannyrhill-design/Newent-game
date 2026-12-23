@@ -109,8 +109,24 @@ export async function loadMaterials(base, onStep, anisotropy) {
     void: new THREE.MeshBasicMaterial({ color: 0x010102, side: THREE.DoubleSide }),
     opal: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffd9a0, emissiveIntensity: 0.6, vertexColors: true }),
   };
+  m.bark = bark();
   m.ground = await groundMaterial(loader, base, onStep, anisotropy);
   return m;
+}
+
+/** Furrowed bark with moss and lichen on it, worked out rather than photographed. Repeats every 1.2 m up the trunk. */
+function bark() {
+  const W = 256, H = 512, h = new Float32Array(W * H), lattice = (sx, sy, seed) => { const v = new Float32Array(sx * sy); let a = seed; for (let i = 0; i < v.length; i++) { a = (a * 16807) % 2147483647; v[i] = a / 2147483647; } return (x, y) => { const u = x * sx, w = y * sy, i = Math.floor(u), j = Math.floor(w), f = u - i, g = w - j, s = f * f * (3 - 2 * f), t = g * g * (3 - 2 * g), at = (p, q) => v[((q + sy) % sy) * sx + ((p + sx) % sx)]; return (at(i, j) * (1 - s) + at(i + 1, j) * s) * (1 - t) + (at(i, j + 1) * (1 - s) + at(i + 1, j + 1) * s) * t; }; };
+  const bend = lattice(6, 5, 11), ridge = lattice(22, 7, 23), fine = lattice(60, 40, 37), crack = lattice(12, 34, 41), moss = lattice(7, 9, 53), spot = lattice(40, 60, 67);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = y / H, u = (x / W + (bend(x / W, v) - 0.5) * 0.13 + 1) % 1, r = 1 - Math.abs(ridge(u, v) * 2 - 1); h[y * W + x] = Math.pow(r, 0.7) * 0.75 + fine(u, v) * 0.2 - 0.3 * Math.max(0, 1 - Math.abs(crack(u, v) - 0.5) * 14); }
+  const col = new Uint8Array(W * H * 4), nor = new Uint8Array(W * H * 4), at = (x, y) => h[((y + H) % H) * W + ((x + W) % W)];
+  for (let y = 0, o = 0; y < H; y++) for (let x = 0; x < W; x++, o += 4) {
+    const k = 0.32 + 0.9 * at(x, y), m = Math.min(1, Math.max(0, (moss(x / W, y / H) - 0.52) * 5)) * Math.min(1, 0.35 + at(x, y)), l = Math.max(0, spot(x / W, y / H) - 0.8) * 4 * at(x, y), c = [128 * k, 110 * k, 90 * k], g = [66, 82, 36], w = [168, 176, 150];
+    for (let i = 0; i < 3; i++) col[o + i] = Math.min(255, Math.max(0, (c[i] * (1 - m * 0.75) + g[i] * k * m * 0.95) * (1 - l) + w[i] * l)); col[o + 3] = 255;
+    const nx = (at(x - 1, y) - at(x + 1, y)) * 3.2, ny = (at(x, y - 1) - at(x, y + 1)) * 3.2, q = 1 / Math.hypot(nx, ny, 1); nor[o] = 127.5 + 127.5 * nx * q; nor[o + 1] = 127.5 + 127.5 * ny * q; nor[o + 2] = 127.5 + 127.5 * q; nor[o + 3] = 255;
+  }
+  const tex = (d, srgb) => { const t = new THREE.DataTexture(d, W, H); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
+  return { map: tex(col, true), normalMap: tex(nor) };
 }
 
 async function groundMaterial(loader, base, onStep, anisotropy) {
@@ -127,7 +143,7 @@ async function groundMaterial(loader, base, onStep, anisotropy) {
   };
   const [diff, nor, arm] = await Promise.all([array('diff', true), array('nor_gl'), array('arm')]);
   const mat = new THREE.MeshStandardMaterial({ roughness: 1 });
-  mat.userData.u = { gDiff: { value: diff }, gNor: { value: nor }, gArm: { value: arm }, gMask: { value: null }, gSize: { value: 260 }, gAt: { value: new THREE.Vector2() } };
+  mat.userData.u = { gDiff: { value: diff }, gNor: { value: nor }, gArm: { value: arm }, gMask: { value: null }, gSize: { value: 260 }, gAt: { value: new THREE.Vector2() }, gLake: { value: null }, gLakeAt: { value: new THREE.Vector4() }, gLakeY: { value: -999 } };
   return patch(mat, { ground: true }, (s) => {
     Object.assign(s.uniforms, mat.userData.u);
     s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', /* glsl */`
@@ -145,11 +161,17 @@ async function groundMaterial(loader, base, onStep, anisotropy) {
       float big_ = vnoise(xz_ * .13) * .5 + vnoise(xz_ * .7) * .5;
       col_ *= mix(.5, .95, big_) * mix(vec3(1.), vec3(.72, .84, .62), w_.z * smoothstep(.55, .9, vnoise(xz_ * 1.3 + 9.)));
       col_ *= mix(vec3(1.), vec3(2.7, 2.35, 1.8), gravel_ * w_.x);
+      // round the lake: wet mud, silt under the shallows, and a tide line of rotting leaves
+      vec2 lk_ = (xz_ - gLakeAt.xy) * gLakeAt.zw; float shore_ = 9.; if (lk_.x > 0. && lk_.y > 0. && lk_.x < 1. && lk_.y < 1.) shore_ = texture2D(gLake, lk_).r * 16. - 8.;
+      shore_ += (vnoise(xz_ * 1.1) - .5) * 1.1 + (vnoise(xz_ * 5.) - .5) * .4; float mud_ = (1. - smoothstep(.5, 1.9, shore_)) * (1. - gravel_) * (1. - w_.x), under_ = smoothstep(.02, -.12, vWPos.y - gLakeY) * mud_;
+      float silt_ = vnoise(xz_ * 7.) * .5 + vnoise(xz_ * 19.) * .5;
+      col_ = mix(col_, mix(vec3(.036, .027, .017), vec3(.072, .055, .034), silt_) * (.75 + .5 * dot(col_, vec3(2.))), mud_ * (.94 - .6 * smoothstep(.62, .8, silt_) * step(-.3, shore_)));
+      col_ = mix(col_, vec3(.030, .036, .016) * (.6 + .8 * silt_), under_ * .7); nm_.xy *= 1. - .35 * mud_; nm_.xy += (vec2(vnoise(xz_ * 9. + .7), vnoise(xz_ * 9. + 31.)) - .5) * .5 * mud_;
       float open_ = skyOpen(vWPos + vec3(0., .15, 0.), 2.6);
-      float wet_ = uWet * smoothstep(.1, .7, open_);
+      float wet_ = max(uWet * smoothstep(.1, .7, open_), mud_ * (1. - .45 * smoothstep(.4, 1.7, shore_)));
       float pud_ = smoothstep(.60, .70, vnoise(xz_ * .36 + 11.) * .62 + vnoise(xz_ * 1.4) * .24 + (1. - arm_.r) * .2 + w_.x * .07 - .22 * w_.w) * smoothstep(.25, .9, wet_);
       col_ *= mix(1., .5, wet_); col_ *= mix(1., .45, pud_);
-      float lies_ = smoothstep(.3, .85, open_) * settled(xz_, .15 * w_.w + .10 * w_.z - .10 * w_.x - .12 * gravel_ + .22 * (1. - arm_.r)) * (1. - .9 * pud_);
+      float lies_ = smoothstep(.3, .85, open_) * settled(xz_, .15 * w_.w + .10 * w_.z - .10 * w_.x - .12 * gravel_ + .22 * (1. - arm_.r)) * (1. - .9 * pud_) * (1. - smoothstep(1.4, .3, shore_));
       col_ = mix(col_, SNOW * (.9 + .1 * vnoise(xz_ * 23.)), lies_ * .92);
       diffuseColor.rgb = col_;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(arm_.g, arm_.g * .5 + .03, wet_), .035, pud_); roughnessFactor = mix(roughnessFactor, .92, lies_);')
@@ -158,7 +180,7 @@ async function groundMaterial(loader, base, onStep, anisotropy) {
         wn_ = normalize(wn_ + vec3(nm_.x, 0., -nm_.y) * mix(1., .04, pud_) * (1. - .55 * lies_));
         normal = normalize((viewMatrix * vec4(wn_, 0.)).xyz);`)
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= arm_.r;\n#include <aomap_fragment>')
-      .replace('#include <common>', '#include <common>\nuniform mediump sampler2DArray gDiff, gNor, gArm; uniform sampler2D gMask; uniform float gSize; uniform vec2 gAt; varying float vKeep;');
+      .replace('#include <common>', '#include <common>\nuniform mediump sampler2DArray gDiff, gNor, gArm; uniform sampler2D gMask; uniform float gSize; uniform vec2 gAt; uniform sampler2D gLake; uniform vec4 gLakeAt; uniform float gLakeY; varying float vKeep;');
     s.vertexShader = 'attribute float keep; varying float vKeep;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvKeep = keep;');
   });
 }

@@ -1,3 +1,4 @@
+import { fittings } from './street.js';
 import { rng } from '../world/rng.js';
 import { TERRACES } from '../world/layout.js';
 import { beside } from '../world/streets.js';
@@ -241,7 +242,16 @@ export function house(b, p, signs) {
     q(P(-1.6, -D), P(-1.6, 0), P(H, 0), P(H, -D));
     q(P(H, -D), P(H, jet), P(apex - (p.sag || 0.08) * 0.1 - 0.04, zm), P(apex - 0.04, zm));
   }
-  b.quad(wallMat, [W, -1.6, -D], [0, -1.6, -D], [0, H, -D], [W, H, -D], undefined, tint);
+  if (p.enter || W < 3) b.quad(wallMat, [W, -1.6, -D], [0, -1.6, -D], [0, H, -D], [W, H, -D], undefined, tint);
+  else { // the back: plainer than the front, with a yard door, odd windows and all the pipes
+    const s = rng(p.seed + 31), home = frameAt(p.x, p.y, p.z, p.dx, p.dz), holes = [], side = s.chance(0.5), dx = side ? 0.7 : W - 1.6; b.frame(home.clone().multiply(frameAt(W, 0, -D, -1, 0)));
+    holes.push({ x0: dx, x1: dx + 0.88, y0: 0.08, y1: 2.08, door: true }); if (W > 4) { const x = side ? W * 0.62 : W * 0.2; holes.push({ x0: x, x1: x + 1.05, y0: 1, y1: 2.15 }); }
+    for (let k = 1; k < p.storeys; k++) for (let i = 0; i < Math.max(1, Math.round(W / 3.4)); i++) if (!s.chance(0.14)) { const c = (W * (i + 0.5)) / Math.max(1, Math.round(W / 3.4)) + s.range(-0.25, 0.25), small = s.chance(0.3), y = top0 + (k - 1) * STOREY.upper + (small ? 1 : 0.7); holes.push({ x0: c - (small ? 0.3 : 0.48), x1: c + (small ? 0.3 : 0.48), y0: y, y1: y + (small ? 0.85 : 1.2) }); }
+    b.wall(wallMat, 0, W, -1.6, H, 0, holes, tint); for (const o of holes) { o.door ? doorInto(b, o, 0, s, wallMat, tint) : windowInto(b, o, 0, s, { wallMat, boarded: s.chance(0.35), bars: [2, s.chance(0.5) ? 2 : 4], tint }); if (wallMat !== 'plaster') b.box(wallMat, (o.x0 + o.x1) / 2, o.y1 + 0.09, 0.012, o.x1 - o.x0 + 0.24, 0.19, 0.04, null, tint.map((v) => v * 0.8)); }
+    const px = side ? W * 0.45 : W * 0.55; b.beam('iron', [px, 0, 0.1], [px, H + 0.55, 0.1], 0.1); b.beam('iron', [0.05, H - 0.04, 0.27], [W - 0.05, H - 0.1, 0.27], 0.11, 0.08); b.beam('iron', [0.16, 0, 0.08], [0.16, H - 0.1, 0.16], 0.07); for (let k = 1; k < p.storeys; k++) b.beam('iron', [px, top0 + k * 0.4, 0.1], [px + (side ? 0.9 : -0.9), top0 + k * 0.4 + 0.25, 0.05], 0.05);
+    if (s.chance(0.4)) { const x = side ? W - 0.9 : 0.9; b.box('metal', x, 3.1, 0.2, 0.5, 0.5, 0.36, null, [0.5, 0.48, 0.44]); b.beam('metal', [x, 3.35, 0.24], [x, H + 0.4, 0.24], 0.16, 0.16, [0.5, 0.48, 0.44]); }
+    b.frame(home);
+  }
   if (p.sideWindows) for (const side of [0, W]) {
     b.frame(side ? frameAt(p.x + p.dx * W, p.y, p.z + p.dz * W, p.dz, -p.dx) : frameAt(p.x + p.dz * D, p.y, p.z - p.dx * D, -p.dz, p.dx));
     for (let s = 0; s < p.storeys; s++) for (const cx of [D * 0.3, D * 0.7]) {
@@ -275,8 +285,10 @@ export function house(b, p, signs) {
     b.box('darkwood', gx, (H + gy) / 2, jet + 0.05, 0.16, gy - H, 0.06, null, [0.45, 0.42, 0.38]);
     if (p.cross) for (let i = -3; i <= 3; i++) if (i) { const x = (i * gw) / 8, y = (gy - H) * (1 - Math.abs(x) / (gw / 2)) - 0.1; if (y > 0.3) b.box('darkwood', gx + x, H + y / 2, jet + 0.055, 0.14, y, 0.06, null, [0.3, 0.28, 0.25]); }
   }
-  if (r.chance(0.8)) chimney(b, 0.55, ridge(0.05), zm, r.range(1.1, 1.7), r, tint);
-  if (p.storeys === 3 || r.chance(0.4)) chimney(b, W - 0.55, ridge(0.95), zm, r.range(1, 1.5), r, tint);
+  const stacks = [], stack = (x, y, h) => { chimney(b, x, y, zm, h, r, tint); stacks.push([x, y + h, zm]); };
+  if (r.chance(0.8)) stack(0.55, ridge(0.05), r.range(1.1, 1.7));
+  if (p.storeys === 3 || r.chance(0.4)) stack(W - 0.55, ridge(0.95), r.range(1, 1.5));
+  fittings(b, frameAt(p.x, p.y, p.z, p.dx, p.dz), rng(p.seed + 77), { W, D, H, storeys: p.storeys, front: jet, doors: groundOpen.filter((o) => o.door), open: [...groundOpen, ...open, ...(p.shop ? [{ x0: 0, x1: W, y0: 0, y1: top0 + 0.1 }] : [])], ends: [!!p.first && !p.sideWindows, !!p.last && !p.sideWindows], stacks, old: true, gutter: !p.gable && !p.cross && !p.pediment, mat: wallMat, tint });
   // drainpipe, half off its brackets
   const px = W - 0.12, lean = r.chance(0.3) ? r.range(0.1, 0.5) : 0;
   b.beam('iron', [px - lean, 0.1, jet + 0.1 + lean * 0.4], [px, H - 0.2, jet + 0.12], 0.08);

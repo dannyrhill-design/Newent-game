@@ -33,13 +33,13 @@ export class Post {
     this.u = {
       tDepth: { value: null }, uInvVP: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() }, uTime: { value: 0 }, uFrame: { value: 0 },
       tNoise: { value: mistNoise() }, tTerrain: { value: terrainTex }, uTerrain: { value: new THREE.Vector3(terrain.cx, terrain.cz, terrain.half) }, tMoon: { value: null }, uMoonVP: { value: new THREE.Matrix4() }, uMoonDir: { value: new THREE.Vector3() },
-      uMoon: { value: 1 }, uFlash: { value: 0 }, uMist: { value: 1 }, uLamp: { value: [] }, uLampCol: { value: [] },
-      uTorchPos: { value: new THREE.Vector3() }, uTorchDir: { value: new THREE.Vector3() }, uTorch: { value: 0 }, uFar: { value: 165 },
+      uMoon: { value: 1 }, uMist: { value: 1 }, uLamp: { value: [] }, uLampCol: { value: [] },
+      uFar: { value: 165 },
     };
     this.fog = new THREE.ShaderMaterial({ uniforms: this.u, defines: { STEPS: 28 }, vertexShader: VERT, depthTest: false, depthWrite: false, fragmentShader: /* glsl */`
       precision highp sampler3D; varying vec2 vUv;
-      uniform sampler2D tDepth, tTerrain, tMoon; uniform sampler3D tNoise; uniform mat4 uInvVP, uMoonVP; uniform vec3 uEye, uMoonDir, uTorchPos, uTorchDir, uTerrain;
-      uniform float uTime, uFrame, uMoon, uFlash, uMist, uTorch, uFar; uniform vec4 uLamp[8]; uniform vec3 uLampCol[8];
+      uniform sampler2D tDepth, tTerrain, tMoon; uniform sampler3D tNoise; uniform mat4 uInvVP, uMoonVP; uniform vec3 uEye, uMoonDir, uTerrain;
+      uniform float uTime, uFrame, uMoon, uMist, uFar; uniform vec4 uLamp[8]; uniform vec3 uLampCol[8];
       float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
       void main(){
         float z = texture2D(tDepth, vUv).r; vec4 w = uInvVP * vec4(vUv * 2. - 1., z * 2. - 1., 1.); vec3 rd = w.xyz / w.w - uEye; float dist = length(rd); rd /= dist;
@@ -53,8 +53,7 @@ export class Post {
           float low = exp(-max(h, 0.) / 1.5) * smoothstep(.36, .72, n * .72 + n2 * .28) * clamp(exp(-gy * .12), .5, 1.35);
           float d = (.0085 + .15 * low + .022 * exp(-max(h, 0.) / 7.) * n) * uMist + smoothstep(-13., 6., tg.g) * .075 * exp(-max(h, 0.) / 14.);
           vec4 q = uMoonVP * vec4(p, 1.); q.xyz = q.xyz * .5 + .5; float lit = max(step(q.z - .0015, texture2D(tMoon, q.xy).r), step(.5, max(abs(q.x - .5), abs(q.y - .5))));
-          vec3 L = vec3(.60, .74, 1.) * uMoon * (phase * lit + .012) + vec3(.55, .66, 1.) * uFlash * .10;
-          vec3 v = p - uTorchPos; float l = length(v); L += vec3(1., .92, .78) * uTorch * smoothstep(.915, .985, dot(v / max(l, .001), uTorchDir)) * .55 / (1. + l * l * .10);
+          vec3 L = vec3(.60, .74, 1.) * uMoon * (phase * lit + .012);
           float a = 1. - exp(-d * dt); S += T * a * L; T *= 1. - a; mean += d * dt;
         }
         mean /= max(tm, .1);
@@ -62,7 +61,7 @@ export class Post {
         for (int i = 0; i < 8; i++){ if (uLamp[i].w <= 0.) continue; vec3 c = uLamp[i].xyz - uEye; float b = dot(c, rd), hh = sqrt(max(dot(c, c) - b*b, .012)); float I = (atan((min(dist, 95.) - b) / hh) + atan(b / hh)) / hh; S += uLampCol[i] * uLamp[i].w * I * (.0035 + mean * .11) * mix(1., T, .6); }
         // the town is only built so far: before that, let it sink into the colour of the night behind it
         if (z < 1.) { vec3 p = uEye + rd * dist; float k = smoothstep(uFar * .5, uFar * .93, dist) * (1. - smoothstep(16., 32., p.y - texture2D(tTerrain, (p.xz - uTerrain.xy) / uTerrain.z * .5 + .5).r)), m = max(mu, 0.);
-          vec3 night = mix(vec3(.020, .028, .045), vec3(.003, .005, .012), pow(max(rd.y, 0.), .45)) + vec3(.55, .6, .68) * (pow(m, 260.) * .55 + pow(m, 28.) * .045) * .7 + uFlash * vec3(.62, .7, 1.) * .05; S += T * k * night; T *= 1. - k; }
+          vec3 night = mix(vec3(.020, .028, .045), vec3(.003, .005, .012), pow(max(rd.y, 0.), .45)) + vec3(.55, .6, .68) * (pow(m, 260.) * .55 + pow(m, 28.) * .045) * .7; S += T * k * night; T *= 1. - k; }
         gl_FragColor = vec4(S, T);
       }` });
     this.blend = new THREE.ShaderMaterial({ uniforms: { tScene: { value: null }, tFog: { value: null }, tDepth: { value: null }, uPx: { value: new THREE.Vector2() }, uNF: { value: new THREE.Vector2(0.08, 900) } }, vertexShader: VERT, depthTest: false, depthWrite: false, fragmentShader: `

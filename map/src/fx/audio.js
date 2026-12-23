@@ -37,13 +37,6 @@ export class Sound {
     if ((this.nextCreak -= dt) < 0) { this.creak(); this.nextCreak = 10 + Math.random() * 28; }
   }
 
-  thunder(distance) {
-    if (!this.ctx) return; const near = Math.max(0, 1 - distance / 3600), pan = Math.random() * 1.4 - 0.7;
-    if (distance < 900) this.burst(this.white, 'lowpass', 5200, 260, 0.75 * near, 0.7, pan, 0.003);
-    this.burst(this.brown, 'lowpass', 130 + near * 420, 45, 0.7 + near * 0.9, 3.5 + (1 - near) * 4, pan, 0.05 + (1 - near) * 0.7);
-    for (let i = 0; i < 4; i++) this.burst(this.brown, 'lowpass', 100 + Math.random() * 130, 40, 0.3 + Math.random() * 0.5, 1.5 + Math.random() * 2, -pan * Math.random(), 0.2, 0.3 + Math.random() * 3);
-  }
-
   step(surface, run) {
     if (!this.ctx) return; const k = run ? 1.4 : 1, p = Math.random() * 0.2 - 0.1;
     if (surface === 'wood') { this.burst(this.brown, 'lowpass', 420, 90, 0.85 * k, 0.16, p); this.burst(this.white, 'bandpass', 900, 500, 0.05 * k, 0.05, p); if (Math.random() < 0.18) this.creak(0.05, p); }
@@ -56,6 +49,20 @@ export class Sound {
     const d = 0.5 + Math.random() * 0.9, b = 48 + Math.random() * 40; o.frequency.setValueAtTime(b, t); o.frequency.linearRampToValueAtTime(b * (1.3 + Math.random()), t + d * 0.6); o.frequency.linearRampToValueAtTime(b * 0.8, t + d);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + d * 0.3); g.gain.linearRampToValueAtTime(0, t + d); o.connect(f).connect(g).connect(p).connect(this.out); o.start(t); o.stop(t + d);
   }
+
+  /** How a sound on the lake reaches you: { k: loudness, pan }. `ear` is set each frame: { x, z, yaw }. */
+  from(x, z) { const e = this.ear; if (!e) return { k: 0.5, pan: 0 }; const dx = x - e.x, dz = z - e.z, d = Math.hypot(dx, dz) || 1; return { k: 1 / (1 + (d / 16) ** 1.5), pan: ((dx * Math.cos(e.yaw) - dz * Math.sin(e.yaw)) / d) * 0.8 }; }
+
+  /** A note that slides from f0 to f1. */
+  slide(type, f0, f1, peak, dur, pan = 0, delay = 0, attack = 0.02) { const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); p.pan.value = pan; o.connect(g).connect(p).connect(this.out); o.start(t); o.stop(t + dur + 0.05); }
+
+  /** The thing in the lake: bubbles and a groan from below, then the water breaking, the slap, and the swallow as it goes. */
+  deep = {
+    stir: (a) => { if (!this.ctx) return; const { k, pan } = this.from(a.x, a.z); for (let i = 0; i < 16; i++) { const f = 130 + Math.random() * 330; this.slide('sine', f, f * 2.1, 0.16 * k, 0.07 + Math.random() * 0.08, pan, Math.random() * 2.8, 0.008); } this.slide('sine', 52, 34, 0.75 * k, 4.2, pan * 0.5, 0.5, 1.2); this.slide('triangle', 79, 47, 0.16 * k, 3.6, pan * 0.5, 0.9, 1); },
+    surface: (a) => { if (!this.ctx) return; const { k, pan } = this.from(a.x, a.z); this.burst(this.white, 'bandpass', 700, 1900, 0.75 * k, 1.5, pan, 0.12); this.burst(this.brown, 'lowpass', 380, 90, 1.5 * k, 1.9, pan, 0.06); for (let i = 0; i < 26; i++) this.burst(this.white, 'bandpass', 1500 + Math.random() * 2600, 900, 0.07 * k, 0.06 + Math.random() * 0.1, pan, 0.004, 0.5 + Math.random() * 3.2); },
+    slap: (a, x, z) => { if (!this.ctx) return; const { k, pan } = this.from(x, z); this.burst(this.white, 'lowpass', 6500, 500, 1.5 * k, 0.55, pan, 0.002); this.burst(this.brown, 'lowpass', 210, 45, 2.6 * k, 1.5, pan, 0.004); this.burst(this.white, 'bandpass', 1200, 2600, 0.6 * k, 2.4, pan, 0.18, 0.06); for (let i = 0; i < 40; i++) this.burst(this.white, 'bandpass', 1400 + Math.random() * 3000, 900, 0.08 * k, 0.07, pan + Math.random() * 0.4 - 0.2, 0.004, 0.5 + Math.random() * 1.9); },
+    gone: (a) => { if (!this.ctx) return; const { k, pan } = this.from(a.x, a.z); this.burst(this.brown, 'lowpass', 600, 80, 1.3 * k, 1.8, pan, 0.2); for (let i = 0; i < 10; i++) { const f = 90 + Math.random() * 180; this.slide('sine', f, f * 1.9, 0.14 * k, 0.1, pan, 0.4 + Math.random() * 2, 0.01); } },
+  };
 
   /** St Mary's strikes. Louder the nearer you are, from the side it stands on. */
   bell({ near = 0.3, pan = 0.5 } = {}) {

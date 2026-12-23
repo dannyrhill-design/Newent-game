@@ -91,11 +91,32 @@ export function kerbs(b, terrain, x0, z0, size) {
   }
 }
 
+const LINED = /^(High Street|Broad Street|Church Street|Culver Street|Bury Bar Lane|Watery Lane)$/;
+
+/** Worn paint and iron in the road: broken white centre lines, double yellows in the old streets, manhole covers, patched trenches. */
+export function markings(b, terrain, x0, z0, size) {
+  const r = rng((x0 * 53 + z0 * 29 + 7) >>> 0), seen = new Set(), white = [1.02, 1.16, 2.0], yellow = [0.95, 0.85, 0.5];
+  for (let i = 8; i < size; i += 16) for (let j = 8; j < size; j += 16) for (const q of terrain.roadLines.nearby(x0 + i, z0 + j)) seen.add(q);
+  for (const { ax, az, bx, bz, hw, kerbed, line } of seen) {
+    if (!kerbed || line.name === 'Market Square') continue; const len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len, P = (t, v, up) => { const x = ax + dx * t - dz * v, z = az + dz * t + dx * v; return [x, terrain.height(x, z) + up, z]; };
+    const strip = (t, l, v, w, c) => { const [x, , z] = P(t + l / 2, v, 0); if (x < x0 || z < z0 || x >= x0 + size || z >= z0 + size) return; const g = r.range(0.35, 0.8); b.quad('lines', P(t, v + w / 2, 0.012), P(t + l, v + w / 2, 0.012), P(t + l, v - w / 2, 0.012), P(t, v - w / 2, 0.012), undefined, c.map((q) => q * g)); };
+    // nothing is painted where another road runs in
+    const alone = (t, v) => { const [x, , z] = P(t, v, 0); return ![...seen].some((q) => q.line !== line && q.kerbed && near(q, x, z) < q.hw + 0.6); };
+    if (hw > 2.3) for (let t = 0.4; t + 0.7 < len; t += 0.7) if ((t + ax * dx + az * dz + 1e4) % 5 < 2 && alone(t, 0) && !r.chance(0.16)) strip(t, 0.7, 0, 0.1, white);
+    if (LINED.test(line.name || '')) for (const s of [-1, 1]) for (let t = 0; t + 1.2 < len; t += 1.2) if (alone(t, s * hw) && terrain.roadEdge(...P(t + 0.6, s * (hw - 0.3), 0).filter((_, i) => i !== 1)) < -0.15) for (const o of [0.24, 0.42]) if (!r.chance(0.13)) strip(t, 1.2, s * (hw - o), 0.07, yellow);
+    for (let t = r.range(2, 12); t < len; t += r.range(9, 26)) {
+      const v = r.range(-0.6, 0.6) * hw, [x, y, z] = P(t, v, 0); if (x < x0 || z < z0 || x >= x0 + size || z >= z0 + size) continue;
+      if (r.chance(0.6)) { b.tube('iron', x, y - 0.03, z, 0.34, 0.34, 0.045, 18, [1.5, 1.45, 1.4]); for (let k = -2; k <= 2; k++) b.box('metal', x + k * 0.1, y + 0.018, z, 0.05, 0.01, 0.5 - Math.abs(k) * 0.1, null, [0.5, 0.48, 0.45]); } else { b.box('concrete', x, y + 0.004, z, 0.62, 0.03, 0.48, [0, -Math.atan2(dz, dx), 0], [0.6, 0.6, 0.6]); b.box('iron', x, y + 0.012, z, 0.5, 0.03, 0.36, [0, -Math.atan2(dz, dx), 0], [1.4, 1.35, 1.3]); }
+    }
+  }
+}
+const near = (q, x, z) => { const l = (q.bx - q.ax) ** 2 + (q.bz - q.az) ** 2, t = Math.max(0, Math.min(1, ((x - q.ax) * (q.bx - q.ax) + (z - q.az) * (q.bz - q.az)) / l)); return Math.hypot(q.ax + (q.bx - q.ax) * t - x, q.az + (q.bz - q.az) * t - z); };
+
 /** Still black water: the lake and ponds as flat sheets, the brooks as ribbons in their channels. */
-export function water(terrain, material, add) {
+export function water(terrain, material, add) { // the big lake has its own: see fx/water.js
   const mesh = (pos, idx, x, z, r) => { const g = new THREE.BufferGeometry(), uv = []; for (let i = 0; i < pos.length; i += 3) uv.push(pos[i] / 5, pos[i + 2] / 5); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(pos.map(() => 1), 3)); g.setIndex(idx); const m = new THREE.Mesh(g, material); m.receiveShadow = true; m.castShadow = false; m.name = 'water'; add(m, x, z, r); };
   for (const l of terrain.data.lakes) {
-    const pts = l.pts.map(([x, z]) => new THREE.Vector2(x, z)), c = new THREE.Box2().setFromPoints(pts), m = c.getCenter(new THREE.Vector2()), pos = pts.flatMap((p) => [p.x, l.y, p.y]);
+    if (l.pts === terrain.lake?.pts) continue; const pts = l.pts.map(([x, z]) => new THREE.Vector2(x, z)), c = new THREE.Box2().setFromPoints(pts), m = c.getCenter(new THREE.Vector2()), pos = pts.flatMap((p) => [p.x, l.y, p.y]);
     mesh(pos, THREE.ShapeUtils.triangulateShape(pts, []).flatMap(([a, b, d]) => { const s = (pts[b].x - pts[a].x) * (pts[d].y - pts[a].y) - (pts[b].y - pts[a].y) * (pts[d].x - pts[a].x); return s < 0 ? [a, b, d] : [a, d, b]; }), m.x, m.y, c.getSize(new THREE.Vector2()).length() / 2);
   }
   for (const line of terrain.data.streams) for (let k = 0; k < line.length - 1; k += 12) {

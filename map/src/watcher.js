@@ -11,22 +11,22 @@ function figure() {
 
 /**
  * Things that are only there when you aren't quite looking: a figure at the hall
- * window in some lightning strikes, and one in the mist that shifts position
+ * window for a few seconds when the moon comes out, and one in the mist that shifts position
  * whenever it is out of view and goes if you get close.
  */
 export class Watcher {
   constructor(scene, physics, windowSpot) {
     this.physics = physics; this.window = figure(); this.window.position.copy(windowSpot); this.roamer = figure(); scene.add(this.window, this.roamer);
-    this.wait = 28; this.seen = 0; this.frustum = new THREE.Frustum(); this.m = new THREE.Matrix4(); this.armed = false; this.onVanish = null;
+    this.wait = 28; this.seen = 0; this.frustum = new THREE.Frustum(); this.m = new THREE.Matrix4(); this.shown = 0; this.rest = 40; this.onVanish = null;
   }
-
-  onStrike(player) { const d = Math.hypot(player.x - this.window.position.x, player.z - this.window.position.z); this.armed = d > 6 && player.y < this.window.position.y - 1 && Math.random() < 0.45; }
 
   inView(camera, p) { this.frustum.setFromProjectionMatrix(this.m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); return this.frustum.intersectsSphere(new THREE.Sphere(p.clone().setY(p.y + 1), 1.3)); }
 
-  update(dt, camera, flash) {
-    this.window.visible = this.armed && flash > 0.05; if (flash <= 0 && this.wasFlash) this.armed = false; this.wasFlash = flash > 0;
-    const r = this.roamer, eye = camera.position;
+  update(dt, camera, moon) {
+    const r = this.roamer, eye = camera.position, w = this.window.position, off = Math.hypot(eye.x - w.x, eye.z - w.z);
+    if (this.shown > 0) { this.shown -= dt; if (this.shown <= 0 || off < 6) { this.shown = 0; this.rest = 45 + Math.random() * 90; } }
+    else if ((this.rest -= dt) <= 0 && moon > 0.6 && off > 6 && off < 70 && eye.y < w.y) this.shown = 2.5 + Math.random() * 4;
+    this.window.visible = this.shown > 0;
     if (r.visible) {
       const d = Math.hypot(eye.x - r.position.x, eye.z - r.position.z), look = this.inView(camera, r.position); if (look) this.seen += dt;
       if (d < 9) { r.visible = false; this.wait = 30 + Math.random() * 40; this.onVanish?.(); } else if (!look && this.seen > 0.8) { r.visible = false; this.wait = 6 + Math.random() * 18; }
