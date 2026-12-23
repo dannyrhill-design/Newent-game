@@ -3,7 +3,7 @@
  * From names on OpenStreetMap outlines, open place listings, and the Forest of Dean
  * council's 2025 survey of Newent's shops. Homes and home businesses are left out.
  */
-export const NAMES = [ [47, 74, 'MEMORIAL HALL'], [-39, 89, 'THE CO-OPERATIVE FOOD'], [-141, -145, 'HOLTS HEALTH CENTRE'], [-130, -140, 'G.D. PARKER HARDWARE'],
+export const NAMES = [ [47, 74, 'MEMORIAL HALL'], [-39, 89, 'THE CO-OPERATIVE FOOD'], [-130, -140, 'G.D. PARKER HARDWARE'],
   [-124, -165, 'THE ARK CAFE'], [-16, -76, 'NEWENT DENTAL CARE'], [-22, -44, 'REDZ HAIRDRESSING'], [53, 2, 'NEWENT KEBAB & PIZZA HOUSE'],
   [-116, 88, 'MARKEY & SON BLACKSMITHS'], [-80, 39, 'PERPETUA PRESS'],
   [-247, -397, 'NEWENT COMMUNITY CENTRE'], [-297, -427, 'NEWENT SCOUTS'], [-289, -473, 'GSM'], [-184, -470, 'FIRE STATION'], [-236, -389, 'GLEBE CHAPEL'],

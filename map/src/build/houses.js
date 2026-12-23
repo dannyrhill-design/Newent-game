@@ -1,3 +1,5 @@
+import { glazed } from './furnish.js';
+import { georgeFront } from './inns.js';
 import { fittings } from './street.js';
 import { rng } from '../world/rng.js';
 import { TERRACES } from '../world/layout.js';
@@ -124,7 +126,7 @@ export function nameBoard(b, signs, name, x, y, z, room, h = 0.42) {
 }
 
 /** Timber frame laid over plaster, broken around the openings. */
-function timbers(b, x0, x1, y0, y1, z, openings, r, dense) {
+export function timbers(b, x0, x1, y0, y1, z, openings, r, dense) {
   const t = () => { const g = r.range(0.2, 0.34); return [g, g * 0.93, g * 0.86]; };
   const w = 0.17, Z = z + 0.025, step = dense ? 0.46 : 0.95, n = Math.max(2, Math.round((x1 - x0) / step));
   b.box('darkwood', (x0 + x1) / 2, y0 + 0.1, Z, x1 - x0, 0.22, 0.09, null, t());
@@ -208,15 +210,17 @@ export function house(b, p, signs) {
     const wx = dx < W / 2 ? W * 0.62 : W * 0.3;
     groundOpen.push({ x0: wx - 0.6, x1: wx + 0.6, y0: 0.9, y1: 2.25 });
   }
-  if (p.enter) Object.assign(groundOpen[0], CLUB_DOOR, { door: true }), Object.assign(groundOpen[1], { x0: W * 0.62, x1: W * 0.62 + 1.2 });
+  if (p.enter === true) Object.assign(groundOpen[0], CLUB_DOOR, { door: true }), groundOpen.length = 1;
   const shopHole = p.shop ? [{ x0: 0.3, x1: W - 0.3, y0: -0.3, y1: top0 - 0.3 }] : [];
   const low = p.wall === 'timber' ? 'plaster' : wallMat;
   b.wall(low, 0, W, -1.6, top0, 0, [...groundOpen, ...shopHole], tint);
   const foot = p.base ? 'plaster' : 'stone', footTint = p.base || [0.75, 0.73, 0.7], fy = p.base ? 0.55 : 0.35;
   b.wall(foot, 0, W, -1.6, fy, 0.05, [...groundOpen, ...shopHole], footTint);
   b.quad(foot, [0, fy, 0.05], [W, fy, 0.05], [W, fy, 0], [0, fy, 0], undefined, footTint);
-  for (const o of groundOpen) o.way ? passage(b, o, r, low, tint) : o.door ? doorInto(b, o, 0, r, low, tint, p.door) : windowInto(b, o, 0, r, { wallMat: low, boarded: r.chance(p.ground ? 0.3 : 0.5), bars: [2, 4], tint, trim: p.trim });
+  const inn = p.enter === 'george'; if (inn) for (const o of groundOpen) if (!o.way) Object.assign(o, { x0: (o.x0 + o.x1) / 2 - 0.6, x1: (o.x0 + o.x1) / 2 + 0.6 });
+  for (const o of groundOpen) inn ? !o.way && glazed(b, o, 0.35, { trim: p.trim, bars: [3, 4], wallMat: low, tint, r }) : o.way ? passage(b, o, r, low, tint) : o.door ? doorInto(b, o, 0, r, low, tint, p.door) : windowInto(b, o, 0, r, { wallMat: low, boarded: r.chance(p.ground ? 0.3 : 0.5), bars: [2, 4], tint, trim: p.trim });
   for (const [x, w, y0, y1] of bows) bay(b, x, w, y0, y1, 0, r, p.trim, p.roof);
+  if (p.enter === true) for (const x of [W * 0.5, W * 0.81]) { bay(b, x, W * 0.27, 1.05, 2.1, 0, r, [0.4, 0.09, 0.09], 'lead'); b.box('pale', x, 2.36, 0.3, W * 0.27 + 0.2, 0.22, 0.62, null, [1, 0.99, 0.95]); } // two bow windows under white hoods
   if (p.doorcase) for (const o of groundOpen) if (o.door) doorcase(b, o, p.trim || [0.9, 0.88, 0.82]);
   if (p.ground && p.wall !== 'timber') for (const o of groundOpen) if (!o.door || !p.doorcase) lintel(b, o, 0, p);
   if (p.shop) shopfront(b, 0, W, top0, 0, r, p, signs);
@@ -246,7 +250,6 @@ export function house(b, p, signs) {
     const x = (o.x0 + o.x1) / 2; b.box('pale', x, o.y1 + 0.28, 0.3, 1.5, 0.12, 0.6, null, [0.8, 0.78, 0.72]);
     for (const s of [-0.6, 0.6]) b.box('pale', x + s, o.y1 + 0.08, 0.15, 0.1, 0.3, 0.26, null, [0.8, 0.78, 0.72]);
   }
-  if (p.sign === 'dog') { b.beam('iron', [W * 0.42, top0 + 0.95, 0], [W * 0.42, top0 + 0.95, 1.25], 0.05); b.box('pale', W * 0.42, top0 + 0.42, 0.75, 0.05, 0.85, 0.75, [0, 0, 0.09], [0.12, 0.12, 0.12]); }
   // sides, back, gables
   const rise = Math.min(4.2, (D / 2) * (p.hipped ? 0.62 : 1.02)), apex = H + rise, zm = (jet - D) / 2;
   for (const x of [0, W]) {
@@ -314,7 +317,7 @@ export function house(b, p, signs) {
   // drainpipe, half off its brackets
   const px = W - 0.12, lean = r.chance(0.3) ? r.range(0.1, 0.5) : 0;
   b.beam('iron', [px - lean, 0.1, jet + 0.1 + lean * 0.4], [px, H - 0.2, jet + 0.12], 0.08);
-  if (p.label) nameBoard(b, signs, p.label, W / 2, top0 + 0.32, jet + 0.06, W - 0.8);
+  if (inn) georgeFront(b, p, signs, top0); else if (p.label) nameBoard(b, signs, p.label, W / 2, top0 + 0.32, jet + 0.06, W - 0.8);
   if (p.plate) { const s = signs.get(p.plate), w = (0.24 * s.w) / s.h; b.quad('sign', [W - w - 0.5, top0 + 0.12, jet + 0.05], [W - 0.5, top0 + 0.12, jet + 0.05], [W - 0.5, top0 + 0.36, jet + 0.05], [W - w - 0.5, top0 + 0.36, jet + 0.05], s.uv); }
   if (p.ivy) ivy.push({ m: frameAt(p.x, p.y, p.z, p.dx, p.dz), w: W, h: H, z: jet, foot: jet ? 0 : null, amount: p.ivy, open: [...open, ...groundOpen, ...(p.shop ? [{ x0: 0.8, x1: W - 0.8, y0: 0, y1: top0 - 0.9 }] : [])], seed: p.seed });
   return ivy;
@@ -329,7 +332,7 @@ function lintel(b, o, z, p) {
   if (p.surrounds) { for (const s of [-1, 1]) b.box('pale', x + s * (w / 2 + 0.08), (o.y0 + o.y1) / 2, z + 0.03, 0.16, o.y1 - o.y0 + 0.1, 0.07, null, c); b.box('pale', x, o.y1 + 0.3, z + 0.1, w + 0.56, 0.1, 0.22, null, c); }
 }
 /** Round head over a square opening: the corners filled in, with a ring of brick or paint. */
-function archHead(b, o, z, mat, tint, trim) {
+export function archHead(b, o, z, mat, tint, trim) {
   const x = (o.x0 + o.x1) / 2, R = (o.x1 - o.x0) / 2, y = o.y1 - R, n = 7, at = (i, k = 1) => [x - Math.cos((i / n) * Math.PI) * R * k, y + Math.sin((i / n) * Math.PI) * R * k];
   for (let i = 0; i < n; i++) { const [ax, ay] = at(i), [bx, by] = at(i + 1), [cx, cy] = at(i, 1.18), [dx, dy] = at(i + 1, 1.18); b.quad(mat, [ax, ay, z + 0.012], [bx, by, z + 0.012], [bx, o.y1 + 0.02, z + 0.012], [ax, o.y1 + 0.02, z + 0.012], undefined, tint); b.quad('pale', [ax, ay, z + 0.03], [bx, by, z + 0.03], [dx, dy, z + 0.03], [cx, cy, z + 0.03], undefined, trim || [0.62, 0.42, 0.34]); }
 }
@@ -387,5 +390,5 @@ export function houseCollider(p) {
   return { x: p.x + p.dx * cx - p.dz * cz, z: p.z + p.dz * cx + p.dx * cz, dx: p.dx, dz: p.dz, hx: p.w / 2, hz: p.depth / 2 + 0.06, y0: p.y - 3, y1: p.y + 9 };
 }
 
-/** File a house's walls: one solid block, unless it has a room to go into. */
-export function houseSolids(p, terrain, physics) { p.enter ? clubSolids(p, terrain, physics) : physics.addBox(houseCollider(p)); }
+/** File a house's walls: one solid block, unless it has a room to go into. The George files its own as its room is built. */
+export function houseSolids(p, terrain, physics) { if (p.enter === 'george') return; p.enter ? clubSolids(p, terrain, physics) : physics.addBox(houseCollider(p)); }

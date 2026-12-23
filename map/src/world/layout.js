@@ -47,14 +47,13 @@ export const TERRACES = [
     h(5, 2, 'brick', 'clay', { shop: 'COBBLERS', dormers: 2, ...whitelint, listed: '7 Church Street' }), h(3.8, 3, 'plaster', 'clay', { shop: 'NERDS BARBERS', paint: LIME, trim: WHITE, listed: '5 Church Street' })] },
   { id: 'george-row', street: 'church', side: 1, s: [99, 58], off: 5.9, depth: 9, plots: [
     h(4.9, 2, 'timber', 'clay', { paint: OCHRE, ground: 'dw', windows: 1, cross: true, barge: WHITE, trim: WHITE, ivy: 0.2, listed: '25 and 27 Church Street' }), h(4.9, 2, 'timber', 'clay', { paint: OCHRE, ground: 'dw', windows: 1, cross: true, barge: WHITE, trim: WHITE }), h(5, 2, 'timber', 'clay', { paint: OCHRE, ground: 'wd', windows: 1, cross: true, barge: WHITE, trim: WHITE }),
-    h(13, 3, 'brick', 'clay', { label: 'THE GEORGE HOTEL', ground: 'wwab', windows: 4, paint: DARK, band: WHITE, trim: WHITE, lintel: null, base: BLACK, sag: 0.12 }),
+    h(13, 3, 'brick', 'clay', { label: 'THE GEORGE HOTEL', enter: 'george', room: 'The George Hotel', ground: 'wwab', windows: 4, paint: DARK, band: WHITE, trim: WHITE, lintel: null, base: BLACK, sag: 0.12 }),
     h(13, 2, 'brick', 'clay', { label: 'NEWENT BARBERS SHOP', dormers: 3, windows: 5, ground: 'dwwdw', paint: RED, ...whitelint, cornice: BLACK, listed: '17 and 19 Church Street' })] },
   { id: 'church-street-mid-south', street: 'church', side: 1, s: [148, 107], off: 6.2, depth: 9, plots: [
     h(8, 3, 'brick', 'clay', { paint: RED, windows: 2, ground: 'dw', ...whitelint }), h(6.4, 2, 'whitebrick', 'clay', { paint: LIME, dormers: 1, windows: 2, ground: 'wd', ...plain, base: BLACK, sag: 0.2 }),
     h(9.6, 3, 'timber', 'clay', { paint: LIME, base: BLACK, ground: 'wdw', windows: 3, gable: true, jetty: 0.2, trim: WHITE, sag: 0.2, listed: '33 Church Street' }), h(10.4, 3, 'plaster', 'slate', { paint: CREAM, windows: 4, ground: 'wdww', doorcase: true, lintel: null, cornice: WHITE, trim: WHITE }),
     h(6.6, 2, 'brick', 'slate', { shop: 'TO LET', windows: 2, ...whitelint, cornice: WHITE, front: WHITE })] },
-  { id: 'black-dog', street: 'church', side: 1, s: [199, 154], off: 6.4, depth: 9, plots: [
-    h(16.6, 2, 'whitebrick', 'clay', { sign: 'dog', label: 'THE BLACK DOG', paint: CREAM, base: BLACK, windows: 4, ground: 'wwdww', cornice: BLACK, trim: WHITE, lintel: null, sideWindows: true, sag: 0.12, listed: 'The Black Dog' }),
+  { id: 'black-dog', street: 'church', side: 1, s: [182.2, 154], off: 6.4, depth: 9, plots: [
     h(9, 2, 'brick', 'clay', { label: 'TIME HAIRDRESSING', paint: RED, ground: 'bdwdw', windows: 3, band: WHITE, keystones: true, ...whitelint, listed: '45 and 47 Church Street' }), h(5.8, 3, 'brick', 'clay', { paint: RED, ground: 'wd', doorcase: true, windows: 2, keystones: true, ...whitelint, listed: '43 Church Street' }),
     h(6.6, 2, 'whitebrick', 'clay', { paint: CREAM, dormers: 1, ground: 'wd', ...plain, listed: '39 and 41 Church Street' }), h(6.6, 2, 'whitebrick', 'clay', { paint: LIME, dormers: 1, ground: 'dw', base: BLACK, ...plain, listed: '39 and 41 Church Street' })] },
   { id: 'church-street-east-north', street: 'church', side: -1, s: [168, 184], off: 6.6, depth: 8.5, plots: [
@@ -63,8 +62,7 @@ export const TERRACES = [
     h(14, 2, 'timber', 'clay', { dormers: 2, windows: 4, ground: 'wdwdw', base: NAVY, trim: WHITE, sag: 0.35, paint: LIME, listed: '30 and 32 Church Street' }), h(6, 2, 'timber', 'clay', { cross: true, jetty: 0.35, windows: 1, paint: LIME, trim: WHITE, listed: '30 and 32 Church Street' })] },
   { id: 'church-street-far-end', street: 'church', side: -1, s: [212, 236], off: 7, depth: 8.5, plots: [
     h(9, 2, 'whitebrick', 'slate', { ivy: 0.4 }), h(8, 2, 'plaster', 'clay', { sag: 0.25 }), h(8, 2, 'brick', 'clay', {})] },
-  { id: 'broad-street-south', from: [-14.1, -13.7], to: [-64.3, -20.8], depth: 9, plots: [
-    h(12, 2, 'brick', 'clay', { label: 'THE RED LION', plate: 'BROAD STREET', paint: DARK, ground: 'wwdww', windows: 3, sideWindows: true, ...whitelint, sag: 0.15, listed: 'The Red Lion' }),
+  { id: 'broad-street-south', from: [-25.73, -15.34], to: [-64.3, -20.8], depth: 9, plots: [
     h(9.5, 2, 'plaster', 'clay', { shop: 'CRUSTY LOAF BAKERY', paint: CREAM, windows: 2, tall: 0.4, dormers: 1, front: GREEN, trim: WHITE, listed: '4 and 6 Broad Street' }),
     h(14.5, 2, 'brick', 'clay', { label: 'BANK HOUSE', paint: RED, dormers: 2, windows: 5, ground: 'wwdww', doorcase: true, tall: 0.4, quoins: true, steps: true, pediment: true, ...whitelint, keystones: true, listed: '8 Broad Street' }),
     h(4, 3, 'whitebrick', 'slate', { shop: 'EASY LIVING SOLUTIONS', paint: LIME, windows: 2, trim: WHITE, lintel: null, parapet: 1 }), h(3.8, 3, 'whitebrick', 'slate', { shop: 'VIP NAILS', paint: LIME, windows: 2, trim: WHITE, lintel: null, parapet: 1 }), h(8, 2, 'plaster', 'clay', { shop: 'MANNA HOUSE', paint: CREAM, trim: WHITE, dormers: 1, sideWindows: true, listed: 'corner of Culver Street' })] },
@@ -79,8 +77,6 @@ export const TERRACES = [
     h(6.2, 2, 'brick', 'clay', { paint: RED, ground: 'dw', windows: 2, ...plain, sag: 0.1 }), h(6.2, 2, 'brick', 'clay', { paint: RED, ground: 'wd', windows: 2, ...plain }), h(6.4, 2, 'brick', 'clay', { paint: DARK, ground: 'dw', windows: 2, ...plain, sag: 0.15 }),
     h(5, 2, 'plaster', 'clay', { paint: SKY, ground: 'wd', windows: 1, trim: WHITE }), h(7, 2, 'plaster', 'clay', { paint: ROSE, ground: 'wdw', windows: 2, trim: WHITE }), h(6, 2, 'plaster', 'clay', { paint: CREAM, ground: 'dw', windows: 2, trim: WHITE }),
     h(11, 2, 'whitebrick', 'clay', { paint: CREAM, ground: 'wwda', windows: 4, dormers: 2, tall: 0.5, trim: WHITE, lintel: null, sag: 0.15 })] },
-  { id: 'square-west', from: [-16.2, 5.6], to: [-15.1, -4.4], depth: 8.5, plots: [
-    h(10.1, 2, 'brick', 'clay', { plate: 'MARKET SQUARE', paint: RED, arched: true, windows: 4, ground: 'wdww', trim: WHITE, lintel: null, sag: 0.1, listed: true })] },
   { id: 'square-south', from: [6.6, 18], to: [-11.1, 8.1], depth: 8.5, plots: [
     h(6.6, 3, 'brick', 'slate', { paint: RED, windows: 2, ground: 'wd', lintel: BLACK, trim: WHITE, plate: 'JOE MEEK WAS BORN HERE' }), h(6.8, 3, 'brick', 'slate', { paint: RED, windows: 2, ground: 'dw', lintel: BLACK, trim: WHITE }), h(6.9, 2, 'timber', 'clay', { paint: LIME, shop: 'TO LET', front: BLACK, windows: 2, dormers: 1, trim: WHITE, sag: 0.2, listed: true })] },
   { id: 'square-south-west', from: [-11.1, 8.1], to: [-17.8, 6.7], depth: 8.5, plots: [h(6.8, 2, 'timber', 'clay', { paint: LIME, shop: 'TO LET', front: BLACK, windows: 2, dormers: 1, trim: WHITE, listed: true })] },
@@ -142,10 +138,13 @@ export const WALLS = [
 /** Front left corner, direction and size of a mapped outline, given its middle and the way it faces. */
 const outline = (cx, cz, nx, nz, w, depth) => { const l = Math.hypot(nx, nz), n = [nx / l, nz / l], dx = n[1], dz = -n[0]; return { x: cx + (n[0] * depth - dx * w) / 2, z: cz + (n[1] * depth - dz * w) / 2, dx, dz, w, depth }; };
 const venue = (v, door, out) => { const at = (x, z) => [v.x + v.dx * x - v.dz * z, v.z + v.dz * x + v.dx * z]; return { ...v, door, way: [...at(door, 1.4), ...at(door, out)] }; };
-/** Two more buildings to walk into, on their mapped outlines. `door` is how far along the front the way in is; `way` the path up to it. */
+/** Buildings to walk into, on their mapped outlines. `door` is how far along the front the way in is; `way` the path up to it. */
 export const VENUES = [
   { name: 'CHAMBER 22', room: 'Chamber 22', kind: 'chamber', ...venue(outline(-113.4, -57.4, 0.86, -0.51, 11.5, 19.7), 5.75, 14) },
-  { name: 'NEWENT LIBRARY', room: 'Newent Library', kind: 'library', ...venue(outline(-120.5, -110.4, 0.897, -0.442, 26.5, 7.3), 13.2, 3.4) },
+  { name: 'NEWENT LIBRARY', room: 'Newent Library', kind: 'library', ...venue(outline(-120.5, -110.4, 0.897, -0.442, 26.5, 7.3), 18.2, 3.4) },
+  { name: 'THE BLACK DOG', room: 'The Black Dog', kind: 'dog', ...venue({ x: 182, z: -83, dx: -0.372, dz: -0.928, w: 20.4, depth: 9.2 }, 12.87, 4) },
+  { name: 'THE RED LION', room: 'The Red Lion', kind: 'lion', ...venue({ x: -16.2, z: 5.6, dx: 0.108, dz: -0.994, w: 19.41, depth: 11.75 }, 12.7, 2.6) },
+  { name: 'HOLTS HEALTH CENTRE', room: 'Holts Health Centre', kind: 'surgery', ...venue(outline(-147.8, -139.9, -0.301, -0.954, 37.5, 11.6), 18.4, 8) },
 ];
 
 /** glow: 'steady' | 'flicker' | 'dead'. Positions checked against the kerb line. */
@@ -177,6 +176,7 @@ export const TREES = [
 
 /** Yews and cypresses, dark all winter: x, z, height, width. */
 export const EVERGREENS = [
+  [185.2, -91.3, 13, 4.6], // the pine in the Black Dog's garden
   [96.6, -73.8, 7.5, 3.4], [86.4, -77.5, 7, 3.2], [74, -104, 9, 4.6], [94.5, -94, 5.5, 2.2], [81.6, -98.6, 4.5, 1.7], [110, -92, 10, 5], [130, -112, 15, 4.6], [122, -128, 9, 5], [66, -146, 14, 4.4], [98, -152, 10, 5.4], [134, -140, 13, 4],
   [48, -100, 12, 4], [-88, -150, 9, 4.5], [-134, -140, 13, 4.2], [-90, -158, 12, 4], [-140, -270, 13, 4.4], [-216, -312, 14, 4.6],
 ];

@@ -25,7 +25,7 @@ export function signAtlas(names, key = 'sign', rowH = 96) {
   const n1 = new Float32Array(130 * 260).map(() => r());
   for (let y = 0; y < im.height; y++) for (let x = 0; x < W; x++) {
     const o = (y * W + x) * 4; if (!d[o + 3]) continue;
-    const a = n1[(y >> 3) * 130 + (x >> 3)] * 0.6 + n1[((y >> 1) % 250) * 130 + ((x >> 1) % 130)] * 0.4;
+    const a = n1[((y >> 3) % 260) * 130 + (x >> 3)] * 0.6 + n1[((y >> 1) % 250) * 130 + ((x >> 1) % 130)] * 0.4;
     if (a > 0.68) d[o + 3] = 0; else { const k = 0.65 + a * 0.4; d[o] *= k; d[o + 1] *= k; d[o + 2] *= k; }
   }
   g.putImageData(im, 0, 0);

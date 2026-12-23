@@ -1,24 +1,28 @@
 import { rng } from '../world/rng.js';
-import { frameAt } from './batch.js';
+import { Batch, frameAt } from './batch.js';
 import { roof, nameBoard, windowInto } from './houses.js';
 import { gothic, pointed, pierced, archReveal, arch, buttress } from './church.js';
+import { dog, lion, george } from './inns.js';
+import { picture } from './furnish.js';
+import { surgery } from './surgery.js';
 import { candle, lantern, floor, walls } from './interiors.js';
 
 /**
- * Chamber 22 and Newent Library: two more buildings to walk into, each with one
- * big holding room for a puzzle. Both stand on their mapped outlines.
+ * Chamber 22 and Newent Library: two buildings to walk into, each with one big holding
+ * room for a puzzle. The inns are in inns.js, the surgery in surgery.js. All stand on their mapped outlines.
  *
  * Local frame: x runs along the front from its left corner, z = 0 is the front
  * wall and -z goes in.
  */
 const ASHLAR = [1.02, 0.97, 0.87], DRESSED = [1.14, 1.08, 0.96], BRICK = [0.86, 0.76, 0.7], OAK = [0.42, 0.33, 0.25];
 
-/** Raises a venue and files what is solid. Returns the lights in it. */
-export function venue(b, p, terrain, physics, signs) {
-  const at = (x, z) => ({ x: p.x + p.dx * x - p.dz * z, z: p.z + p.dz * x + p.dx * z }), foot = at(p.door, 1.5), y = terrain.height(foot.x, foot.z), local = frameAt(p.x, y, p.z, p.dx, p.dz);
-  const rect = (x0, x1, z0, z1) => ({ ...at((x0 + x1) / 2, (z0 + z1) / 2), dx: p.dx, dz: p.dz, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2 });
-  const site = {
-    y, local, signs,
+/** Measuring and filing for one building: turns its own metres into places in the town. */
+export function siteOf(p, y, terrain, physics, signs) {
+  const at = (x, z) => ({ x: p.x + p.dx * x - p.dz * z, z: p.z + p.dz * x + p.dx * z }), rect = (x0, x1, z0, z1) => ({ ...at((x0 + x1) / 2, (z0 + z1) / 2), dx: p.dx, dz: p.dz, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2 }), ground = (x, z) => { const q = at(x, z); return terrain.height(q.x, q.z); };
+  return {
+    y, local: frameAt(p.x, y, p.z, p.dx, p.dz), signs, ground,
+    /** How far the earth lies below the building's own zero. */
+    fall: (x, z) => y - ground(x, z),
     solid: (x0, x1, z0, z1, y0, y1, seeThrough = false) => physics.addBox({ ...rect(x0, x1, z0, z1), y0: y + y0, y1: y + y1, seeThrough }),
     /** A room and the floor under it. */
     room: (x0, x1, z0, z1, F, top) => { physics.addFloor({ ...rect(x0, x1, z0, z1), y0: y + F }); physics.addRoom({ name: p.room, ...rect(x0, x1, z0, z1), y0: y + F - 0.3, y1: y + top }); },
@@ -28,8 +32,17 @@ export function venue(b, p, terrain, physics, signs) {
     sink: (x0, x1, z0, z1, h) => terrain.sink({ ...rect(x0, x1, z0, z1), y: y + h }),
     light: (x, h, z, power, inside = true) => ({ ...at(x, z), y: y + h, power, ...(inside && { room: p.room }) }),
   };
-  b.frame(local); const lights = (p.kind === 'chamber' ? chamber : library)(b, p, site); return { lights, y };
 }
+
+const KINDS = { chamber, library, dog, lion, surgery };
+/** Raises a venue and files what is solid. What stands inside goes in `b.inside`, seen only from close by. Returns the lights in it. */
+export function venue(b, p, terrain, physics, signs) {
+  const x = p.x + p.dx * p.door - p.dz * 1.5, z = p.z + p.dz * p.door + p.dx * 1.5, y = terrain.height(x, z), site = siteOf(p, y, terrain, physics, signs); b.inside ||= new Batch();
+  b.frame(site.local); return { lights: KINDS[p.kind](b, p, site), y };
+}
+
+/** The room in a house that stands in a terrace: only the George has one of these. */
+export const houseRoom = (b, p, terrain, physics, signs) => ({ lights: george(b, p, siteOf(p, p.y, terrain, physics, signs)) });
 
 /** Ogee hood over a pointed opening, with a carved finial at its tip. */
 function hood(b, x, y, w, h) {
@@ -90,16 +103,17 @@ function chamber(b, p, s) {
   nameBoard(b, s.signs, p.name, 2.55, 0.42 + F, 0.24, 3.1, 0.4); // the venue's board, under the left window
   for (const x of [mid - 1.5, mid + 1.5]) { lantern(b, x, F + 2.2, 0.42, 0.25); b.beam('iron', [x, F + 2.72, 0], [x, F + 2.72, 0.46], 0.035); }
 
-  // --- the hall
-  const G = F + 2.95, gz = -4.3, hall = walls(b, s.local, { x0: X0, x1: X1, z0: Z0, z1: Z1, y0: F - 0.1, y1: H }, 'plaster', [0.56, 0.52, 0.45], { s: null });
-  floor(b, 'wood', X0, X1, Z0, 0, F, r, [2.4, 0.17], [0.6, 0.49, 0.39]);
-  hall('s', () => { pierced(b, 'plaster', 0, X1 - X0, F - 0.1, H, 0, { arches: [[mid - X0, ...door.slice(1)]] }, [0.56, 0.52, 0.45]); paired(b, mid - X0, F + 4.75, 1.4, 2); });
+  // --- the hall: painted near black, a green bar behind slats, as the venue's own pictures show it
+  const OAK = [0.17, 0.155, 0.15];
+  const G = F + 2.95, gz = -4.3, hall = walls(b, s.local, { x0: X0, x1: X1, z0: Z0, z1: Z1, y0: F - 0.1, y1: H }, 'plaster', [0.13, 0.13, 0.14], { s: null });
+  floor(b, 'wood', X0, X1, Z0, 0, F, r, [2.4, 0.17], [0.46, 0.47, 0.5]);
+  hall('s', () => { pierced(b, 'plaster', 0, X1 - X0, F - 0.1, H, 0, { arches: [[mid - X0, ...door.slice(1)]] }, [0.13, 0.13, 0.14]); paired(b, mid - X0, F + 4.75, 1.4, 2); });
   for (const k of ['e', 'w']) hall(k, (len) => { for (const z of flank) { const v = k === 'e' ? -z - Z0 : z - T; if (v > 1 && v < len - 1) paired(b, v, F + 0.95, 1.4, 3, true); } });
   for (const k of ['n', 'e', 'w']) hall(k, (len) => { for (let u = 0.25; u < len; u += 0.5) { const g = r.range(0.8, 1.05); if (!r.chance(0.04)) b.box('darkwood', u, F + 0.42, 0.02, 0.47, 0.84, 0.04, null, OAK.map((v) => v * g)); b.box('darkwood', u, F + 0.42, 0.045, 0.33, 0.6, 0.03, null, OAK.map((v) => v * g * 1.15)); } b.box('darkwood', len / 2, F + 0.87, 0.05, len, 0.07, 0.11, null, OAK); });
   // panelled timber ceiling, sloping up to a flat middle; it lost a panel or two
   const ribs = 7, prof = [[X0, H], [3.3, TOP], [W - 3.3, TOP], [X1, H]], bay = (Z1 - Z0) / ribs;
-  for (let j = 0; j < ribs; j++) for (let q = 0; q < 3; q++) { const [ax, ay] = prof[q], [cx, cy] = prof[q + 1], n = q === 1 ? 4 : 3, z0 = Z0 + bay * j, z1 = z0 + bay; for (let i = 0; i < n; i++) { const x = (k) => ax + ((cx - ax) * k) / n, y = (k) => ay + ((cy - ay) * k) / n, g = r.range(0.7, 1), lost = (j === 2 && q === 1 && i === 2) || (j === 4 && q === 0 && i === 1); b.quad(lost ? 'void' : 'darkwood', [x(i), y(i), z0], [x(i + 1), y(i + 1), z0], [x(i + 1), y(i + 1), z1], [x(i), y(i), z1], undefined, [0.4 * g, 0.31 * g, 0.24 * g]); b.beam('darkwood', [x(i), y(i) - 0.03, z0], [x(i), y(i) - 0.03, z1], 0.08, 0.08, [0.3, 0.23, 0.18]); } b.beam('darkwood', [ax, ay - 0.06, z0], [cx, cy - 0.06, z0], 0.16, 0.18, [0.32, 0.25, 0.19]); }
-  hall('n', (len) => b.quad('plaster', [0, H, 0], [len, H, 0], [len - 2.8, TOP, 0], [2.8, TOP, 0], undefined, [0.52, 0.48, 0.42])); hall('s', (len) => b.quad('plaster', [0, H, 0], [len, H, 0], [len - 2.8, TOP, 0], [2.8, TOP, 0], undefined, [0.52, 0.48, 0.42]));
+  for (let j = 0; j < ribs; j++) for (let q = 0; q < 3; q++) { const [ax, ay] = prof[q], [cx, cy] = prof[q + 1], n = q === 1 ? 4 : 3, z0 = Z0 + bay * j, z1 = z0 + bay; for (let i = 0; i < n; i++) { const x = (k) => ax + ((cx - ax) * k) / n, y = (k) => ay + ((cy - ay) * k) / n, g = r.range(0.7, 1), lost = (j === 2 && q === 1 && i === 2) || (j === 4 && q === 0 && i === 1); b.quad(lost ? 'void' : 'darkwood', [x(i), y(i), z0], [x(i + 1), y(i + 1), z0], [x(i + 1), y(i + 1), z1], [x(i), y(i), z1], undefined, [0.13 * g, 0.12 * g, 0.12 * g]); b.beam('darkwood', [x(i), y(i) - 0.03, z0], [x(i), y(i) - 0.03, z1], 0.08, 0.08, [0.1, 0.095, 0.09]); } b.beam('darkwood', [ax, ay - 0.06, z0], [cx, cy - 0.06, z0], 0.16, 0.18, [0.12, 0.11, 0.105]); }
+  hall('n', (len) => b.quad('plaster', [0, H, 0], [len, H, 0], [len - 2.8, TOP, 0], [2.8, TOP, 0], undefined, [0.11, 0.11, 0.12])); hall('s', (len) => b.quad('plaster', [0, H, 0], [len, H, 0], [len - 2.8, TOP, 0], [2.8, TOP, 0], undefined, [0.11, 0.11, 0.12]));
   // porch under the gallery, with the way through left open
   const P = -2.6, pw = 1.5; for (const [a, c] of [[X0, mid - pw / 2], [mid + pw / 2, X1]]) { b.box('darkwood', (a + c) / 2, (F + G) / 2, P, c - a, G - F, 0.12, null, OAK); for (let u = a + 0.45; u < c - 0.2; u += 0.85) for (const k of [-1, 1]) b.box('darkwood', u, F + 1.4, P + k * 0.07, 0.62, 2.2, 0.03, null, OAK.map((v) => v * 1.18)); s.solid(a, c, P - 0.1, P + 0.1, F - 1, G); }
   b.box('darkwood', mid, G - 0.3, P, pw, 0.6, 0.12, null, OAK);
@@ -110,16 +124,25 @@ function chamber(b, p, s) {
   b.box('darkwood', mid, F + sh / 4, sz + 0.2, 2, sh / 2, 0.4, null, [0.3, 0.25, 0.21]); s.deck(mid - 1, mid + 1, sz, sz + 0.4, F + sh / 2);
   const scr = [mid - 1.75, mid + 1.75, F + sh + 1.25, F + sh + 3.2, Z0 + 0.35]; b.quad('pale', [scr[0], scr[2] + 0.12, scr[4]], [scr[1], scr[2] - 0.1, scr[4] + 0.12], [scr[1], scr[3], scr[4]], [scr[0], scr[3], scr[4]], undefined, [1.7, 1.7, 1.65]); b.box('void', mid, (scr[2] + scr[3]) / 2 + 0.03, scr[4] - 0.03, 3.74, scr[3] - scr[2] + 0.2, 0.02); b.beam('metal', [scr[0] - 0.1, scr[3] + 0.04, scr[4]], [scr[1] + 0.1, scr[3] + 0.04, scr[4]], 0.1); for (const x of [scr[0] + 0.3, scr[1] - 0.3]) b.beam('iron', [x, scr[3], scr[4]], [x, TOP, scr[4]], 0.02);
   for (const k of [-1, 1]) { const x = mid + k * 3.05, z = Z0 + 1; for (const [h, y, w] of [[0.75, 0, 0.7], [0.62, 0.77, 0.5]]) { b.box('darkwood', x, F + sh + y + h / 2, z, w, h, 0.55, [0, -k * 0.2, 0], [0.09, 0.09, 0.1]); b.tube('iron', x, F + sh + y + h / 2 - 0.02, z + 0.29, 0.02, 0.02, 0.04, 6); for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283, c = ((i + 1) / 12) * 6.283, R = w * 0.34; b.tri('void', [x, F + sh + y + h / 2, z + 0.34], [x + Math.cos(a) * R, F + sh + y + h / 2 + Math.sin(a) * R, z + 0.34], [x + Math.cos(c) * R, F + sh + y + h / 2 + Math.sin(c) * R, z + 0.34]); } } s.solid(x - 0.4, x + 0.4, z - 0.35, z + 0.35, F, F + sh + 1.5, true); }
-  // the bar down the right-hand side
-  const bx = X1 - 1.7, z0 = -10.3, z1 = -5.6; b.box('darkwood', bx, F + 0.54, (z0 + z1) / 2, 0.42, 1.08, z1 - z0, null, [0.2, 0.26, 0.22]); b.box('darkwood', bx - 0.06, F + 1.11, (z0 + z1) / 2, 0.66, 0.06, z1 - z0 + 0.2, null, [0.5, 0.38, 0.29]); for (let i = 0; i < 7; i++) b.box('darkwood', bx - 0.225, F + 0.55, z0 + ((i + 0.5) * (z1 - z0)) / 7, 0.03, 0.72, 0.5, null, [0.26, 0.33, 0.28]); s.solid(bx - 0.4, bx + 0.25, z0, z1, F - 1, F + 1.14, true);
-  for (const y of [1.2, 1.6]) { b.box('darkwood', X1 - 0.2, F + y, -7.98, 0.28, 0.035, 1.6, null, OAK); for (let i = 0; i < 8; i++) if (r.chance(0.65)) { const c = r.pick([[0.7, 1.2, 0.7], [1.2, 0.75, 0.35], [0.8, 0.9, 1]]), h = r.range(0.17, 0.25), z = -8.7 + i * 0.2; b.tube('glass', X1 - 0.2, F + y + 0.02, z, 0.037, 0.035, h * 0.7, 8, c); b.tube('glass', X1 - 0.2, F + y + 0.02 + h * 0.7, z, 0.032, 0.012, h * 0.4, 8, c); } }
-  for (const z of [-7.4, -7.7, -8]) { b.tube('iron', bx + 0.02, F + 1.14, z, 0.03, 0.025, 0.24, 8); b.box('pale', bx - 0.02, F + 1.48, z, 0.05, 0.22, 0.05, [0, 0, 0.12], [0.7, 0.66, 0.55]); }
+  // the bar down the right-hand side: slatted front, thick timber top, tiles, lit fridges, BAR in bulbs
+  const bx = X1 - 1.7, z0 = -10.3, z1 = -5.6, zc = (z0 + z1) / 2, len = z1 - z0; b.box('darkwood', bx, F + 0.52, zc, 0.36, 1.04, len, null, [0.07, 0.07, 0.07]); for (let z = z0 + 0.04; z < z1; z += 0.085) b.box('wood', bx - 0.2, F + 0.52, z, 0.045, 1.02, 0.045, null, [0.42, 0.28, 0.18]); b.box('wood', bx - 0.06, F + 1.1, zc, 0.72, 0.075, len + 0.2, null, [0.98, 0.68, 0.42]); s.solid(bx - 0.42, bx + 0.25, z0, z1, F - 1, F + 1.14, true);
+  b.frame(s.local.clone().multiply(frameAt(X1 - 0.08, 0, z0 - 0.1, 0, 1))); // facing the hall from the wall behind the bar
+  for (let i = 0; i < 6; i++) for (const y of [1.4, 2.2]) picture(b, 'tiles', 0.42 + i * 0.8, F + y, 0.8, 0.8, 0.02); for (let i = 0; i < 5; i++) { const x = 0.52 + i * 0.94; b.box('iron', x, F + 0.46, 0.27, 0.9, 0.9, 0.5); b.box('opal', x, F + 0.46, 0.523, 0.76, 0.76, 0.004, null, i === 2 ? [0.02, 0.02, 0.03] : [0.04, 0.07, 0.11]); for (const y of [0.2, 0.46, 0.7]) for (let k = 0; k < 7; k++) if (r.chance(0.75)) b.tube('smooth', x - 0.33 + k * 0.11, F + y - 0.08, 0.545, 0.03, 0.026, 0.15, 7, r.pick([[0.2, 0.5, 0.2], [0.7, 0.3, 0.1], [0.75, 0.75, 0.7], [0.5, 0.1, 0.1]])); b.quad('leaded', [x - 0.4, F + 0.05, 0.59], [x + 0.4, F + 0.05, 0.59], [x + 0.4, F + 0.87, 0.59], [x - 0.4, F + 0.87, 0.59]); } b.box('wood', 2.4, F + 0.95, 0.3, 4.8, 0.06, 0.6, null, [0.98, 0.68, 0.42]);
+  b.frame(s.local.clone().multiply(frameAt(X1 - 0.06, F, z0 + 2.3, 0, 1))); for (const y of [1.32, 1.72, 2.12, 2.56]) { b.box('wood', 0, y, 0.16, 4.7, 0.045, 0.28, null, [0.85, 0.58, 0.36]); if (y < 2.5) for (let x = -2.2; x < 2.25; x += 0.115) if (r.chance(0.72)) { const c = r.pick([[4, 9, 4], [9, 5, 2], [7, 8, 9], [9, 2, 2]]), h = r.range(0.17, 0.25); b.tube('glass', x, y + 0.02, 0.16, 0.036, 0.035, h * 0.7, 7, c); b.tube('glass', x, y + 0.02 + h * 0.7, 0.16, 0.03, 0.012, h * 0.4, 7, c); } } for (const x of [-2.33, -0.8, 0.8, 2.33]) b.box('wood', x, 1.94, 0.16, 0.045, 1.28, 0.28, null, [0.85, 0.58, 0.36]);
+  picture(b, 'bar', 0, 2.95, 1.7, 0.62, 0.14, [0.06, 0.05, 0.05]); for (let i = 0; i < 26; i++) b.box('opal', -2.3 + i * 0.184, 2.62 + Math.sin(i * 1.7) * 0.03, 0.31, 0.022, 0.022, 0.022, null, [1, 0.8, 0.5]); b.frame(s.local);
+  for (const z of [-7.4, -7.7, -8, -8.3]) { b.tube('metal', bx + 0.02, F + 1.14, z, 0.035, 0.028, 0.26, 8, [1.3, 0.95, 0.4]); b.box('metal', bx - 0.05, F + 1.36, z, 0.14, 0.05, 0.04, null, [1.3, 0.95, 0.4]); }
+  // walls of leaves either end of the bar, and a chalkboard in an arched window frame
+  hall('e', (l) => { const at = (z) => z - Z0; for (const z of [-4.95, -10.95]) for (const y of [0.55, 1.65, 2.75]) picture(b, 'leaves', at(z), F + y, 1.1, 1.1, 0.12); for (let i = 0; i < 150; i++) { const z = r.chance(0.5) ? -4.95 : -10.95, g = r.range(0.5, 1.2); b.box('smooth', at(z) + r.range(-0.58, 0.58), F + r.range(0.05, 3.3), 0.15, 0.1, 0.13, 0.012, [r.range(-0.7, 0.7), r.range(-0.7, 0.7), r() * 3], [0.1 * g, 0.24 * g, 0.07 * g]); } void l; });
+  hall('n', (l) => { picture(b, 'chalk', l - 1.35, F + 1.75, 1.15, 1.5, 0.05); b.box('darkwood', l - 1.35, F + 0.95, 0.06, 1.35, 0.1, 0.1, null, [0.2, 0.14, 0.12]); arch(b, l - 1.35, F + 1, 1.2, 2.2, 0.06, 0.1); });
+  // balls of lights over the floor and strings of them along the walls, a few still burning
+  for (const [x, y, z, R] of [[3.4, 5.6, -9.5, 0.5], [7.9, 5.2, -10.6, 0.34]]) { b.beam('iron', [x, y, z], [x, TOP, z], 0.015); for (let i = 0; i < 6; i++) { const a = -1.571 + (i * Math.PI) / 6, c = a + Math.PI / 6; b.tube('iron', x, y + Math.sin(a) * R, z, Math.cos(a) * R + 0.001, Math.cos(c) * R + 0.001, (Math.sin(c) - Math.sin(a)) * R, 14); } for (let i = 0; i < 90; i++) { const v = 1 - (2 * (i + 0.5)) / 90, a = i * 2.39996, q = Math.sqrt(1 - v * v) * (R + 0.012); if (!r.chance(0.3)) b.box('opal', x + Math.cos(a) * q, y + v * (R + 0.012), z + Math.sin(a) * q, 0.022, 0.022, 0.022, null, [0.75, 0.9, 1.2]); } }
+  for (const x of [X0 + 0.1, X1 - 0.1]) for (let i = 0; i < 90; i++) { const z = Z0 + 0.3 + i * 0.12; if (z < gz - 0.2 && r.chance(0.7)) b.box('opal', x, F + 4.75 - Math.abs(Math.sin(i * 0.21)) * 0.45, z, 0.018, 0.018, 0.018, null, [1, 0.72, 0.36]); }
   // chairs: a stack by the wall, some thrown over, one facing the stage
   const chair = (x, y, z, a, tip = 0) => { b.m.multiply(frameAt(x, F + y, z, Math.cos(a), Math.sin(a))); if (tip) b.m.multiply(frameAt(0, 0.25, 0, 1, 0).makeRotationX(tip).setPosition(0, 0.24, 0)); b.box('red', 0, 0.46, 0, 0.42, 0.05, 0.42, null, [0.55, 0.5, 0.5]); b.box('red', 0, 0.78, -0.2, 0.4, 0.3, 0.04, [-0.12, 0, 0], [0.55, 0.5, 0.5]); for (const i of [-1, 1]) { b.beam('metal', [i * 0.19, 0, 0.2], [i * 0.19, 0.46, 0.17], 0.025); b.beam('metal', [i * 0.19, 0, -0.22], [i * 0.19, 0.95, -0.22], 0.025); } b.frame(s.local); };
   for (let i = 0; i < 6; i++) chair(1, i * 0.13, -5.4, -1.57 + r.range(-0.04, 0.04)); for (let i = 0; i < 4; i++) chair(1, i * 0.13, -6.1, -1.57); s.solid(0.6, 1.3, -6.4, -5.1, F - 1, F + 1.3, true);
   chair(1.6, 0, -8.6, 0.8, 1.5); chair(2.1, 0, -10.6, 2.2, -1.45); chair(mid - 0.4, 0, -9.6, 3.14); s.solid(mid - 0.62, mid - 0.18, -9.85, -9.35, F - 1, F + 0.9, true);
   // candles along the stage and one on the bar; a dead mirror ball
-  const lit = []; for (const x of [mid - 2.9, mid - 2.6, mid - 1.5, mid + 1.4, mid + 2.5, mid + 2.8]) candle(b, x, F + sh, sz - 0.2 - r() * 0.2, 0.1 + r() * 0.14); lit.push(s.light(mid - 2, F + sh + 0.55, sz - 0.1, 9), s.light(mid + 2.1, F + sh + 0.55, sz - 0.1, 9)); candle(b, bx - 0.1, F + 1.14, -6.1, 0.2); lit.push(s.light(bx - 0.3, F + 1.65, -6.1, 7));
+  const lit = []; for (const x of [mid - 2.9, mid - 2.6, mid - 1.5, mid + 1.4, mid + 2.5, mid + 2.8]) candle(b, x, F + sh, sz - 0.2 - r() * 0.2, 0.1 + r() * 0.14); lit.push({ ...s.light(mid - 2, F + sh + 0.9, sz - 0.1, 16), tint: [0.55, 0.2, 1] }, { ...s.light(mid + 2.1, F + sh + 0.9, sz - 0.1, 16), tint: [0.75, 0.2, 0.95] }); candle(b, bx - 0.1, F + 1.14, -6.1, 0.2); lit.push(s.light(bx - 0.3, F + 1.65, -6.1, 7));
   b.beam('iron', [mid, TOP, -8.2], [mid, 6.75, -8.2], 0.02); for (let i = 0; i < 6; i++) { const a = -1.571 + (i * Math.PI) / 6, c = a + Math.PI / 6; b.tube('metal', mid, 6.45 + Math.sin(a) * 0.3, -8.2, Math.cos(a) * 0.3 + 0.001, Math.cos(c) * 0.3 + 0.001, (Math.sin(c) - Math.sin(a)) * 0.3, 14, [1.5, 1.5, 1.6]); }
   lantern(b, mid, F + 2.3, -1.5, 0.3); lit.push(s.light(mid, F + 2.1, -1.5, 5), s.light(mid + 1.5, F + 2.1, 0.75, 5, false), s.light(mid - 1.5, F + 2.1, 0.75, 5, false));
   for (let i = 0; i < 40; i++) b.box(r.chance(0.5) ? 'plaster' : 'pale', r.range(X0 + 0.3, X1 - 2.4), F + 0.015, r.range(sz + 0.5, -3), r.range(0.06, 0.24), 0.025, r.range(0.06, 0.24), [0, r() * 3, 0], [0.6, 0.56, 0.48]);
@@ -151,12 +174,12 @@ function hipped(b, mat, x0, x1, zf, zb, eave, rise, over, tint) {
  */
 function library(b, p, s) {
   const r = rng(1690), W = p.w, D = p.depth, F = 0.36, T = 0.32, X0 = T, X1 = W - T, Z1 = -T, Z0 = -D + T, C = 2.95 + F, c = p.door, door = { x0: c - 0.9, x1: c + 0.9, y0: F, y1: F + 2.3, door: true }, tint = [1.02, 0.8, 0.7], tiles = [0.62, 0.56, 0.5];
-  // --- outside: the block in the middle stands a little forward of its wings
-  const L0 = c - 4.4, L1 = c + 4.4, H = 5.9, LOW = 3.45, UP = 2.5, f = 0.1, grey = [0.34, 0.36, 0.38], bays = [1.2, 3.85, 6.5, 18.5, 21.15, 23.8], tall = bays.map((x) => ({ x0: x, x1: x + 1.3, y0: F + 0.45, y1: F + 2.75 }));
-  const slits = [-3.2, -2.45, 1.95, 2.7].map((x) => ({ x0: c + x, x1: c + x + 0.5, y0: 3.95, y1: 5.2 }));
+  // --- outside: the block, towards the right-hand end, stands a little forward of its wings
+  const L0 = c - 4.4, L1 = c + 4.4, H = 5.9, LOW = 3.45, UP = 2.5, f = 0.1, grey = [0.34, 0.36, 0.38], bays = [1.9, 5.6, 9.3, 23.9], tall = bays.map((x) => ({ x0: x, x1: x + 1.3, y0: F + 0.45, y1: F + 2.75 }));
+  const slits = [[1.5, 3.95, 5.2], [2.45, 3.95, 5.2], [-2.6, 1, 2.45], [1.75, 0.75, 2.45]].map(([x, y0, y1]) => ({ x0: c + x, x1: c + x + 0.5, y0, y1 }));
   const slit = (o, z) => { b.reveal('brick', o, z, 0.14, tint); b.darkness(o, z, 0.5); const x = (o.x0 + o.x1) / 2, y = (o.y0 + o.y1) / 2, h = o.y1 - o.y0; for (const e of [o.x0 + 0.03, o.x1 - 0.03]) b.box('pale', e, y, z - 0.1, 0.05, h, 0.05, null, grey); for (const e of [o.y0 + 0.03, o.y0 + h * 0.62, o.y1 - 0.03]) b.box('pale', x, e, z - 0.1, 0.5, 0.05, 0.05, null, grey); if (r.chance(0.75)) b.quad('glass', [o.x0, o.y0, z - 0.1], [o.x1, o.y0, z - 0.1], [o.x1, o.y1, z - 0.1], [o.x0, o.y1, z - 0.1]); b.box('brick', x, o.y0 - 0.05, z + 0.03, 0.62, 0.1, 0.12, null, [0.8, 0.62, 0.55]); };
   b.wall('brick', L0, L1, -2.2, H, f, [door, ...slits], tint); b.reveal('brick', door, f, T + f, tint); for (const o of slits) slit(o, f);
-  b.wall('brick', 0, L0, -2.2, LOW, 0, tall.slice(0, 3), tint); b.wall('brick', L1, W, -2.2, LOW, 0, tall.slice(3), tint);
+  b.wall('brick', 0, L0, -2.2, LOW, 0, tall.filter((o) => o.x1 < L0), tint); b.wall('brick', L1, W, -2.2, LOW, 0, tall.filter((o) => o.x0 > L1), tint);
   for (const x of [L0, L1]) { const q = [[x, -2.2, -D - f], [x, -2.2, f], [x, H, f], [x, H, -D - f]]; x === L0 ? b.quad('brick', ...q, undefined, tint) : b.quad('brick', q[1], q[0], q[3], q[2], undefined, tint); }
   for (const y of [0.3, 3.55]) b.box('brick', c, y, f + 0.01, L1 - L0, 0.09, 0.05, null, [0.72, 0.52, 0.46]); // a course of darker brick
   const back = s.local.clone().multiply(frameAt(W, 0, -D, -1, 0)), rear = [3, 7, 11, 15.5, 19.5, 23.5].map((u) => ({ x0: u - 0.6, x1: u + 0.6, y0: 1.6, y1: 2.6 }));
@@ -184,7 +207,7 @@ function library(b, p, s) {
   }
   b.box('pale', c, F + 2.52, 2.2, 3.7, 0.16, 0.12, null, [0.92, 0.91, 0.85]); b.tri('pale', [c - 1.85, F + 2.58, 2.2], [c + 1.85, F + 2.58, 2.2], [c, F + 3.76, 2.2], [0.95, 0.94, 0.88]); b.quad('pale', [c - 1.9, F + 2.56, 0.1], [c + 1.9, F + 2.56, 0.1], [c + 1.9, F + 2.56, 2.2], [c - 1.9, F + 2.56, 2.2], undefined, [0.5, 0.49, 0.45]);
   for (const h of [0.35, 0.65, 0.95]) b.beam('red', [c + 1.42, F + h, 0.1], [c + 1.42, F + h, 1.75], 0.05); for (let i = 0; i < 4; i++) b.beam('red', [c + 1.42, F, 0.3 + i * 0.42], [c + 1.42, F + 0.95, 0.3 + i * 0.42], 0.04); s.solid(c + 1.36, c + 1.48, 0, 1.75, -1, F + 0.95, true);
-  b.box('iron', c + 3, F + 1.55, f + 0.05, 2.1, 0.62, 0.06, null, [0.7, 0.7, 0.7]); nameBoard(b, s.signs, p.name, c + 3, F + 1.55, f + 0.09, 1.95, 0.3); lantern(b, c, F + 2.02, 1.6, 0.6);
+  b.box('smooth', c + 3.35, F + 1.65, f + 0.05, 1.95, 0.72, 0.06, null, [0.03, 0.03, 0.035]); { const g = s.signs.get('The Library'), w = Math.min(1.75, (0.36 * g.w) / g.h), x = c + 3.35, y = F + 1.68, h = (w * g.h) / g.w; b.quad('sign', [x - w / 2, y - h / 2, f + 0.09], [x + w / 2, y - h / 2, f + 0.09], [x + w / 2, y + h / 2, f + 0.09], [x - w / 2, y + h / 2, f + 0.09], g.uv, [1.5, 1.6, 2]); [[0.75, 0.6, 0.08], [0.75, 0.3, 0.06], [0.7, 0.08, 0.2], [0.35, 0.12, 0.45], [0.1, 0.3, 0.65], [0.1, 0.45, 0.25]].forEach((t, i) => b.box('smooth', c + 2.55 + i * 0.32, F + 1.33, f + 0.085, 0.32, 0.07, 0.012, null, t)); } lantern(b, c, F + 2.02, 1.6, 0.6);
   b.box('brick', c, F / 4 - 0.5, 1.95, 2.38, F / 2 + 1, 1, null, [0.9, 0.72, 0.64]); // one deep step
   // landing, and a ramp with a handrail coming up from the left
   const L = 4.6; b.box('brick', c, F / 2 - 0.5, 0.75, 2.4, F + 0.98, 1.5, null, [0.8, 0.68, 0.62]); b.quad('concrete', [c - 1.2 - L, 0.02, 1.45], [c - 1.2, F - 0.01, 1.45], [c - 1.2, F - 0.01, 0.1], [c - 1.2 - L, 0.02, 0.1], undefined, [0.68, 0.67, 0.63]); b.quad('brick', [c - 1.2 - L, -1, 1.45], [c - 1.2, -1, 1.45], [c - 1.2, F - 0.01, 1.45], [c - 1.2 - L, 0.02, 1.45], undefined, [0.8, 0.68, 0.62]);
@@ -192,7 +215,7 @@ function library(b, p, s) {
   s.deck(c - 1.2, c + 1.2, -T - 0.1, 1.5, F); s.deck(c - 1.2, c + 1.3, 1.45, 2.45, F / 2); s.slope(c - 1.2 - L, 0.78, c - 1.15, 0.78, 1.35, 0, F); s.solid(c - 1.2 - L, c - 1.2, 1.38, 1.44, -1, F + 0.95, true);
   for (const k of [-1, 1]) { b.box('metal', c + k * 0.86, F + 1.15, -0.2, 0.07, 2.3, 0.08, null, [0.55, 0.56, 0.58]); b.box('metal', c + k * 0.72, F + 1.1, -0.27, 0.05, 2.2, 0.05, null, [0.55, 0.56, 0.58]); } // outer doors, stuck open
   // the flagpole, with what the weather has left of the flag
-  const fx = c + 6.2, fz = 1.5; b.tube('pale', fx, -0.6, fz, 0.07, 0.035, 8.6, 10, [1, 1, 0.96]); b.tube('concrete', fx, -0.3, fz, 0.2, 0.18, 0.4, 12); s.solid(fx - 0.1, fx + 0.1, fz - 0.1, fz + 0.1, -1, 4, true);
+  const fx = c + 5.4, fz = 1.5; b.tube('pale', fx, -0.6, fz, 0.07, 0.035, 8.6, 10, [1, 1, 0.96]); b.tube('concrete', fx, -0.3, fz, 0.2, 0.18, 0.4, 12); s.solid(fx - 0.1, fx + 0.1, fz - 0.1, fz + 0.1, -1, 4, true);
   for (let i = 0; i < 6; i++) { const u = i * 0.12, y = 7.5 - i * 0.1, h = 0.9 - i * 0.08 - r() * 0.16, q = [fx + 0.05 + u, fx + 0.17 + u], z = [Math.sin(i * 1.2) * 0.09, Math.sin((i + 1) * 1.2) * 0.09]; b.quad(i % 3 === 1 ? 'pale' : 'red', [q[0], y - h, fz + z[0]], [q[1], y - h - 0.1, fz + z[1]], [q[1], y - 0.1, fz + z[1]], [q[0], y, fz + z[0]], undefined, i % 3 === 1 ? [0.7, 0.7, 0.66] : [0.8, 0.8, 0.8]); }
 
   // --- the reading room
@@ -214,23 +237,26 @@ function library(b, p, s) {
     const n = Math.round(h / 0.36); for (let i = 0; i <= n; i++) { const y = 0.06 + (i * (h - 0.08)) / n; b.box('darkwood', w / 2, y, d / 2, w, 0.025, d, null, plank); if (i < n && !lean) { if (r.chance(books)) shelf(b, r, 0.04, w - 0.04, y + 0.013, double ? d - 0.13 : 0.15, 0.19, 1); if (double && r.chance(books)) shelf(b, r, 0.04, w - 0.04, y + 0.013, 0.13, 0.19, -1); } }
     b.frame(s.local);
   };
-  for (let x = X0 + 0.15; x < X1 - 1.9; x += 1.95) { if (Math.abs(x - 11.95) < 1 || Math.abs(x - 13.9) < 0.6) continue; bookcase(x, Z0, 1, 0, 1.85, 2.15, { books: 0.88 }); s.solid(x, x + 1.85, Z0, Z0 + 0.32, F - 1, F + 2.15); }
+  for (let x = X0 + 0.15; x < X1 - 1.9; x += 1.95) { if (x + 1.85 > c - 1.7 && x < c + 1.5) continue; bookcase(x, Z0, 1, 0, 1.85, 2.15, { books: 0.88 }); s.solid(x, x + 1.85, Z0, Z0 + 0.32, F - 1, F + 2.15); }
   for (const x of [3.4, 5.6, 7.8]) { bookcase(x, -2.2, 0, -1, 2.3, 1.5, { double: true, books: 0.8 }); s.solid(x - 0.54, x + 0.02, -4.5, -2.2, F - 1, F + 1.5, true); }
   // the last case went over
-  for (const x of [18.4, 19.5]) { bookcase(x, -4.6, 0, 1, 2.3, 1.5); s.solid(x - 0.28, x + 0.3, -4.6, -2.3, F - 1, F + 1.5, true); }
-  bookcase(21.4, -2.1, 0, -1, 2.3, 1.5, { lean: 1.38 }); s.solid(19.85, 21.45, -4.45, -2.05, F - 1, F + 0.4, true);
-  for (let i = 0; i < 70; i++) { const near = r.chance(0.6), x = near ? r.range(21.2, 24.6) : r.range(1, 17), z = near ? r.range(-4.8, -1.6) : r.range(-5.9, -2.4), g = r.range(0.4, 0.9), k = r.pick([[0.55, 0.16, 0.13], [0.16, 0.26, 0.4], [0.2, 0.34, 0.22], [0.75, 0.72, 0.66]]); b.box('pale', x, F + 0.025, z, 0.16, 0.035, 0.23, [r.range(-0.08, 0.08), r() * 6.3, 0], k.map((v) => v * g)); }
+  for (const x of [12.6, 13.8]) { bookcase(x, -4.6, 0, 1, 2.3, 1.5); s.solid(x - 0.28, x + 0.3, -4.6, -2.3, F - 1, F + 1.5, true); }
+  bookcase(24.9, -2.1, 0, -1, 2.3, 1.5, { lean: 1.38 }); s.solid(23.35, 24.95, -4.45, -2.05, F - 1, F + 0.4, true);
+  for (let i = 0; i < 70; i++) { const near = r.chance(0.6), x = near ? r.range(22.2, 25.7) : r.range(1, 17), z = near ? r.range(-4.8, -1.6) : r.range(-5.9, -2.4), g = r.range(0.4, 0.9), k = r.pick([[0.55, 0.16, 0.13], [0.16, 0.26, 0.4], [0.2, 0.34, 0.22], [0.75, 0.72, 0.66]]); b.box('pale', x, F + 0.025, z, 0.16, 0.035, 0.23, [r.range(-0.08, 0.08), r() * 6.3, 0], k.map((v) => v * g)); }
   // the counter, facing the doors, with a dead screen and a date stamp
   const kz = Z0 + 1.35; b.box('darkwood', c, F + 0.5, kz, 3, 1, 0.55, null, [0.5, 0.42, 0.34]); b.box('pale', c, F + 1.03, kz, 3.15, 0.05, 0.72, null, [0.62, 0.6, 0.54]); for (let i = 0; i < 5; i++) b.box('darkwood', c - 1.2 + i * 0.6, F + 0.5, kz + 0.285, 0.54, 0.8, 0.02, null, [0.58, 0.48, 0.38]); s.solid(c - 1.55, c + 1.55, kz - 0.36, kz + 0.36, F - 1, F + 1.05, true);
   b.box('iron', c - 0.85, F + 1.32, kz - 0.05, 0.5, 0.34, 0.05, [0.1, 0.3, 0]); b.box('iron', c - 0.85, F + 1.1, kz - 0.05, 0.16, 0.12, 0.12); for (let i = 0; i < 6; i++) b.box('pale', c + 0.95 + r.range(-0.02, 0.02), F + 1.075 + i * 0.04, kz, 0.17, 0.036, 0.24, [0, r.range(-0.3, 0.3), 0], r.pick([[0.45, 0.14, 0.12], [0.15, 0.22, 0.34], [0.5, 0.46, 0.36]])); const h1 = candle(b, c + 0.35, F + 1.055, kz, 0.17);
   // a reading table, its chairs pushed back, one book left open
-  const tx = 10.3, tz = -4.1; b.tube('darkwood', tx, F + 0.7, tz, 0.72, 0.72, 0.045, 24, [0.5, 0.4, 0.31]); b.tube('iron', tx, F, tz, 0.3, 0.05, 0.06, 12); b.tube('iron', tx, F, tz, 0.045, 0.04, 0.7, 10); s.solid(tx - 0.5, tx + 0.5, tz - 0.5, tz + 0.5, F - 1, F + 0.75, true); for (const k of [-1, 1]) b.box('pale', tx + 0.1 + k * 0.1, F + 0.765, tz + 0.28, 0.2, 0.025, 0.28, [0, 0, -k * 0.13], [0.85, 0.82, 0.72]); const h2 = candle(b, tx - 0.25, F + 0.745, tz - 0.1, 0.2);
+  const tx = 10, tz = -3.6; b.tube('darkwood', tx, F + 0.7, tz, 0.72, 0.72, 0.045, 24, [0.5, 0.4, 0.31]); b.tube('iron', tx, F, tz, 0.3, 0.05, 0.06, 12); b.tube('iron', tx, F, tz, 0.045, 0.04, 0.7, 10); s.solid(tx - 0.5, tx + 0.5, tz - 0.5, tz + 0.5, F - 1, F + 0.75, true); for (const k of [-1, 1]) b.box('pale', tx + 0.1 + k * 0.1, F + 0.765, tz + 0.28, 0.2, 0.025, 0.28, [0, 0, -k * 0.13], [0.85, 0.82, 0.72]); const h2 = candle(b, tx - 0.25, F + 0.745, tz - 0.1, 0.2);
   for (const a of [0.5, 2.6, 4.4]) { const x = tx + Math.cos(a) * 1.1, z = tz + Math.sin(a) * 1.1; b.m.multiply(frameAt(x, F, z, Math.sin(a), -Math.cos(a))); b.box('darkwood', 0, 0.45, 0, 0.42, 0.04, 0.42, null, plank); b.box('darkwood', 0, 0.8, -0.2, 0.42, 0.26, 0.03, null, plank); for (const i of [-1, 1]) for (const j of [-1, 1]) b.box('darkwood', i * 0.18, j > 0 ? 0.22 : 0.46, -j * -0.18, 0.035, j > 0 ? 0.44 : 0.93, 0.035, null, plank); b.frame(s.local); }
   // the children's corner: a little table, little stools
-  const nx = 24.2, nz = -5; b.tube('red', nx, F + 0.42, nz, 0.5, 0.5, 0.04, 18, [1, 0.9, 0.9]); b.tube('metal', nx, F, nz, 0.04, 0.04, 0.42, 8); for (let i = 0; i < 4; i++) { const a = i * 1.57 + 0.4; b.tube(i % 2 ? 'red' : 'pale', nx + Math.cos(a) * 0.85, F, nz + Math.sin(a) * 0.85, 0.15, 0.17, 0.3, 12, i % 2 ? [1, 0.9, 0.9] : [0.35, 0.45, 0.6]); } s.solid(nx - 0.35, nx + 0.35, nz - 0.35, nz + 0.35, F - 1, F + 0.46, true); const h3 = candle(b, nx, F + 0.46, nz, 0.1);
-  const h4 = candle(b, 18.26, F + 1.51, -3.3, 0.15);
+  const nx = 24.6, nz = -5.35; b.tube('red', nx, F + 0.42, nz, 0.5, 0.5, 0.04, 18, [1, 0.9, 0.9]); b.tube('metal', nx, F, nz, 0.04, 0.04, 0.42, 8); for (let i = 0; i < 4; i++) { const a = i * 1.57 + 0.4; b.tube(i % 2 ? 'red' : 'pale', nx + Math.cos(a) * 0.85, F, nz + Math.sin(a) * 0.85, 0.15, 0.17, 0.3, 12, i % 2 ? [1, 0.9, 0.9] : [0.35, 0.45, 0.6]); } s.solid(nx - 0.35, nx + 0.35, nz - 0.35, nz + 0.35, F - 1, F + 0.46, true); const h3 = candle(b, nx, F + 0.46, nz, 0.1);
+  const h4 = candle(b, 12.46, F + 1.51, -3.3, 0.15);
+  // four public computers, the local history corner, and where young children made things
+  const ex = c - 3; b.box('pale', ex, F + 0.72, Z1 - 0.32, 2.7, 0.04, 0.62, null, [0.7, 0.66, 0.56]); for (const x of [-1.3, 0, 1.3]) b.box('iron', ex + x, F + 0.36, Z1 - 0.32, 0.05, 0.72, 0.5); s.solid(ex - 1.35, ex + 1.35, Z1 - 0.65, Z1, F - 1, F + 0.76, true); for (let i = 0; i < 4; i++) { const x = ex - 1 + i * 0.66; b.box('iron', x, F + 1.02, Z1 - 0.2, 0.48, 0.31, 0.04, [0.1, 0, 0]); b.box('glass', x, F + 1.02, Z1 - 0.223, 0.44, 0.27, 0.01, [0.1, 0, 0]); b.box('iron', x, F + 0.8, Z1 - 0.2, 0.05, 0.16, 0.05); b.box('iron', x, F + 0.75, Z1 - 0.48, 0.4, 0.02, 0.14); }
+  b.frame(s.local.clone().multiply(frameAt(X0, 0, Z1, 0, -1))); picture(b, 'history', 1.2, F + 1.6, 0.85, 1.2, 0.03, [0.5, 0.38, 0.26]); picture(b, 'map', 2.3, F + 1.65, 1, 1, 0.03, [0.5, 0.38, 0.26]); picture(b, 'history2', 3.4, F + 1.6, 0.85, 1.2, 0.03, [0.5, 0.38, 0.26]); b.frame(s.local.clone().multiply(frameAt(X1, 0, Z0, 0, 1))); picture(b, 'poster2', 1.6, F + 1.6, 0.7, 1, 0.02); picture(b, 'poster', 2.6, F + 1.5, 0.7, 1, 0.02, null, 0.07); for (let i = 0; i < 9; i++) b.box('smooth', 0.7 + (i % 5) * 0.42, F + 2.4 + (i > 4 ? 0.36 : 0), 0.02, 0.28, 0.2, 0.004, [0, 0, r.range(-0.2, 0.2)], r.pick([[0.9, 0.86, 0.7], [0.8, 0.3, 0.2], [0.25, 0.45, 0.8], [0.85, 0.7, 0.15], [0.2, 0.55, 0.3]])); b.frame(s.local);
   // --- what you can't walk through
   s.solid(-0.1, X0, -D, 0, -3, 9); s.solid(X1, W + 0.1, -D, 0, -3, 9); s.solid(0, W, -D - 0.1, Z0, -3, 9); s.solid(0, door.x0, Z1, 0.1, -3, 9); s.solid(door.x1, W, Z1, 0.1, -3, 9); s.solid(0, W, Z1, 0, F + 2.3, 9);
   s.room(X0, X1, Z0, -0.05, F, C + 0.2); s.sink(-0.1, W + 0.1, -D - 0.1, 0, F - 0.14);
-  return [s.light(c + 0.35, h1 + 0.3, kz + 0.1, 9), s.light(tx - 0.25, h2 + 0.3, tz, 9), s.light(nx, h3 + 0.35, nz, 7), s.light(c, F + 1.95, 2.15, 6, false), s.light(18.2, h4 + 0.35, -3.3, 9)];
+  return [s.light(c + 0.35, h1 + 0.3, kz + 0.1, 9), s.light(tx - 0.25, h2 + 0.3, tz, 9), s.light(nx, h3 + 0.35, nz, 7), s.light(c, F + 1.95, 2.15, 6, false), s.light(12.4, h4 + 0.35, -3.3, 9)];
 }

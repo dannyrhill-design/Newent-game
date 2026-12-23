@@ -4,6 +4,7 @@ import { MARKET_HOUSE as M } from '../world/layout.js';
 import { frameAt } from './batch.js';
 import { roof } from './houses.js';
 import { lantern } from './interiors.js';
+import { furniture, picture } from './furnish.js';
 
 /**
  * The Market House, from its listing description, its mapped outline and openly
@@ -227,27 +228,25 @@ export function marketHouse(b, terrain, physics) {
   for (const s of [-1, 1]) for (let i = 0; i < 22; i++) {
     const x = -L + 0.2 + ((L * 2 - 0.4) * (i + 0.5)) / 22, wd = (L * 2 - 0.4) / 22 - 0.01, g = r.range(0.45, 0.72);
     if (s < 0 && (i === 6 || i === 7)) continue;
-    b.beam('wood', [x, EAVE - 0.02, s * (W - 0.14)], [x, cy, s * cz], wd, 0.03, [g, g * 0.94, g * 0.86]);
+    b.beam('wood', [x, EAVE - 0.02, s * (W - 0.14)], [x, cy, s * cz], wd, 0.03, [g * 0.9, g * 0.56, g * 0.36]);
   }
-  b.quad('wood', [-L, cy, -cz], [L, cy, -cz], [L, cy, cz], [-L, cy, cz], undefined, [0.5, 0.47, 0.43]);
-  under('wood', EAVE, [0.5, 0.47, 0.43]);
+  b.quad('wood', [-L, cy, -cz], [L, cy, -cz], [L, cy, cz], [-L, cy, cz], undefined, [0.44, 0.27, 0.17]);
+  under('wood', EAVE, [0.44, 0.27, 0.17]);
   for (const x of [-1.6, 1.6]) { b.box('darkwood', x, EAVE + 0.05, 0, 0.24, 0.28, W * 2 - 0.3, null, oak(r)); }
-  const table = { x: -2.3, z: -0.6 }, F = FLOOR;
-  for (let i = 0; i < 4; i++) b.box('wood', table.x, F + 0.76, table.z - 0.36 + i * 0.24, 2.3, 0.05, 0.23, null, [0.6, 0.55, 0.48]);
-  for (const x of [-0.9, 0.9]) { b.beam('darkwood', [table.x + x, F, table.z - 0.4], [table.x + x, F + 0.74, table.z + 0.25], 0.08); b.beam('darkwood', [table.x + x, F, table.z + 0.4], [table.x + x, F + 0.74, table.z - 0.25], 0.08); }
-  solid(table.x, table.z, 1.15, 0.48, F, F + 0.8, pass);
-  const chair = (x, z, a, tipped) => {
-    b.frame(local.clone().multiply(new THREE.Matrix4().compose(new THREE.Vector3(x, F + (tipped ? 0.22 : 0), z), new THREE.Quaternion().setFromEuler(new THREE.Euler(tipped ? -Math.PI / 2 : 0, a, 0, 'YXZ')), new THREE.Vector3(1, 1, 1))));
-    for (const [u, w] of [[-0.18, -0.18], [0.18, -0.18]]) b.box('darkwood', u, 0.5, w, 0.04, 1, 0.04);
-    for (const [u, w] of [[-0.18, 0.18], [0.18, 0.18]]) b.box('darkwood', u, 0.22, w, 0.04, 0.44, 0.04);
-    b.box('wood', 0, 0.45, 0, 0.42, 0.035, 0.42, null, [0.55, 0.5, 0.42]);
-    for (const y of [0.62, 0.78, 0.94]) b.box('darkwood', 0, y, -0.18, 0.36, 0.07, 0.02);
-    b.frame(local);
-  };
-  chair(-2.7, 0.35, Math.PI + 0.2); chair(-1.4, 0.7, 2.4, true); chair(3, -2.2, 0.8, true); chair(L + 2.2, 0, -Math.PI / 2);
-  for (let i = 0; i < 9; i++) b.box('pale', table.x + r.range(-0.9, 0.9), F + 0.792, table.z + r.range(-0.36, 0.36), 0.2, 0.002, 0.28, [0, r.range(0, 3), 0], [0.62, 0.58, 0.48]);
-  b.tube('pale', table.x + 0.35, F + 0.785, table.z, 0.03, 0.026, 0.15, 10, [0.85, 0.8, 0.66]);
-  b.tube('iron', table.x + 0.35, F + 0.78, table.z, 0.07, 0.06, 0.02, 12);
+  for (const x of [-1.6, 1.6]) for (const s of [-1, 1]) b.beam('darkwood', [x, EAVE + 0.15, s * 1.5], [x, cy, s * 0.35], 0.16, 0.18, oak(r));
+  // Newent's council chamber, as photographed: oak tables in a horseshoe, red chairs, glass
+  // cases under the leaded lights, painted panels beside them, boards of local history
+  const F = FLOOR, table = { x: -2.75, z: -0.75 }, k = furniture(b, { local, solid: (x0, x1, z0, z1, y0, y1) => solid((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, y0, y1, pass) }, F, r), top = [0.62, 0.4, 0.25], leg = [0.4, 0.25, 0.16];
+  b.quad('smooth', [-L + 0.2, F + 0.004, W - 0.2], [L, F + 0.004, W - 0.2], [L, F + 0.004, -W + 0.2], [-L + 0.2, F + 0.004, -W + 0.2], undefined, [0.24, 0.24, 0.27]); b.quad('smooth', [-1.9, F + 0.008, 0.4], [1.9, F + 0.008, 0.4], [1.9, F + 0.008, -1.3], [-1.9, F + 0.008, -1.3], undefined, [0.2, 0.08, 0.08]);
+  for (const x of [-1.8, 0, 1.8]) k.table(x, -1.75, 0, 1.78, 0.62, { trestle: true, top, leg }); for (const s of [-1, 1]) k.table(s * 2.4, -0.9, Math.PI / 2, 1.05, 0.62, { trestle: true, top, leg });
+  for (const [x, a, down] of [[-2.1, 0.08], [-1.15, -0.1], [0.2, 0, true], [1.2, 0.12], [2.1, -0.15]]) k.council(x, down ? -2.55 : -2.32, a, { down }); k.council(-3.12, -0.95, -Math.PI / 2 + 0.1); k.council(3.12, -1, Math.PI / 2 - 0.25); k.council(L + 2.2, 0, Math.PI / 2);
+  b.box('darkwood', 0, F + 0.42, -W + 0.42, 2.9, 0.06, 0.42, null, leg); for (const x of [-1.38, 0, 1.38]) for (const z of [0.24, 0.6]) b.box('darkwood', x, F + 0.4, -W + z, 0.07, 0.8, 0.07, null, leg); b.box('darkwood', 0, F + 0.78, -W + 0.42, 2.96, 0.12, 0.48, null, leg); b.quad('smooth', [-1.4, F + 0.845, -W + 0.62], [1.4, F + 0.845, -W + 0.62], [1.4, F + 0.845, -W + 0.22], [-1.4, F + 0.845, -W + 0.22], undefined, [0.5, 0.44, 0.32]); b.quad('leaded', [-1.44, F + 0.87, -W + 0.64], [1.44, F + 0.87, -W + 0.64], [1.44, F + 0.95, -W + 0.2], [-1.44, F + 0.95, -W + 0.2]); for (let i = 0; i < 9; i++) b.box('pale', -1.25 + i * 0.31, F + 0.85, -W + 0.42, 0.18, 0.012, 0.24, [0, r.range(-0.2, 0.2), 0], r.pick([[0.7, 0.62, 0.44], [0.85, 0.82, 0.74], [0.36, 0.26, 0.18]])); solid(0, -W + 0.42, 1.48, 0.26, F, F + 0.95, pass);
+  b.frame(local.clone().multiply(frameAt(-L, 0, -W + WT, 1, 0))); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) picture(b, 'lozenge', L + s * 1.42, F + 0.98 + i * 0.44, 0.44, 0.44, 0.075, i ? undefined : [0.1, 0.16, 0.12]); b.frame(local);
+  const board = (x, z, a, name) => k.put(x, z, a, () => { b.box('wood', 0, 1.2, 0, 0.72, 1.36, 0.035, null, [0.8, 0.6, 0.4]); picture(b, name, 0, 1.28, 0.62, 1.05, 0.02); for (const s of [-1, 1]) b.box('wood', s * 0.35, 0.95, 0, 0.045, 1.9, 0.05, null, [0.75, 0.55, 0.36]); b.box('smooth', 0, 0.38, 0, 0.68, 0.34, 0.02, null, [0.7, 0.36, 0.1]); });
+  [['history', 0.16], ['history2', -0.16], ['history', 0.16]].forEach(([n, a], i) => board(-L + 0.46, -2.72 + i * 0.7, -Math.PI / 2 + a, n)); [['history2', 0.16], ['history', -0.16], ['history2', 0.16]].forEach(([n, a], i) => board(2.75 + i * 0.7, W - 0.46, Math.PI + a, n)); solid(-L + 0.46, -2.02, 0.14, 1.08, F, F + 1.9, pass); solid(3.45, W - 0.46, 1.08, 0.14, F, F + 1.9, pass);
+  for (const [x, z] of [[-1.6, 0], [1.6, 0], [L + 1, 0]]) { b.beam('iron', [x, x > 2 ? EAVE - 0.1 : cy, z], [x, EAVE - 0.3, z], 0.012); b.tube('metal', x, EAVE - 0.33, z, 0.07, 0.07, 0.04, 12); b.tube('smooth', x, EAVE - 1.05, z, 0.065, 0.065, 0.72, 14, [1.5, 1.5, 1.45]); }
+  for (let i = 0; i < 12; i++) b.box('pale', i < 5 ? table.x + 0.35 + r.range(-0.2, 0.2) : r.range(-2.5, 2.5), F + 0.757, i < 5 ? table.z + r.range(-0.4, 0.3) : -1.75 + r.range(-0.2, 0.2), 0.2, 0.004, 0.28, [0, r.range(0, 3), 0], [0.72, 0.68, 0.58]);
+  b.tube('pale', table.x + 0.35, F + 0.755, table.z, 0.03, 0.026, 0.18, 10, [0.85, 0.8, 0.66]); b.tube('iron', table.x + 0.35, F + 0.75, table.z, 0.07, 0.06, 0.02, 12);
 
   // a lantern at the foot of the steps shows the way up
   const lx = STAIR.x0 + 0.12, lz = STAIR.z1 + 0.06; b.box('darkwood', lx, foot + 1, lz, 0.1, 2.3, 0.1, null, oak(r)); b.beam('iron', [lx, foot + 2.08, lz], [lx + 0.36, foot + 2.08, lz], 0.03); lantern(b, lx + 0.33, foot + 1.68, lz, 0.14); solid(lx, lz, 0.07, 0.07, -0.5, foot + 2.2, pass);

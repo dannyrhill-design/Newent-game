@@ -20,7 +20,8 @@ A walkable, abandoned Newent at night: the centre round the Market House and St 
 - `src/found.js`: remembers, in the browser, which rooms the player has found, for the mini map.
 - `src/world/start.js`: picks a different street to begin on each visit.
 - `src/build/interiors.js`: the insides of the Circle Club and St Mary's. Rooms are filed with `physics.addRoom`, and `physics.roomAt` says which one you are in, ready for the puzzles.
-- `src/build/venues.js`: Chamber 22 and Newent Library, outside and in; where they stand is `VENUES` in `layout.js`.
+- `src/build/venues.js`: Chamber 22 and Newent Library, outside and in; where they stand is `VENUES` in `layout.js`. The other venues are `src/build/inns.js` (Black Dog, Red Lion, and the George, which stands in its terrace with `enter: 'george'`) and `src/build/surgery.js` (Holts Health Centre).
+- `src/build/furnish.js`: tables, chairs, bar counters, fireplaces, see-through windows and hipped roofs, for any room. `src/build/art.js`: painted signs, pictures and posters, drawn in code.
 - `tools/pack_beast.py`: turns a new `beast-of-newent.glb` into the files in `public/models/beast`, and `beast-face.glb` with his voice into `public/models/beast-face` (usage at the top of the file).
 - `src/world/moods.js`, `src/fx/score.js`, `src/fx/music.js`: the ambient music, composed live. `moods.js` says which part of town you are in, as a blend; `score.js` holds each mood's chords and loops (start here to change the music); `music.js` holds the instruments, echo and volume. Call `sound.music.duck(true)` while someone speaks and `duck(false)` after.
 - `src/minimap.js`: the map in the corner (press M for the bigger one).

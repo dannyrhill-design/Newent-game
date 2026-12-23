@@ -94,6 +94,7 @@ export async function loadMaterials(base, onStep, anisotropy) {
     pale: std({ map: sets.plaster.map, normalMap: sets.wood.normalMap, roughness: 0.72, color: 0xb8b4a8 }),
     metal: std({ roughness: 0.5, metalness: 0.65, color: 0x7d7a74 }), iron: std({ roughness: 0.55, metalness: 0.7, color: 0x24262a }),
     red: std({ roughness: 0.42, metalness: 0.1, color: 0x7a120e, normalMap: sets.plaster.normalMap }),
+    smooth: std({ roughness: 0.62, metalness: 0, color: 0xa29e94 }), // leather, lino, cloth, anything with no grain to it
     lead: std({ roughness: 0.6, metalness: 0.4, color: 0x5a5e66 }),
     glass: std({ roughness: 0.14, metalness: 0, color: 0x0b0f14, envMapIntensity: 2.2, normalMap: sets.plaster.normalMap, normalScale: new THREE.Vector2(0.12, 0.12), side: THREE.DoubleSide }, { porous: 0.2, snow: 0.5, key: 'glass' }),
     leaded: std({ roughness: 0.22, color: 0x26302e, transparent: true, opacity: 0.62, envMapIntensity: 2, side: THREE.DoubleSide, depthWrite: false }, { porous: 0.2, snow: 0.5, key: 'glass' }),
