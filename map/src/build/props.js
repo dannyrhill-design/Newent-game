@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { MeshoptDecoder } from '../vendor/meshopt_decoder.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { frameAt } from './batch.js';
 import { WALLS } from '../world/layout.js';
@@ -120,7 +121,7 @@ const inside = (parser) => ({
 /** Fetch and unpack one model: its scene and any movements. */
 export async function packed(dir, file) {
   const res = await fetch(dir + file); if (!res.ok) throw new Error(`${file}: ${res.status}`);
-  return new GLTFLoader().register(inside).parseAsync(await glb(await res.json()), dir);
+  return new GLTFLoader().register(inside).setMeshoptDecoder(MeshoptDecoder).parseAsync(await glb(await res.json()), dir);
 }
 
 export async function models(base, onStep) {

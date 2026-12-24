@@ -17,3 +17,7 @@ areas/work/
 
 # Arcade working files, remade by arcade/all.sh
 arcade/work/
+
+# Shambles shop working files, remade by shops/all.sh
+shops/work/
+shops/model/

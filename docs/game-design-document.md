@@ -68,6 +68,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Snow globe opening, front page, settings, pause, Start over | Built |
 | Nine buildings to go into | Built, as furnished rooms waiting for puzzles |
 | The Shambles maze and the Living Forest | Built |
+| Twelve shops in the Shambles to go into | Built, each with one space bar action. They are ready for puzzles |
 | Three pubs, bigger inside than out, with 28 customers | Built |
 | Onion Fayre, Birds of Prey Centre, scarecrow fields, ghost railway halt | Built |
 | The Beast: strolling, waving, close-up with speech | Built |
@@ -98,7 +99,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 **The pubs.** The door of the George looks ordinary. Beyond it is a roadhouse with log walls and red velvet, a singer in blue satin, a dreamlike band, and a man in a cream suit whose smile goes on too long. The Black Dog is a tavern of about 1500, with rushes on the floor, orcs and hobbits at the trestles, and a fire you could park a car in. The Red Lion is a fashionable gastropub where someone is photographing their burger. All three are far larger than the buildings they are in, and each has an arcade machine glowing in a corner. Press the space bar in front of it and you are playing.
 
-**The Shambles.** Behind Church Street is a knot of lanes with houses so tilted that they almost touch overhead. The signs offer a coffin maker, a bone setter, a bird stuffer. It is easy to get lost.
+**The Shambles.** Behind Church Street is a knot of lanes with houses so tilted that they almost touch overhead. The signs offer a coffin maker, a bone setter, a bird stuffer. Twelve of the shops are open: push the door and you are among glass eyes that follow you, or candles by the hundred, or black gowns that have turned round since you last looked. It is easy to get lost.
 
 **The forest.** Between the church and the lake the trees have faces. Their eyes open and follow you. As you pass, mouths open, old wood groans, and voices that seem to have been played backwards whisper "Titmouse", "Smell my socks", "The soup is watching".
 
@@ -255,9 +256,32 @@ Each is bigger inside than out, with its own light and music that ignore the nig
 
 ### The Shambles
 
-It stands where the real one does, between Church Street and Court Lane. No public photograph of the real lanes could be found, so this is an invented maze after the Shambles in York: 31 leaning houses, lanes about two metres wide, four rooms bridging overhead and twelve lanterns. There are three ways in, from Church Street through a timbered passage, from the west, and from Court Lane. Some signs carry the names of real units there; the rest are invented trades such as TALLOW CHANDLER, MOURNING WEAR and GLASS EYES. A small mission chapel and a dead glasshouse are hidden in it.
+It stands where the real one does, between Church Street and Court Lane. No public photograph of the real lanes could be found, so this is an invented maze after the Shambles in York: 31 leaning houses, lanes about two metres wide, four rooms bridging overhead and twelve lanterns. There are three ways in, from Church Street through a timbered passage, from the west, and from Court Lane. Some signs carry the names of real units there; the rest are invented trades. Every sign belongs to a shop you can enter; the other houses are shut or boarded up. A small mission chapel and a dead glasshouse are hidden in it.
 
 ![The Shambles](pictures/shambles.jpg)
+
+#### The twelve shops
+
+Each has a street door that shows its trade, a room a little bigger than its house, and one thing to do with the space bar.
+
+| Shop | Inside | Space bar |
+|---|---|---|
+| Toadstools Bookshop | walls of books, toadstools growing out of them, a toadstool lamp | Read the open book |
+| The Clock Mender | dozens of clocks, a case of watches, a great clockwork turning on the back wall | Listen to the watches |
+| The Butcher | white tiles, carcasses on rails, a pig's head on the counter | Look the pig in the eye |
+| The Apothecary | hundreds of bottles, a jar of leeches, a crocodile under the ceiling | Tap on the leech jar |
+| The Coffin Maker | coffins on end, and one on trestles whose lid lifts | Lift the lid |
+| Glass Eyes | two hundred eyes that follow you, and one very large one | Stare back |
+| The Museum of Board Games | a floor that is a chessboard, with pieces as tall as you, and a spirit board | Put a finger on the planchette |
+| The Bird Stuffer | owls and crows under glass domes | Tap on the glass |
+| The Tallow Chandler | walls of lit candles and a vat of tallow | Dip a wick in the vat |
+| Mourning Wear | black gowns with nobody in them, which turn to face you when you look away | Lift the veil |
+| Crafts and Gifts | snow globes, puppets, and a great globe with a town in it | Shake the snow globe |
+| The Cordwainer | shelves of boots, a wall of lasts, and one boot for a giant | Try on the boots |
+
+![The shops' doors](pictures/shambles-shop-doors.jpg)
+
+![Inside the shops](pictures/shambles-shops.jpg)
 
 ### The Living Forest
 
@@ -663,6 +687,7 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 258 MB
 |---|---|---|---|---|
 | The Beast, 62 bones, 10 movements | `beast` | 60,619 | 10.6 MB | This project |
 | The Beast's talking face, 2 movements | `beast-face` | 86,642 | 12.4 MB with voice | This project |
+| The twelve shops of the Shambles, their doors and windows | `shops` | 33,000 to 186,000 a shop | 18.7 MB, 11 MB once built | This project |
 | Three red onions, two green | `onions` | 9,000 / 1,100 to 1,300 each | 7.8 MB | This project |
 | Tentacle, 30 bones, 5 movements | `tentacle` | 60,132 / 4,716 | 5.1 MB | This project |
 | 28 pub customers, 63 bones and 1 loop each | `people` | 31,914 to 60,312 / under 5,000 | 73.3 MB | This project, on MakeHuman bodies |
@@ -825,6 +850,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Only pub music in pubs, a faster fade on leaving, quieter whispers |
 | | Machines need game tokens, found about the town. Fruit machines pay gold coins, for later in the game |
 | | Life: red onions take 10, green ones give 10, scarecrows take 1 a second, the Beast gives 50. Game over at nothing. This replaces having no threats |
+| | Twelve shops in the Shambles made explorable |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
