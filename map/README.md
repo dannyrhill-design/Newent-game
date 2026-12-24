@@ -28,6 +28,7 @@ A walkable, abandoned Newent at night: the centre round the Market House and St 
 - `src/build/furnish.js`: tables, chairs, bar counters, fireplaces, see-through windows and hipped roofs, for any room. `src/build/art.js`: painted signs, pictures and posters, drawn in code.
 - `tools/pack_beast.py`: turns a new `beast-of-newent.glb` into the files in `public/models/beast`, and `beast-face.glb` with his voice into `public/models/beast-face` (usage at the top of the file).
 - `src/world/moods.js`, `src/fx/score.js`, `src/fx/music.js`: the ambient music, composed live. `src/fx/songs.js` writes the pubs' songs, which have a beat; `ROOM_MOODS` in `moods.js` says which room has which. `moods.js` says which part of town you are in, as a blend; `score.js` holds each mood's chords and loops (start here to change the music); `music.js` holds the instruments, echo and volume. Call `sound.music.duck(true)` while someone speaks and `duck(false)` after.
+- `src/fx/organ.js`: the carousel's broken organ. Call `sound.organ({ x, z }, speed)` every frame.
 - `src/world/whisperers.js`, `src/fx/whispers.js`: the whispering trees. The first picks which tree speaks and when. The second plays the voices, which `tools/make_whispers.py` makes; what they say is at the top of that file.
 - `src/minimap.js`: the map in the corner (press M for the bigger one).
 - `src/stream.js`: builds the town in patches around the player and throws distant ones away.

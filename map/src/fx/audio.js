@@ -1,4 +1,5 @@
 import { Music } from './music.js';
+import { Organ } from './organ.js';
 import { Whispers, loadPhrases } from './whispers.js';
 
 /** Every sound but the voices of the Beast and the trees is worked out as you listen, so there are no recordings to license or download. */
@@ -58,6 +59,9 @@ export class Sound {
 
   /** How a sound on the lake reaches you: { k: loudness, pan }. `ear` is set each frame: { x, z, yaw }. */
   from(x, z) { const e = this.ear; if (!e) return { k: 0.5, pan: 0 }; const dx = x - e.x, dz = z - e.z, d = Math.hypot(dx, dz) || 1; return { k: 1 / (1 + (d / 16) ** 1.5), pan: ((dx * Math.cos(e.yaw) - dz * Math.sin(e.yaw)) / d) * 0.8 }; }
+
+  /** The carousel's organ. Call it every frame with where it stands, { x, z }, and how fast it turns: 1 is full speed, 0 stopped. */
+  organ(at, speed = 1) { if (!this.ctx || !this.ear) return; (this.pipes ??= new Organ(this.ctx, this.out)).update(this.from(at.x, at.z), Math.hypot(at.x - this.ear.x, at.z - this.ear.z), speed); }
 
   /** A note that slides from f0 to f1. */
   slide(type, f0, f1, peak, dur, pan = 0, delay = 0, attack = 0.02) { const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); p.pan.value = pan; o.connect(g).connect(p).connect(this.out); o.start(t); o.stop(t + dur + 0.05); }
