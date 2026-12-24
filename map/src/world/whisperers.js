@@ -5,7 +5,7 @@
  * then a whisper is passed along: the next tree says the same thing a moment later.
  */
 export const HEARING = 18; // metres from which a tree can be heard
-const CLOSEST = 1.2, AT_ONCE = 4;
+const CLOSEST = 1.2, AT_ONCE = 2;
 
 export class Whisperers {
   constructor(random = Math.random) { this.random = random; this.time = 0; this.next = 0.6; this.busy = []; this.passing = null; }
@@ -28,7 +28,7 @@ export class Whisperers {
     else { let k = r() * heard.reduce((s, h) => s + h.weight, 0); pick = heard.find((h) => (k -= h.weight) <= 0) || heard.at(-1); }
     const phrase = this.passing ? this.passing.phrase : Math.floor(r() * phrases), left = this.passing ? this.passing.left - 1 : r() < 0.3 ? 1 + Math.floor(r() * 3) : 0;
     this.passing = left > 0 ? { tree: pick.tree, phrase, left } : null;
-    this.next = this.passing ? 0.5 + r() * 0.5 : (1 + r() * 4.5) * (1 + 2 / heard.length); // a thicker wood talks more
+    this.next = this.passing ? 2.3 + r() * 0.6 : (1.5 + r() * 4.5) * (1 + 2 / heard.length); // a thicker wood talks more
     this.busy.push({ tree: pick.tree, until: this.time + 2 });
     return { tree: pick.tree, phrase, near: 1 - pick.d / HEARING };
   }

@@ -1,7 +1,7 @@
 import { Music } from './music.js';
-import { Whispers } from './whispers.js';
+import { Whispers, loadPhrases } from './whispers.js';
 
-/** Every sound but the Beast's voice is synthesised, so there are no recordings to license or download. */
+/** Every sound but the voices of the Beast and the trees is worked out as you listen, so there are no recordings to license or download. */
 export class Sound {
   constructor() { this.volume = 0.8; this.musicVolume = 0.7; this.whispers = null;
     /** The living forest's voices: update(dt, ear, yaw, trees) each frame, and onWhisper(tree, seconds) says who is speaking. Silent until the sound starts. */
@@ -20,7 +20,7 @@ export class Sound {
     this.drone = c.createGain(); this.drone.gain.value = 0.035; this.drone.connect(this.out);
     for (const f of [43.65, 44.05, 65.4, 87.3]) { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f; const g = c.createGain(); g.gain.value = f > 80 ? 0.18 : 0.5; o.connect(g).connect(this.drone); o.start(); }
     this.music = new Music(c, { volume: this.volume * this.musicVolume });
-    this.whispers = new Whispers(c, this.out, this.white);
+    this.whispers = new Whispers(c, this.out, loadPhrases(`${import.meta.env.BASE_URL}sounds/whispers.json`)); this.whispers.ready.catch((e) => console.warn('The trees have nothing to say:', e));
     this.nextBell = 18; this.nextCreak = 9;
   }
 
