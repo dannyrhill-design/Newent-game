@@ -8,15 +8,15 @@ const [CX, CZ] = CENTRE;
 export const HIGH = 55, BACK = 14; // metres above and behind the player where the view crosses from the model to the town
 const FLIGHT = 4.8; // with the landing in main.js, as long as the announcement
 
-const noise = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+export const noise = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
 
-function canvas(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); return c; }
-function picture(c, more = {}) { return Object.assign(new THREE.CanvasTexture(c), { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 }, more); }
+export function canvas(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); return c; }
+export function picture(c, more = {}) { return Object.assign(new THREE.CanvasTexture(c), { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 }, more); }
 
 /** Triangles with colours and pictures on them, gathered into one piece. */
-class Heap {
+export class Heap {
   constructor() { this.pos = []; this.uv = []; this.col = []; }
   tri(a, b, c, uv, tint) { this.pos.push(...a, ...b, ...c); this.uv.push(...uv); for (let i = 0; i < 3; i++) this.col.push(...tint); }
   quad(a, b, c, d, u, v, tint) { this.tri(a, b, c, [0, 0, u, 0, u, v], tint); this.tri(a, c, d, [0, 0, u, v, 0, v], tint); }
