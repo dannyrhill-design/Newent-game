@@ -20,8 +20,13 @@ Movements stay on the spot, so the game moves the Beast. To stop feet sliding, m
 | spotted_scream, then idle_stand | no | 3.2 | 0 |
 | wave_stand, then idle_stand | no | 3.6 | 0 |
 | walk_wave | yes | 3.9 | 1.07 |
+| punt | yes | 4.4 | 0 |
+| ferry_stand | yes | 6 | 0 |
+| ferry_ask, then ferry_stand | no | 3.6 | 0 |
 
 `wave_stand` starts and ends exactly on the first frame of `idle_stand`. `walk_wave` is three cycles of `walk_upright` with one wave of the right hand, and starts and ends exactly on the first frame of `walk_upright`: switch when `walk_upright` loops, or cross-fade at the same point in the step (walk time modulo 1.3 s). Play it once for one wave, or loop it to keep waving. Cross-fade 0.2 to 0.3 s between all other movements.
+
+The last three are for the ferry, and are only in the game's copy: `python3 src/punt.py` makes them as `out/ferry.glb`, and `map/tools/add_moves.py` adds that to `map/public/models/beast/beast.json`. They hold a pole that is not part of the model. Its course is the table `PUSH` in `src/punt.py`, repeated in `map/src/build/ending.js`. **After replacing the Beast's model in the game, add them again.**
 
 The wings open and close gently in `idle_stand`, `walk_upright`, `wave_stand` and `walk_wave`, and very slightly in `idle_fours`. The flap is part of each movement, so the game does nothing extra.
 

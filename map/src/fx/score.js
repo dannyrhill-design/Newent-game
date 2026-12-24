@@ -143,6 +143,18 @@ export const SCORE = {
       { voice: 'pad', bed: true, every: 18.9, len: 18, vel: 0.42, play: [[3, 0], [5, 1.2]], pan: -0.4 },
     ],
   },
+  // The red room before the end: a double bass that is in no hurry, brushes, and something behind the curtains
+  redroom: {
+    chords: [[38, 45, 53, 57, 60, 64, 69, 74], [34, 41, 53, 57, 60, 62, 69, 76], [40, 46, 55, 58, 62, 65, 70, 74], [33, 45, 52, 58, 60, 64, 67, 74]], hold: [26, 44],
+    loops: [
+      { voice: 'hum', bed: true, every: 18.7, len: 18, vel: 0.5, play: [[0, 0]] },
+      { voice: 'upright', bed: true, every: 9.7, len: 1.5, vel: 0.62, play: [[0, 0], [1, 1.42], [2, 2.86], [1, 5.1]], pan: -0.1 },
+      { voice: 'brush', bed: true, every: 9.7, len: 0.2, vel: 0.22, chance: 0.9, play: [[0, 1.42], [0, 2.4], [0, 2.86], [0, 5.1]], pan: 0.3 },
+      { voice: 'keys', every: 15.1, len: 7, vel: 0.34, chance: 0.85, play: [[3, 0], [4, 0.1], [5, 0.22], [7, 1.9]], pan: 0.35 },
+      { voice: 'bowed', every: 24.3, len: 12, vel: 0.3, chance: 0.85, play: [[6, 0], [5, 4.7]], pan: -0.5 },
+      { voice: 'choir', every: 33.1, len: 9, vel: 0.2, chance: 0.75, play: [[4, 0], [6, 1.8]], pan: 0.1 },
+    ],
+  },
 };
 
 const HEARD = 0.015; // a mood with less than this share stays silent

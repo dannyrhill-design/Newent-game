@@ -5,7 +5,7 @@
 | **Game** | Welcome To Newent (package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration in a web browser, growing into a puzzle game |
 | **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `1bb5007`) |
-| **Status** | The world is built and can be explored. Five puzzles are the game: all five are built, and there is no ending yet |
+| **Status** | The world is built and can be explored. Five puzzles are the game: all five are built, and solving them opens a door in the lake to the Red Room. The very last scene, inside the light there, is still to come |
 
 This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
 
@@ -55,7 +55,7 @@ The one friendly face belongs to the **Beast of Newent**, a seven-foot, winged, 
 | **Players** | One |
 | **Runs on** | A desktop web browser with WebGL 2. There are touch controls for phones and tablets |
 | **Mood** | Haunted, beautiful and slightly absurd. Uneasy, but never cruel: a few things take life, and all of them can be avoided |
-| **Goal** | Find the Beast, then solve five puzzles. There is no ending after the fifth yet |
+| **Goal** | Find the Beast, solve five puzzles, win a gold coin, and let the Beast ferry you to the door in the lake |
 | **Size of the world** | A circle 510 metres across: about 20 hectares of town, woods and lake |
 
 The names of streets, shops and public buildings are real. The ruin is not: nothing in the game shows the real condition of any building or business in Newent.
@@ -88,7 +88,8 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Finding the Beast to open the puzzles, and going back to him for hints | Built |
 | Five curtained lobbies with flowers that come back to life, and the curtain maze | Built |
 | The four puzzles played at a table: library, health centre, Circle Club, church | Built. The fortune teller asks her questions aloud |
-| An ending when all five are solved | **Planned**, not designed yet. The game knows when it happens |
+| The door in the lake, the ferry and the Red Room, once all five are solved | Built |
+| The final scene, when you step into the light | **In progress** |
 | On-screen joystick and buttons for phones | Built |
 
 ## 3. A visit to Newent, as it plays today
@@ -534,7 +535,18 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 
 **Start over and Game Over** forget which puzzles are solved and shut the doors again.
 
-**The ending.** `quest.onAll` in `map/src/quest.js` is called once, when the fifth puzzle is solved. Nothing uses it yet.
+### The ending
+
+![The Beast on his ferry, the door in the lake, and the Red Room](pictures/ending.jpg)
+
+1. **The door.** Once all five puzzles are solved, and the next time the player is within about 60 m of the middle of the lake, a stone door ten metres high rises out of the water, streaming and grinding. Five glowing flowers over it stand for the five puzzles. It stays up from then on.
+2. **The bell.** As it settles, a bell on a post comes up beside the end of the nearest jetty. Both are marked on the mini map in red. The action key rings it.
+3. **The ferry.** The leaves of the door swing open and the Beast comes out through the red curtain behind them, standing at the back of a long flat boat and pushing it along with a pole. He takes about a quarter of a minute to reach the jetty. If the player walks more than 32 m away he goes home, and can be rung for again.
+4. **The coin.** Aboard, the player can look about but not walk. Asked to go to the door, the Beast holds out his hand unless there is a gold coin in the purse. The coin is shown, not spent.
+5. **The Red Room.** Red curtains on every side, a zigzag floor, two black chairs, the Venus, and one light falling from above on the middle of the floor. A gap in the curtains behind leads back to the ferry, which takes the player ashore again.
+6. **The light.** Stepping into it will begin the final scene. **In progress:** for now it is only a light.
+
+The door, the jetty and the ferry's course are worked out from the shape of the lake, so they follow the map if it changes. The rules are in `map/src/world/ending.js`. To look at the ending without playing the whole game, open the game with `?ending` at the end of its address: it begins by the jetty with the puzzles solved and a coin in the purse, and keeps nothing.
 
 ### The four table puzzles
 
@@ -614,7 +626,7 @@ Every machine in the pubs takes one token to start. Carrying on after losing an 
 
 ### Fruit machines and gold coins
 
-A fruit machine stands beside each arcade machine: **Midnight Reels** in the George, **Harvest Gold** in the Black Dog and **Lemon Twist** in the Red Lion. A token buys three spins. Between spins the arrow keys hold reels, and a losing go sometimes ends with one to three nudges. Three alike on the middle line wins a **gold coin**. It is chance, and good play wins a little over one go in three. The player can win more than one coin, and they are kept for later in the game. **Planned:** what they are for.
+A fruit machine stands beside each arcade machine: **Midnight Reels** in the George, **Harvest Gold** in the Black Dog and **Lemon Twist** in the Red Lion. A token buys three spins. Between spins the arrow keys hold reels, and a losing go sometimes ends with one to three nudges. Three alike on the middle line wins a **gold coin**. It is chance, and good play wins a little over one go in three. The player can win more than one coin, and they are kept: the Beast wants to see one before he will ferry the player to the door in the lake.
 
 | Button | Keys |
 |---|---|
@@ -735,7 +747,7 @@ Metres, with x to the east, z to the south and y up. The origin is the Market Ho
 | `map/tools/` | Scripts that prepare data, models and voices |
 | `map/map-extracts/` | The open map data the town is made from |
 | `map/deploy/` | Hosting on a Proxmox server |
-| [`beast/`](../beast/), [`tentacle/`](../tentacle/), [`statues/`](../statues/), [`people/`](../people/), [`areas/`](../areas/), [`arcade/`](../arcade/), [`onions/`](../onions/), [`shops/`](../shops/), [`puzzles/`](../puzzles/) | The scripts for each family of models |
+| [`beast/`](../beast/), [`tentacle/`](../tentacle/), [`statues/`](../statues/), [`people/`](../people/), [`areas/`](../areas/), [`arcade/`](../arcade/), [`onions/`](../onions/), [`shops/`](../shops/), [`puzzles/`](../puzzles/), [`ending/`](../ending/) | The scripts for each family of models |
 
 The game is about 14,300 lines across its source, tests and tools. The [map README](../map/README.md) explains each file.
 
@@ -759,6 +771,7 @@ The game is about 14,300 lines across its source, tests and tools. The [map READ
 | Something the space bar does | `actions.add` in `src/main.js`; how it works is in `src/actions.js` |
 | The hidden finds, and what is said of them | `FINDS` and `HIDDEN` in `src/world/lakeside.js`; collecting is in `src/collection.js` |
 | The Beast's walk | `src/world/beast.js` |
+| The door in the lake, the bell, the ferry and the Red Room | the numbers at the top of `src/world/ending.js`; how they look is in `src/build/ending.js` and `src/build/redroom.js` |
 | What the trees say | the top of `tools/make_whispers.py` |
 | When the tentacle comes | `src/world/deep.js` |
 | Which haunted places are open | `OPEN` in `src/world/grounds.js` |
@@ -826,13 +839,13 @@ On all but Ultra the picture shrinks a little when the game drops under 42 frame
 
 ## 16. Asset register
 
-Everything below is in [`map/public/`](../map/public/). It comes to about 304 MB. The build squeezes that to about 241 MB in 411 files. The arcade games' pictures are the exception: they are in `map/src/arcade/art/`. Players download it in pieces as they get near things, not all at once.
+Everything below is in [`map/public/`](../map/public/). It comes to about 309 MB. The build squeezes that to about 245 MB in 412 files. The arcade games' pictures are the exception: they are in `map/src/arcade/art/`. Players download it in pieces as they get near things, not all at once.
 
 ### Models
 
 | Asset | Folder in `models/` | Triangles, near / far | Size | Made by |
 |---|---|---|---|---|
-| The Beast, 62 bones, 10 movements | `beast` | 60,619 | 10.6 MB | This project |
+| The Beast, 62 bones, 13 movements | `beast` | 60,619 | 10.9 MB | This project |
 | The Beast's talking face, 13 movements | `beast-face` | 86,642 | 14.8 MB with voice | This project |
 | The twelve shops of the Shambles, their doors and windows | `shops` | 33,000 to 186,000 a shop | 19.1 MB, 12.1 MB once built | This project |
 | Three red onions, two green | `onions` | 9,000 / 1,100 to 1,300 each | 8.1 MB | This project |
@@ -861,6 +874,7 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 304 MB
 | Three fruit machines | `arcade` | 2,716 / 2,512 each | 1.7 MB | This project |
 | Fortune teller, 4 movements | `puzzles` | 38,438 | 8.0 MB for the whole folder with her voice, 7.0 MB once built | This project, on a MakeHuman body |
 | Wolf, goat, cabbage, ferryman, face and boat | `puzzles` | up to 16,000 each | | This project |
+| The door in the lake, with the ferry bell, the ferry and its pole | `ending` | 53,900 / 5,000 for the door, 15,400 for the rest | 5.0 MB | This project |
 | Old tyre | `old_tyre` | 2,880 | 2.3 MB | Poly Haven |
 
 "In all" counts every object in the file, near and far versions together. Everything else you see, including houses, church, pub interiors, trees, faces, plants, boats, snow globe and reflection, is made by the game's own code as it runs and has no file.
@@ -906,6 +920,8 @@ The survey covers a 2 km square with a height every 4 m. Only the part inside th
 | The Beast's speeches | `beast/voice/speak.py`, then `map/tools/pack_speeches.py` | Also writes the captions |
 | The church puzzle's picture | `beast/src/puzzle_picture.py` | |
 | Tentacle | `tentacle/all.sh` | |
+| The Beast's ferry movements | `python3 beast/src/punt.py`, then `map/tools/add_moves.py` | Added to the finished model, bone by bone. The pole's course is in both `punt.py` and `map/src/build/ending.js`, and must match |
+| Door, bell and ferry | `ending/all.sh` | About ten seconds |
 | Finds | Scripts in `statues/src/` | The original scans must be downloaded first |
 | Pub customers | `people/get-data.sh`, then `people/all.sh` | About two minutes for all 28 |
 | Haunted places | `areas/all.sh` | Uses Blender's cloth simulation. Not yet run from a clean start |
@@ -1033,6 +1049,8 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Madame Vesper asks her questions aloud, with a face that moves to the words |
 | | She claps and cheers at a right answer, and cackles at a wrong one |
 | | The church picture is cut 5 by 5 instead of 10 by 10, in the same time |
+| | An ending: a door rises from the lake, a bell calls the Beast's ferry, and with a gold coin he takes you to the Red Room |
+| | Its last scene: up over the town in daylight, then night, fireworks and "You saved Newent" |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
@@ -1040,14 +1058,12 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 
 ### Planned
 
-1. **An ending** when all five puzzles are solved, and what "saving Newent" means.
+1. **The final scene**, when the player steps into the light in the Red Room: up over the lake and the town in full daylight, then night and fireworks.
 2. **Give the collection a purpose.**
-3. **Give the gold coins a purpose**, later in the game.
 
 ### Still to decide
 
 - What each collected find is for, and what having all eleven is worth.
-- What a gold coin buys, and how many are needed.
 - Whether Game Over should go on forgetting everything found, as it does now, or only cost the player something smaller.
 - Whether 2 minutes 30 seconds is right for the church picture now that it has 25 pieces. It takes at most 24 swaps, which leaves about six seconds for each.
 - Whether the mini map should show the Beast before he has been found.

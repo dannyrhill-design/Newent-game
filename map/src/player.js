@@ -8,7 +8,7 @@ export class Player {
   constructor(camera, physics, dom) {
     this.camera = camera; this.physics = physics; this.dom = dom;
     this.pos = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.yaw = 0; this.pitch = 0;
-    this.keys = new Set(); this.stick = new Stick(document.body); this.walked = 0; this.eye = 0; this.enabled = false; this.held = false; /* stood still while something else has the screen */ this.sensitivity = 1; this.flip = false; this.swap = false; /* touch: turn against the drag; joystick on the right */ this.onStep = null;
+    this.keys = new Set(); this.stick = new Stick(document.body); this.walked = 0; this.eye = 0; this.seat = null; this.enabled = false; this.held = false; /* stood still while something else has the screen */ this.sensitivity = 1; this.flip = false; this.swap = false; /* touch: turn against the drag; joystick on the right */ this.onStep = null;
     this.touch = matchMedia('(pointer: coarse)').matches;
     addEventListener('keydown', (e) => { if (e.target.closest?.('input,select')) return; this.keys.add(e.code); if (this.enabled && /^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
     addEventListener('keyup', (e) => this.keys.delete(e.code)); addEventListener('blur', () => this.keys.clear());
@@ -32,7 +32,11 @@ export class Player {
 
   place(x, z, yaw, pitch = 0, y = Infinity) { this.pos.set(x, this.physics.ground(x, z, y), z); this.yaw = yaw; this.pitch = pitch; this.vel.set(0, 0, 0); this.eye = this.pos.y; this.sync(0); }
 
+  /** Carried along: `seat()` says where the floor under you is, { x, y, z }, and how far you were `turned` since the last frame. You can look about, but not walk. null to stand on your own feet again. */
+  ride(seat) { this.seat = seat; this.vel.set(0, 0, 0); if (seat) this.speed = 0; }
+
   update(dt) {
+    if (this.seat) { const s = this.seat(); this.pos.set(s.x, s.y, s.z); this.eye = s.y; this.yaw += s.turned || 0; return this.sync(dt); }
     const k = this.keys, free = this.enabled && !this.held, has = (...c) => c.some((q) => k.has(q));
     let f = free ? has('KeyW', 'ArrowUp') - has('KeyS', 'ArrowDown') + this.stick.y : 0, s = free ? has('KeyD', 'ArrowRight') - has('KeyA', 'ArrowLeft') + this.stick.x : 0;
     const n = Math.hypot(f, s); if (n > 0.15) { f /= n; s /= n; } else f = s = 0;

@@ -3,7 +3,8 @@ import { rng } from './rng.js';
 /**
  * Where the friendly Beast goes and what he is up to: he strolls the lake paths on two feet,
  * stops now and then to look about, and turns to wave when somebody comes near.
- * No rendering in here. `doing` is one of walk, idle, turn, wave.
+ * No rendering in here. `doing` is one of walk, idle, turn, wave; or, while he is `aboard` the ferry
+ * (see ending.js, which sets it to { x, y, z, yaw, doing }), punt, ferry, ask.
  */
 export const WALK = 1.07; // metres a second, to match his stride
 const NOTICE = 17, CLOSE = 3.2, STEP = 2, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -25,7 +26,7 @@ export class Beast {
   constructor({ spots, physics, terrain, seed = 1789 }) {
     this.spots = spots; this.physics = physics; this.terrain = terrain; this.r = rng(seed); this.doing = 'walk';
     this.next = Math.floor(this.r() * spots.length); this.from = this.next; const s = spots[this.next];
-    this.pos = { x: s.x, y: terrain.height(s.x, s.z), z: s.z }; this.yaw = 0; this.time = 0; this.rest = 25; this.shy = 0; this.waveFor = 3; this.greeted = 0; this.hail = 0; this.vx = this.vz = 0; this.choose();
+    this.pos = { x: s.x, y: terrain.height(s.x, s.z), z: s.z }; this.yaw = 0; this.time = 0; this.rest = 25; this.shy = 0; this.waveFor = 3; this.greeted = 0; this.aboard = null; this.hail = 0; this.vx = this.vz = 0; this.choose();
   }
 
   /** The next spot along: straight on where possible, any branch at a fork, back only from a dead end. */
@@ -39,6 +40,7 @@ export class Beast {
 
   /** `eye`: where the player's eyes are, or null when there is nobody about. */
   update(dt, eye) {
+    if (this.aboard) { const a = this.aboard, p = this.pos; this.vx = dt ? (a.x - p.x) / dt : 0; this.vz = dt ? (a.z - p.z) / dt : 0; if (Math.hypot(this.vx, this.vz) > 9) this.vx = this.vz = 0; Object.assign(p, { x: a.x, y: a.y, z: a.z }); this.yaw = a.yaw; this.doing = a.doing; return; }
     this.time += dt; this.shy -= dt; this.hail -= dt; const p = this.pos, x0 = p.x, z0 = p.z, dx = eye ? eye.x - p.x : 0, dz = eye ? eye.z - p.z : 0, d = eye ? Math.hypot(dx, dz) : Infinity, near = d < NOTICE, to = Math.atan2(dx, dz);
     if (this.doing === 'wave') { this.face(to, dt, 1.2); if ((this.left -= dt) < 0) { this.doing = 'idle'; this.left = this.r.range(2.5, 4.5); this.watching = true; } }
     else if (this.doing === 'turn') { if (!near) this.doing = 'walk'; else if (this.face(to, dt) < 0.12) { this.doing = 'wave'; this.left = this.waveFor; this.greeted++; } }
@@ -63,5 +65,5 @@ export class Beast {
   }
 
   /** Keep someone from walking through him. */
-  push(q, radius = 0.85) { const dx = q.x - this.pos.x, dz = q.z - this.pos.z, d = Math.hypot(dx, dz); if (d < radius && d > 1e-4 && Math.abs(q.y - this.pos.y) < 2) { q.x += (dx / d) * (radius - d); q.z += (dz / d) * (radius - d); } }
+  push(q, radius = 0.85) { if (this.aboard) return; const dx = q.x - this.pos.x, dz = q.z - this.pos.z, d = Math.hypot(dx, dz); if (d < radius && d > 1e-4 && Math.abs(q.y - this.pos.y) < 2) { q.x += (dx / d) * (radius - d); q.z += (dz / d) * (radius - d); } }
 }

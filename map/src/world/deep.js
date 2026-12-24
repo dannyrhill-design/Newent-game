@@ -8,8 +8,8 @@ export const UP = 10; // seconds: whatever comes up together is back under withi
 const NEAR = 42, OMEN = 2.6; // metres from the water that count as being at the lake; seconds of bubbles first
 
 export class Deep {
-  /** `lake`: world/lake.js. The callbacks get the arm: `onStir` as bubbles come up, `onBreak` as it comes through, `onSlap(arm, x, z)` where it lands, `onGone` when it has sunk. */
-  constructor(lake, random = Math.random) { this.lake = lake; this.random = random; this.wait = 16 + random() * 26; this.arms = []; this.onStir = this.onBreak = this.onSlap = this.onGone = null; }
+  /** `lake`: world/lake.js. Nothing comes up inside the circles in `clear`, { x, z, r }. The callbacks get the arm: `onStir` as bubbles come up, `onBreak` as it comes through, `onSlap(arm, x, z)` where it lands, `onGone` when it has sunk. */
+  constructor(lake, random = Math.random) { this.lake = lake; this.random = random; this.wait = 16 + random() * 26; this.arms = []; this.clear = []; this.onStir = this.onBreak = this.onSlap = this.onGone = null; }
 
   range(a, b) { return a + (b - a) * this.random(); }
 
@@ -20,7 +20,7 @@ export class Deep {
   place(eye, yaw, near = 19, far = 42) {
     let best = null; const l = this.lake, fx = -Math.sin(yaw), fz = -Math.cos(yaw);
     for (let i = 0; i < 160; i++) {
-      const a = this.random() * 6.283, d = this.range(near, far), x = eye.x + Math.cos(a) * d, z = eye.z + Math.sin(a) * d; if (l.signed(x, z) > -9) continue;
+      const a = this.random() * 6.283, d = this.range(near, far), x = eye.x + Math.cos(a) * d, z = eye.z + Math.sin(a) * d; if (l.signed(x, z) > -9 || this.clear.some((c) => Math.hypot(c.x - x, c.z - z) < c.r)) continue;
       const turn = Math.atan2(eye.x - x, eye.z - z) + this.range(-1.2, 1.2); if (![5, 10, 14.5].every((k) => l.signed(x + Math.sin(turn) * k, z + Math.cos(turn) * k) < -1.5)) continue;
       const ahead = (Math.cos(a) * fx + Math.sin(a) * fz), score = ahead * 1.4 - Math.abs(d - 23) / 22 + this.random() * 0.7; if (!best || score > best.score) best = { x, z, yaw: turn, score };
     }

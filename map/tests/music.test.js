@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { Moods, MOOD_NAMES } from '../src/world/moods.js';
 import { Score, SCORE } from '../src/fx/score.js';
 import { SONGS, DRUMS, Band } from '../src/fx/songs.js';
-import { pubIn } from '../src/fx/music.js';
+import { Music, pubIn } from '../src/fx/music.js';
 import { waltz } from '../src/fx/organ.js';
 import { GROUNDS } from '../src/world/grounds.js';
 import { rng } from '../src/world/rng.js';
@@ -87,4 +87,9 @@ test('the organ always has a waltz ready: three beats to the bar, bass on the fi
 test('you are in a pub in each of the three, and nowhere else', () => {
   assert.equal(pubIn(moods.at(40, -25, 'The George Hotel')), 'george'); assert.equal(pubIn(moods.at(40, -25, 'The Black Dog')), 'blackdog'); assert.equal(pubIn(moods.at(40, -25, 'The Red Lion')), 'redlion');
   for (const room of [undefined, 'The Circle Club', "St Mary's Church"]) assert.equal(pubIn(moods.at(40, -25, room)), null); assert.equal(pubIn({}), null);
+});
+
+test('every voice written for is an instrument that exists', () => {
+  const voices = new Set(Object.values(SCORE).flatMap((m) => m.loops.map((l) => l.voice))); for (const mood of Object.keys(SONGS)) for (let seed = 0; seed < 10; seed++) for (const b of SONGS[mood](rng(seed)).bars) for (const n of b.notes) voices.add(n.voice);
+  for (const v of voices) assert.equal(typeof Music.prototype[v], 'function', v);
 });

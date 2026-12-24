@@ -47,8 +47,8 @@ test('through the curtain into the lobby, and out of its door to the same spot',
 test('the Beast opens the puzzles, then hints only at ones still to do, and what is solved is remembered', () => {
   const store = memory(), q = new Quest(ids, store); assert.equal(q.topic(), 'open'); assert.ok(q.begin()); assert.ok(!q.begin()); q.solve('club'); q.solve('market'); let last = null;
   for (let i = 0; i < 60; i++) { const t = q.topic(); assert.ok(['library', 'surgery', 'church'].includes(t)); assert.notEqual(t, last); last = t; assert.ok(SPEECHES[t].length); }
-  const again = new Quest(ids, store); assert.deepEqual([again.open, [...again.solved].sort()], [true, ['club', 'market']]); let ended = 0; again.onAll = () => ended++; for (const i of ids) again.solve(i); again.solve('club'); assert.equal(ended, 1); assert.equal(again.topic(), 'done'); assert.ok(SPEECHES.done.length && SPEECHES.open.length);
-  again.forget(); assert.deepEqual([again.open, again.solved.size, new Quest(ids, store).open], [false, 0, false]);
+  const again = new Quest(ids, store); assert.deepEqual([again.open, [...again.solved].sort()], [true, ['club', 'market']]); for (const i of ids) again.solve(i); assert.ok(again.all); assert.equal(again.risen, false); again.rise(); assert.ok(new Quest(ids, store).risen); assert.equal(again.topic(), 'done'); assert.ok(SPEECHES.done.length && SPEECHES.open.length);
+  again.forget(); assert.deepEqual([again.open, again.solved.size, new Quest(ids, store).open, new Quest(ids, store).risen], [false, 0, false, false]);
 });
 
 /** The whole of it, but for the drawing. */
