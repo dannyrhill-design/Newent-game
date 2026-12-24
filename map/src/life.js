@@ -1,0 +1,45 @@
+/**
+ * The player's life, and what gives and takes it. The numbers of the rules are all in RULES.
+ *
+ *   red onion        walk into one and it takes 10
+ *   green onion      walk into one and it gives 10; at full life it is left standing for later
+ *   scarecrow        takes 1 a second while you are near one, however many are near
+ *   the Beast        gives 50 when you meet him (called from main.js)
+ *
+ * At nothing the game is over. Kept in the browser between visits. No drawing code in here.
+ */
+export const RULES = { most: 100, red: -10, green: 10, beast: 50, scarecrow: -1, near: 4, touch: 0.5 }; // `near` and `touch` in metres; scarecrows creep up to 1.75
+const KEY = 'newent-life';
+const kept = { read() { try { const o = JSON.parse(localStorage.getItem(KEY)); return { life: o?.life, told: o?.told || [] }; } catch { return { told: [] }; } }, write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* private browsing */ } } };
+
+export class Life {
+  /** `onChange(shown, by, cause)`: the number on the bar, how much it moved by, and why. `onOver(cause)`: there is none left. */
+  constructor(store = kept) {
+    this.store = store; const { life, told } = store.read(); this.now = life > 0 && life <= RULES.most ? life : RULES.most; this.told = new Set(told); this.over = this.drained = false; this.onChange = this.onOver = null;
+  }
+
+  /** The whole number to show: 1 until the very last of it has gone. */
+  get shown() { return Math.ceil(this.now - 1e-6); }
+  get full() { return this.now >= RULES.most; }
+
+  /** Give (or, below nought, take) life. Returns how much it really changed. */
+  add(n, cause) {
+    if (this.over) return 0; const was = this.now, before = this.shown; this.now = Math.min(RULES.most, Math.max(0, was + n));
+    if (this.now < 1e-6) { this.now = 0; this.over = true; }
+    if (this.shown !== before) { this.keep(); this.onChange?.(this.shown, this.shown - before, cause); }
+    if (this.over) this.onOver?.(cause); return this.now - was;
+  }
+
+  /** One moment out in the town: `pos` the player's feet, `scarecrows` a list of { x, z }, `onions` { red, green } as made by world/onions.js. */
+  update(dt, pos, scarecrows, onions) {
+    if (this.over) return;
+    for (const kind of ['red', 'green']) { const o = onions?.[kind].near(pos, RULES.touch); if (!o || (kind === 'green' && this.full)) continue; onions[kind].take(o); this.add(RULES[kind], kind); if (this.over) return; }
+    this.drained = scarecrows.some((s) => Math.hypot(s.x - pos.x, s.z - pos.z) < RULES.near); if (this.drained) this.add(RULES.scarecrow * dt, 'scarecrow');
+  }
+
+  /** True the first time only: some things are explained once. */
+  first(what) { if (this.told.has(what)) return false; this.told.add(what); this.keep(); return true; }
+
+  keep() { this.store.write({ life: this.now, told: [...this.told] }); }
+  reset() { this.now = RULES.most; this.over = this.drained = false; this.told.clear(); this.keep(); this.onChange?.(this.shown, 0, 'new'); }
+}

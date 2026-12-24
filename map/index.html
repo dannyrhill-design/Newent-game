@@ -30,6 +30,9 @@
 </form>
 <p id="note" role="status"></p>
 <button id="act" type="button" hidden><kbd>Space</kbd><span></span></button>
+<div id="hurt" aria-hidden="true"></div>
+<div id="life" role="meter" aria-label="Life" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span>Life</span><b>100</b><i><s></s><u></u></i><em></em></div>
+<section id="over" role="dialog" aria-modal="true" aria-labelledby="ended" hidden><h2 id="ended">Game Over</h2><p id="how"></p><p>Newent keeps what you had found. You begin again with full life, somewhere else in town.</p><button type="button">Start again</button></section>
 <div id="arcade" hidden></div>
 <section id="collection" role="dialog" aria-modal="true" aria-labelledby="collected" hidden><header><h2 id="collected">Collection</h2><p></p><button type="button">Close</button></header><ul></ul></section>
 <p id="caption" aria-live="assertive"></p>

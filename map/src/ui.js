@@ -37,6 +37,11 @@ export function bindUI() {
     note: (t) => { const n = $('#note'); n.textContent = t; n.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), 4200); },
     caption: (t) => { if ($('#caption').textContent !== t) $('#caption').textContent = t; }, meeting: (on) => body.classList.toggle('meeting', on),
     collection: openShelf, collected: (n, of) => { for (const b of document.querySelectorAll('.finds')) b.textContent = `Collection, ${n} of ${of}`; },
+    /** Life: how much, how much it just moved by (0 for no show of it), and whether something is drinking it. */
+    life: (n, by = 0) => { const m = $('#life'); m.setAttribute('aria-valuenow', n); m.children[1].textContent = n; m.style.setProperty('--life', n / 100); m.classList.toggle('low', n <= 30); if (Math.abs(by) > 1) { for (const [e, c] of [[m, by < 0 ? 'lost' : 'won'], [$('#hurt'), by < 0 ? 'lost' : 'won']]) { e.classList.remove('lost', 'won'); void e.offsetWidth; e.classList.add(c); } m.lastElementChild.textContent = `${by < 0 ? '−' : '+'}${Math.abs(by)}`; } },
+    drain: (on) => { $('#hurt').classList.toggle('drain', on); $('#life').classList.toggle('drain', on); },
+    /** The end of the game. The button waits a moment, so that a key already held down does not press it. */
+    over: (how) => { if (body.dataset.state !== 'playing') return; body.dataset.state = 'over'; cb.leave?.(); $('#how').textContent = how; const o = $('#over'), b = o.querySelector('button'); o.hidden = false; b.disabled = true; setTimeout(() => { b.disabled = false; b.focus({ preventScroll: true }); }, 1400); b.onclick = () => { o.hidden = true; body.dataset.state = 'loading'; $('#enter').disabled = true; $('#enter').textContent = 'Go out'; cb.again?.(); }; },
     act: (t) => { const b = $('#act'); b.hidden = !t; if (t) b.lastElementChild.textContent = t; }, onAct: (f) => { $('#act').onclick = (e) => { e.currentTarget.blur(); f(); }; }, arcade: (on) => { $('#arcade').hidden = !on; return $('#arcade'); },
     fps: (f, k) => { $('#fps').textContent = `${Math.round(f)} fps, ${Math.round(k * 100)}% size`; },
   };
