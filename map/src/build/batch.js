@@ -14,7 +14,10 @@ const A = v(), B = v(), C = v(), D = v(), N = v(), T = v();
  * Shapes are given in a local frame set with `frame()`.
  */
 export class Batch {
-  constructor() { this.parts = new Map(); this.m = new THREE.Matrix4(); this.tint = [1, 1, 1]; this.seed = 1; }
+  constructor() { this.parts = new Map(); this.m = new THREE.Matrix4(); this.tint = [1, 1, 1]; this.seed = 1; this.doors = []; }
+
+  /** Leaves word that a street door hangs here, to be made in doors.js: x is the middle of its opening and y the sill. */
+  door(kind, x, y, z, w, h) { this.doors.push({ kind, at: this.m.clone().multiply(new THREE.Matrix4().makeTranslation(x, y, z)), w, h }); }
 
   frame(m) { this.m.copy(m); return this; }
 

@@ -69,7 +69,7 @@ export function windowInto(b, o, z, r, { wallMat, boarded, bars = [2, 4], tint, 
 function doorInto(b, o, z, r, wallMat, tint, colour) {
   const { x0, x1, y0, y1 } = o, w = x1 - x0, h = y1 - y0;
   b.reveal(wallMat, o, z, 0.2, tint);
-  if (o.x0 === CLUB_DOOR.x0 && o.y0 === CLUB_DOOR.y0) { b.box('door', x0 + 0.06, y0 + h / 2, z - 0.7, 0.05, h, w, [0, -0.12, 0], [0.42, 0.3, 0.26]); return; } // one you can walk through
+  if (o.x0 === CLUB_DOOR.x0 && o.y0 === CLUB_DOOR.y0) { b.door('club', (x0 + x1) / 2, y0, z - 0.1, w, h); return; } // one you can walk through
   b.darkness(o, z - 0.05, 1.2);
   const ajar = r.chance(0.35) ? r.range(0.25, 0.9) : 0, c = colour || r.pick([[0.5, 0.55, 0.5], [0.6, 0.42, 0.4], [0.42, 0.45, 0.55], [0.7, 0.68, 0.62]]);
   b.box('door', x0 + (Math.cos(ajar) * w) / 2, y0 + h / 2, z - 0.15 - (Math.sin(ajar) * w) / 2, w, h, 0.05, [0, ajar, 0], c);

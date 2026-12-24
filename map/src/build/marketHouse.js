@@ -220,8 +220,7 @@ export function marketHouse(b, terrain, physics) {
     physics.addBox({ ...at((ax + cx) / 2, (az + cz) / 2), dx: ux * M.dx - uz * M.dz, dz: ux * M.dz + uz * M.dx, hx: len / 2, hz: 0.18, y0: base + FLOOR - 0.2, y1: base + EAVE });
   }
 
-  // the door, hanging open into the hall
-  b.box('door', DOOR.x0 + 0.1, FLOOR + 1.02, W - 0.62, 0.95, 2, 0.05, [0, 1.42, 0], [0.55, 0.5, 0.44]);
+  b.door('market', (DOOR.x0 + DOOR.x1) / 2, DOOR.y0, W - 0.08, 1, 2.03); { const x = DOOR.x1 + 0.42, y = FLOOR + 1.72, z = W + 0.3; lantern(b, x, y, z, 0.14); b.beam('iron', [x, y + 0.4, W], [x, y + 0.4, z + 0.03], 0.03); }
 
   // --- inside: boarded, sloping ceiling with a hole in it, and what was left behind
   const cy = EAVE + 1.85, cz = W * (1 - 1.85 / RISE) - 0.1;
@@ -254,7 +253,7 @@ export function marketHouse(b, terrain, physics) {
 
   const world = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(local);
   return {
-    base, local, lights: [{ ...at(lx + 0.33, lz), y: base + foot + 1.66, power: 2.8 }],
+    base, local, lights: [{ ...at(lx + 0.33, lz), y: base + foot + 1.66, power: 2.8 }, { ...at(DOOR.x1 + 0.42, W + 0.3), y: base + FLOOR + 1.7, power: 2.4 }],
     candle: world(table.x + 0.35, F + 0.98, table.z), vane: { at: world(vane.x, vane.y, vane.z) },
     chair: world(L + 2.2, F, 0), window: world(0, F, -W + 0.75), hall: world(0, F, 0),
     ivy: [
