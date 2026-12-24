@@ -23,7 +23,7 @@ export class Machines {
     const { scene: body } = await packed(this.dir, `arcade-${m.id}.json`);
     body.traverse((p) => {
       if (/^arcade(-far)?$/.test(p.name)) m[p.name === 'arcade' ? 'near' : 'far'] = p; if (!p.isMesh) return; p.castShadow = p.receiveShadow = true; const name = `${p.name} ${p.parent?.name}`, own = p.material;
-      if (/screen/.test(name)) { p.material = new THREE.MeshBasicMaterial({ map: glass, color: new THREE.Color(1.5, 1.5, 1.5) }); p.castShadow = false; }
+      if (/screen/.test(name)) { p.material = new THREE.MeshBasicMaterial({ map: glass, color: new THREE.Color().setScalar(0.95 * MACHINES[m.id].glow) }); p.castShadow = false; }
       else if (/marquee|glow|trim/.test(name)) { p.material = new THREE.MeshBasicMaterial({ map: own.emissiveMap || own.map, color: own.emissive.getHex() ? own.emissive.clone().multiplyScalar(1.4 * MACHINES[m.id].glow) : own.color.clone().multiplyScalar(MACHINES[m.id].glow) }); p.castShadow = false; }
       else { for (const k of ['map', 'normalMap', 'roughnessMap']) if (own[k]) own[k].anisotropy = 4; p.material = lit(own); }
     });
