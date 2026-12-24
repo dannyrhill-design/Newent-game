@@ -118,10 +118,14 @@ const inside = (parser) => ({
   },
 });
 
+const get = async (url) => { const res = await fetch(url); if (!res.ok) throw new Error(`${url}: ${res.status}`); return res.json(); };
+const sheaves = {}; // files of pictures that several models share, tied together when the site was built (vite.config.js)
+const sheaf = (url) => (sheaves[url] ??= get(url).catch((e) => { delete sheaves[url]; throw e; }));
+
 /** Fetch and unpack one model: its scene and any movements. */
 export async function packed(dir, file) {
-  const res = await fetch(dir + file); if (!res.ok) throw new Error(`${file}: ${res.status}`);
-  return new GLTFLoader().register(inside).setMeshoptDecoder(MeshoptDecoder).parseAsync(await glb(await res.json()), dir);
+  const doc = await get(dir + file); if (doc.sheaf) { const all = await sheaf(dir + doc.sheaf); for (const im of doc.images || []) if (all[im.uri]) { im.webp = all[im.uri]; delete im.uri; } for (const t of doc.textures || []) { t.source ??= t.extensions?.EXT_texture_webp?.source; delete t.extensions; } delete doc.sheaf; }
+  return new GLTFLoader().register(inside).setMeshoptDecoder(MeshoptDecoder).parseAsync(await glb(doc), dir);
 }
 
 export async function models(base, onStep) {

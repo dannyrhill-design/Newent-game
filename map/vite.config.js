@@ -16,5 +16,19 @@ const squeeze = () => ({
   },
 });
 
+/**
+ * Ties the shops' many small pictures into one file, `pictures.json`: the online copy may hold 512 files in all.
+ * A model whose `sheaf` names that file finds its pictures there (`packed` in src/build/props.js).
+ */
+const tie = () => ({
+  name: 'tie-pictures', apply: 'build',
+  closeBundle() {
+    const dir = path.resolve('dist/models/shops'), from = path.join(dir, 'textures'), all = {}; if (!fs.existsSync(from)) return;
+    for (const name of fs.readdirSync(from)) all[`textures/${name}`] = fs.readFileSync(path.join(from, name)).toString('base64');
+    for (const name of fs.readdirSync(dir)) { if (!name.endsWith('.json')) continue; const file = path.join(dir, name), doc = JSON.parse(fs.readFileSync(file, 'utf8')); for (const im of doc.images || []) if (!all[im.uri]) throw new Error(`${name} wants ${im.uri}`); fs.writeFileSync(file, JSON.stringify({ ...doc, sheaf: 'pictures.json' })); }
+    fs.writeFileSync(path.join(dir, 'pictures.json'), JSON.stringify(all)); fs.rmSync(from, { recursive: true });
+  },
+});
+
 // Relative paths, so the built folder works at any address or sub-folder.
-export default defineConfig({ base: './', build: { target: 'es2022', chunkSizeWarningLimit: 1200 }, plugins: [squeeze()] });
+export default defineConfig({ base: './', build: { target: 'es2022', chunkSizeWarningLimit: 1200 }, plugins: [squeeze(), tie()] });
