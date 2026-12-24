@@ -24,7 +24,7 @@ function balance(stage) {
 }
 
 export default async function pills(stage) {
-  stage.heading('The mislabelled antidote', 'Eleven capsules are right. One is too heavy or too light. Three weighings to find which, and which way. Click the numbers below to keep notes.');
+  stage.heading('The mislabelled antidote', 'Eleven capsules are right. One is too heavy or too light. Three weighings to find which, and which way. Press the numbers to keep notes.');
   stage.el.classList.add('pills'); stage.table(0.86, 0.6); stage.view = { at: [0, TOP + 0.95, 1.32], to: [0, TOP + 0.085, 0.075], fov: 39, wide: 1.4 }; stage.key.position.set(0.7, 3.4, 1.3);
   const cloth = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.004, 0.86), new THREE.MeshStandardMaterial({ color: 0x1d2a24, roughness: 0.85 })); cloth.position.set(0, 0.002, 0.05); cloth.receiveShadow = true; stage.group.add(cloth);
   const scale = balance(stage), rules = new Weighing(), rack = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.02, 0.13), stage.mahogany); rack.position.set(0, 0.013, 0.33); rack.castShadow = rack.receiveShadow = true; stage.group.add(rack); const pad = new THREE.Mesh(new THREE.BoxGeometry(1.03, 0.003, 0.1), new THREE.MeshStandardMaterial({ color: 0x4a1022, roughness: 0.95 })); pad.position.set(0, 0.0238, 0.33); pad.receiveShadow = true; stage.group.add(pad); const rackHit = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.06, 0.22), new THREE.MeshBasicMaterial({ visible: false })); rackHit.position.copy(rack.position); rackHit.userData.pick = 'rack'; stage.group.add(rackHit);
@@ -56,7 +56,7 @@ export default async function pills(stage) {
     if (state !== 'load') return; const d = rules.weigh(pan.a, pan.b); if (d === null) { stage.say(rules.left ? 'Put the same number in each pan.' : 'No weighings left. Name the odd one.'); return; } state = 'weigh'; picked = null; stage.say(''); show(); stage.note('bell', 1250, 0, 0.1, 0.1); speed = (d || 0.4) * 0.5 + 0.2; want = d * TILT; 
     stage.later(1.9, () => { state = 'load'; stage.say(d ? `The ${d < 0 ? 'left' : 'right'} pan is heavier.` : 'The pans are level.'); stage.note('bell', d ? 700 : 1050, 0, 0.3, 0.12); if (!rules.left) stage.later(1.6, () => { if (state === 'load' && !stage.over) ask(); }); show(); });
   }
-  function ask() { if (state !== 'load') return; state = 'name'; answer = null; picked = null; stage.say('Which capsule is the wrong one? Click it, then say which way.'); show(); }
+  function ask() { if (state !== 'load') return; state = 'name'; answer = null; picked = null; stage.say('Which capsule is the wrong one? Pick it, then say which way.'); show(); }
   function choose(i) { answer = i; stage.sfx('pick', 0.5); stage.say(`Number ${i + 1}. Is it too heavy, or too light?`); show(); }
   function judge(way) {
     if (state !== 'name' || answer === null) return; const n = answer; state = 'told'; show(); if (rules.right(n, way)) { stage.finish('won', `Number ${n + 1} is too ${way > 0 ? 'heavy' : 'light'}. That is the one.`); return; }
@@ -67,7 +67,7 @@ export default async function pills(stage) {
   const over = (ray) => stage.hit(ray, lands);
   return {
     rules, pan, caps, put: (i, s) => { put(caps[i], s); touched(); }, weigh, ask, choose, judge, get state() { return state; }, get tries() { return tries; },
-    begin() { stage.say('Drag capsules into the pans, or click one and then a pan.'); },
+    begin() { stage.say('Drag capsules into the pans, or pick one and then a pan.'); },
     lift() { drag = null; },
     down(ray, e) { const i = stage.hit(ray, things); if (state === 'name') { if (i !== null) choose(i); return; } if (state !== 'load' || !rules.left) return; if (i !== null) { drag = { c: caps[i], x: e.clientX, y: e.clientY, p: caps[i].o.position.clone(), far: false }; return; } const l = over(ray); if (picked !== null && (l === 'a' || l === 'b')) { put(caps[picked], l); picked = null; touched(); } else if (picked !== null) { picked = null; } },
     move(ray, e) {
@@ -75,7 +75,7 @@ export default async function pills(stage) {
       const on = state === 'name' || (state === 'load' && rules.left) ? stage.hit(ray, things) : null, l = picked !== null ? over(ray) : null; stage.canvas.style.cursor = on !== null || l === 'a' || l === 'b' ? 'pointer' : '';
     },
     up(ray) {
-      if (!drag) return; const { c, far } = drag; drag = null; if (state !== 'load') return; if (!far) { if (c.at) { take(c); stage.sfx('pick', 0.4); touched(); } else { picked = picked === c.i ? null : c.i; stage.sfx('pick', 0.4); if (picked !== null) stage.say('Now click the left or the right pan.'); } return; }
+      if (!drag) return; const { c, far } = drag; drag = null; if (state !== 'load') return; if (!far) { if (c.at) { take(c); stage.sfx('pick', 0.4); touched(); } else { picked = picked === c.i ? null : c.i; stage.sfx('pick', 0.4); if (picked !== null) stage.say('Now choose the left or the right pan.'); } return; }
       const l = over(ray); if (l === 'a' || l === 'b') put(c, l); else take(c); touched();
     },
     update(dt) {

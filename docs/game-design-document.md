@@ -150,7 +150,8 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | **Q** | Quit a puzzle. It asks first |
 | **Esc** or **P** | Pause |
 | **Space** or **Enter** during the opening flight | Skip it |
-| Touch: **left thumb** / **right thumb** / **tap** | Walk / look / use |
+
+**On a phone or tablet** a joystick waits in the bottom left corner and does the walking. A thumb put down beside it brings it along. A finger anywhere else looks round, and both work at once. What can be done appears as a button at the bottom right, under the other thumb. The map, **Collection**, **Stop** and a puzzle's **Quit** are buttons, and a tap skips the opening flight. The arcade machines get a joystick and named buttons, and the fruit machines a button for each reel. It all works with the phone upright or sideways.
 
 ### Screens
 
@@ -530,6 +531,8 @@ Moonskin and Blades of May Hill are fights with lives to lose. That is inside th
 | Pause | P | | | |
 | Leave | Escape | | | |
 
+On a touch screen the same buttons are beside the picture, named for what they do in that game, with **Start** and **Leave**.
+
 How hard a game is can be changed at the top of its file: `FOES`, `HEROES` and `LEVELS` in `moonskin.js` and `blades.js`, and `STRETCH` and `LAND` in `coastline.js`. The [arcade README](../arcade/README.md) has the rest.
 
 ### Game tokens
@@ -545,6 +548,8 @@ A fruit machine stands beside each arcade machine: **Midnight Reels** in the Geo
 | Spin | Enter, Space, Z or J |
 | Hold or nudge the first, second or third reel | Left, Down or Right arrow |
 | Leave | Escape |
+
+On a touch screen: **Spin**, **Reel 1**, **Reel 2**, **Reel 3** and **Leave**.
 
 ## 10. Look: light, weather and picture
 
@@ -912,6 +917,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Five puzzles, each behind a curtained lobby with dead flowers that revive. The Beast opens them, and hints at the ones left. Failing or quitting sends the player to a random street |
 | | Birds of prey at the centre: 32 of them, and a dive that strikes takes 5 life |
 | | Five main puzzles specified. Four are played at tables: river crossing, twelve capsules, trivia, and a swapped picture (first 90 seconds, then 2 minutes 30) |
+| | A joystick on the screen for phones, and touch buttons for the arcade and fruit machines |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 

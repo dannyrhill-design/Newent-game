@@ -2,6 +2,7 @@
  * BLADES OF MAY HILL. The Barrow King is awake. Three go up the hill: a smith, a reeve and a hob.
  * x runs along the level, z towards you across the ground, y up; all in dots.
  */
+import { says } from './buttons.js';
 import { W, H, picture, sprite, flat, text } from './machine.js';
 import { Cabinet, Bits, clamp, lerp, rnd, pickOne, disc, jag, strip, sky } from './cabinet.js';
 import * as songs from './songs.js';
@@ -34,7 +35,7 @@ const PICS = new Map(LEVELS.flatMap((l) => l.layers.map(([u]) => [u, picture(u)]
 const BLOWS = { slash: { dur: 0.29, on: 0.1, off: 0.18, r: 0, dmg: 1 }, slash2: { dur: 0.31, on: 0.1, off: 0.19, r: 2, dmg: 1.2 }, heavy: { dur: 0.5, on: 0.22, off: 0.32, r: 8, dmg: 2.4, fell: true }, ram: { dur: 0.42, on: 0.04, off: 0.36, r: -10, dmg: 2.2, fell: true }, jslash: { dur: 2, on: 0.02, off: 2, r: -6, dmg: 2.4, fell: true }, bite: { dur: 0.4, on: 0.1, off: 0.28, r: 14, dmg: 2.4, fell: true } };
 
 export class Blades extends Cabinet {
-  constructor(synth) { super(synth, { id: 'blades', title: picture(titleUrl), colour: '#ffc87a', first: 40000, help: ['ARROWS MOVE   Z STRIKE   X JUMP', 'C MAGIC   TWICE TO RUN   ESC LEAVE'], tunes: { title: songs.bladesTitle, over: songs.over, name: songs.letters } }); this.bits = new Bits(); this.pick = 0; }
+  constructor(synth) { super(synth, { id: 'blades', title: picture(titleUrl), colour: '#ffc87a', first: 40000, help: says(['ARROWS MOVE   Z STRIKE   X JUMP', 'C MAGIC   TWICE TO RUN   ESC LEAVE'], ['PUSH TWICE TO RUN']), touch: { buttons: [['Strike', 'KeyZ'], ['Jump', 'KeyX'], ['Magic', 'KeyC']] }, tunes: { title: songs.bladesTitle, over: songs.over, name: songs.letters } }); this.bits = new Bits(); this.pick = 0; }
   begin(demo) { this.lives = 3; this.spent = 0; if (demo) { this.who = pickOne(ORDER); this.enter(Math.floor(rnd(3))); this.phase = 'walk'; this.p.pots = 5; this.wave = 1 + Math.floor(rnd(2)); this.cam = this.level.waves[this.wave].at - 40; this.p.x = this.cam + 130; } else { this.phase = 'choose'; this.pt = 0; this.clock = 0; this.foes = []; } }
   resume() { this.spent++; this.lives = 3; this.stand(); this.s.play(this.tune()); }
   get hero() { return HEROES[this.who]; }

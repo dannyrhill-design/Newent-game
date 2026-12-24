@@ -3,6 +3,7 @@
  * become a beast: a boar in the churchyard, an owl in the living wood, a stag under the lake.
  * x runs along the level, y is height above the ground; both in dots.
  */
+import { says } from './buttons.js';
 import { W, H, picture, sprite, flat, text } from './machine.js';
 import { Cabinet, Bits, clamp, lerp, rnd, pickOne, disc, jag, strip, sky } from './cabinet.js';
 import * as songs from './songs.js';
@@ -42,7 +43,7 @@ const BLOWS = {
 
 export class Moonskin extends Cabinet {
   constructor(synth) {
-    super(synth, { id: 'moonskin', title: picture(titleUrl), colour: '#c8a8ff', first: 60000, help: ['ARROWS MOVE   Z PUNCH', 'X KICK   C JUMP   ESC LEAVE'], tunes: { title: songs.moonTitle, over: songs.over, name: songs.letters } });
+    super(synth, { id: 'moonskin', title: picture(titleUrl), colour: '#c8a8ff', first: 60000, help: says(['ARROWS MOVE   Z PUNCH', 'X KICK   C JUMP   ESC LEAVE'], []), touch: { buttons: [['Punch', 'KeyZ'], ['Kick', 'KeyX'], ['Jump', 'KeyC']] }, tunes: { title: songs.moonTitle, over: songs.over, name: songs.letters } });
     this.bits = new Bits();
   }
   begin(demo) { this.lives = 3; this.enter(demo ? Math.floor(rnd(3)) : 0); if (demo) { this.p.stones = 2; this.wave = 3; this.cam = this.level.waves[3].at - 60; this.p.x = this.cam + 120; } }

@@ -56,7 +56,7 @@ function water(stage) {
 }
 
 export default async function river(stage) {
-  stage.heading('The river crossing', 'Take all three across to the right bank. The boat carries you and one other. Left alone together, the wolf eats the goat, and the goat eats the cabbage.');
+  stage.el.classList.add('river'); stage.heading('The river crossing', 'Take all three across to the right bank. The boat carries you and one other. Left alone together, the wolf eats the goat, and the goat eats the cabbage.');
   stage.table(0.86, 0.56); stage.view = { at: [0, TOP + 0.74, 1.0], to: [0, TOP - 0.03, -0.035], fov: 40, wide: 1.6 }; stage.key.intensity *= 0.55; const lamps = country(stage), wet = water(stage), rules = new Crossing(); let tries = TRIES, busy = false, hover = null;
   const [wolf, goat, cabbage, man, face, hull] = await Promise.all(['wolf', 'goat', 'cabbage', 'ferryman', 'face', 'boat'].map((n) => model(stage, n))), K = 1.4;
   const boat = new THREE.Group(), rock = new THREE.Group(); boat.add(rock); hull.scene.rotation.y = Math.PI / 2; hull.scene.scale.setScalar(1.36); rock.add(hull.scene); stage.group.add(boat);
@@ -92,7 +92,7 @@ export default async function river(stage) {
   show(); const things = [...WHO.map((n) => who[n].o), boat], set = (n) => { hover = n; stage.canvas.style.cursor = n ? 'pointer' : ''; };
   return {
     rules, board, cross, get busy() { return busy; }, get tries() { return tries; },
-    begin() { stage.say('Click a passenger to put it in the boat, then row across.'); },
+    begin() { stage.say('Pick a passenger to put it in the boat, then row across.'); },
     update(dt) { const t = stage.time; wet.uBoat.value.x = boat.position.x; wet.uT.value = stage.calm ? 0 : t; rock.rotation.x = stage.calm ? 0 : 0.028 * Math.sin(t * 1.3); rock.position.y = stage.calm ? 0 : 0.0012 * Math.sin(t * 1.7); lamps.forEach((l, i) => { l.intensity = 0.05 * (stage.calm ? 1 : 0.88 + 0.12 * Math.sin(t * 9 + i * 2) * Math.sin(t * 5.3)); }); for (const n of WHO) { const w = who[n], can = !busy && (rules.aboard === n || rules.side[n] === rules.boat); w.halo.visible = stage.live && can; w.halo.material.opacity = hover === n ? 1 : 0.32; if (!busy && rules.aboard !== n && n !== 'cabbage' && !stage.calm) w.body.position.y = 0.0009 * Math.max(0, Math.sin(t * 2.1 + w.i * 2)); } },
     move(ray) { set(busy ? null : stage.hit(ray, things)); }, down(ray) { const n = stage.hit(ray, things); if (n === 'boat') cross(); else if (n) board(n); },
   };

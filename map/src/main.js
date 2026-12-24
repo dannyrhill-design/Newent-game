@@ -73,6 +73,7 @@ import { Deep } from './world/deep.js';
 import { TentacleView } from './fx/tentacle.js';
 import { floraKit, giantKit } from './build/lakeside.js';
 import { bindUI } from './ui.js';
+import { tap } from './stick.js';
 import { Title, descend, miniature } from './fx/title.js';
 import { MiniMap } from './minimap.js';
 import { foundBefore, keepFound } from './found.js';
@@ -192,7 +193,7 @@ async function start() {
   const cAt = (a, c) => [CHURCH.x + CHURCH.dx * a + CHURCH.dz * c, CHURCH.z + CHURCH.dz * a - CHURCH.dx * c]; outlines.push({ pts: [cAt(-6, 0), cAt(32, 0), cAt(32, 17), cAt(-6, 17)], name: "ST MARY'S CHURCH" }); outlines.push({ pts: [[0, 0], [11, 0], [11, 9], [0, 9]].map(([a, k]) => toWorld(XS[a], ZS[k])), name: 'THE SHAMBLES' });
   const places = outlines.filter((o) => o.name).map((o) => { const [x, z] = middle(o.pts); return { x, z, name: o.name, first: LANDMARK.test(o.name) }; }).filter((p) => !/^\d/.test(p.name)); places.push({ x: 78, z: -252, name: 'NEWENT LAKE', first: true }, { x: 60, z: -185, name: 'THE LIVING FOREST', first: true }, ...Object.values(GROUNDS).map((g) => ({ x: g.at[0], z: g.at[1], name: g.title, first: true }))); for (let i = places.length; i--;) if (terrain.beyond(places[i].x, places[i].z) > 0) places.splice(i, 1);
   const streetAt = (x, z) => { if (inShambles(x, z)) return 'The Shambles'; if (town.inForest(x, z)) return 'The Living Forest'; const g = groundAt(x, z); if (g) return GROUNDS[g].name; let best = '', bd = 45; for (const r of terrain.roads) if (r.name) for (let i = 1; i < r.pts.length; i++) { const [ax, az] = r.pts[i - 1], [bx, bz] = r.pts[i], ux = bx - ax, uz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))), d = Math.hypot(ax + ux * t - x, az + uz * t - z) - r.hw; if (d < bd) { bd = d; best = r.name; } } return best; };
-  const map = new MiniMap(document.querySelector('#map'), data, outlines, places, streetAt, town.trails, FOREST); document.querySelector('#map').onclick = () => { map.toggle(); document.activeElement?.blur(); };
+  const map = new MiniMap(document.querySelector('#map'), data, outlines, places, streetAt, town.trails, FOREST); tap(document.querySelector('#map'), () => { map.toggle(); document.activeElement?.blur(); });
 
   // --- the pubs, bigger inside than out
   const street2 = streetDoors(built.find((p) => p.enter === 'george')), pubMats = pubMaterials(mats), taverns = pubs(street2, terrain, physics, signs, pubMats), doors = new Doors({ ...street2, ...lane.doors }, terrain, [...POCKETS, ...SHOPS]), pubLight = new PubLight(scene, Math.min(Q.moon, 2048)); let pub = null, crackle = 0;
@@ -315,7 +316,8 @@ async function start() {
   };
   const NOBODY = []; let title = null, arriving = 1; const DOWN = 3;
   const arrive = (k = 0) => { if (title?.on) title.dispose(); playing = true; arriving = k; fade = k < 1 ? 1 : 0; fadeTo = 0; if (k >= 1) { player.held = false; ui.meeting(false); } };
-  addEventListener('keydown', (e) => { if (!e.repeat && /^(Space|Enter)$/.test(e.code) && player.enabled && (title?.t > 0.5 || (!title?.on && arriving < 1))) arrive(1); }); // no need to sit through it
+  const skip = () => { if (player.enabled && (title?.t > 0.5 || (!title?.on && arriving < 1))) arrive(1); }; // no need to sit through it
+  addEventListener('keydown', (e) => { if (!e.repeat && /^(Space|Enter)$/.test(e.code)) skip(); }); canvas.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') skip(); });
 
   function update(dt, real = dt) {
     if (title?.on) { clock += dt; wx.update(dt); stream.work(3); const there = title.update(Math.min(real, 0.1), clock, camera.aspect, camera.fov, post.scene.height); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = Math.max(fade = Math.max(0, fade - dt / 2.2), title.fade); sound.update(dt, { snow: wx.snow, covered: false, time: clock, church: toChurch(), moods: mood }); if (there) arrive(title.still ? 0.999 : 0); return; }

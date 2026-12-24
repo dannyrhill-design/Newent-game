@@ -1,13 +1,14 @@
 import * as THREE from 'three';
+import { Stick } from './stick.js';
 
 const EYE = 1.66, SPEED = 5.6, STRIDE = 1.45; // metres a second: always the same pace
 
-/** First-person controls: keyboard and mouse, or two thumbs on a touch screen. */
+/** First-person controls: keyboard and mouse, or on a touch screen a joystick to walk and a finger anywhere else to look. */
 export class Player {
   constructor(camera, physics, dom) {
     this.camera = camera; this.physics = physics; this.dom = dom;
     this.pos = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.yaw = 0; this.pitch = 0;
-    this.keys = new Set(); this.move = { x: 0, y: 0 }; this.walked = 0; this.eye = 0; this.enabled = false; this.held = false; /* stood still while something else has the screen */ this.sensitivity = 1; this.onStep = null;
+    this.keys = new Set(); this.stick = new Stick(document.body); this.walked = 0; this.eye = 0; this.enabled = false; this.held = false; /* stood still while something else has the screen */ this.sensitivity = 1; this.onStep = null;
     this.touch = matchMedia('(pointer: coarse)').matches;
     addEventListener('keydown', (e) => { if (e.target.closest?.('input,select')) return; this.keys.add(e.code); if (this.enabled && /^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
     addEventListener('keyup', (e) => this.keys.delete(e.code)); addEventListener('blur', () => this.keys.clear());
@@ -18,17 +19,22 @@ export class Player {
   look(dx, dy) { if (!this.enabled || this.held) return; this.yaw -= dx * this.sensitivity; this.pitch = Math.max(-1.5, Math.min(1.5, this.pitch - dy * this.sensitivity)); }
 
   thumbs() {
-    const live = new Map();
-    this.dom.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') live.set(e.pointerId, { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, left: e.clientX < innerWidth * 0.45 }); });
-    addEventListener('pointermove', (e) => { const t = live.get(e.pointerId); if (!t) return; if (t.left) { const k = (a) => Math.max(-1, Math.min(1, a / 55)); this.move.x = k(e.clientX - t.x0); this.move.y = -k(e.clientY - t.y0); } else this.look((e.clientX - t.x) * 0.0052, (e.clientY - t.y) * 0.0052); t.x = e.clientX; t.y = e.clientY; });
-    for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => { if (live.get(e.pointerId)?.left) this.move.x = this.move.y = 0; live.delete(e.pointerId); });
+    const eyes = new Map(), { stick } = this; let thumb = null; // the fingers that look, and the one that walks
+    const lift = (id) => { eyes.delete(id); if (id === thumb) { thumb = null; stick.release(); } };
+    this.dom.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch') return;
+      if (thumb === null && e.clientX < innerWidth * 0.45 && e.clientY > innerHeight * 0.4) { thumb = e.pointerId; stick.press(e.clientX, e.clientY); } else eyes.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    });
+    addEventListener('pointermove', (e) => { if (e.pointerId === thumb) return stick.move(e.clientX, e.clientY); const t = eyes.get(e.pointerId); if (!t) return; this.look((e.clientX - t.x) * 0.0052, (e.clientY - t.y) * 0.0052); t.x = e.clientX; t.y = e.clientY; });
+    for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => lift(e.pointerId));
+    addEventListener('blur', () => { eyes.clear(); lift(thumb); }); this.dom.addEventListener('contextmenu', (e) => { if (this.touch) e.preventDefault(); });
   }
 
   place(x, z, yaw, pitch = 0, y = Infinity) { this.pos.set(x, this.physics.ground(x, z, y), z); this.yaw = yaw; this.pitch = pitch; this.vel.set(0, 0, 0); this.eye = this.pos.y; this.sync(0); }
 
   update(dt) {
     const k = this.keys, free = this.enabled && !this.held, has = (...c) => c.some((q) => k.has(q));
-    let f = free ? has('KeyW', 'ArrowUp') - has('KeyS', 'ArrowDown') + this.move.y : 0, s = free ? has('KeyD', 'ArrowRight') - has('KeyA', 'ArrowLeft') + this.move.x : 0;
+    let f = free ? has('KeyW', 'ArrowUp') - has('KeyS', 'ArrowDown') + this.stick.y : 0, s = free ? has('KeyD', 'ArrowRight') - has('KeyA', 'ArrowLeft') + this.stick.x : 0;
     const n = Math.hypot(f, s); if (n > 0.15) { f /= n; s /= n; } else f = s = 0;
     const v = SPEED, sn = Math.sin(this.yaw), cs = Math.cos(this.yaw), ease = 1 - Math.exp(-dt * 10);
     this.vel.x += ((-sn * f + cs * s) * v - this.vel.x) * ease; this.vel.z += ((-cs * f - sn * s) * v - this.vel.z) * ease;
