@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { Moods, MOOD_NAMES } from '../src/world/moods.js';
 import { Score, SCORE } from '../src/fx/score.js';
 import { SONGS, DRUMS, Band } from '../src/fx/songs.js';
+import { pubIn } from '../src/fx/music.js';
 import { waltz } from '../src/fx/organ.js';
 import { rng } from '../src/world/rng.js';
 
@@ -80,4 +81,9 @@ test('pub songs last a few minutes at most, and each one is new', () => {
 
 test('the organ always has a waltz ready: three beats to the bar, bass on the first', () => {
   for (let seed = 0; seed < 40; seed++) { const bars = waltz(rng(seed)); assert.equal(bars.length, 8); for (const b of bars) { assert.ok(b.some((n) => n.part === 'bass' && n.beat === 0)); assert.ok(b.some((n) => n.part === 'tune')); for (const n of b) assert.ok(n.beat >= 0 && n.beat < 3 && n.len > 0); } }
+});
+
+test('you are in a pub in each of the three, and nowhere else', () => {
+  assert.equal(pubIn(moods.at(40, -25, 'The George Hotel')), 'george'); assert.equal(pubIn(moods.at(40, -25, 'The Black Dog')), 'blackdog'); assert.equal(pubIn(moods.at(40, -25, 'The Red Lion')), 'redlion');
+  for (const room of [undefined, 'The Circle Club', "St Mary's Church"]) assert.equal(pubIn(moods.at(40, -25, room)), null); assert.equal(pubIn({}), null);
 });
