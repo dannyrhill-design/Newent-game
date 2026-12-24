@@ -16,7 +16,8 @@ def flatten(v, gender):
     """Clothes hang smoothly over a chest and a seat: evens both out, on the body and on everything that is fitted to it."""
     P = body.P0; v = v.copy(); b = P[:13380]; back = (np.abs(b[:, 0]) < 1.3) & (b[:, 2] < .2); ys = np.linspace(-1, 2.4, 35); zs = nd.gaussian_filter1d([v[:13380][back & (np.abs(b[:, 1] - y) < .22), 2].min() for y in ys], 2)
     m = (np.abs(P[:, 0]) < 1.7) & (P[:, 2] < .15) & (P[:, 1] > -.9) & (P[:, 1] < 2.3); q = P[m]; x = np.abs(q[:, 0]); to = np.interp(q[:, 1], ys, zs) * .96 * (1 - .13 * (x / 1.3) ** 2); k = np.clip((q[:, 1] + .8) / .7, 0, 1) * np.clip((2.2 - q[:, 1]) / .8, 0, 1) * np.clip((1.65 - x) / .5, 0, 1) * np.clip((.15 - q[:, 2]) / .3, 0, 1); v[m, 2] += (to - v[m, 2]) * k * .92
-    if gender > .7: return v
+    if gender > .7: # men's trousers are cut with some room at the front, so they don't lie flat
+        k = np.exp(-(P[:, 0] / .42) ** 2 - ((P[:, 1] - .12) / .5) ** 2) * np.clip((P[:, 2] - .3) / .4, 0, 1); v += k[:, None] * [0, -.05, .24]; return v
     for sg in (1, -1):
         z = np.where((P[:13380, 0] * sg > .4) & (P[:13380, 0] * sg < 1.3) & (P[:13380, 1] > 2.6) & (P[:13380, 1] < 4.6) & (P[:13380, 2] > .4))[0]; tip = v[z[np.argmax(v[z, 2] + sg * v[z, 0] * .25)]].copy(); n = rg.nz(np.array([sg * .25, 0, 1.])); d = v - tip; h = d @ n; r = np.linalg.norm(d - h[:, None] * n, axis=1); m = (r < .9) & (np.abs(h) < .6); k = np.exp(-(r / .45) ** 2); v[m] -= (k * .13)[m][:, None] * n
     return v
