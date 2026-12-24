@@ -5,8 +5,8 @@ import { rng } from './rng.js';
  * and some of the trees have faces. Where the ground is, and the paths through it, are
  * mapped; the trees and what is in them are the game's own. No drawing code in here.
  */
-export const FOREST = [[-30, -176], [-14, -158], [0, -146], [30, -145], [46, -152], [58, -147], [80, -161], [117, -163], [126, -170], [123, -182], [118, -206], [134, -222], [158, -238], [182, -252], [175, -264], [134, -250], [104, -238], [80, -225], [56, -212], [34, -206], [16, -222], [2, -232], [-14, -220], [-16, -196]];
-const X0 = -30, X1 = 182, Z0 = -264, Z1 = -145;
+export const FOREST = [[-30, -176], [-14, -158], [0, -146], [30, -145], [46, -152], [58, -147], [80, -161], [117, -163], [128, -170], [133, -182], [104, -201], [74, -219], [42, -238], [0, -241], [-44, -241], [-54, -232], [-30, -212], [-16, -196]];
+const X0 = Math.min(...FOREST.map((p) => p[0])), X1 = Math.max(...FOREST.map((p) => p[0])), Z0 = Math.min(...FOREST.map((p) => p[1])), Z1 = Math.max(...FOREST.map((p) => p[1]));
 const inside = (x, z) => { let c = false; for (let i = 0, j = FOREST.length - 1; i < FOREST.length; j = i++) { const [ax, az] = FOREST[i], [bx, bz] = FOREST[j]; if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) c = !c; } return c; };
 export const inForest = (x, z) => x > X0 && x < X1 && z > Z0 && z < Z1 && inside(x, z);
 export const FACES = 5; // how many different faces there are

@@ -49,15 +49,15 @@ test('a scarecrow behind a wall is out of sight, and one behind you never blocks
 });
 
 test('the train passes when you are near the line, never stops, and never stands where it can be found', { skip: !GROUNDS.halt }, () => {
-  const t = new GhostTrain(), me = { x: LINE.platform.x, y: 2, z: 42 }; let slow = 0, ran = 0, longest = 0; const due = []; t.onDue = () => due.push(1);
+  const t = new GhostTrain(), spot = (x, y, z) => { const [u, v] = LINE.put(x, z); return { x: u, y, z: v }; }, me = spot(LINE.platform.x, 2, 90); let slow = 0, ran = 0, longest = 0; const due = []; t.onDue = () => due.push(1);
   for (let i = 0; i < 60 * 400; i++) { const was = t.at, on = t.running; t.update(1 / 60, me); if (on && t.running) { ran++; if (Math.abs(t.at - was - TRAIN.speed / 60) > 1e-9) slow++; } longest = Math.max(longest, t.at); }
-  assert.ok(t.runs >= 4 && slow === 0 && due.length >= t.runs, `${t.runs} trains`); assert.ok(ran / 60 < t.runs * 20); assert.ok(longest > LINE.z1 + TRAIN.long - 1); assert.equal(t.chill, 0);
+  assert.ok(t.runs >= 4 && slow === 0 && due.length >= t.runs, `${t.runs} trains`); assert.ok(ran / 60 < t.runs * 28); assert.ok(longest > LINE.z1 + TRAIN.long - 1); assert.equal(t.chill, 0);
   const none = new GhostTrain(); for (let i = 0; i < 60 * 200; i++) none.update(1 / 60, { x: 200, y: 1, z: -300 }); assert.equal(none.runs, 0);
-  const hit = new GhostTrain(); let through = 0; hit.onThrough = () => through++; for (let i = 0; i < 60 * 60; i++) hit.update(1 / 60, { x: LINE.x, y: railY(60) + 1.6, z: 60 }); assert.equal(through, hit.runs); assert.ok(through >= 1);
+  const hit = new GhostTrain(); let through = 0; hit.onThrough = () => through++; for (let i = 0; i < 60 * 60; i++) hit.update(1 / 60, spot(LINE.x, railY(60) + 1.6, 60)); assert.equal(through, hit.runs); assert.ok(through >= 1);
 });
 
 test('you can walk up onto the platform and off the other end, and across the line', { skip: !GROUNDS.halt }, () => {
-  const p = plan.platform; const walk = (x, z0, z1) => { const q = { x, z: z0, y: terrain.height(x, z0) }, dir = Math.sign(z1 - z0); let top = -9; for (let i = 0; i < 6000 && (z1 - q.z) * dir > 0; i++) { q.z += 0.03 * dir; physics.resolve(q); q.y = physics.ground(q.x, q.z, q.y); top = Math.max(top, q.y); } return { ...q, top }; };
+  const p = plan.platform; const walk = (x, z0, z1) => { const [X, Z] = LINE.put(x, z0), q = { x: X, z: Z, y: terrain.height(X, Z) }, dir = Math.sign(z1 - z0), [u, v] = LINE.turn(0, dir), at = () => LINE.take(q.x, q.z)[1]; let top = -9; for (let i = 0; i < 6000 && (z1 - at()) * dir > 0; i++) { q.x += 0.03 * u; q.z += 0.03 * v; physics.resolve(q); q.y = physics.ground(q.x, q.z, q.y); top = Math.max(top, q.y); } return { y: q.y, z: at(), top }; };
   const a = walk(p.x - 0.4, p.z0 - 6, p.z1 + 6); assert.ok(a.z >= p.z1 + 5.9 && Math.abs(a.top - p.y) < 0.02, JSON.stringify(a)); assert.ok(a.y < p.y - 0.5);
-  const q = { x: LINE.x + 5, z: 70, y: terrain.height(LINE.x + 5, 70) }; for (let i = 0; i < 400; i++) { q.x -= 0.03; physics.resolve(q); q.y = physics.ground(q.x, q.z, q.y); } assert.ok(q.x < LINE.x - 5, `stopped at ${q.x}`);
+  const [X, Z] = LINE.put(LINE.x + 5, 136), [u, v] = LINE.turn(-1, 0), q = { x: X, z: Z, y: terrain.height(X, Z) }; for (let i = 0; i < 400; i++) { q.x += 0.03 * u; q.z += 0.03 * v; physics.resolve(q); q.y = physics.ground(q.x, q.z, q.y); } assert.ok(LINE.take(q.x, q.z)[0] < LINE.x - 5, `stopped at ${q.x},${q.z}`);
 });

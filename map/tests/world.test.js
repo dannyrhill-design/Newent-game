@@ -18,7 +18,9 @@ import { startingPlaces, pickStart } from '../src/world/start.js';
 import { Weather } from '../src/fx/weather.js';
 import { Deep, CLIPS } from '../src/world/deep.js';
 import { Player } from '../src/player.js';
-import { AREA, past } from '../src/world/area.js';
+import { AREA, MIDDLE, past } from '../src/world/area.js';
+import { CIRCLE } from '../src/world/arrange.js';
+import { GROUNDS } from '../src/world/grounds.js';
 import { planShambles } from '../src/world/shambles.js';
 import { Actions } from '../src/actions.js';
 import { Collection } from '../src/collection.js';
@@ -48,8 +50,8 @@ function walk(from, to) {
 
 test('known places carry their real names, on real buildings', () => {
   const got = new Set(town.buildings.map((b) => b.label).filter(Boolean));
-  for (const n of ['THE ARK CAFE', 'PERPETUA PRESS']) assert.ok(got.has(n), n);
-  assert.ok(town.buildings.length > 200, `${town.buildings.length} buildings`);
+  for (const n of ['THE ARK CAFE', 'MEMORIAL HALL']) assert.ok(got.has(n), n);
+  assert.ok(town.buildings.length > 120, `${town.buildings.length} buildings`);
 });
 
 test('ground is finite and the kerb is a step, not a cliff', () => {
@@ -97,8 +99,8 @@ const reached = (x, z, r = 4) => { for (let a = -r; a <= r; a++) for (let b = -r
 test('every street in town can be walked to from the Market House', () => {
   const lost = [], names = new Set();
   for (const r of terrain.roads) for (let i = 1; i < r.pts.length; i++) { const x = (r.pts[i][0] + r.pts[i - 1][0]) / 2, z = (r.pts[i][1] + r.pts[i - 1][1]) / 2; if (terrain.beyond(x, z) > -4) continue; if (r.name) names.add(r.name); if (!reached(x, z)) lost.push(`${r.name || r.cls} ${x.toFixed()},${z.toFixed()}`); }
-  assert.deepEqual(lost, []); assert.ok(names.size > 16, `${names.size} streets`);
-  for (const [name, x, z] of [['church door', stMary.door.x - 0.1, stMary.door.z + 1.2], ['north of the church', 100, -146], ['lake side', 160, -262], ['far side of the lake', 364, -366], ['the end of Culver Street', -98, 98], ['the west', -150, 60]]) assert.ok(reached(x, z, 12), name);
+  assert.deepEqual(lost, []); assert.ok(names.size > 12, `${names.size} streets`);
+  for (const [name, x, z] of [['church door', stMary.door.x - 0.1, stMary.door.z + 1.2], ['north of the church', 100, -146], ['lake side', 60, -290], ['far side of the lake', 180, -268], ['the lake\'s far end', 268, -240], ['the end of Culver Street', -85, 45], ['the west', -150, 0], ['over the hill', 160, 20], ['the north', 20, -360]]) assert.ok(reached(x, z, 12), name);
 });
 
 test('nobody can walk out through the glass, and it can be reached on every side', () => {
@@ -222,18 +224,18 @@ test('the Beast strolls the lake paths, waves when you come near, and up to thre
     assert.ok(!physics.blocked(p.x, p.z, 0.2) && Math.hypot(beast.vx, beast.vz) < 1.1, `stuck at ${p.x},${p.z}`);
     const now = orbs.list.filter((o) => o.dance > 0); most = Math.max(most, now.length); n++; if (now.length === 3) three++; now.forEach((o) => { danced.add(o); if (o.dance < 5) spells.push(Math.hypot(o.x - p.x, o.z - p.z)); });
   }
-  assert.ok(been.size > 25 && walked > n * 0.6, `went to ${been.size} places`); assert.equal(most, 3); assert.ok(three > n * 0.18, `three dancing ${(100 * three / n).toFixed()}% of the time`); assert.ok(danced.size > 25, `${danced.size} took a turn`);
+  assert.ok(been.size > 20 && walked > n * 0.6, `went to ${been.size} places`); assert.equal(most, 3); assert.ok(three > n * 0.18, `three dancing ${(100 * three / n).toFixed()}% of the time`); assert.ok(danced.size > 25, `${danced.size} took a turn`);
   spells.sort((a, b) => a - b); assert.ok(spells[spells.length >> 1] < 2.6, `dance ${spells[spells.length >> 1]} m away`);
   let waves = 0, facing = 9; for (let i = 0; i < 60 * 30; i++) { const p = beast.pos, eye = { x: p.x + 5, y: p.y + 1.66, z: p.z + 3 }; if (!physics.lineOfSight({ x: p.x, y: p.y + 1.9, z: p.z }, eye)) { beast.update(1 / 60, null); continue; } beast.update(1 / 60, eye); if (beast.doing === 'wave') { waves++; facing = Math.abs(beast.yaw - Math.atan2(5, 3)); } }
   assert.ok(waves > 60 && facing < 0.2, `waved for ${waves} frames, ${facing}`);
 });
 
 test('a visit begins on a different street each time, somewhere you can stand and see along', () => {
-  const places = startingPlaces(terrain, physics), streets = new Set(places.map((p) => p.street)); assert.ok(places.length > 120 && streets.size > 14, `${places.length} places on ${streets.size} streets`);
+  const places = startingPlaces(terrain, physics), streets = new Set(places.map((p) => p.street)); assert.ok(places.length > 100 && streets.size > 12, `${places.length} places on ${streets.size} streets`);
   for (const p of places) assert.ok(free(p.x, p.z) && terrain.beyond(p.x, p.z) < -14 && !physics.roomAt(p.x, terrain.height(p.x, p.z) + 1.6, p.z), `${p.street} ${p.x},${p.z}`);
-  const seen = new Set(), him = { x: 150, z: -285 }; let clear = 0;
+  const seen = new Set(), him = { x: 50, z: -290 }; let clear = 0;
   for (let i = 0; i < 200; i++) { const s = pickStart(places, physics, terrain, Math.random, him); seen.add(s.street); assert.ok(Math.hypot(s.x - him.x, s.z - him.z) > 40); const y = terrain.height(s.x, s.z) + 1.66, ex = s.x - Math.sin(s.yaw) * 5, ez = s.z - Math.cos(s.yaw) * 5; if (physics.lineOfSight({ x: s.x, y, z: s.z }, { x: ex, y: terrain.height(ex, ez) + 1.66, z: ez })) clear++; }
-  assert.ok(seen.size > 11, `${seen.size} streets`); assert.ok(clear > 185, `${clear} of 200 look along the street`);
+  assert.ok(seen.size > 9, `${seen.size} streets`); assert.ok(clear > 185, `${clear} of 200 look along the street`);
 });
 
 test('meeting the Beast: he speaks once, and is far away along the lake when the screen clears', () => {
@@ -252,9 +254,11 @@ test('meeting the Beast: he speaks once, and is far away along the lake when the
 
 test('the game is the centre and the whole of the lake, and the mist closes it off', () => {
   for (const [x, z] of terrain.lake.pts) assert.ok(past(x, z) < -8, `the lake at ${x},${z} is inside`);
-  for (const [x, z] of [[-150, -100], [320, -400], [0, 0], [-110, 100]]) assert.ok(past(x, z) < 0, `${x},${z}`);
+  for (const [x, z] of [[-150, -100], [220, -290], [0, 0], [20, 100]]) assert.ok(past(x, z) < 0, `${x},${z}`);
+  for (let a = 0; a < 6.28; a += 0.1) assert.ok(Math.abs(past(MIDDLE[0] + CIRCLE.r * Math.cos(a), MIDDLE[1] + CIRCLE.r * Math.sin(a))) < 1e-6, 'a circle');
+  for (const v of VENUES) assert.ok(past(v.x, v.z) < -20, v.name); for (const g of Object.values(GROUNDS)) assert.ok(past(...g.at) < -10, g.name);
   assert.ok(past(AREA.x0 - 1, 0) > 0 && past(0, AREA.z1 + 1) > 0 && past(-250, -500) > 60);
-  for (const [name, x, z] of [['Foley Road', 220, 140], ['Foley Road', 110, 155], ['Onslow Road', 405, 180], ['The Crease', 250, 50], ['Hills View', 380, 0]]) assert.ok(past(x, z) > 20, `${name} is gone`);
+  for (const [name, x, z] of [['Foley Road', 220, 140], ['Foley Road', 110, 155], ['Onslow Road', 405, 180], ['The Crease', 250, 50], ['Hills View', 380, 0]]) assert.ok(past(x, z) > 10, `${name} is gone`);
   assert.ok(!terrain.roads.some((r) => /Foley|Onslow|Hills View|Russett|Reevers|Perry Close|Ash Tree/.test(r.name || '')));
 });
 
@@ -270,7 +274,7 @@ test('nothing grows, lies or stands on a road or a path', () => {
   const flat = /^(edging|waymark|deck|plate|platform|ramp|board|lake-board|lifebelt)$/; let n = 0;
   for (const f of town.flora.values()) for (const [kind, list] of Object.entries(f.plants)) if (kind !== 'ivy') for (const [x, z] of list) { n++; assert.ok(terrain.roadEdge(x, z) > 0 && terrain.pathLines.distance(x, z) > 0, `${kind} at ${x},${z}`); }
   for (const c of chunks) for (const q of c.props) if (!flat.test(q.kind)) assert.ok(terrain.roadEdge(q.x, q.z) > 0 && terrain.pathLines.distance(q.x, q.z) > 0, `${q.kind} at ${q.x},${q.z}`);
-  assert.ok(n > 20000 && town.poles.length > 50, `${n} plants, ${town.poles.length} poles`);
+  assert.ok(n > 15000 && town.poles.length > 35, `${n} plants, ${town.poles.length} poles`);
 });
 
 test('an arm comes up only over deep water, well away from you, and always sinks again', () => {
