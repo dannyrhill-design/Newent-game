@@ -4,7 +4,7 @@
 |---|---|
 | **Game** | Welcome To Newent (package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration in a web browser, growing into a puzzle game |
-| **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `8d6211d`) |
+| **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `02a2fef`) |
 | **Status** | The world is built and can be explored. The puzzles, rules and ending are not made yet |
 
 This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
@@ -71,14 +71,14 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Three pubs, bigger inside than out, with 28 customers | Built |
 | Onion Fayre, Birds of Prey Centre, scarecrow fields, ghost railway halt | Built |
 | The Beast: strolling, waving, close-up with speech | Built |
-| Lake orbs, tentacle, eleven hidden finds | Built. Finds are not yet counted or used |
+| Lake orbs, tentacle | Built |
+| Eleven hidden finds to collect | Built. Collecting them does not lead to anything yet |
 | Snow, mist, moonlight, reflections | Built |
 | Generated music for 13 areas, pub bands, effects, tree whispers | Built |
-| Mini map that marks the rooms you have found | Built |
+| Mini map that marks the rooms and finds you have found | Built |
 | Arcade machines | Built: one in each pub, each with a full game of its own |
-| Space bar actions | The system is built. The only actions set up so far are for the arcade machines |
+| Space bar actions | The system is built. It collects the finds and starts the arcade machines |
 | Finding the Beast to switch the puzzles on, and going back to him for hints | **Planned** |
-| Collecting the hidden finds | **Planned** |
 | Puzzles, items, story steps, an ending | **Planned**, not designed yet |
 
 ## 3. A visit to Newent, as it plays today
@@ -101,13 +101,13 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 ![The Living Forest](pictures/living-forest.jpg)
 
-**The lake.** The trees give way to reeds and black water. Pale lights drift along the banks and green and orange ones over the lake. They go out with a chime if they touch anything, and come back somewhere else. The Beast is out for a walk, with a few of the lights dancing round him. He stops, turns and waves. Go right up to him and the mist closes in, his face fills the screen, and he speaks; then he has gone, and is somewhere else by the lake. Narrow paths lead off to clearings in the evergreens where a candle burns in front of a statue of David, or a ruined temple, or a stone cat. If you stay by the water, sooner or later it begins to bubble.
+**The lake.** The trees give way to reeds and black water. Pale lights drift along the banks and green and orange ones over the lake. They go out with a chime if they touch anything, and come back somewhere else. The Beast is out for a walk, with a few of the lights dancing round him. He stops, turns and waves. Go right up to him and the mist closes in, his face fills the screen, and he speaks; then he has gone, and is somewhere else by the lake. Narrow paths lead off to clearings in the evergreens where a candle burns in front of a statue of David, or a ruined temple, or a stone cat. Press the space bar and it joins your collection. If you stay by the water, sooner or later it begins to bubble.
 
 **The edges.** In a field west of the lake a rotting carousel turns by itself to a broken organ. On the north bank fourteen owls turn their heads to keep watching you. Among the houses to the east there are scarecrows on poles, and when you look back one of the poles is empty. On the west side a bell rings on an abandoned platform, the rails begin to sing, and a pale train goes through without stopping.
 
 **The glass.** Keep walking in any direction and the mist thins to a wall of curved glass. There is a knock as you touch it. "Glass. The whole town is under it." Someone in a coat and hat is reflected there. At first the reflection moves as you do.
 
-**And then?** For now, nothing asks anything of you and nothing is won or lost. The rooms, the clearings, the blank plaques under the statues and the space bar are all waiting for the puzzles.
+**And then?** You can try to find all nine rooms and collect all eleven finds, but nothing asks you to, and nothing is won or lost. The rooms, the collection and the blank plaques under the statues are waiting for the puzzles.
 
 ## 4. Design aims
 
@@ -139,6 +139,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | **W A S D** or the arrow keys | Walk |
 | **Mouse** | Look. If the browser won't hold the mouse, hold the button and drag |
 | **Space** | Do what the screen says, when you are looking at something you can use |
+| **C** | Collection |
 | **M** | Bigger map |
 | **Esc** or **P** | Pause |
 | **Space** or **Enter** during the opening flight | Skip it |
@@ -146,8 +147,9 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 ### Screens
 
-- **Front page.** Title, **Go out** (it becomes **Go back out** when paused), **Start over**, settings, key list, sources and credits.
+- **Front page.** Title, **Go out** (it becomes **Go back out** when paused), **Start over**, **Collection** with how many have been found, settings, key list, sources and credits.
 - **In the game.** Only the round mini map with the name of the street, short notes at the bottom, and the space bar prompt when there is one.
+- **Collection.** A picture, name and line for each find collected, and an empty frame for each one still hidden. The town waits while it is open. **C** or Escape closes it.
 - **Close-up.** The Beast's face, with a caption.
 - **Arcade.** A machine's screen fills the window until Escape.
 - **Credits.** A page of its own, [`credits.html`](../map/public/credits.html).
@@ -164,7 +166,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 ### Mini map
 
-Round, see-through, north at the top, 230 m across. **M** opens a 720 m version with names. It shows the player as an arrow, the Beast as a small pair of green-yellow wings (with a pointer at the rim when he is further off), and every building the player has been inside as a lit doorway.
+Round, see-through, north at the top, 230 m across. **M** opens a 720 m version with names. It shows the player as an arrow, the Beast as a small pair of green-yellow wings (with a pointer at the rim when he is further off), every building the player has been inside as a lit doorway, and every find collected as a small pale gem.
 
 ### What is remembered
 
@@ -174,10 +176,10 @@ Everything is kept in the player's own browser and nothing is sent anywhere.
 |---|---|
 | `newent` | Settings |
 | `newent-found` | The rooms the player has been inside |
-| `newent-doings` | Things the player has, and actions already done |
+| `newent-doings` | Things the player has, finds collected, and actions already done |
 | `newent-arcade-…` | The best scores on each arcade machine |
 
-**Start over** forgets the rooms and actions, picks a new street and goes back to the globe. If any places have been found it asks first. Settings and arcade scores are kept.
+**Start over** forgets the rooms, collection and actions, picks a new street and goes back to the globe. If anything would be lost it says what, and asks first. Settings and arcade scores are kept.
 
 ## 6. The world
 
@@ -266,19 +268,23 @@ The mapped outline and paths, with a wandering water's edge, mud, small beaches,
 
 Each has its own clearing ringed with evergreens and one winding path to it. Several are lit by a candle. Those on plinths have a blank panel, meant for an inscription or a clue.
 
-| Find | Id in the code |
-|---|---|
-| David, full size (5.17 m) on a plinth | `david` |
-| Venus de Milo, full size (2.04 m) on a plinth | `venus` |
-| Timber pergola | `pergola-1` |
-| Stone temple, ruined | `pergola-2` |
-| Veiled figure | `statue-1` |
-| Nymph | `statue-2` |
-| Stone cat | `statue-3` |
-| Gnome with a lantern | `statue-4` |
-| Bird bath | `bird-bath-1` |
-| Shell bird bath | `bird-bath-2` |
-| Staddle stone bird bath | `bird-bath-3` |
+| Find | Id in the code | What the collection says |
+|---|---|---|
+| David, full size (5.17 m) on a plinth | `david` | Full height, on his plinth, a very long way from Florence. |
+| Venus de Milo, full size (2.04 m) on a plinth | `venus` | She lost her arms long before she came here. |
+| Timber pergola | `pergola-1` | Half fallen, and still holding up its ivy. |
+| Stone temple, ruined | `pergola-2` | A ring of columns under an iron dome. One has come down. |
+| Veiled figure | `statue-1` | A crown, a book and a chain. No face to be seen. |
+| Nymph | `statue-2` | She heard something, and has been listening ever since. |
+| Stone cat | `statue-3` | It was facing the other way a moment ago. |
+| Gnome with a lantern | `statue-4` | Somebody still lights his lantern. |
+| Bird bath | `bird-bath-1` | The birds stopped coming. |
+| Shell bird bath | `bird-bath-2` | A stone shell, with the sea nowhere near. |
+| Staddle stone bird bath | `bird-bath-3` | It once kept rats out of a grain store. |
+
+**Collecting.** Look at any part of a find from close by and the screen offers "Collect David", or "Collect the bird bath". The space bar adds it, with a chime and a note such as "David, 1 of 11. Press C to see your collection." The thing itself stays where it stands, so a puzzle can still use it. The last one says "That is all 11 of them."
+
+![The collection](pictures/collection.jpg)
 
 ### Four haunted places
 
@@ -380,17 +386,16 @@ If two things are in reach, the one nearer the middle of the view wins. Walls bl
 ### Progress today
 
 - **Rooms found** are remembered and shown on the map: nine to find.
-- **Finds** can be visited but are not counted yet.
-- **Items and actions** can be remembered, but no item exists yet.
+- **Finds collected** are remembered, shown in the collection and marked on the map: eleven to find.
+- **Items.** Each find collected counts as something the player has, so an action can ask for it, for example with `needs: 'find-david'`. No other item exists yet, and nothing asks for one.
 
 ### How the puzzle game will begin (Planned)
 
-These rules are decided. None is in the game yet.
+These rules are decided. The first two are not in the game yet. The other rule decided with them, that finds are collected, is [built](#eleven-hidden-finds).
 
 1. **Find the Beast.** The player must find him by the lake once. His "Solve the puzzles, save Newent!" is what switches the puzzles on.
 2. **Go back for hints.** After that he can be visited again whenever the player is stuck, and he gives hints.
-3. **Finds are collected**, not only seen.
-4. **No threats** for now. Nothing in the town harms the player or ends the game.
+3. **No threats** for now. Nothing in the town harms the player or ends the game.
 
 This replaces the first idea, from the start of the project, of finding the Beast without being seen by him. The mini map already shows where he is. Whether it should do so before he has been found is not decided.
 
@@ -399,7 +404,7 @@ This replaces the first idea, from the start of the project, of finding the Beas
 | Hook | What it makes possible |
 |---|---|
 | Nine rooms, each known by name to the code | A puzzle that knows which room you are in |
-| Eleven finds with ids and blank plaques | Collecting (decided), inscriptions, clues |
+| Eleven finds with ids and blank plaques | Inscriptions, clues, doors that open only to someone with the right find |
 | The empty eighth place in the Circle Club | A place to fill |
 | Scarecrow poles, signal, carousel, organ, church bell | Things to set right |
 | The Beast's close-up | Switching the puzzles on, then giving hints (decided) |
@@ -456,7 +461,7 @@ How hard a game is can be changed at the top of its file: `FOES`, `HEROES` and `
 
 ### Music
 
-The music is composed as you walk, in the manner Brian Eno described for "Music for Airports": a few single notes and short phrases, each going round on a loop of its own length, so they keep meeting in new ways and never repeat. Each area has its own mood. As you walk from one to another they fade across each other over a few seconds, and since every street mood uses only the notes of F major, any two sound right together.
+The music is composed as you walk, in the manner Brian Eno described for "Music for Airports": a few single notes and short phrases, each going round on a loop of its own length, so they keep meeting in new ways and never repeat. Each area has its own mood. As you walk from one street to another they fade across each other over a few seconds, and since every street mood uses only the notes of F major, any two sound right together.
 
 | Mood | Where | Sound |
 |---|---|---|
@@ -476,7 +481,7 @@ The music is composed as you walk, in the manner Brian Eno described for "Music 
 
 The three pub bands write a new song each time, with verses and choruses, and start when you walk in.
 
-**Decided on 24 December and being changed now:** inside a pub only the pub's own music should be heard, with no ambient music under it, and it should fade faster when you leave. The trees should also whisper more quietly.
+Inside a pub the player hears only its band and what is in the room, such as footsteps and the fire. The town and its music are shut out at the door. On leaving, the band is gone within about a second and the street's music comes back gently.
 
 The music sinks while the Beast speaks.
 
@@ -489,7 +494,7 @@ Wind and distant howls, creaks, footsteps that change on stone, wood and snow, t
 Only two sounds in the game are recordings, and both are synthetic speech made for it:
 
 - **The Beast.** One line, reshaped into a big, happy, monstrous voice.
-- **The trees.** 23 recordings of 20 phrases. The echo of a large room swells up *before* each phrase and stops dead with the last word, like the Black Lodge in Twin Peaks. Whispers come from the tree itself, carry about 18 m, are heard more often from behind, and are sometimes passed from tree to tree. At most two speak at once.
+- **The trees.** 23 recordings of 20 phrases. The echo of a large room swells up *before* each phrase and stops dead with the last word, like the Black Lodge in Twin Peaks. Whispers come from the tree itself, are quiet, carry about 18 m at most, are heard more often from behind, and are sometimes passed from tree to tree. At most two speak at once.
 
 | Heard most | The rest |
 |---|---|
@@ -550,7 +555,7 @@ Metres, with x to the east, z to the south and y up. The origin is the Market Ho
 | `map/deploy/` | Hosting on a Proxmox server |
 | [`beast/`](../beast/), [`tentacle/`](../tentacle/), [`statues/`](../statues/), [`people/`](../people/), [`areas/`](../areas/), [`arcade/`](../arcade/) | The Blender scripts for each family of models |
 
-The game is about 10,500 lines across its source, tests and tools. The [map README](../map/README.md) explains each file.
+The game is about 10,700 lines across its source, tests and tools. The [map README](../map/README.md) explains each file.
 
 ### Where to change things
 
@@ -560,7 +565,7 @@ The game is about 10,500 lines across its source, tests and tools. The [map READ
 | A shop front in the centre | `TERRACES` in `src/world/layout.js` |
 | How a street of houses looks | `LOOKS`, `STREET_LOOK` and `KNOWN` in `src/world/town.js` |
 | Something the space bar does | `actions.add` in `src/main.js`; how it works is in `src/actions.js` |
-| The hidden finds | `FINDS` and `HIDDEN` in `src/world/lakeside.js` |
+| The hidden finds, and what is said of them | `FINDS` and `HIDDEN` in `src/world/lakeside.js`; collecting is in `src/collection.js` |
 | The Beast's walk | `src/world/beast.js` |
 | What the trees say | the top of `tools/make_whispers.py` |
 | When the tentacle comes | `src/world/deep.js` |
@@ -617,7 +622,7 @@ On all but Ultra the picture shrinks a little when the game drops under 42 frame
 
 ## 16. Asset register
 
-Everything below is in [`map/public/`](../map/public/). It comes to about 257 MB. The arcade games' pictures are the exception: they are in `map/src/arcade/art/`. Players download it in pieces as they get near things, not all at once.
+Everything below is in [`map/public/`](../map/public/). It comes to about 258 MB. The arcade games' pictures are the exception: they are in `map/src/arcade/art/`. Players download it in pieces as they get near things, not all at once.
 
 ### Models
 
@@ -669,6 +674,7 @@ Shop signs, inn signs, posters, paintings, neon, leaves and bark are painted in 
 |---|---|---|
 | Town survey: ground heights, roads, paths, brooks, lakes, 2,820 building outlines, street names | `data/world.json` | 1.25 MB |
 | Arcade pictures: characters, backgrounds, titles, lettering | `src/arcade/art/` | 1.7 MB |
+| Collection pictures, one for each find | `finds/` | 0.6 MB |
 | Tree whispers | `sounds/whispers.json` | 1.0 MB |
 | The Beast's voice | `models/beast-face/voice.json` | 0.1 MB |
 | Title lettering (Eater, only the letters needed) | inside `src/style.css` | small |
@@ -720,7 +726,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 67 automatic tests in about half a minute. All 67 passed on 24 December 2026.
+`npm test` in `map/` runs 72 automatic tests in about half a minute. All 72 passed on 24 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -730,6 +736,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Weather | Snow and clear spells both come; no lightning remains |
 | Music | Moods add up and never jump; any two share a scale; every pub song is new |
 | Whispers and actions | Never more than two voices; actions are offered only in sight and in reach |
+| Collection | Every find can be reached and collected once, is remembered, and is forgotten by Start over |
 | Arcade | Every tune keeps time; machines work without sound |
 | Privacy | Nothing can ask for a microphone or camera |
 
@@ -776,7 +783,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Onion Fayre, Birds of Prey Centre, scarecrows and ghost halt. The Foley Road and Onslow Road estates taken out so that places sit closer together |
 | | Space bar actions, and arcade machines with original games |
 | | The Beast must be found once to switch the puzzles on, and gives hints after that. This replaces finding him unseen |
-| | Finds are to be collected. No threats for now |
+| | Finds can be collected. No threats for now |
 | | No licence: all rights reserved |
 | | Only pub music in pubs, a faster fade on leaving, quieter whispers |
 
@@ -786,16 +793,15 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 
 ### Planned
 
-1. **Sound changes** in the pubs and forest (see [section 11](#11-music-and-sound)). In progress.
-2. **The Beast switches the puzzles on** when first found, and gives hints on later visits. He has one spoken line today, so hints will need new speech or text.
-3. **Collecting the finds**, and showing which have been found.
-4. **Design the puzzles**: what they are, how they connect, and what "saving Newent" means.
-5. **Fill the nine rooms** with those puzzles, using space bar actions.
-6. **An ending.**
+1. **The Beast switches the puzzles on** when first found, and gives hints on later visits. He has one spoken line today, so hints will need new speech or text.
+2. **Design the puzzles**: what they are, how they connect, and what "saving Newent" means.
+3. **Fill the nine rooms** with those puzzles, using space bar actions.
+4. **Give the collection a purpose** in the puzzles.
+5. **An ending.**
 
 ### Still to decide
 
-- What collecting a find does, and what having all eleven is worth.
+- What each collected find is for, and what having all eleven is worth.
 - What happens if the player reaches a puzzle before finding the Beast.
 - Whether the mini map should show the Beast before he has been found.
 
@@ -805,7 +811,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 |---|---|
 | Speed on real computers is not known for the current game | Heavy views may stutter on ordinary laptops |
 | Sound is mostly unheard by its makers | Levels and balance may need work |
-| About 257 MB of files | Slow over a poor connection |
+| About 258 MB of files | Slow over a poor connection |
 | Progress is kept in one browser | Clearing the browser's data loses it |
 | No photographs were found of the health centre, the insides of the club and library, or the Shambles lanes | Those are invented |
 | The Shambles and forest are easy to get lost in | Intended, but puzzles there will need landmarks |
