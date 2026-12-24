@@ -20,10 +20,10 @@ test('the wood is silent once you have left it, and with no trees', () => {
 test('more whispers come from behind you, and some are passed from tree to tree', () => {
   const ring = Array.from({ length: 24 }, (_, i) => ({ x: Math.cos(i * 0.2618 + 0.1) * 8, y: 2, z: Math.sin(i * 0.2618 + 0.1) * 8 })), said = listen({ x: 0, z: 0 }, 0, ring, 1500);
   const behind = said.filter((s) => s.tree.z > 0).length; assert.ok(behind > said.length * 0.52, `${behind} of ${said.length}`); // facing yaw 0 looks along -z
-  assert.ok(said.some((s, i) => i && said[i - 1].phrase === s.phrase && s.t - said[i - 1].t < 3.1 && s.tree !== said[i - 1].tree));
+  assert.ok(said.some((s, i) => i && said[i - 1].phrase === s.phrase && s.t - said[i - 1].t < 3.4 && s.tree !== said[i - 1].tree));
 });
 
 test('the phrases are there, with the ones asked for coming up most', () => {
   const all = JSON.parse(fs.readFileSync(new URL('../public/sounds/whispers.json', import.meta.url))), often = new Set(all.filter((p) => p.often).map((p) => p.says));
-  assert.deepEqual([...often], ['Titmouse.', 'Chaka Khan.', 'Smell my socks.']); assert.ok(new Set(all.map((p) => p.says)).size >= 20); for (const p of all) assert.ok(p.data.length > 8000, p.says);
+  assert.deepEqual([...often], ['Titmouse.', 'Chaka Khan.', 'Smell my socks.']); assert.ok(new Set(all.map((p) => p.says)).size >= 20); for (const p of all) assert.ok(p.data.length > 8000 && p.lead > 1, p.says);
 });

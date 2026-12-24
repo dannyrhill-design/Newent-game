@@ -1,7 +1,8 @@
 import { Whisperers } from '../world/whisperers.js';
 
 /**
- * The trees' voices, backwards in the way of the Black Lodge in Twin Peaks, but plain enough to follow.
+ * The trees' voices. The echo of a large room swells up before each phrase instead of trailing after it, as in the
+ * Black Lodge in Twin Peaks.
  * The phrases are synthetic speech, made ready by tools/make_whispers.py. Each voice sits at its own
  * tree, and keeps coming from there as you turn and walk.
  */
@@ -12,14 +13,14 @@ export class Whispers {
   constructor(ctx, out, phrases, random = Math.random) { this.ctx = ctx; this.out = out; this.random = random; this.who = new Whisperers(random); this.live = []; this.onWhisper = null; this.takes = []; this.rates = new WeakMap(); this.ready = this.prepare(phrases); }
 
   /** Phrases marked `often` go in twice, so they come up twice as much. */
-  async prepare(phrases) { for (const p of await phrases) { const take = await this.ctx.decodeAudioData(Uint8Array.from(atob(p.data), (c) => c.charCodeAt(0)).buffer); this.takes.push(take); if (p.often) this.takes.push(take); } }
+  async prepare(phrases) { for (const p of await phrases) { const take = await this.ctx.decodeAudioData(Uint8Array.from(atob(p.data), (c) => c.charCodeAt(0)).buffer); this.takes.push({ take, lead: p.lead }); if (p.often) this.takes.push({ take, lead: p.lead }); } }
 
   /** Call every frame. `trees` are { x, y, z } at the mouth; one that moves takes its voice with it. */
   update(dt, ear, yaw, trees) {
     this.listen(ear, yaw); const t = this.ctx.currentTime; this.live = this.live.filter((v) => v.until > t);
-    for (const v of this.live) this.put(v.place, v.tree);
+    for (const v of this.live) { this.put(v.place, v.tree); if (!v.told && t >= v.words) { v.told = true; this.onWhisper?.(v.tree, v.until - 1 - v.words); } } // the mouth moves with the words, not with the echo before them
     const w = this.who.update(dt, ear, yaw, this.takes.length ? trees : [], this.takes.length); if (!w) return;
-    const { seconds, place } = this.say(this.takes[w.phrase], w.tree, w.near); this.who.lasts(seconds); this.live.push({ tree: w.tree, place, until: t + seconds + 1 }); this.onWhisper?.(w.tree, seconds);
+    const { seconds, lead, place } = this.say(this.takes[w.phrase], w.tree, w.near); this.who.lasts(seconds); this.live.push({ tree: w.tree, place, words: t + lead, until: t + seconds + 1 });
   }
 
   listen(ear, yaw) {
@@ -31,13 +32,13 @@ export class Whispers {
 
   put(place, { x, y, z }) { if (place.positionX) { place.positionX.value = x; place.positionY.value = y; place.positionZ.value = z; } else place.setPosition(x, y, z); }
 
-  /** Play one from a tree. Every tree has its own pitch. Returns how long it takes and the voice's place. */
-  say(take, tree, near = 0.5) {
+  /** Play one from a tree. Every tree has its own pitch. Returns how long it takes, when in it the words begin, and the voice's place. */
+  say({ take, lead }, tree, near = 0.5) {
     const c = this.ctx, t = c.currentTime + 0.03, s = c.createBufferSource(), leaves = c.createBiquadFilter(), loud = c.createGain(), place = c.createPanner(); if (!this.rates.has(tree)) this.rates.set(tree, 0.92 + this.random() * 0.14);
     s.buffer = take; s.playbackRate.value = this.rates.get(tree); leaves.type = 'lowpass'; leaves.frequency.value = 5000 + near * 7000; loud.gain.value = LOUD; // bark and leaves take the edge off a far voice
     place.panningModel = 'HRTF'; place.distanceModel = 'inverse'; place.refDistance = 5; place.rolloffFactor = 0.9; this.put(place, tree);
     s.connect(leaves).connect(loud).connect(place).connect(this.out); s.start(t); s.onended = () => setTimeout(() => place.disconnect(), 100);
-    return { seconds: take.duration / s.playbackRate.value, place };
+    const rate = s.playbackRate.value; return { seconds: take.duration / rate, lead: lead / rate, place };
   }
 }
 
