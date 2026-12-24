@@ -12,7 +12,7 @@ The file name is the pub's room name and the spot the figure is posed for. The s
 
 | File | Who, and what they do |
 |---|---|
-| `tavern-hearth-1` | Huge orc in feathers and a leather jerkin, drinking from a tankard |
+| `tavern-hearth-1` | Huge orc in feathers, a leather jerkin and a hide kilt, drinking from a tankard |
 | `tavern-hearth-2` | Hobbit smoking a long clay pipe |
 | `tavern-long-1` | Dwarf in mail with a plaited red beard, telling a story |
 | `tavern-long-2` | Orc woman with dreadlocks and shoulder armour, over her cup |

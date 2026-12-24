@@ -10,8 +10,8 @@ def fab(kind, c, pat=None, n=1024, seed=0, wear=.35, dirt=0., metal=0.): a, b, r
 X = lambda q: np.abs(q[:, 0])
 def torso(lo=-.5, hi=6.2, arm=1.75, neck=.74):
     """Faces of the trunk between two heights of the base mesh; arm: how far out over the shoulder."""
-    return lambda q: (q[:, 1] > lo) & (q[:, 1] < hi) & (X(q) < arm) & ~((q[:, 1] > 5.5) & (q[:, 2] > .55) & (X(q) < .9)) & ~((q[:, 1] > 5.0) & (np.hypot(q[:, 0], q[:, 2] - .15) < neck + .35 * np.clip((5.5 - q[:, 1]) * 2 * (q[:, 2] > .3), 0, .5)))
-legs = lambda lo=-7.6, hi=1.1: (lambda q: (q[:, 1] < hi) & (q[:, 1] > lo) & (X(q) < 2.2))
+    return lambda q: (q[:, 1] > lo) & (q[:, 1] < hi) & (X(q) < np.where(q[:, 1] < 2.2, max(arm, 2.1), arm)) & ~((q[:, 1] > 5.5) & (q[:, 2] > .55) & (X(q) < .9)) & ~((q[:, 1] > 5.0) & (np.hypot(q[:, 0], q[:, 2] - .15) < neck + .35 * np.clip((5.5 - q[:, 1]) * 2 * (q[:, 2] > .3), 0, .5)))
+legs = lambda lo=-7.6, hi=1.1: (lambda q: (q[:, 1] < hi) & (q[:, 1] > lo) & (X(q) < np.where(q[:, 1] < -2, 4, 2.2)))
 feet = lambda hi=-5.2: (lambda q: q[:, 1] < hi)
 arms = lambda a, b: (lambda q: (X(q) > a) & (X(q) < b) & (q[:, 1] > 0))
 def scalp(q, front=7.95, back=6.55):
@@ -39,9 +39,9 @@ def boots(f, color='#33241a', top=-3.6, off=.022, dirt=.5, cuff=True):
     f.shoes('shoes03', color); t = fab('leather', color, seed=4, dirt=dirt); shell(f, 'boot', lambda q: (q[:, 1] < top) & (q[:, 1] > -7.35), t, off, 10, 4., .012)
     conceal(f, -7.2, top - .3)
     if cuff: shell(f, 'cuff', lambda q: (q[:, 1] < top + .1) & (q[:, 1] > top - .95), t, off + .009, 6, 4., .016)
-def conceal(f, lo, hi, x=2.2): f.hide |= (body.P0[:, 1] > lo) & (body.P0[:, 1] < hi) & (np.abs(body.P0[:, 0]) < x)
-def trousers(f, tex, lo=-6.8, hi=1.35, off=.018, puff=.012): conceal(f, lo + .35, hi - .3); return shell(f, 'breeches', legs(lo, hi), tex, off, 9, 4., .012, puff=lambda q: puff * np.clip(1 - np.abs(q[:, 1] + 1.5) / 5, 0, 1))
-def shirt(f, tex, lo=.2, arm=4.35, off=.014, puff=.016, neck=.74, tile=3.):
+def conceal(f, lo, hi, x=2.2): f.hide |= (body.P0[:, 1] > lo) & (body.P0[:, 1] < hi) & (np.abs(body.P0[:, 0]) < np.where(body.P0[:, 1] < -2, 4, x))
+def trousers(f, tex, lo=-6.8, hi=1.35, off=.02, puff=.026, front=1.): conceal(f, lo + .35, hi - .3); return shell(f, 'breeches', legs(lo, hi), tex, off, 9, 4., .012, puff=lambda q: puff * (1 - (1 - front) * np.clip(q[:, 2] / .5 + .5, 0, 1)) * np.clip(1.15 - np.abs(q[:, 1] + 1.8) / 3.2, 0, 1) * (1 + .3 * np.sin(q[:, 1] * 4.2 + q[:, 0] * 2.5 + q[:, 2] * 3)))
+def shirt(f, tex, lo=.6, arm=4.35, off=.014, puff=.016, neck=.74, tile=3.):
     """Loose, with full sleeves gathered at the wrist."""
     return shell(f, 'shirt', torso(lo, 6.2, arm, neck), tex, off, 7, tile, .01, puff=lambda q: puff * np.clip((X(q) - 1.9) / .8, 0, 1) * np.clip((arm - X(q)) / .5, 0, 1) * (1 + .4 * np.sin(q[:, 1] * 5 + q[:, 2] * 4)) + .004 * np.sin(q[:, 1] * 3.3 + q[:, 0] * 4))
 def waistcoat(f, tex, lo=.3, off=.028, v=2.6, arm=1.5, buttons='#8a6a2c', wide=.42):
