@@ -10,6 +10,7 @@ A haunted, abandoned Newent, Gloucestershire, to explore in a web browser, and t
 - [`statues/`](statues/): David, the Venus de Milo and the other finds hidden round the lake: the models and the Blender scripts that make them. David and the Venus are CC BY-SA 4.0; its [README](statues/README.md) has the credits.
 - [`people/`](people/): the regulars of the three pubs, 28 different figures. The Blender scripts that make them; its [README](people/README.md) says who is where and how to remake them.
 - [`areas/`](areas/): the abandoned Onion Fayre, the ruined birds of prey centre, the scarecrows and the ghost railway halt with its train: the models and the Blender scripts that make them. Its [README](areas/README.md) lists the names, sizes and moving parts.
+- [`arcade/`](arcade/): the three arcade machines in the pubs: the cabinets, and the scripts that draw their games' pictures. Its [README](arcade/README.md) says what each game is and where its code lives.
 
 ## Quick start
 
@@ -26,3 +27,7 @@ Needs Python with numpy, Pillow and shapely. From `map/`:
 ## Data and credits
 
 Full sources are in [`map/public/credits.html`](map/public/credits.html). In short: © OpenStreetMap contributors and Microsoft building footprints through the Overture Maps Foundation (ODbL); contains OS data © Crown copyright and database right 2026, and Environment Agency data, under the Open Government Licence v3.0; textures and models from Poly Haven (CC0); the Beast's voice made with Kokoro-82M (Apache License 2.0).
+
+## Licence
+
+No licence is given for this project's own code and assets: all rights reserved. Parts made by others keep their own licences, including the David and Venus de Milo models (CC BY-SA 4.0).

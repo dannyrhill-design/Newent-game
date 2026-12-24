@@ -4,7 +4,7 @@
 |---|---|
 | **Game** | Welcome To Newent (package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration in a web browser, growing into a puzzle game |
-| **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `d9688ca`) |
+| **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `8d6211d`) |
 | **Status** | The world is built and can be explored. The puzzles, rules and ending are not made yet |
 
 This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
@@ -54,7 +54,7 @@ The one friendly face belongs to the **Beast of Newent**, a seven-foot, winged, 
 | **View** | First person |
 | **Players** | One |
 | **Runs on** | A desktop web browser with WebGL 2. There are touch controls for phones and tablets |
-| **Mood** | Haunted, beautiful and slightly absurd. Uneasy, never cruel: nothing in the game can hurt the player |
+| **Mood** | Haunted, beautiful and slightly absurd. Uneasy, never cruel: nothing in the town can hurt the player |
 | **Length** | Open-ended. There is no end to reach yet |
 | **Size of the world** | About 22 hectares of town, woods and lake, roughly 625 by 520 metres at its widest |
 
@@ -75,10 +75,11 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Snow, mist, moonlight, reflections | Built |
 | Generated music for 13 areas, pub bands, effects, tree whispers | Built |
 | Mini map that marks the rooms you have found | Built |
-| Space bar actions | The system is built. The only actions set up are for the arcade machines |
-| Arcade machines | **In progress.** The frame is built. The three games are "COMING SOON" screens, and the cabinets are not in the game |
+| Arcade machines | Built: one in each pub, each with a full game of its own |
+| Space bar actions | The system is built. The only actions set up so far are for the arcade machines |
+| Finding the Beast to switch the puzzles on, and going back to him for hints | **Planned** |
+| Collecting the hidden finds | **Planned** |
 | Puzzles, items, story steps, an ending | **Planned**, not designed yet |
-| Finding the Beast without being seen by him | **Planned** at the start of the project. He has since become friendly, so whether it still belongs is an [open question](#22-known-gaps-risks-and-planned-work) |
 
 ## 3. A visit to Newent, as it plays today
 
@@ -92,7 +93,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 ![St Mary's Church](pictures/st-marys.jpg)
 
-**The pubs.** The door of the George looks ordinary. Beyond it is a roadhouse with log walls and red velvet, a singer in blue satin, a dreamlike band, and a man in a cream suit whose smile goes on too long. The Black Dog is a tavern of about 1500, with rushes on the floor, orcs and hobbits at the trestles, and a fire you could park a car in. The Red Lion is a fashionable gastropub where someone is photographing their burger. All three are far larger than the buildings they are in.
+**The pubs.** The door of the George looks ordinary. Beyond it is a roadhouse with log walls and red velvet, a singer in blue satin, a dreamlike band, and a man in a cream suit whose smile goes on too long. The Black Dog is a tavern of about 1500, with rushes on the floor, orcs and hobbits at the trestles, and a fire you could park a car in. The Red Lion is a fashionable gastropub where someone is photographing their burger. All three are far larger than the buildings they are in, and each has an arcade machine glowing in a corner. Press the space bar in front of it and you are playing.
 
 **The Shambles.** Behind Church Street is a knot of lanes with houses so tilted that they almost touch overhead. The signs offer a coffin maker, a bone setter, a bird stuffer. It is easy to get lost.
 
@@ -111,7 +112,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 ## 4. Design aims
 
 1. **A real place, made strange.** Streets, building positions, ground heights and names are real. The haunting is laid over the top.
-2. **Uneasy, not cruel.** Things watch, follow and pass through the player, and none of them does harm.
+2. **Uneasy, not cruel.** Things watch, follow and pass through the player, and none of them does harm. Threats are left out for now, by decision.
 3. **Funny as well as eerie.** The trees talk about cold custard. The monster is glad to see you.
 4. **Things happen when you are not looking.** Scarecrows, the figure in the mist, the reflection and the owls all depend on where the player looks.
 5. **Always something close by.** The map was cut down twice so that no walk goes through nothing.
@@ -174,8 +175,9 @@ Everything is kept in the player's own browser and nothing is sent anywhere.
 | `newent` | Settings |
 | `newent-found` | The rooms the player has been inside |
 | `newent-doings` | Things the player has, and actions already done |
+| `newent-arcade-…` | The best scores on each arcade machine |
 
-**Start over** forgets the rooms and actions, picks a new street and goes back to the globe. If any places have been found it asks first. Settings are kept.
+**Start over** forgets the rooms and actions, picks a new street and goes back to the globe. If any places have been found it asks first. Settings and arcade scores are kept.
 
 ## 6. The world
 
@@ -378,45 +380,65 @@ If two things are in reach, the one nearer the middle of the view wins. Walls bl
 ### Progress today
 
 - **Rooms found** are remembered and shown on the map: nine to find.
-- **Finds** can be visited but are not counted.
+- **Finds** can be visited but are not counted yet.
 - **Items and actions** can be remembered, but no item exists yet.
+
+### How the puzzle game will begin (Planned)
+
+These rules are decided. None is in the game yet.
+
+1. **Find the Beast.** The player must find him by the lake once. His "Solve the puzzles, save Newent!" is what switches the puzzles on.
+2. **Go back for hints.** After that he can be visited again whenever the player is stuck, and he gives hints.
+3. **Finds are collected**, not only seen.
+4. **No threats** for now. Nothing in the town harms the player or ends the game.
+
+This replaces the first idea, from the start of the project, of finding the Beast without being seen by him. The mini map already shows where he is. Whether it should do so before he has been found is not decided.
 
 ### Hooks waiting for the puzzles (Planned)
 
 | Hook | What it makes possible |
 |---|---|
 | Nine rooms, each known by name to the code | A puzzle that knows which room you are in |
-| Eleven finds with ids and blank plaques | Collecting, inscriptions, clues |
+| Eleven finds with ids and blank plaques | Collecting (decided), inscriptions, clues |
 | The empty eighth place in the Circle Club | A place to fill |
 | Scarecrow poles, signal, carousel, organ, church bell | Things to set right |
-| The Beast's close-up | A character who can give goals and hints |
+| The Beast's close-up | Switching the puzzles on, then giving hints (decided) |
 | Tree whispers | Clues in the nonsense ("Follow the goose", "The daffodils know") |
 | The snow globe | An ending |
 
-These are possibilities the world allows. None has been decided.
+Apart from those marked as decided, these are only possibilities the world allows.
 
 ## 9. The arcade machines
 
-**In progress.** One machine is to stand in a corner of each pub. Looking at it and pressing the space bar opens its game over the whole screen; Escape goes back to the pub. They are original games in the style of arcade classics, not copies of them.
+One machine stands in a corner of each pub, its screen showing the game playing itself. Look at it, press the space bar, and the game fills the window. Escape goes back to the pub. The three are original games in the manner of late-1980s arcade machines. Their titles, characters, levels, pictures and tunes were made for this project, and nothing is taken from any other game.
 
-| Pub | Game | Style |
-|---|---|---|
-| The George | **Moonskin** | Side-scrolling fighter in which you change into a boar, an owl and a stag |
-| The Black Dog | **Blades of May Hill** | Fantasy sword-fighting with a choice of three heroes |
-| The Red Lion | **Coastline Fever** | Driving down a coast road that forks |
+![Moonskin, Blades of May Hill and Coastline Fever](pictures/arcade-games.jpg)
 
-**Built:** each machine's place, the space bar action, opening and closing, a shared screen of 384 × 288 dots with picture-tube lines, a clock that always runs at 60 steps a second so that the games play alike on every computer, and the keys below. While a game is open the town stops being drawn and its sound drops to 8%.
+| | Moonskin | Blades of May Hill | Coastline Fever |
+|---|---|---|---|
+| **Pub** | The George | The Black Dog | The Red Lion |
+| **Kind** | Side-on fighting | Fantasy fighting across a deep street | Driving against the clock |
+| **Story** | The Moon Thief has stolen the moon | The Barrow King is awake under May Hill, and his raiders have come for the harvest and the gold | An open car, a dog, and a road that keeps forking |
+| **What you do** | Hit the white hares and take three moonstones to become a beast | Fight as one of three heroes, use flasks for magic, and ride Brock the badger | Choose a tune, beat the clock and pick a way at four forks |
+| **Choices** | A boar, an owl or a stag, one for each level | Edda the smith (might, fire), Osric the reeve (even, storm), Tib the hob (speed and magic, leaf) | Fifteen stretches of country and five endings |
+| **Levels** | The Churchyard, The Living Wood, The Drowned Town | The Village, May Hill, The Barrow | From Brine Beach, by way of places such as Red Canyon, to the end of the road |
+| **Guardians** | Mother of the Marsh, the Pale Queen, the Moon Thief | Grub the Ogre, the Stone Knights, the Barrow King | None |
 
-**Not built:** the three games (each shows its title and "COMING SOON"), their sound, and the cabinet models. A machine only appears, and its action is only offered, once its model exists, so players do not meet any of this yet.
+Moonskin and Blades of May Hill are fights with lives to lose. That is inside the arcade games only, and has no effect on the town.
 
-| Machine button | Keys |
-|---|---|
-| Move | Arrow keys or W A S D |
-| A | Z, J or Space |
-| B | X or K |
-| C | C or L |
-| Start | Enter |
-| Leave | Escape |
+**Shared by all three.** A title screen, a demonstration played by the machine, "Continue?" with a countdown, three letters for a name, and a table of best scores kept in the browser. The screen is 384 × 288 dots with picture-tube lines. The clock always runs at 60 steps a second, so a game plays alike on every computer. Tunes and noises come from a small sound chip written for the machines. While a game is open the town stops being drawn, and its sound drops to 8%.
+
+| Button | Keys | Moonskin | Blades of May Hill | Coastline Fever |
+|---|---|---|---|---|
+| Move | Arrow keys or W A S D | Move | Move | Steer |
+| A | Z, J or Space | Punch | Strike | Accelerate |
+| B | X or K | Kick | Jump | Brake |
+| C | C or L | Jump | Magic | Change gear |
+| Start | Enter | | | |
+| Pause | P | | | |
+| Leave | Escape | | | |
+
+How hard a game is can be changed at the top of its file: `FOES`, `HEROES` and `LEVELS` in `moonskin.js` and `blades.js`, and `STRETCH` and `LAND` in `coastline.js`. The [arcade README](../arcade/README.md) has the rest.
 
 ## 10. Look: light, weather and picture
 
@@ -452,7 +474,11 @@ The music is composed as you walk, in the manner Brian Eno described for "Music 
 | Black Dog | The Black Dog | Dances at 100 to 116 beats a minute, and slow lute at 72 to 84 |
 | Red Lion | The Red Lion | Lounge trio, 86 to 98 beats a minute |
 
-The three pub bands write a new song each time, with verses and choruses, and start when you walk in. The music sinks while the Beast speaks.
+The three pub bands write a new song each time, with verses and choruses, and start when you walk in.
+
+**Decided on 24 December and being changed now:** inside a pub only the pub's own music should be heard, with no ambient music under it, and it should fade faster when you leave. The trees should also whisper more quietly.
+
+The music sinks while the Beast speaks.
 
 ### Effects
 
@@ -515,16 +541,16 @@ Metres, with x to the east, z to the south and y up. The origin is the Market Ho
 | `map/src/world/` | Data and behaviour, with no drawing: ground, streets, collision, the lake, the Beast, orbs, scarecrows, and which part of town has which music |
 | `map/src/build/` | Turns that into shapes: houses, church, pubs, plants, street clutter |
 | `map/src/fx/` | Materials, sky, snow, water, mist, light, music and sound |
-| `map/src/arcade/` | The arcade machines' games |
+| `map/src/arcade/` | The arcade machines' games, with their pictures in `art/` |
 | `map/src/main.js` | Joins everything together and runs each frame |
 | `map/public/` | Models, textures, town data, voices, credits |
 | `map/tests/` | Automatic tests |
 | `map/tools/` | Scripts that prepare data, models and voices |
 | `map/map-extracts/` | The open map data the town is made from |
 | `map/deploy/` | Hosting on a Proxmox server |
-| [`beast/`](../beast/), [`tentacle/`](../tentacle/), [`statues/`](../statues/), [`people/`](../people/), [`areas/`](../areas/) | The Blender scripts for each family of models |
+| [`beast/`](../beast/), [`tentacle/`](../tentacle/), [`statues/`](../statues/), [`people/`](../people/), [`areas/`](../areas/), [`arcade/`](../arcade/) | The Blender scripts for each family of models |
 
-The game is about 9,600 lines across its source, tests and tools. The [map README](../map/README.md) explains each file.
+The game is about 10,500 lines across its source, tests and tools. The [map README](../map/README.md) explains each file.
 
 ### Where to change things
 
@@ -591,7 +617,7 @@ On all but Ultra the picture shrinks a little when the game drops under 42 frame
 
 ## 16. Asset register
 
-Everything below is in [`map/public/`](../map/public/). It comes to about 255 MB. Players download it in pieces as they get near things, not all at once.
+Everything below is in [`map/public/`](../map/public/). It comes to about 257 MB. The arcade games' pictures are the exception: they are in `map/src/arcade/art/`. Players download it in pieces as they get near things, not all at once.
 
 ### Models
 
@@ -619,6 +645,7 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 255 MB
 | Covered car | `covered_car` | 6,296 | 2.5 MB | Poly Haven |
 | Fern | `fern_02` | 6,232 | 1.2 MB | Poly Haven |
 | Street lamp | `street_lamp_01` | 5,367 | 2.5 MB | Poly Haven |
+| Three arcade cabinets | `arcade` | 4,674 to 5,358 / 3,734 to 4,018 each | 2.0 MB | This project |
 | Old tyre | `old_tyre` | 2,880 | 2.3 MB | Poly Haven |
 
 "In all" counts every object in the file, near and far versions together. Everything else you see, including houses, church, pub interiors, trees, faces, plants, boats, snow globe and reflection, is made by the game's own code as it runs and has no file.
@@ -641,6 +668,7 @@ Shop signs, inn signs, posters, paintings, neon, leaves and bark are painted in 
 | Asset | File | Size |
 |---|---|---|
 | Town survey: ground heights, roads, paths, brooks, lakes, 2,820 building outlines, street names | `data/world.json` | 1.25 MB |
+| Arcade pictures: characters, backgrounds, titles, lettering | `src/arcade/art/` | 1.7 MB |
 | Tree whispers | `sounds/whispers.json` | 1.0 MB |
 | The Beast's voice | `models/beast-face/voice.json` | 0.1 MB |
 | Title lettering (Eater, only the letters needed) | inside `src/style.css` | small |
@@ -657,6 +685,7 @@ The survey covers a 2 km square with a height every 4 m. Only the part inside th
 | Finds | Scripts in `statues/src/` | The original scans must be downloaded first |
 | Pub customers | `people/get-data.sh`, then `people/all.sh` | About two minutes for all 28 |
 | Haunted places | `areas/all.sh` | Uses Blender's cloth simulation. Not yet run from a clean start |
+| Arcade cabinets and pictures | `arcade/all.sh` | Figures are shaped and posed in 3D, then photographed small to make the flat pictures |
 | Tree whispers | `map/tools/make_whispers.py` | Speech is reversed, given a room's echo, and reversed back |
 
 Finished models are packed for the game with `map/tools/pack_beast.py` and `map/tools/pack_finds.py`. For the creatures, statues and haunted places, a very detailed shape is made first, its fine detail is baked into pictures, and those are put on a lighter shape.
@@ -679,18 +708,19 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Scan the World | David and Venus de Milo | **CC BY-SA 4.0. Credit needed, and our versions carry the same licence** |
 | Three D Scans | Nymph | No copyright |
 | Poly Haven | Textures and models | CC0 |
-| MakeHuman and its community | Bodies, some clothes and hair | CC0 |
-| Eater, Rye, Sancreek, Smokum, Cabin, IM Fell English | Lettering | SIL Open Font Licence |
+| MakeHuman and its community | Bodies, some clothes and hair, for the pub customers and arcade characters | CC0 |
+| Eater, Rye, Sancreek, Smokum, Cabin, IM Fell English, Press Start 2P, Metal Mania, Uncial Antiqua, Yellowtail | Lettering | SIL Open Font Licence |
 | Three.js | Drawing | MIT |
 | Kokoro-82M | Voices | Apache 2.0 |
 
 - **Google Street View and Google's 3D tiles are not used.** Their terms don't allow building from them.
 - **Names.** The George's neon does not use the Roadhouse's name. The arcade games are originals with their own titles.
-- **Open item.** The repository is public but has no licence file, so nobody has been told what they may do with the code. That is for the owner to decide.
+- **Licence for the game itself: none, by the owner's choice** (24 December 2026). All rights are reserved. The code can be read on GitHub but not reused. The game is made for fun and not to be sold. The choice can be changed for later versions.
+- **Parts made by others keep their own licences**, as listed above. The David and Venus de Milo models stay under CC BY-SA 4.0, so anyone may reuse those two with credit and on the same terms.
 
 ## 19. Testing
 
-`npm test` in `map/` runs 65 automatic tests in about half a minute. All 65 passed on 24 December 2026.
+`npm test` in `map/` runs 67 automatic tests in about half a minute. All 67 passed on 24 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -700,6 +730,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Weather | Snow and clear spells both come; no lightning remains |
 | Music | Moods add up and never jump; any two share a scale; every pub song is new |
 | Whispers and actions | Never more than two voices; actions are offered only in sight and in reach |
+| Arcade | Every tune keeps time; machines work without sound |
 | Privacy | Nothing can ask for a microphone or camera |
 
 Adding `?test` to the address gives developers a `window.newent` object for looking at the running game.
@@ -744,6 +775,10 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Tree whispers made backwards and stranger |
 | | Onion Fayre, Birds of Prey Centre, scarecrows and ghost halt. The Foley Road and Onslow Road estates taken out so that places sit closer together |
 | | Space bar actions, and arcade machines with original games |
+| | The Beast must be found once to switch the puzzles on, and gives hints after that. This replaces finding him unseen |
+| | Finds are to be collected. No threats for now |
+| | No licence: all rights reserved |
+| | Only pub music in pubs, a faster fade on leaving, quieter whispers |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
@@ -751,18 +786,18 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 
 ### Planned
 
-1. **Finish the arcade games** and put the three cabinets in the pubs. In progress.
-2. **Design the puzzles**: what they are, how they connect, and what "saving Newent" means.
-3. **Fill the nine rooms** with those puzzles, using space bar actions.
-4. **Give the finds a purpose**, and show them once found.
-5. **An ending**, probably involving the globe.
+1. **Sound changes** in the pubs and forest (see [section 11](#11-music-and-sound)). In progress.
+2. **The Beast switches the puzzles on** when first found, and gives hints on later visits. He has one spoken line today, so hints will need new speech or text.
+3. **Collecting the finds**, and showing which have been found.
+4. **Design the puzzles**: what they are, how they connect, and what "saving Newent" means.
+5. **Fill the nine rooms** with those puzzles, using space bar actions.
+6. **An ending.**
 
-### Questions for the owner
+### Still to decide
 
-- Does the original idea of finding the Beast without being seen still belong, now that he is friendly?
-- Should anything in the game ever be a threat?
-- Should finds be collected, or only seen?
-- What licence, if any, should the code have?
+- What collecting a find does, and what having all eleven is worth.
+- What happens if the player reaches a puzzle before finding the Beast.
+- Whether the mini map should show the Beast before he has been found.
 
 ### Gaps and risks
 
@@ -770,7 +805,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 |---|---|
 | Speed on real computers is not known for the current game | Heavy views may stutter on ordinary laptops |
 | Sound is mostly unheard by its makers | Levels and balance may need work |
-| About 255 MB of files | Slow over a poor connection |
+| About 257 MB of files | Slow over a poor connection |
 | Progress is kept in one browser | Clearing the browser's data loses it |
 | No photographs were found of the health centre, the insides of the club and library, or the Shambles lanes | Those are invented |
 | The Shambles and forest are easy to get lost in | Intended, but puzzles there will need landmarks |
