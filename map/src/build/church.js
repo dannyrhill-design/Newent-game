@@ -76,10 +76,9 @@ export function church(b, terrain, physics) {
     b.box('stone', w / 2, T.top + 0.3, -0.2, w + 0.1, 0.65, 0.45, null, DRESSED);
     if (k === 'n') arch(b, w / 2, ARCH.y, ARCH.w + 0.2, ARCH.h + 0.12, 0.03, 0.22);
     if (k !== 's') { if (k !== 'n') gothic(b, w / 2, 8.4, 1, 2.4, 1); return; }
-    // the door: nested arches, its gates thrown open
+    // the door: nested arches round two oak leaves
     for (let i = 0; i < 3; i++) arch(b, w / 2, DOOR.y, 3.1 - i * 0.42, 4.55 - i * 0.3, 0.2 - i * 0.055, 0.24);
-    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const a = s < 0 ? 1.42 : 1.3, u = 0.08 + i * 0.17; b.box('iron', w / 2 + s * (1.05 - Math.cos(a) * u), FLOOR + 1.25, 0.06 + Math.sin(a) * u, 0.03, 2.5 - i * 0.05, 0.03); }
-    for (const s of [-1, 1]) for (const y of [0.9, 2, 3.05]) { const a = s < 0 ? 1.42 : 1.3; b.beam('iron', [w / 2 + s * 1.05, y, 0.06], [w / 2 + s * (1.05 - Math.cos(a) * 0.98), y, 0.06 + Math.sin(a) * 0.98], 0.035); }
+    b.door('church', w / 2, DOOR.y, -0.2, DOOR.w, DOOR.h);
     gothic(b, w / 2, 5.75, 0.9, 1.4, 1);
     // clock on its diamond, stopped
     b.box('darkwood', w / 2, 10.3, 0.09, 2.3, 2.3, 0.12, [0, 0, Math.PI / 4], [0.24, 0.24, 0.26]);

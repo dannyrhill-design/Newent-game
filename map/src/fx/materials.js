@@ -92,6 +92,7 @@ export async function loadMaterials(base, onStep, anisotropy) {
     stone: std({ ...sets.stone, color: 0xd8cfbf }), clay: std({ ...sets.clay, color: 0x9a7d70, side: THREE.DoubleSide }), slate: std({ ...sets.slate, color: 0xb8bcc6, side: THREE.DoubleSide }),
     wood: std({ ...sets.wood, color: 0xc8c0b4 }), darkwood: std({ ...sets.wood, color: 0xd8c8b4, normalScale: new THREE.Vector2(1.7, 1.7) }), door: std({ ...sets.door, color: 0xc0b8ac }),
     pale: std({ map: sets.plaster.map, normalMap: sets.wood.normalMap, roughness: 0.72, color: 0xb8b4a8 }),
+    brass: std({ roughness: 0.3, metalness: 0.75, color: 0xffffff }), paint: std({ roughness: 0.5, color: 0xffffff }), gloss: std({ roughness: 0.18, color: 0xffffff }), neon: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
     metal: std({ roughness: 0.5, metalness: 0.65, color: 0x7d7a74 }), iron: std({ roughness: 0.55, metalness: 0.7, color: 0x24262a }),
     red: std({ roughness: 0.42, metalness: 0.1, color: 0x7a120e, normalMap: sets.plaster.normalMap }),
     smooth: std({ roughness: 0.62, metalness: 0, color: 0xa29e94 }), // leather, lino, cloth, anything with no grain to it
