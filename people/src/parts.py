@@ -73,16 +73,16 @@ def section(fig, y, n=48, off=.012, xmax=None):
     p = fig.v[:13380]; b = p[np.abs(p[:, 1] - y) < .022]; 
     if xmax: b = b[np.abs(b[:, 0]) < xmax]
     c = np.array([0, y, (b[:, 2].max() + b[:, 2].min()) / 2]); a = np.linspace(0, 2 * np.pi, n, endpoint=False); d = np.stack([np.sin(a), 0 * a, np.cos(a)], 1); r = np.array([(b - c) @ q for q in d]).max(1); r = np.convolve(np.r_[r[-3:], r, r[:3]], np.ones(7) / 7, 'valid'); return c, d, r + off
-def skirt(fig, name, tex, y0, y1, flare=.12, n=64, rows=22, off=.012, folds=9, tile=(6, 3), open_=0., sim=True, dens=1., over=None):
+def skirt(fig, name, tex, y0, y1, flare=.12, n=64, rows=22, off=.012, folds=9, tile=(6, 3), open_=0., sim=True, dens=1., over=None, gap=.008, ragged=0.):
     """Hangs from height y0 (share of the body's height) to y1. open_: gap at the front in radians."""
     H = fig.h; c, d, r = section(fig, y0 * H, n + 1 if open_ else n, off, .3 * H / 1.7); rings, W = [], []; a = np.linspace(open_ / 2, 2 * np.pi - open_ / 2, n) if open_ else np.linspace(0, 2 * np.pi, n, endpoint=False); aa = np.linspace(0, 2 * np.pi, len(r), endpoint=False); r = np.interp(a, aa, r, period=2 * np.pi); d = np.stack([np.sin(a), 0 * a, np.cos(a)], 1)
     for j in range(rows):
-        t = j / (rows - 1); y = (y0 + (y1 - y0) * t) * H; q = p_max(fig, y, a, r, off) if t > 0 else r; r2 = np.maximum(r, q) + flare * t * H * (1 + .28 * np.sin(a * folds + .7) * t) * .5; rings.append(np.stack([d[:, 0] * r2, np.full(n, y), c[2] + d[:, 2] * r2], 1))
+        t = j / (rows - 1); y = (y0 + (y1 - y0) * t * (1 + ragged * (np.sin(a * 5 + 1) + .7 * np.sin(a * 13) + .5 * np.sin(a * 23 + 2)))) * H; q = p_max(fig, np.mean(y), a, r, off) if t > 0 else r; r2 = np.maximum(r, q) + flare * t * H * (1 + .28 * np.sin(a * folds + .7) * t) * .5; rings.append(np.stack([d[:, 0] * r2, np.full(n, y), c[2] + d[:, 2] * r2], 1))
         k = np.clip((t - .08) * 1.15, 0, .9); l = 1 / (1 + np.exp(-np.sin(a) * 6)); w = np.zeros((n, len(IX))); w[:, IX['hips']] = 1 - k; w[:, IX['upperleg02.L']] = k * l; w[:, IX['upperleg02.R']] = k * (1 - l)
         kn = np.clip((t * (y0 - y1) - (y0 - .29)) / .12, 0, 1)
         for S in 'LR': x = w[:, IX['upperleg02.' + S]] * kn; w[:, IX['upperleg02.' + S]] -= x; w[:, IX['lowerleg01.' + S]] += x
         W.append(w)
-    pin = np.concatenate([np.full(n, max(0, 1 - j / 2.)) for j in range(rows)]); return tube(name, rings, np.concatenate(W), tex, tile=tile, closed=not open_, cloth=dict(pin=pin, sim=sim), dens=dens)
+    pin = np.concatenate([np.full(n, max(0, 1 - j / 2.)) for j in range(rows)]); return tube(name, rings, np.concatenate(W), tex, tile=tile, closed=not open_, cloth=dict(pin=pin, sim=sim, gap=gap), dens=dens)
 def p_max(fig, y, a, r, off):
     try: c, d, q = section(fig, y, len(a), off, .3); return np.minimum(q, r * 1.35)
     except ValueError: return r
@@ -96,7 +96,7 @@ def cloak(fig, name, tex, y1=.06, hood=False, n=56, rows=34, flare=.2, tile=(5, 
         rings.append(np.stack([np.sin(a) * rx, np.full(n, y), nk[2] + .015 + np.cos(a) * rz], 1)); w = np.zeros((n, len(IX))); s = np.abs(np.sin(a)) * min(1, t / .2) * .6; L = np.sin(a) > 0; w[:, IX['spine01']] = 1 - s; w[L, IX['clavicle.L']] = s[L]; w[~L, IX['clavicle.R']] = s[~L]
         if t >= .2: k = (t - .2) / .8; w *= max(0, 1 - k * 1.6); w[:, IX['spine03']] += np.minimum(1, k * 1.6) * (1 - max(0, k - .4)); w[:, IX['hips']] += np.minimum(1, k * 1.6) * max(0, k - .4)
         W.append(w)
-    pin = np.concatenate([np.full(n, 1. if j / rows < .17 else max(0, .6 - (j / rows - .17) * 6)) for j in range(rows)]); return tube(name, rings, np.concatenate(W), tex, tile=tile, closed=False, cloth=dict(pin=pin, sim=True), dens=dens)
+    pin = np.concatenate([np.full(n, 1. if j / rows < .17 else max(0, .6 - (j / rows - .17) * 6)) for j in range(rows)]); return tube(name, rings, np.concatenate(W), tex, tile=tile, closed=False, cloth=dict(pin=pin, sim=True, gap=.045), dens=dens)
 def hood(fig, name, tex, n=40, rows=18, big=1., tile=(3, 2), dens=1.):
     """Round the head, open at the face."""
     r = fig.rig; h = r.J('head'); top = fig.v[:13380][:, 1].max(); s = (top - h[1]); c = np.array([0, h[1] + s * .45, h[2] + s * .28]); rings, W = [], []

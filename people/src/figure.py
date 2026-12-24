@@ -13,9 +13,10 @@ CAT = {o['id']: o for k in ('outfits', 'hair', 'shoes', 'hats', 'eyebrows', 'eye
 E_ = 'expression/units/caucasian/'
 MORPHS = dict(blink={E_ + 'eye-left-closure': 1.}, smile={E_ + 'mouth-corner-puller': .9, E_ + 'eye-left-slit': .25}, open={E_ + 'mouth-open': 1.}, browup={E_ + 'eyebrows-left-up': 1.}, frown={E_ + 'eyebrows-left-down': 1.}, sad={E_ + 'mouth-depression': 1., E_ + 'eyebrows-left-inner-up': 1.}, pucker={E_ + 'mouth-protusion': .8, E_ + 'mouth-pursing': .4}, grin={E_ + 'mouth-retraction': .8, E_ + 'mouth-corner-puller': .6, E_ + 'mouth-part-later': .8}, wide={E_ + 'eye-left-opened-up': 1.})
 def flatten(v, gender):
-    """Clothes hang smoothly over a chest: takes the points off it, on the body and on everything that is fitted to it."""
+    """Clothes hang smoothly over a chest and a seat: evens both out, on the body and on everything that is fitted to it."""
+    P = body.P0; v = v.copy(); b = P[:13380]; back = (np.abs(b[:, 0]) < 1.3) & (b[:, 2] < .2); ys = np.linspace(-1, 2.4, 35); zs = nd.gaussian_filter1d([v[:13380][back & (np.abs(b[:, 1] - y) < .22), 2].min() for y in ys], 2)
+    m = (np.abs(P[:, 0]) < 1.7) & (P[:, 2] < .15) & (P[:, 1] > -.9) & (P[:, 1] < 2.3); q = P[m]; x = np.abs(q[:, 0]); to = np.interp(q[:, 1], ys, zs) * .96 * (1 - .13 * (x / 1.3) ** 2); k = np.clip((q[:, 1] + .8) / .7, 0, 1) * np.clip((2.2 - q[:, 1]) / .8, 0, 1) * np.clip((1.65 - x) / .5, 0, 1) * np.clip((.15 - q[:, 2]) / .3, 0, 1); v[m, 2] += (to - v[m, 2]) * k * .92
     if gender > .7: return v
-    P = body.P0; v = v.copy()
     for sg in (1, -1):
         z = np.where((P[:13380, 0] * sg > .4) & (P[:13380, 0] * sg < 1.3) & (P[:13380, 1] > 2.6) & (P[:13380, 1] < 4.6) & (P[:13380, 2] > .4))[0]; tip = v[z[np.argmax(v[z, 2] + sg * v[z, 0] * .25)]].copy(); n = rg.nz(np.array([sg * .25, 0, 1.])); d = v - tip; h = d @ n; r = np.linalg.norm(d - h[:, None] * n, axis=1); m = (r < .9) & (np.abs(h) < .6); k = np.exp(-(r / .45) ** 2); v[m] -= (k * .13)[m][:, None] * n
     return v
@@ -33,9 +34,11 @@ class Figure:
             s.morphs[m] = d * s.grow
         s.pieces, s.hide, s.solid = [], np.zeros(len(v), bool), []
     def add(s, p): s.pieces += p if isinstance(p, list) else [p]; return p
-    def part(s, path, tex, group='body', dens=1., hide=True, off=0., cloth=None, two=False, keep=None, bone=None, adjust=None, thin=None, soften=0):
+    def part(s, path, tex, group='body', dens=1., hide=True, off=0., cloth=None, two=False, keep=None, bone=None, adjust=None, thin=None, soften=0, tuck=None):
         P = body.Part(path); v = P.fit(s.v); W = P.weights(s.W); W = W / np.maximum(W.sum(1, keepdims=True), 1e-9); fs, ts = P.faces, P.fuv
         if thin: fs, ts = parts.thinned(P.id, P.fit(body.P0) * .1, fs, ts, thin)
+        if tuck: # this part of the garment goes a little way under the rest of it
+            f = np.concatenate([[(q[0], q[k], q[k + 1]) for k in range(1, len(q) - 1)] for q in fs]); i = np.unique(np.concatenate([list(q) for q, t in zip(fs, ts) if tuck(P.uv[list(t)].mean(0)[0], 1 - P.uv[list(t)].mean(0)[1])])); i = i[v[i, 1] > s.at((0, -1.2, 1))[1]]; n = normals(v, f)[i]; o = v[i] - s.at((0, 0, 0)) * [1, 0, 1]; n *= np.sign((n * o * [1, 0, 1]).sum(1))[:, None]; v[i] -= n * .012
         if off or adjust or soften:
             f = np.concatenate([[(q[0], q[k], q[k + 1]) for k in range(1, len(q) - 1)] for q in fs]); 
             if off: v = v + normals(v, f) * off
@@ -101,7 +104,7 @@ class Figure:
                     for kk, val in ((k - 1, 0), (k, 1), (k + 1, 0 if k < K else 1)): b.value = val; b.keyframe_insert('value', frame=1 + kk * frames / K)
                 a = o.data.shape_keys.animation_data.action
             sk = lambda v, W, k: rg.skin(v, W, s.rig, *steps[k])[0]
-            bo = look.mesh('body', z(s.v[:13380]), s.tri, yup=False); anim(bo, [z(sk(s.v[:13380], s.W[:13380], k)) for k in range(K + 1)]); bo.modifiers.new('c', 'COLLISION'); bo.collision.thickness_outer = .008 * s.h / 1.7; bo.collision.cloth_friction = 8
+            bo = look.mesh('body', z(s.v[:13380]), s.tri, yup=False); anim(bo, [z(sk(s.v[:13380], s.W[:13380], k)) for k in range(K + 1)]); bo.modifiers.new('c', 'COLLISION'); bo.collision.thickness_outer = p.cloth.get('gap', .008) * s.h / 1.7; bo.collision.cloth_friction = 8
             co = look.mesh('cloth', z(p.v[first]), fw, yup=False); anim(co, [z(sk(p.v[first], p.W[first], k)) for k in range(K + 1)])
             for box in ([] if seat is None else [seat]): x0, x1, z0, z1, y = box; bx = look.mesh('seat', np.array([[x0, -z0, y], [x1, -z0, y], [x1, -z1, y], [x0, -z1, y]] , float), [(0, 1, 2, 3)], yup=False); 
             g = co.vertex_groups.new(name='pin'); pw = p.cloth['pin'][first]
