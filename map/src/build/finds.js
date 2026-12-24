@@ -26,6 +26,9 @@ export class Finds {
     } catch (err) { console.warn(`${e.f.name} could not be fetched:`, err); }
   }
 
+  /** Is it there to be seen yet? */
+  has(id) { const e = this.list.find((q) => q.f.id === id); return !!(e && (e.far || e.near)); }
+
   update(eye) {
     for (const e of this.list) {
       const d = Math.hypot(e.f.x - eye.x, e.f.z - eye.z); if (d < SEEN) this.fetch(e, 'far'); if (d < SOON) this.fetch(e, 'near');

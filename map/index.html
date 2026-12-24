@@ -13,7 +13,7 @@
 <canvas aria-label="Newent at night"></canvas>
 <form id="menu">
   <header><h1 aria-label="Welcome To Newent"><span>Welcome To</span><span>Newent</span></h1><p>The town and its lake, some time after everyone left.</p></header>
-  <div class="go"><button id="enter" disabled>Go out</button><button id="again" type="button">Start over</button><small id="lose" role="status"></small></div>
+  <div class="go"><button id="enter" disabled>Go out</button><button id="again" type="button">Start over</button><button class="finds" type="button">Collection</button><small id="lose" role="status"></small></div>
   <div id="load"><span id="status" role="status">Finding the way</span><i><b id="bar"></b></i></div>
   <label class="check"><input type="checkbox" name="calm"><span>Steady lights<small>Street lamps stop flickering. Turn this on if flickering lights affect you.</small></span></label>
   <fieldset>
@@ -24,16 +24,17 @@
     <label>Look speed<input type="range" name="sensitivity" min="0.3" max="2.5" step="0.1"></label>
     <label>Brightness<input type="range" name="brightness" min="0.6" max="2.2" step="0.1"></label>
   </fieldset>
-  <p class="keys mouse"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>Space</kbd> do what it says <kbd>M</kbd> bigger map <kbd>Esc</kbd> stop</p>
+  <p class="keys mouse"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>Space</kbd> do what it says <kbd>C</kbd> collection <kbd>M</kbd> bigger map <kbd>Esc</kbd> stop</p>
   <p class="keys touch">Left thumb walks, right thumb looks. Tap what you can do.</p>
   <footer><span id="fps"></span><a href="./credits.html">Sources and credits</a></footer>
 </form>
 <p id="note" role="status"></p>
 <button id="act" type="button" hidden><kbd>Space</kbd><span></span></button>
 <div id="arcade" hidden></div>
+<section id="collection" role="dialog" aria-modal="true" aria-labelledby="collected" hidden><header><h2 id="collected">Collection</h2><p></p><button type="button">Close</button></header><ul></ul></section>
 <p id="caption" aria-live="assertive"></p>
 <button id="map" type="button" aria-label="Map. Press to make it bigger or smaller" aria-pressed="false"><canvas></canvas><span></span></button>
-<nav><button id="pause" type="button">Stop</button></nav>
+<nav><button class="finds" type="button">Collection</button><button id="pause" type="button">Stop</button></nav>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

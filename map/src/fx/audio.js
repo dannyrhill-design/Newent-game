@@ -13,8 +13,10 @@ export class Sound {
     if (this.ctx) return this.ctx.resume();
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not every browser has it */ } // this page only ever plays sound: tell the system it never listens
     const c = (this.ctx = new (window.AudioContext || window.webkitAudioContext)());
-    this.out = c.createGain(); this.out.gain.value = this.volume;
-    const comp = c.createDynamicsCompressor(); this.out.connect(comp).connect(c.destination); this.cabinet = c.createGain(); this.cabinet.gain.value = this.volume; this.cabinet.connect(comp); // the arcade machines' own way out
+    this.main = c.createGain(); this.main.gain.value = this.volume;
+    // everything goes through `out`, which is shut inside the pubs, but for what is in the room with you: see `close`
+    this.out = c.createGain(); this.out.connect(this.main); this.into = this.out; this.shut = false;
+    const comp = c.createDynamicsCompressor(); this.main.connect(comp).connect(c.destination); this.cabinet = c.createGain(); this.cabinet.gain.value = this.volume; this.cabinet.connect(comp); // the arcade machines' own way out
     const n = c.sampleRate * 4; this.white = c.createBuffer(2, n, c.sampleRate); this.brown = c.createBuffer(2, n, c.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const w = this.white.getChannelData(ch), b = this.brown.getChannelData(ch); let l = 0; for (let i = 0; i < n; i++) { w[i] = Math.random() * 2 - 1; l = (l + 0.02 * w[i]) / 1.02; b[i] = l * 3.5; } }
     this.wind = this.loop(this.brown, 'bandpass', 380, 0.7); this.howl = this.loop(this.white, 'bandpass', 620, 14);
@@ -25,7 +27,7 @@ export class Sound {
     this.nextBell = 18; this.nextCreak = 9;
   }
 
-  setVolume(v, music = this.musicVolume) { this.volume = v; this.musicVolume = music; if (!this.out) return; const k = this.playing ? 0.08 : 1, t = this.ctx.currentTime; this.out.gain.setTargetAtTime(v * k, t, 0.1); this.cabinet.gain.setTargetAtTime(v, t, 0.1); this.music.setVolume(v * music * k); }
+  setVolume(v, music = this.musicVolume) { this.volume = v; this.musicVolume = music; if (!this.out) return; const k = this.playing ? 0.08 : 1, t = this.ctx.currentTime; this.main.gain.setTargetAtTime(v * k, t, 0.1); this.cabinet.gain.setTargetAtTime(v, t, 0.1); this.music.setVolume(v * music * k); }
 
   /** Turn everything else right down while an arcade game is being played. */
   game(on) { this.playing = on; this.setVolume(this.volume, this.musicVolume); }
@@ -34,21 +36,27 @@ export class Sound {
     const c = this.ctx, s = c.createBufferSource(); s.buffer = buffer; s.loop = true; const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(f).connect(g).connect(this.out); s.start(0, Math.random() * 3); return { f, g };
   }
 
+  /** Play what is in the room with you, which can be heard in a pub too. */
+  close(play) { this.into = this.main; try { play(); } finally { this.into = this.out; } }
+
   burst(buffer, type, f0, f1, peak, dur, pan = 0, attack = 0.004, delay = 0) {
     const c = this.ctx, t = c.currentTime + delay, s = c.createBufferSource(); s.buffer = buffer; s.loop = true; const f = c.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); const p = c.createStereoPanner(); p.pan.value = pan; s.connect(f).connect(g).connect(p).connect(this.out); s.start(t, Math.random() * 3); s.stop(t + dur + 0.05);
+    const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); const p = c.createStereoPanner(); p.pan.value = pan; s.connect(f).connect(g).connect(p).connect(this.into); s.start(t, Math.random() * 3); s.stop(t + dur + 0.05);
   }
 
   update(dt, { snow, covered, time, church, moods }) {
-    if (!this.ctx) return; this.music.update(moods); const t = this.ctx.currentTime, gust = 0.5 + 0.5 * Math.sin(time * 0.23) * Math.sin(time * 0.071 + 2);
+    if (!this.ctx) return; this.music.update(moods); const t = this.ctx.currentTime, pub = !!this.music.pub; if (pub !== this.shut) { this.shut = pub; this.out.gain.setTargetAtTime(pub ? 0 : 1, t, pub ? 0.15 : 0.5); }
+    const gust = 0.5 + 0.5 * Math.sin(time * 0.23) * Math.sin(time * 0.071 + 2);
     this.wind.g.gain.setTargetAtTime((0.10 + gust * 0.2) * (1 - 0.3 * snow) * (covered ? 0.6 : 1), t, 0.8); this.wind.f.frequency.setTargetAtTime(260 + gust * 420, t, 0.8);
     this.howl.g.gain.setTargetAtTime(Math.max(0, gust - 0.55) * 0.16, t, 1); this.howl.f.frequency.setTargetAtTime(430 + gust * 380, t, 1.3);
     if ((this.nextBell -= dt) < 0) { this.bell(church); this.nextBell = 70 + Math.random() * 90; }
     if ((this.nextCreak -= dt) < 0) { this.creak(); this.nextCreak = 10 + Math.random() * 28; }
   }
 
-  step(surface, run) {
-    if (!this.ctx) return; const k = run ? 1.4 : 1, p = Math.random() * 0.2 - 0.1;
+  step(surface, run) { if (this.ctx) this.close(() => this.tread(surface, run)); }
+
+  tread(surface, run) {
+    const k = run ? 1.4 : 1, p = Math.random() * 0.2 - 0.1;
     if (surface === 'wood') { this.burst(this.brown, 'lowpass', 420, 90, 0.85 * k, 0.16, p); this.burst(this.white, 'bandpass', 900, 500, 0.05 * k, 0.05, p); if (Math.random() < 0.18) this.creak(0.05, p); }
     else if (surface === 'snow') { this.burst(this.white, 'bandpass', 900 + Math.random() * 300, 420, 0.10 * k, 0.17, p, 0.02); for (let i = 0; i < 4; i++) this.burst(this.white, 'bandpass', 1900 + Math.random() * 1700, 1200, 0.035 * k, 0.035, p, 0.004, 0.015 + i * 0.03 + Math.random() * 0.015); this.burst(this.brown, 'lowpass', 200, 70, 0.28 * k, 0.12, p); }
     else { this.burst(this.white, 'bandpass', 1500 + Math.random() * 700, 600, 0.085 * k, 0.09, p); this.burst(this.brown, 'lowpass', 260, 80, 0.4 * k, 0.1, p); }
@@ -57,7 +65,7 @@ export class Sound {
   creak(peak = 0.028, pan = Math.random() * 1.6 - 0.8) {
     const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter(), p = c.createStereoPanner(); o.type = 'sawtooth'; f.type = 'bandpass'; f.frequency.value = 760; f.Q.value = 7; p.pan.value = pan;
     const d = 0.5 + Math.random() * 0.9, b = 48 + Math.random() * 40; o.frequency.setValueAtTime(b, t); o.frequency.linearRampToValueAtTime(b * (1.3 + Math.random()), t + d * 0.6); o.frequency.linearRampToValueAtTime(b * 0.8, t + d);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + d * 0.3); g.gain.linearRampToValueAtTime(0, t + d); o.connect(f).connect(g).connect(p).connect(this.out); o.start(t); o.stop(t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + d * 0.3); g.gain.linearRampToValueAtTime(0, t + d); o.connect(f).connect(g).connect(p).connect(this.into); o.start(t); o.stop(t + d);
   }
 
   /** How a sound on the lake reaches you: { k: loudness, pan }. `ear` is set each frame: { x, z, yaw }. */
@@ -78,7 +86,8 @@ export class Sound {
   };
 
   /** One snap from the tavern fire, `d` metres off, and now and then the low roar of it. */
-  crackle(d) { if (!this.ctx) return; const v = 0.6 / (1 + (d / 5) ** 2); this.burst(this.white, 'bandpass', 1300 + Math.random() * 3200, 700, (0.05 + 0.22 * Math.random() ** 4) * v, 0.02 + Math.random() * 0.05, Math.random() * 0.6 - 0.3, 0.001); if (Math.random() < 0.3) this.burst(this.brown, 'lowpass', 260, 120, 0.38 * v, 1.3, 0, 0.5); }
+  crackle(d) { if (this.ctx) this.close(() => this.snap(d)); }
+  snap(d) { const v = 0.6 / (1 + (d / 5) ** 2); this.burst(this.white, 'bandpass', 1300 + Math.random() * 3200, 700, (0.05 + 0.22 * Math.random() ** 4) * v, 0.02 + Math.random() * 0.05, Math.random() * 0.6 - 0.3, 0.001); if (Math.random() < 0.3) this.burst(this.brown, 'lowpass', 260, 120, 0.38 * v, 1.3, 0, 0.5); }
 
   /** A tree opening its mouth: old wood straining, and a voice somewhere inside it. */
   groan(f, d) {

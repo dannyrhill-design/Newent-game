@@ -20,6 +20,8 @@ import { Deep, CLIPS } from '../src/world/deep.js';
 import { Player } from '../src/player.js';
 import { AREA, past } from '../src/world/area.js';
 import { planShambles } from '../src/world/shambles.js';
+import { Actions } from '../src/actions.js';
+import { Collection } from '../src/collection.js';
 
 const terrain = new Terrain(JSON.parse(fs.readFileSync(new URL('../public/data/world.json', import.meta.url))));
 const physics = new Physics(terrain), houses = plots(terrain);
@@ -302,4 +304,17 @@ test('nothing in the game can ask for a microphone or a camera', () => {
 test('fronts set out from photographs use only the letters the builder knows', () => {
   let n = 0; for (const p of [...houses, ...town.buildings.flatMap((b) => b.plots || [])]) if (p.ground !== undefined) { n++; assert.match(p.ground, /^[wdab.]+$/, p.terrace || p.listed); assert.ok(p.w / p.ground.length > 1.1, `${p.terrace || p.listed}: ${p.w.toFixed(1)} m for ${p.ground}`); }
   assert.ok(n > 40, `${n} fronts`);
+});
+
+test('every find can be collected from the ground round it, looking at its foot, its middle or its top', () => {
+  let at; const actions = new Actions((a, b) => physics.lineOfSight(a, b), { read: () => ({ has: [], done: [] }), write() {} }); new Collection(town.finds, actions, { eye: () => at });
+  for (const f of town.finds) {
+    const wide = f.solid.posts ? 2.6 : Math.hypot(f.solid.box[0], f.solid.box[2]) / 2, top = f.tall || f.solid.height || f.solid.box[1]; let sides = 0;
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * 2 * Math.PI, d = wide + 1.2, x = f.x + Math.cos(a) * d, z = f.z + Math.sin(a) * d; if (!free(x, z)) continue; sides++;
+      for (const h of [0.2, top / 2, top - 0.15, 1.66]) { at = { x, z, y: terrain.height(x, z) + 1.66, yaw: Math.atan2(x - f.x, z - f.z) }; at.pitch = Math.atan2(f.y + h - at.y, d); assert.equal(actions.look(at)?.id, `find-${f.id}`, `${f.id} from side ${k} at ${h}`); }
+      at.yaw += Math.PI; at.pitch = 0; assert.equal(actions.look(at), null, `${f.id} from behind you`);
+    }
+    assert.ok(sides >= 6, `${f.id}: room to stand on ${sides} sides`);
+  }
 });
