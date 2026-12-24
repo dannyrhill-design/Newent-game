@@ -46,7 +46,7 @@ function walk(from, to) {
 
 test('known places carry their real names, on real buildings', () => {
   const got = new Set(town.buildings.map((b) => b.label).filter(Boolean));
-  for (const n of ['THE ARK CAFE', 'MARKEY & SON BLACKSMITHS']) assert.ok(got.has(n), n);
+  for (const n of ['THE ARK CAFE', 'PERPETUA PRESS']) assert.ok(got.has(n), n);
   assert.ok(town.buildings.length > 200, `${town.buildings.length} buildings`);
 });
 

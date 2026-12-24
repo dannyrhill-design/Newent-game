@@ -11,6 +11,7 @@ export class Haunting {
   }
 
   rustle(o, d) { const s = this.s; if (!s.ctx || d > 24) return; const { k, pan } = s.from(o.x, o.z); for (let i = 0; i < 5; i++) s.burst(s.white, 'bandpass', 2400 + Math.random() * 2600, 1700, 0.09 * k, 0.09 + Math.random() * 0.1, pan, 0.02, i * 0.07 + Math.random() * 0.05); }
+  caw(o) { const s = this.s; if (!s.ctx) return; const { k, pan } = s.from(o.x, o.z), n = 2 + Math.floor(Math.random() * 2), f = 520 + Math.random() * 90; for (let i = 0; i < n; i++) { s.slide('sawtooth', f, f * 0.72, 0.05 * k, 0.24, pan, i * 0.36, 0.03); s.burst(s.white, 'bandpass', 1500, 1000, 0.2 * k, 0.24, pan, 0.03, i * 0.36); } for (let i = 0; i < 7; i++) s.burst(s.brown, 'lowpass', 700, 200, 0.4 * k, 0.09, pan, 0.02, i * 0.13); }
   notice(o, d) { const s = this.s; if (!s.ctx || d > 9) return; s.slide('sine', 61, 38, 0.32, 1.5, 0, 0, 0.02); s.creak(0.05, 0); }
 
   place(z) { const e = this.s.ear || { x: LINE.x, z }, dz = Math.max(LINE.z0, Math.min(LINE.z1, z)) - e.z, d = Math.hypot(LINE.x - e.x, dz); return { k: 1 / (1 + (d / 22) ** 1.6), pan: (((LINE.x - e.x) * Math.cos(e.yaw || 0) - dz * Math.sin(e.yaw || 0)) / (d || 1)) * 0.8 }; }

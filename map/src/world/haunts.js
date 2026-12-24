@@ -45,6 +45,9 @@ export class Owls {
 }
 
 const SPREAD = 1.3, LEASH = 42, NEARBY = 48, STOP = 1.75;
+/** Where the lantern stands before a pole. */
+export const CANDLE = (i) => ({ x: i.x + i.fx * 0.95 + i.fz * 0.38, z: i.z + i.fz * 0.95 - i.fx * 0.38 });
+
 /**
  * Scarecrows. They only ever move while nobody can see them: `seen(o)` must say whether any part of
  * one could be in view. Look away for a second and they are nearer; look for too long and nothing happens.
@@ -52,7 +55,7 @@ const SPREAD = 1.3, LEASH = 42, NEARBY = 48, STOP = 1.75;
 export class Scarecrows {
   constructor(items, terrain, physics, seed = 13) {
     const r = (this.r = rng(seed)); this.terrain = terrain; this.physics = physics;
-    this.list = items.filter((i) => i.name === 'pole').map((i, n) => { const yaw = Math.atan2(i.fx, i.fz); return { look: n % 5, field: i.ground, home: { x: i.x + i.fx * 0.2, z: i.z + i.fz * 0.2, yaw }, x: i.x + i.fx * 0.2, z: i.z + i.fz * 0.2, y: i.y, yaw, pose: 'hung', hidden: 0, moved: 0, pace: r.range(1.5, 2.6), at: true }; });
+    this.list = items.filter((i) => i.name === 'scarecrow-pole').map((i, n) => { const yaw = Math.atan2(i.fx, i.fz); return { look: n % 5, field: i.ground, home: { x: i.x + i.fx * 0.2, z: i.z + i.fz * 0.2, yaw }, x: i.x + i.fx * 0.2, z: i.z + i.fz * 0.2, y: i.y, yaw, pose: 'hung', hidden: 0, moved: 0, pace: r.range(1.5, 2.6), at: true }; });
   }
 
   /** Can they see it? `view` is { x, y, z, yaw, half }, half the width of the view in radians. */
@@ -86,8 +89,20 @@ export class Scarecrows {
   push(p) { for (const o of this.list) { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz); if (d < 0.6 && d > 1e-4) { p.x += (dx / d) * (0.6 - d); p.z += (dz / d) * (0.6 - d); } } return p; }
 }
 
+/** Crows among the scarecrows. They are not afraid of those, but they are of you: they go up when you come close, and drift back when you have gone. */
+export class Crows {
+  constructor(items, seed = 21) { const r = (this.r = rng(seed)); this.list = items.filter((i) => i.name === 'crow').map((i) => ({ item: i, x: i.x, y: i.y + (i.lift || 0), z: i.z, yaw: r.range(-3, 3), up: 0, away: 0, nerve: r.range(6, 10), phase: r() })); }
 
-export const TRAIN = { long: 30, speed: 9.5, warn: 7.5, wheel: 0.62 };
+  update(dt, eye) {
+    for (const c of this.list) {
+      const { item: i } = c, perch = i.y + (i.lift || 0), d = Math.hypot(eye.x - i.x, eye.z - i.z);
+      if (!c.up) { if (d < c.nerve) { c.up = 1e-3; c.yaw = Math.atan2(i.x - eye.x, i.z - eye.z) + this.r.range(-0.7, 0.7); this.onCaw?.(c); } continue; }
+      c.up += dt; if (c.up < 9) { const k = Math.min(1, c.up / 0.8), v = 7.5 * k; c.yaw += dt * 0.22; c.x += Math.sin(c.yaw) * v * dt; c.z += Math.cos(c.yaw) * v * dt; c.y += dt * (3.4 - c.up * 0.2); } else if (d > 48) Object.assign(c, { x: i.x, z: i.z, y: perch, up: 0 });
+    }
+  }
+}
+
+export const TRAIN = { long: 40.6, speed: 9.5, warn: 7.5, wheel: 0.705 };
 /** The train. It comes when somebody is near the line, and never stops. `at` is where its front buffers are along the track. */
 export class GhostTrain {
   constructor(seed = 8) { Object.assign(this, { r: rng(seed), step: 'away', left: 5, at: -99, arm: 0, runs: 0, chill: 0 }); }

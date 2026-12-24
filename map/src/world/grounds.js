@@ -13,11 +13,11 @@ function along([ax, az], [bx, bz]) { const l = Math.hypot(bx - ax, bz - az), dx 
 const MIDWAY = along([-43, -300], [5, -235]), BANK = along([70, -285], [165, -335]);
 
 /** The railway: one track, straight, from the tunnel mouth to the glass. Heights are of the rails. */
-export const LINE = { x: -113, z0: 3, z1: 122, y0: -0.12, y1: 0.42, platform: { x: -110, z0: 30, z1: 54, h: 0.95, deep: 3 }, crossing: 77 };
+export const LINE = { x: -113.1, z0: 3, z1: 122, y0: -0.12, y1: 0.42, platform: { x: -110, z0: 30, z1: 54, h: 0.95, deep: 3 }, crossing: 77 };
 export const railY = (z) => LINE.y0 + ((LINE.y1 - LINE.y0) * (z - LINE.z0)) / (LINE.z1 - LINE.z0);
 
 /** The places that have their models. The others keep out of the way until theirs are made. */
-export const OPEN = new Set(['fayre', 'mews']);
+export const OPEN = new Set(['fayre', 'mews', 'butts', 'crofts', 'halt']);
 const ALL = {
   fayre: { name: 'The Onion Fayre', title: 'THE ONION FAYRE', at: [-30, -276], bounds: [[-5, -23], [-5, 14], [9, 27], [34, 27], [46, 17], [60, 9], [73, 4.5], [73, -9], [56, -13], [38, -24]].map(([s, o]) => MIDWAY.at(s, o)) },
   mews: { name: 'The Birds of Prey Centre', title: 'BIRDS OF PREY CENTRE', at: BANK.at(52, 12), bounds: [[4, 1.8], [4, 21], [24, 26], [54, 22.5], [100, 20], [106, 1.8]].map(([s, o]) => BANK.at(s, o)) },
@@ -38,10 +38,10 @@ const box = (hx, hz, h, o = {}) => ({ hx, hz, h, solid: 'box', ...o }), thing = 
 const SIZES = {
   carousel: { hx: 5.1, hz: 5.1, h: 7.8, solid: 'round' }, 'helter-skelter': box(1.75, 1.75, 11), 'fayre-arch': { hx: 3.4, hz: 0.6, h: 4.6, solid: 'posts', posts: [[-2.85, 0], [2.85, 0]], post: 0.55 }, 'show-wagon': box(2.5, 1.1, 3.3), 'stall-onions': box(1.6, 1.05, 2.9), 'stall-hoopla': box(1.6, 1.05, 2.9), 'stall-teas': box(1.6, 1.05, 2.9), marquee: box(5, 3.5, 3.6),
   'ticket-booth': box(0.65, 0.65, 2.6), 'onion-giant': box(1, 1, 2.8), 'onion-heap': box(0.75, 0.55, 0.8, { low: true }), 'contest-table': box(1.3, 0.4, 0.78, { low: true }), 'fayre-bench': box(1.1, 0.16, 0.46, { low: true }), 'straw-bale': box(0.5, 0.25, 0.46, { low: true }), 'fayre-lamp': { hx: 0.1, hz: 0.1, h: 3.6, solid: 'box', thin: true }, bunting: thing(3, 0.05, 0.6), 'onion-string': thing(0.12, 0.12, 0.8),
-  crates: box(0.5, 0.4, 0.8, { low: true }), trestle: box(0.95, 0.4, 0.75, { low: true }), bench: box(0.8, 0.28, 0.8, { low: true }),
   'mews-hut': { hx: 3.2, hz: 2.25, h: 3.6, solid: 'walls', tall: 2.45, walls: [[-1.75, 1.95, 1.2, 0.07], [1.95, 1.95, 1, 0.07], [0, -1.95, 2.95, 0.07], [-2.95, 0, 0.07, 1.95], [2.95, 0, 0.07, 1.95], [1.7, 0.35, 0.28, 0.75]] }, 'aviary-row': box(4.6, 1.55, 2.8, { thin: true }), aviary: box(1.55, 1.55, 2.8, { thin: true }), 'arena-bench': box(2, 0.75, 1.1, { low: true }), 'mews-sign': box(1.1, 0.12, 2.3, { thin: true }),
   'perch-block': { ...box(0.2, 0.2, 1), thin: true }, 'perch-bow': thing(0.45, 0.06, 0.6), 'perch-stump': { ...box(0.26, 0.26, 0.72), low: true }, roost: thing(0.1, 0.1, 1.5), 'nest-box': thing(0.2, 0.2, 0.4),
-  pole: { ...box(0.08, 0.08, 2), thin: true }, shelter: box(2.7, 1.2, 2.9, { open: true }), nameboard: { ...box(1.6, 0.1, 2.4), thin: true }, 'halt-lamp': { ...box(0.1, 0.1, 3), thin: true }, 'halt-bench': box(0.9, 0.3, 0.9, { low: true }), signal: { ...box(0.18, 0.18, 6), thin: true }, churns: box(0.5, 0.3, 0.7, { low: true }), trolley: box(0.9, 0.5, 0.9, { low: true }), 'crossing-gate': { ...box(1.6, 0.08, 1.2), thin: true }, tunnel: { hx: 4.5, hz: 1.5, h: 6.5, solid: 'tunnel' }, 'buffer-stop': box(1.2, 0.5, 1.2),
+  'scarecrow-pole': { ...box(0.08, 0.08, 2.1), thin: true }, crow: thing(0.1, 0.1, 0.3), 'halt-shelter': { hx: 2.92, hz: 1.45, h: 3.1, solid: 'walls', tall: 2.2, walls: [[0, -1.12, 2.6, 0.05], [-2.6, 0, 0.05, 1.15], [2.6, 0, 0.05, 1.15], [-1.95, 1.12, 0.65, 0.05], [1.95, 1.12, 0.65, 0.05]] }, 'halt-sign': { ...box(1.52, 0.1, 2.4), thin: true }, 'halt-lamp': { ...box(0.1, 0.1, 3), thin: true }, 'halt-bench': box(0.9, 0.28, 0.85, { low: true }), 'halt-signal': { ...box(0.18, 0.18, 6), thin: true }, 'milk-churns': box(0.45, 0.4, 0.75, { low: true }), 'luggage-trolley': box(0.85, 0.36, 0.9, { low: true }), 'crossing-gate': { ...box(2.1, 0.1, 1.3), thin: true }, 'telegraph-pole': { ...box(0.14, 0.14, 7), thin: true },
+  track: thing(2, 5, 0.1), 'halt-platform': thing(3, 1.5, 0.95), 'halt-ramp': thing(1.5, 1.5, 0.95), 'tunnel-mouth': { hx: 4.5, hz: 1.5, h: 6.5, solid: 'tunnel' },
 };
 
 function layout() {
@@ -66,14 +66,18 @@ function layout() {
   }
   { // --- the plots: each has the pole it was put up on
     const face = (p, q) => [q[0] - p[0], q[1] - p[1]];
-    for (const [g, p, q] of [['butts', [296, -137], [300, -147]], ['butts', [306, -132.5], [308, -145]], ['butts', [317, -138], [318, -148]], ['butts', [327, -143], [336, -152]], ['crofts', [370, -212], [360, -219]], ['crofts', [382, -214], [388, -228]], ['crofts', [381, -196], [372, -186]], ['crofts', [396, -197], [402, -186]]]) put(g, 'pole', p, face(p, q), { crow: true });
-    for (const [g, x, z] of [['butts', 301, -129], ['butts', 322, -145], ['crofts', 376, -204], ['crofts', 390, -203]]) put(g, 'onion-heap', [x, z], [1, 0.3]);
-    put('butts', 'crates', [312, -139], [0, -1]); put('crofts', 'crates', [366, -204], [-1, 0]); put('crofts', 'trestle', [390, -192], [0, 1]);
+    for (const [g, p, q] of [['butts', [296, -137], [300, -147]], ['butts', [306, -132.5], [308, -145]], ['butts', [317, -138], [318, -148]], ['butts', [327, -143], [336, -152]], ['crofts', [370, -212], [360, -219]], ['crofts', [382, -214], [388, -228]], ['crofts', [381, -196], [372, -186]], ['crofts', [396, -197], [402, -186]]]) put(g, 'scarecrow-pole', p, face(p, q));
+    // two that have been put up, or have got to, where the streets are emptiest
+    for (const [p, q] of [[[245, -150.5], [240, -160]], [[256, -103], [250, -95]]]) put('butts', 'scarecrow-pole', p, face(p, q), { stray: true });
+    for (const [g, x, z, up] of [['butts', 301, -129, 0], ['butts', 302.2, -130.1, 0], ['butts', 322, -145, 0], ['butts', 312, -139, 0], ['butts', 296, -137.02, 2.1], ['crofts', 376, -204, 0], ['crofts', 377, -202.6, 0], ['crofts', 390, -203, 0], ['crofts', 366, -204, 0], ['crofts', 381, -196.02, 2.1]]) put(g, 'crow', [x, z], [r.range(-1, 1), r.range(-1, 1)], { lift: up });
   }
   { // --- the halt: trains come out of a tunnel that has nothing behind it, and go on through the glass
     const { x, platform: p } = LINE, H = (n, X, z, f, q) => put('halt', n, [X, z], f, q), W = [-1, 0], up = { on: 'platform' };
-    H('tunnel', x, LINE.z0 - 1.5, [0, 1]); H('shelter', p.x + p.deep / 2 + 0.75, 42, W, up); H('nameboard', p.x + 1.1, 35, W, up); H('halt-lamp', p.x + 0.9, 32, W, { ...up, lit: true }); H('halt-lamp', p.x + 0.9, 51.6, W, { ...up, lit: true }); H('halt-bench', p.x + 1.05, 48, W, up); H('churns', p.x + 1, 37.8, W, up); H('trolley', p.x + 3.6, 53, [0, 1]);
-    H('signal', x - 2.1, 62, [0, -1]); H('crossing-gate', x + 3.1, LINE.crossing - 3.2, [1, 0]); H('crossing-gate', x - 3.1, LINE.crossing + 5, [-1, 0]); H('crates', -103, 57, W);
+    H('tunnel-mouth', x, LINE.z0 - 1.5, [0, 1]); for (let z = 109; z > -9; z -= 10) H('track', x, z, [0, 1], { on: 'line' });
+    // the platform: one row of decks along the track, and a second row behind it in the middle for the shelter
+    for (const z of [33, 39, 45, 51]) H('halt-platform', p.x, z, W, { on: 'deck', cut: z > 36 && z < 48 ? 0.98 : 0 }); for (const z of [39, 45]) H('halt-platform', p.x + 3, z, W, { on: 'deck' }); H('halt-ramp', p.x, p.z1 + 1.5, W, { on: 'deck' }); H('halt-ramp', p.x, p.z0 - 1.5, W, { on: 'deck', mirror: true });
+    H('halt-shelter', p.x + 3.05, 42, W, up); H('halt-sign', p.x + 1.15, 33.2, W, up); H('halt-lamp', p.x + 1.15, 30.9, W, { ...up, lit: true }); H('halt-lamp', p.x + 1.15, 53.2, W, { ...up, lit: true }); H('halt-bench', p.x + 1.05, 50.4, W, up); H('milk-churns', p.x + 3.4, 37.4, W, up); H('luggage-trolley', p.x + 3.4, 46.7, W, up);
+    H('halt-signal', x - 2.4, 62, [0, -1]); H('crossing-gate', x + 3.2, LINE.crossing - 4.2, [1, 0]); H('crossing-gate', x - 3.2, LINE.crossing + 5.6, [-1, 0]); for (const z of [16, 52, 98]) H('telegraph-pole', x - 3.9, z, [0, 1]);
   }
   return list;
 }
@@ -94,14 +98,16 @@ export function planGrounds(terrain, physics) {
   const solid = (i, u, v, hx, hz, h, more = {}) => physics.addBox({ x: i.x + i.fz * u + i.fx * v, z: i.z - i.fx * u + i.fz * v, dx: i.fz, dz: -i.fx, hx, hz, y0: i.y - 1, y1: i.y + h, ...more });
   if (OPEN.has('halt')) {
   // the platform: a deck with a slope at each end, and a wall along the edge of the track
-  physics.addFloor({ x: p.x, z: mid, dx: 0, dz: 1, hx: (p.z1 - p.z0) / 2, hz: p.deep / 2, y0: top }); physics.addFloor({ x: p.x + p.deep / 2 + 0.9, z: 42, dx: 0, dz: 1, hx: 2.8, hz: 1.2, y0: top });
-  for (const [z, a, b] of [[p.z0 - 1.6, terrain.height(p.x, p.z0 - 3.2), top], [p.z1 + 1.6, top, terrain.height(p.x, p.z1 + 3.2)]]) physics.addFloor({ x: p.x, z, dx: 0, dz: 1, hx: 1.62, hz: p.deep / 2, y0: a, y1: b });
-  for (const s of [-1, 1]) physics.addBox({ x: p.x + s * (p.deep / 2 - 0.06), z: mid, dx: 0, dz: 1, hx: (p.z1 - p.z0) / 2, hz: 0.05, y0: top - 2, y1: top - 0.02, seeThrough: true });
+  terrain.decked = (x, z) => x > p.x - 1.7 && z > p.z0 - 3.3 && z < p.z1 + 3.3 && x < p.x + (Math.abs(z - mid) < 6.2 ? 4.7 : 1.7); // no grass comes up through the boards
+  const half = (p.z1 - p.z0) / 2, edge = (x, z, dx, dz, hx, y1) => physics.addBox({ x, z, dx, dz, hx, hz: 0.05, y0: top - 2, y1, seeThrough: true });
+  physics.addFloor({ x: p.x, z: mid, dx: 0, dz: 1, hx: half, hz: p.deep / 2, y0: top }); physics.addFloor({ x: p.x + 3, z: mid, dx: 0, dz: 1, hx: 6, hz: 1.5, y0: top });
+  for (const [z, a, b] of [[p.z0 - 1.6, terrain.height(p.x, p.z0 - 3.2), top], [p.z1 + 1.6, top, terrain.height(p.x, p.z1 + 3.2)]]) { physics.addFloor({ x: p.x, z, dx: 0, dz: 1, hx: 1.62, hz: p.deep / 2, y0: a, y1: b }); for (const s of [-1.44, 1.44]) edge(p.x + s, z, 0, 1, 1.5, s > 0 ? top + 1 : top - 0.45); }
+  edge(p.x - 1.44, mid, 0, 1, half, top - 0.02); for (const z of [33, 51]) edge(p.x + 1.42, z, 0, 1, 3, top + 1.1); edge(p.x + 4.42, mid, 0, 1, 6, top + 1.1); for (const z of [mid - 5.94, mid + 5.94]) edge(p.x + 3, z, 1, 0, 1.5, top + 0.2);
   // boards and stones between the rails
   { const a = LINE.z0 - 2, b = LINE.z1 + 6; physics.addFloor({ x: LINE.x, z: (a + b) / 2, dx: 0, dz: 1, hx: (b - a) / 2, hz: 1.45, y0: railY(a) - 0.12, y1: railY(b) - 0.12 }); }
   }
   for (const i of items) {
-    i.y = i.from ? i.up + terrain.height(...i.from) * (1 - i.t) + terrain.height(...i.to) * i.t : i.on === 'platform' ? top : i.name === 'tunnel' ? railY(LINE.z0) : terrain.height(i.x, i.z); const see = { seeThrough: !!(i.thin || i.low) };
+    i.y = i.from ? i.up + terrain.height(...i.from) * (1 - i.t) + terrain.height(...i.to) * i.t : i.on === 'platform' ? top : i.on === 'deck' ? top - p.h : i.on === 'line' ? railY(i.z) : i.name === 'tunnel-mouth' ? railY(LINE.z0) : terrain.height(i.x, i.z); const see = { seeThrough: !!(i.thin || i.low) };
     if (i.solid === 'box') { if (i.open) { solid(i, 0, -i.hz + 0.1, i.hx, 0.1, i.h); for (const s of [-1, 1]) solid(i, s * (i.hx - 0.08), 0, 0.08, i.hz, i.h); } else solid(i, 0, 0, i.hx, i.hz, i.h, see); }
     else if (i.solid === 'walls') for (const [u, v, hx, hz] of i.walls) solid(i, u, v, hx, hz, i.tall);
     else if (i.solid === 'posts') for (const [u, v] of i.posts) solid(i, u, v, i.post, i.post, i.h);

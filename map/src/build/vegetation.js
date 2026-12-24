@@ -172,7 +172,7 @@ export function litterKit(terrain, physics, scale) {
   /** Steps through the patch whose corner is (i, j) * 32 m, a little at a time; ends with its [leaves, tufts]. */
   return function* (i, j) {
     r = rng((i * 7919 + j * 104729 + 31) >>> 0); const leaves = [], tufts = [], own = r; let n;
-    const grass = (x, z, k) => { m.compose(v.set(x, terrain.height(x, z) - 0.02, z), q.setFromEuler(e.set(0, r() * 6.3, 0)), s.set(k, k * r.range(0.9, 1.6), k)); tufts.push(m.clone(), hue()); };
+    const grass = (x, z, k) => { m.compose(v.set(x, terrain.height(x, z) - 0.02, z), q.setFromEuler(e.set(0, r() * 6.3, 0)), s.set(k, k * r.range(0.9, 1.6), k)); const c = hue(); if (!terrain.decked?.(x, z)) tufts.push(m.clone(), c); };
     /** One tussock with smaller ones round it, so nothing grows in polka dots. */
     const tussock = (x, z, k) => { if (terrain.paved?.(x, z)) return; grass(x, z, k); for (let n = r.int(1, 5); n > 0; n--) { const a = r() * 6.3, d = k * r.range(0.25, 0.8), u = x + Math.cos(a) * d, w = z + Math.sin(a) * d; if (terrain.roadEdge(u, w) > 0.3 && !(terrain.trailLines?.distance(u, w) < 0.1)) grass(u, w, k * r.range(0.35, 0.8)); } };
     const water = (x, z) => terrain.streamLines.distance(x, z) < 1 || terrain.data.lakes.some((l) => Math.abs(l.pts[0][0] - x) < 400 && inPoly(l.pts, x, z));
