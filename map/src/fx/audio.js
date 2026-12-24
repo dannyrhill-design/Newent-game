@@ -137,6 +137,18 @@ export class Sound {
   /** Life coming back: a crisp bite, and three soft notes going up. `big` for the Beast's gift. */
   heal(big = false) { if (!this.ctx) return; if (!big) for (let i = 0; i < 4; i++) this.burst(this.white, 'bandpass', 3200 - i * 300, 1400, 0.22, 0.05, 0, 0.002, i * 0.045); (big ? [196, 294, 392, 494, 587] : [392, 494, 587]).forEach((f, i) => { this.slide('sine', f, f * 1.003, 0.09, big ? 2.2 : 1.1, 0, 0.1 + i * 0.1, 0.03); this.slide('triangle', f * 2, f * 2.004, 0.018, 0.8, 0, 0.1 + i * 0.1, 0.03); }); }
 
+  /** Dead flowers coming to life: a low breath, notes climbing one over another, and a chord that opens at the end, as the bloom does. */
+  bloom() {
+    if (!this.ctx) return; this.close(() => {
+      for (const [f, d] of [[98, 0], [146.8, 0.6], [196, 1.4]]) this.slide('sine', f, f * 1.002, 0.075, 8 - d, 0, d, 1.8); this.burst(this.white, 'bandpass', 500, 4200, 0.05, 5.5, 0, 4);
+      [294, 370, 440, 494, 587, 740, 880, 988, 1175, 1480, 1760, 1976].forEach((f, i) => { const d = 1.1 + i * 0.42, pan = Math.sin(i * 1.9) * 0.5; this.slide('sine', f, f, 0.034, 1.7, pan, d, 0.03); this.slide('sine', f * 2.76, f * 2.76, 0.007, 0.7, pan, d, 0.006); });
+      [294, 440, 587, 740, 1175].forEach((f, i) => this.slide('triangle', f, f, 0.04, 3.4, (i - 2) * 0.2, 6.2 + i * 0.03, 0.05));
+    });
+  }
+
+  /** Time is up. */
+  gong() { if (!this.ctx) return; this.close(() => { for (const [f, v, d] of [[92, 0.22, 3.6], [139, 0.1, 2.6], [221, 0.07, 2], [357, 0.04, 1.2]]) this.slide('sine', f, f * 0.985, v, d, 0, 0, 0.006); this.burst(this.brown, 'lowpass', 420, 70, 0.8, 0.5); }); }
+
   /** Two heartbeats, as a scarecrow takes a second of your life. */
   heartbeat() { if (!this.ctx) return; for (const [d, v] of [[0, 1], [0.24, 0.7]]) { this.slide('sine', 74, 38, 0.6 * v, 0.2, 0, d, 0.012); this.burst(this.brown, 'lowpass', 150, 60, 0.6 * v, 0.14, 0, 0.01, d); } }
 

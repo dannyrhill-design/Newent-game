@@ -1,4 +1,5 @@
 /** The little map in the corner: a drawing of the town, and an arrow for the player. */
+import { flowerURL } from './flowers.js';
 import { AREA, MIDDLE, OUTLINE } from './world/area.js';
 
 const SCALE = 1.5, SPAN = 230, ALL = AREA.x1 - AREA.x0 + 16; // drawing pixels per metre; metres across the small map, and the big one, which shows the whole round town
@@ -45,6 +46,9 @@ function wings(g, p, s) {
 /** Something lying about to be picked up: a dot. */
 function dot(g, x, y, s, colour) { g.fillStyle = '#11161a'; g.beginPath(); g.arc(x, y, 3.6 * s, 0, 7); g.fill(); g.fillStyle = colour; g.beginPath(); g.arc(x, y, 2.5 * s, 0, 7); g.fill(); }
 
+/** A puzzle solved: its flower. */
+const drawn = {}, picture = (kind) => (drawn[kind] ??= Object.assign(new Image(), { src: flowerURL(kind) })), bloom = (g, x, y, s, kind) => { const i = picture(kind); if (!i.complete || !i.naturalWidth) return; const r = 10 * s; g.save(); g.shadowColor = 'rgba(0, 0, 0, .95)'; g.shadowBlur = 5 * s; g.drawImage(i, x - r, y - r, r * 2, r * 2); g.restore(); };
+
 export class MiniMap {
   /** `shapes`: building outlines `{pts, name}`; `places`: `{x, z, name}`; `street(x, z)`: the name of the street there. */
   constructor(el, data, shapes, places, street, trails = [], forest = []) {
@@ -55,18 +59,18 @@ export class MiniMap {
   /** Small in the corner, or the whole neighbourhood with names. */
   toggle() { this.big = !this.big; this.el.classList.toggle('big', this.big); this.el.setAttribute('aria-pressed', this.big); this.wait = 0; }
 
-  /** `beast`: { x, z } or null. `found`: the rooms you have been in, and `got`: the things you have collected, { x, z, name }. `dots`: what is lying about, [{ items: [{ x, z }], colour }]. */
-  update(dt, x, z, yaw, beast = null, found = [], got = [], dots = []) {
+  /** `beast`: { x, z } or null. `found`: the rooms you have been in, and `got`: the things you have collected, { x, z, name }. `dots`: what is lying about, [{ items: [{ x, z }], colour }]. `blooms`: the puzzles solved, { x, z, flower }; they take the place of the doorway there. */
+  update(dt, x, z, yaw, beast = null, found = [], got = [], dots = [], blooms = []) {
     if ((this.wait -= dt) > 0) return; this.wait = 0.05;
     const c = this.canvas, ratio = Math.min(2, devicePixelRatio || 1), px = Math.round(c.clientWidth * ratio); if (!px) return;
     if (c.width !== px) c.width = c.height = px;
     const g = c.getContext('2d'), { canvas, X, Z } = this.town, span = this.big ? ALL : SPAN, k = px / (span * SCALE), mid = px / 2, [mx, mz] = this.big ? MIDDLE : [x, z], me = { x: mid + ((x - mx) * px) / span, y: mid + ((z - mz) * px) / span };
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, px, px); g.globalAlpha = this.big ? 0.8 : 0.72; // the town shows through; the arrow and names stay solid
     g.drawImage(canvas, 0, 0, canvas.width, canvas.height, mid - X(mx) * k, mid - Z(mz) * k, canvas.width * k, canvas.height * k); g.globalAlpha = 1;
-    const place = (list) => list.map((f) => this.spot(f, mx, mz, px / span, ratio, px)).filter((p) => this.big || !p.off), spots = place(found), gems = place(got);
-    if (this.big) this.names(g, mx, mz, px / span, ratio, px, [{ x: me.x - 14 * ratio, y: me.y - 14 * ratio, w: 28 * ratio, h: 28 * ratio }, ...[...spots, ...gems].map((p) => ({ x: p.x - 9 * ratio, y: p.y - 11 * ratio, w: 18 * ratio, h: 22 * ratio }))]);
+    const place = (list) => list.map((f) => this.spot(f, mx, mz, px / span, ratio, px)).filter((p) => this.big || !p.off), solved = blooms.map((f) => ({ ...this.spot(f, mx, mz, px / span, ratio, px), flower: f.flower })).filter((p) => this.big || !p.off), spots = place(found.filter((f) => !blooms.some((b) => b.place === f.name))), gems = place(got);
+    if (this.big) this.names(g, mx, mz, px / span, ratio, px, [{ x: me.x - 14 * ratio, y: me.y - 14 * ratio, w: 28 * ratio, h: 28 * ratio }, ...[...spots, ...gems, ...solved].map((p) => ({ x: p.x - 9 * ratio, y: p.y - 11 * ratio, w: 18 * ratio, h: 22 * ratio }))]);
     for (const { items, colour } of dots) for (const i of items) { const p = this.spot(i, mx, mz, px / span, ratio, px); if (!p.off) dot(g, p.x, p.y, ratio, colour); }
-    for (const p of spots) door(g, p.x, p.y, ratio); for (const p of gems) gem(g, p.x, p.y, ratio); if (beast) { const p = this.spot(beast, mx, mz, px / span, ratio, px); wings(g, p, ratio); }
+    for (const p of spots) door(g, p.x, p.y, ratio); for (const p of gems) gem(g, p.x, p.y, ratio); for (const p of solved) bloom(g, p.x, p.y, ratio, p.flower); if (beast) { const p = this.spot(beast, mx, mz, px / span, ratio, px); wings(g, p, ratio); }
     g.translate(me.x, me.y); g.rotate(-yaw); g.scale(ratio, ratio); // north is up; the arrow turns with the player
     g.fillStyle = 'rgba(255, 214, 140, .2)'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 34, -Math.PI / 2 - 0.55, -Math.PI / 2 + 0.55); g.fill();
     g.beginPath(); g.moveTo(0, -9); g.lineTo(6.5, 7); g.lineTo(0, 3.6); g.lineTo(-6.5, 7); g.closePath(); g.lineWidth = 2.5; g.strokeStyle = '#11161a'; g.stroke(); g.fillStyle = '#ff7a4d'; g.fill();

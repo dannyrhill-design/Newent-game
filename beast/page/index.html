@@ -20,13 +20,13 @@ button:hover{background:#30353b}button[aria-pressed=true]{background:var(--hot);
 :focus-visible{outline:2px solid #f0d9a8;outline-offset:2px}
 #wait{position:fixed;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
 #says{position:fixed;left:0;right:0;bottom:8vh;margin:0;padding:0 20px;text-align:center;font:400 clamp(26px,4.4vw,44px)/1.15 "IM Fell English",Georgia,serif;text-shadow:0 2px 12px #000;pointer-events:none}
-#back{position:fixed;top:18px;right:20px}body.meet nav,body.meet header{visibility:hidden}
+#meetbar{position:fixed;top:18px;right:20px;display:flex;gap:8px}#meetbar[hidden]{display:none}body.meet nav,body.meet header{visibility:hidden}
 @media(max-width:700px){legend{float:none;width:100%}fieldset{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}button{flex:none}nav{gap:6px;padding:8px 12px 12px}legend{display:none}}
 </style></head><body>
 <canvas id="view" tabindex="0" aria-label="The Beast in 3D. Drag to turn, scroll or pinch to zoom, arrow keys to turn."></canvas>
 <header><h1>The Beast of Newent</h1><p>Drag to turn it. Scroll or pinch to get closer.</p></header>
 <p id="wait" role="status">Waking the Beast…</p>
-<p id="says" aria-live="polite"></p><button id="back" hidden>Back to the Beast</button>
+<p id="says" aria-live="polite"></p><div id="meetbar" hidden><button id="next">Next line</button><button id="back">Back to the Beast</button></div>
 <nav><fieldset id="moves"><legend>Movement</legend></fieldset>
 <fieldset id="opts"><legend>View</legend><button id="night" aria-pressed="true">Moonlight</button><button id="post" aria-pressed="false">7 ft post</button><button id="face" aria-pressed="false">Face close-up</button><button id="talk">Meet him up close</button><button id="pause" aria-pressed="false">Pause</button></fieldset></nav>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
@@ -84,22 +84,24 @@ try {
     const sc = new THREE.Scene(); sc.background = new THREE.Color(0x0b1016); sc.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .28;
     spot(sc, -1.1, 2.75, 2.3, 0xffe6cb, 52, true); spot(sc, 1.6, 1.6, 2, 0xc9d8ff, 14); spot(sc, 1.7, 2.7, -1.5, 0x9db8f0, 26); spot(sc, -1.8, 2.4, -1.3, 0x9db8f0, 14);
     sc.add(g.scene); g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; if (o.material.map) o.material.map.anisotropy = 8; if (o.material.alphaTest) o.material.alphaToCoverage = true; } });
-    const m = new THREE.AnimationMixer(g.scene), act = (n) => m.clipAction(THREE.AnimationClip.findByName(g.animations, n)), say = act('say_solve_the_puzzles'), idle = act('face_idle'); say.setLoop(THREE.LoopOnce); say.clampWhenFinished = true;
-    return { sc, m, say, idle, cam: new THREE.PerspectiveCamera(CLOSE.fov, 1, .05, 20) };
+    const m = new THREE.AnimationMixer(g.scene), act = (n) => m.clipAction(THREE.AnimationClip.findByName(g.animations, n)), idle = act('face_idle');
+    return { sc, m, act, say: null, idle, cam: new THREE.PerspectiveCamera(CLOSE.fov, 1, .05, 20) };
   };
-  const LINES = [[.75, 'Solve the puzzles'], [2.23, 'Solve the puzzles, save Newent!']];
+  let lines = [], caption = () => '', at = 0, line = null; const voices = new Map();
   const meet = async () => {
     const ac = sound?.ac ?? new AudioContext(); ac.resume(); $('talk').disabled = true;
-    try { stage ??= await setStage(); sound ??= { ac, buf: await fetch('beast-solve-the-puzzles.mp3').then((v) => v.arrayBuffer()).then((v) => ac.decodeAudioData(v)) }; } catch (err) { console.error(err); $('talk').textContent = 'Close-up could not load'; return; } finally { $('talk').disabled = false; }
-    meeting = true; was = r.toneMappingExposure; tone(THREE.ACESFilmicToneMapping, 1.25); document.body.classList.add('meet'); $('back').hidden = false; $('back').focus(); speak();
+    sound ??= { ac }; try { if (!lines.length) { const m = await import('./speeches.js'); lines = Object.values(m.SPEECHES).flat(); caption = m.caption; } stage ??= await setStage(); await learn(lines[0]); at = 0; } catch (err) { console.error(err); $('talk').textContent = 'Close-up could not load'; return; } finally { $('talk').disabled = false; }
+    meeting = true; was = r.toneMappingExposure; tone(THREE.ACESFilmicToneMapping, 1.25); document.body.classList.add('meet'); $('meetbar').hidden = false; $('back').focus(); speak();
   };
   let was = 1; const tone = (m, x) => { r.toneMapping = m; r.toneMappingExposure = x; };
-  const speak = () => { const { m, say, idle } = stage; m.stopAllAction(); say.reset().play(); const n = sound.ac.createBufferSource(); n.buffer = sound.buf; n.connect(sound.ac.destination); n.start(); saying = { n, from: sound.ac.currentTime }; };
-  const leave = () => { saying?.n.stop(); saying = null; meeting = false; tone(THREE.AgXToneMapping, was); says.textContent = ''; document.body.classList.remove('meet'); $('back').hidden = true; $('talk').focus(); };
+  const learn = async (l) => { if (!voices.has(l.sound)) voices.set(l.sound, await fetch('voice/' + l.sound.replace('.json', '.mp3')).then((v) => v.arrayBuffer()).then((v) => sound.ac.decodeAudioData(v))); };
+  const speak = () => { line = lines[at]; const { m } = stage; saying?.n.stop(); m.stopAllAction(); stage.say = stage.act(line.clip); stage.say.setLoop(THREE.LoopOnce); stage.say.clampWhenFinished = true; stage.say.reset().play(); const n = sound.ac.createBufferSource(); n.buffer = voices.get(line.sound); n.connect(sound.ac.destination); n.start(); saying = { n, from: sound.ac.currentTime }; };
+  $('next').onclick = async () => { const to = (at + 1) % lines.length; await learn(lines[to]).catch(console.error); if (meeting && voices.has(lines[to].sound)) { at = to; speak(); } };
+  const leave = () => { saying?.n.stop(); saying = null; meeting = false; tone(THREE.AgXToneMapping, was); says.textContent = ''; document.body.classList.remove('meet'); $('meetbar').hidden = true; $('talk').focus(); };
   $('talk').onclick = meet; $('back').onclick = leave; addEventListener('keydown', (v) => { if (v.key === 'Escape' && meeting) leave(); });
   const stepFace = (dt, at) => {
     const { m, say, idle, cam: c } = stage, w = innerWidth / innerHeight; c.aspect = w; c.fov = w < .8 ? 2 * Math.atan(Math.tan(CLOSE.fov * Math.PI / 360) * .8 / w) * 180 / Math.PI : CLOSE.fov; c.updateProjectionMatrix(); c.position.copy(CLOSE.at); c.lookAt(CLOSE.look);
-    if (saying) { const T = at ?? sound.ac.currentTime - saying.from - (sound.ac.outputLatency || 0); if (T < 5) { say.time = Math.max(T, 0); m.update(0); } else { saying = null; say.stop(); idle.reset().play(); m.update(0); } says.textContent = LINES.findLast((l) => T >= l[0])?.[1] ?? ''; } else m.update(dt);      // the sound is the clock
+    if (saying) { const T = at ?? sound.ac.currentTime - saying.from - (sound.ac.outputLatency || 0); if (T < line.length) { say.time = Math.max(T, 0); m.update(0); } else { saying = null; say.stop(); idle.reset().play(); m.update(0); } says.textContent = caption(line, T); } else m.update(dt);      // the sound is the clock
     r.render(stage.sc, c);
   };
   wait.remove(); window.beast = { meet, leave, stepFace, renderFace: () => r.render(stage.sc, stage.cam), get stage() { return stage; }, get sound() { return sound; }, step, play, cam, ctl, mix, acts, face: () => $('face').click() };

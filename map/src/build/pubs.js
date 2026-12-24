@@ -31,7 +31,7 @@ export function pubs(doors, terrain, physics, signs, mats) {
 }
 
 /** Something round, standing up. Given as [radius, height] from the bottom. Smooth all the way round. */
-function turned(b, mat, x, y, z, shape, sides = 14, tint) {
+export function turned(b, mat, x, y, z, shape, sides = 14, tint) {
   const n = Math.round(sides * 1.5), v = new THREE.Vector3(), p = b.part(mat);
   for (let i = 1; i < shape.length; i++) { const [r0, h0] = shape[i - 1], [r1, h1] = shape[i], base = p.pos.length / 3; for (let j = 0; j <= n; j++) { const a = (j / n) * 6.2832, c = Math.cos(a), t = -Math.sin(a); for (const [r, h, w] of [[r0, h0, 0], [r1, h1, 1]]) { v.set(c * (h1 - h0), r0 - r1, t * (h1 - h0)).normalize().transformDirection(b.m); p.nor.push(v.x, v.y, v.z); v.set(x + c * r, y + h, z + t * r).applyMatrix4(b.m); p.pos.push(v.x, v.y, v.z); p.uv.push(j / n, w); p.col.push(...(tint || b.tint)); } if (j) { const q = base + j * 2; p.idx.push(q - 2, q, q + 1, q - 2, q + 1, q - 1); } } }
 }
@@ -39,10 +39,10 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 /**
  * Heavy stage velvet hanging from y1 to the boards at y0, facing +z. No two folds are alike: they are pinched at the
  * top, wander and run together on the way down, and the hem lies on the floor. `tie` gathers it to one side
- * (-1 or 1) with a cord. The shader stirs it, more the further it is from the rail.
+ * (-1 or 1) with a cord. The shader stirs it, more the further it is from the rail. `fine` and `rows` are how many points to a fold and from rail to hem.
  */
-function drape(b, x0, x1, y0, y1, z, tint, { fold = 0.36, deep = 0.17, seed = 1, tie = 0, tieAt = 1.75 } = {}) {
-  const wide = x1 - x0, n = Math.round((wide / fold) * 14), m = 30, edge = tie < 0 ? x0 : x1, hollow = [];
+export function drape(b, x0, x1, y0, y1, z, tint, { fold = 0.36, deep = 0.17, seed = 1, tie = 0, tieAt = 1.75, fine: cols = 14, rows: m = 30 } = {}) {
+  const wide = x1 - x0, n = Math.max(3, Math.round((wide / fold) * cols)), edge = tie < 0 ? x0 : x1, hollow = [];
   const rows = Array.from({ length: m + 1 }, (_, j) => {
     const v = j / m, y = y0 + (y1 - y0) * (v < 0.12 ? v * 0.55 : 0.066 + (v - 0.12) * 1.0614), h = y - y0, down = 1 - h / (y1 - y0), pinch = smooth(0.0, 0.16, down), lie = Math.exp(-h / 0.07), knot = tie ? Math.exp(-(((h - tieAt) / 0.33) ** 2)) : 0;
     const gather = tie ? 1 - 0.74 * (h > tieAt ? smooth(1, 0, (h - tieAt) / (y1 - y0 - tieAt)) ** 1.5 : 1 - 0.34 * smooth(0, tieAt, tieAt - h)) : 1;

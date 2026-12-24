@@ -5,7 +5,7 @@
 | **Game** | Welcome To Newent (package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration in a web browser, growing into a puzzle game |
 | **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `02a2fef`) |
-| **Status** | The world is built and can be explored. The puzzles, rules and ending are not made yet |
+| **Status** | The world is built and can be explored. Five puzzles are the game: all five are built, and there is no ending yet |
 
 This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
 
@@ -47,7 +47,7 @@ Newent is a real market town in Gloucestershire. In the game it is night, it is 
 
 **The story's secret is that the whole town is inside a snow globe.** The game opens on the globe, and anyone who walks far enough meets the glass.
 
-The one friendly face belongs to the **Beast of Newent**, a seven-foot, winged, pig-headed creature who strolls round the lake and waves. Walk up to him and he tells you what the game will be about: *"Solve the puzzles, save Newent!"*
+The one friendly face belongs to the **Beast of Newent**, a seven-foot, winged, pig-headed creature who strolls round the lake and waves. Walk up to him and he tells you what the game is about: *"Solve the puzzles! Save Newent! The puzzles are open! GO!"*
 
 | | |
 |---|---|
@@ -82,8 +82,10 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Fruit machines and gold coins | Built: one machine in each pub. **Planned:** what a gold coin is for |
 | Life, onions and game over | Built |
 | Space bar actions | The system is built. It collects the finds and starts the machines |
-| Finding the Beast to switch the puzzles on, and going back to him for hints | **Planned** |
-| Puzzles, items, story steps, an ending | **Planned**, not designed yet |
+| Finding the Beast to open the puzzles, and going back to him for hints | Built |
+| Five curtained lobbies with flowers that come back to life, and the curtain maze | Built |
+| The four puzzles played at a table: library, health centre, Circle Club, church | Built |
+| An ending when all five are solved | **Planned**, not designed yet. The game knows when it happens |
 
 ## 3. A visit to Newent, as it plays today
 
@@ -93,7 +95,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 ![The Market House](pictures/market-house.jpg)
 
-**The Market House and the church.** The old Market House stands on its oak posts. Wooden steps lead up to a council chamber lit by one candle. At St Mary's you go in through the tower to a long dark nave with moonlight falling through the south windows, and the bell strikes when it feels like it. Each time you enter somewhere new the screen says its name and "It's on your map now", and a small lit door appears on the mini map.
+**The Market House and the church.** The old Market House stands on its oak posts, with one candle burning upstairs. Wooden steps lead up to its door, and through it, where a council chamber ought to be, is a square room hung with blue curtains, with a zigzag floor and dead sunflowers in a vase. At St Mary's you go in through the tower to a long dark nave with moonlight falling through the south windows, and the bell strikes when it feels like it. Each time you enter somewhere new the screen says its name and "It's on your map now", and a small lit door appears on the mini map.
 
 ![St Mary's Church](pictures/st-marys.jpg)
 
@@ -111,7 +113,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 **The glass.** The world is a circle, 510 m across, with the Market House south-west of its middle. Keep walking in any direction and the mist thins to a wall of curved glass. There is a knock as you touch it. "Glass. The whole town is under it." Someone in a coat and hat is reflected there. At first the reflection moves as you do.
 
-**And then?** You can try to find all nine rooms and collect all eleven finds, but nothing asks you to, and nothing is won or lost. The rooms, the collection and the blank plaques under the statues are waiting for the puzzles.
+**And then?** Find the Beast, and the puzzles are open. Five buildings hide a curtain, blue, green, purple, yellow or gold, and behind each is a lobby with a vase of dead flowers and a door to a puzzle. Solve it and the flowers come back to life in front of you. Fail, or give up, and you wake somewhere else in town. The rooms, the collection and the blank plaques under the statues are there for more.
 
 ## 4. Design aims
 
@@ -145,6 +147,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | **Space** | Do what the screen says, when you are looking at something you can use |
 | **C** | Collection |
 | **M** | Bigger map |
+| **Q** | Quit a puzzle. It asks first |
 | **Esc** or **P** | Pause |
 | **Space** or **Enter** during the opening flight | Skip it |
 | Touch: **left thumb** / **right thumb** / **tap** | Walk / look / use |
@@ -152,8 +155,9 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 ### Screens
 
 - **Front page.** Title, **Go out** (it becomes **Go back out** when paused), **Start over**, **Collection** with how many have been found, settings, key list, sources and credits.
-- **In the game.** Only the round mini map with the name of the street, the count of tokens and gold coins under it once there are any, short notes at the bottom, and the space bar prompt when there is one.
+- **In the game.** The life bar with a row of five flowers under it once the puzzles are open, grey until each is solved; the round mini map with the name of the street, the count of tokens and gold coins under it once there are any, short notes at the bottom, and the space bar prompt when there is one.
 - **Collection.** A picture, name and line for each find collected, and an empty frame for each one still hidden. The town waits while it is open. **C** or Escape closes it.
+- **In a puzzle.** The time left, if there is a limit, and a way to quit. The question before quitting covers the screen and stops the clock.
 - **Close-up.** The Beast's face, with a caption.
 - **Arcade.** A machine's screen fills the window until Escape.
 - **Credits.** A page of its own, [`credits.html`](../map/public/credits.html).
@@ -170,7 +174,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 ### Mini map
 
-Round, see-through, north at the top, 230 m across. **M** opens the whole round town with names. It shows the player as an arrow, the Beast as a small pair of green-yellow wings (with a pointer at the rim when he is further off), every building the player has been inside as a lit doorway, every find collected as a small pale gem, and the game tokens lying about as small gold dots.
+Round, see-through, north at the top, 230 m across. **M** opens the whole round town with names. It shows the player as an arrow, the Beast as a small pair of green-yellow wings (with a pointer at the rim when he is further off), every building the player has been inside as a lit doorway, every find collected as a small pale gem, the flower of each puzzle solved in place of its building's doorway, and the game tokens lying about as small gold dots.
 
 ### What is remembered
 
@@ -182,10 +186,11 @@ Everything is kept in the player's own browser and nothing is sent anywhere.
 | `newent-found` | The rooms the player has been inside |
 | `newent-doings` | Things the player has, finds collected, and actions already done |
 | `newent-life` | How much life the player has, and which rules have been explained |
+| `newent-puzzles` | Whether the Beast has opened the puzzles, and which are solved |
 | `newent-purse` | How many game tokens and gold coins the player has |
 | `newent-arcade-…` | The best scores on each arcade machine |
 
-**Start over** forgets the rooms, collection, actions, tokens and gold coins, picks a new street and goes back to the globe. If anything would be lost it says what, and asks first. Settings and arcade scores are kept.
+**Start over** forgets the rooms, collection, actions, tokens, gold coins and puzzles solved, picks a new street and goes back to the globe. If anything would be lost it says what, and asks first. Settings and arcade scores are kept.
 
 ## 6. The world
 
@@ -223,11 +228,11 @@ Everything is kept in the player's own browser and nothing is sent anywhere.
 
 ### Nine buildings to go into
 
-Each is meant to become a puzzle room.
+Five of them hide the way to a [puzzle](#the-five-puzzles).
 
 | Room | Inside |
 |---|---|
-| **The Market House** | Open below on oak posts. Steps to a council chamber with tables in a horseshoe, red chairs, history boards and one candle |
+| **The Market House** | Open below on oak posts. Steps up to a door that leads straight to the blue lobby. The council chamber behind it, with its horseshoe of tables and one candle, can now only be seen through the windows |
 | **St Mary's Church** | Tower porch, nave, gallery, chancel and south chapel, with pews, organ, pulpit, font, stands of candles, the tomb of a knight and lady, and the foot of a Saxon cross |
 | **The Circle Club** | A bar, the last nine pins of a skittle alley, and seven stools in a ring round a candle, with an eighth place left empty |
 | **Chamber 22** | The former United Reformed Church of 1846, now a near-black hall with a stage, a green bar lit with bulbs, and a dead mirror ball |
@@ -351,7 +356,7 @@ Seven feet tall and heavily muscled, with matted, oily, black-brown fur, a head 
 | Rests | Every 22 to 50 seconds he stops and looks about |
 | Notices you | Within 17 m and in plain sight. He turns and waves; once you have met he may wave as he walks. His eyes follow you |
 | Company | Up to three orbs at a time circle him for 11 to 20 seconds each, then drift off so others can have a turn |
-| Speaks | Within 2.7 m: mist, then his face for 5 seconds saying "Solve the puzzles, save Newent!", then he is somewhere else by the lake |
+| Speaks | Within 2.7 m: mist, then his face for about 7 seconds, then he is somewhere else by the lake. The first time he opens the puzzles. After that he hints at where to find one still to be solved, never the same line twice running. When all five are solved he gives his thanks |
 
 His model also has movements the map does not use yet: dropping to all fours, prowling, charging and screaming.
 
@@ -435,16 +440,54 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 - **Finds collected** are remembered, shown in the collection and marked on the map: eleven to find.
 - **Items.** Each find collected counts as something the player has, so an action can ask for it, for example with `needs: 'find-david'`. No other item exists yet, and nothing asks for one.
 
-### How the puzzle game will begin (Planned)
+### The five puzzles
 
-These rules are decided, and are not in the game yet. The other rule decided with them, that finds are collected, is [built](#eleven-hidden-finds).
+**How it begins.** Every puzzle door is shut until the player has found the Beast once. He says *"Solve the puzzles! Save Newent! The puzzles are open! GO!"* The lobbies can be found before that, but their puzzle doors only answer that he must be found first. This replaces the first idea, from the start of the project, of finding the Beast without being seen by him.
 
-1. **Find the Beast.** The player must find him by the lake once. His "Solve the puzzles, save Newent!" is what switches the puzzles on.
-2. **Go back for hints.** After that he can be visited again whenever the player is stuck, and he gives hints.
+**The lobbies.** Behind each curtain is the same square room, 9 m a side and far bigger than there is space for: curtains on all four walls, a zigzag floor, two tall brass lamps, and a square Victorian table with a vase of dead flowers. One door says "Leave the lobby" and goes back to the building. The other says "Enter the puzzle".
 
-This replaces the first idea, from the start of the project, of finding the Beast without being seen by him. The mini map already shows where he is. Whether it should do so before he has been found is not decided.
+| Where | Finding the curtain | Colour | Flowers | Puzzle | State |
+|---|---|---|---|---|---|
+| **The Market House** | Up the steps and through the door | Blue | Sunflowers | The curtain maze | Built |
+| **Newent Library** | Past the bookcases, on the end wall | Green | Carnations of many colours | A river crossing, 5 attempts | Built |
+| **Holts Health Centre** | In the last treatment room | Purple | Roses | Twelve pills and a balance, 5 attempts | Built |
+| **The Circle Club** | On the back wall, behind the stools | Yellow | Tulips of many colours | A fortune teller's trivia | Built |
+| **St Mary's Church** | Behind the altar, under the great window | Gold | Daffodils | A picture cut into 100 squares, 2 minutes 30 seconds | Built |
 
-### Hooks waiting for the puzzles (Planned)
+![The purple lobby, the curtain maze, and flowers coming to life](pictures/lobbies-and-maze.jpg)
+
+**The curtain maze.** Lanes 2 m wide between blue curtains, in the manner of the hedge maze at Hampton Court: a choice of left or right at once, lanes running round one another, blind ends on both sides, and a loop that brings the careless back to where they were. It is a drawing of our own, not a copy of the real plan. Living sunflowers stand in the middle, about 94 m from the start by the shortest way. The player has 4 minutes. The clock turns red for the last 30 seconds, with a heartbeat for the last 10.
+
+**Winning** takes the player back to the lobby, where the lights sink, sparks rise from the vase, and the dead stems straighten and open into full bloom. Then the flower lights up in the row on the screen and appears on the mini map. A solved puzzle stays solved, and can be played again.
+
+**Failing or quitting** puts the player out on a street at random, at least 40 m from the building, to walk back and try again. Q quits, after asking "Leave the puzzle?". In the maze Escape pauses the game as usual, and the clock with it.
+
+**Start over and Game Over** forget which puzzles are solved and shut the doors again.
+
+**The ending.** `quest.onAll` in `map/src/quest.js` is called once, when the fifth puzzle is solved. Nothing uses it yet.
+
+### The four table puzzles
+
+![The river crossing, the mislabelled antidote, the fortune teller and the broken picture](pictures/table-puzzles.jpg)
+
+Each is played at a table in a curtained room with a zigzag floor. The view walks up to the table, the game begins, and it ends with a win or a failure. The town is not drawn meanwhile.
+
+| | Library | Holts Health Centre | Circle Club | St Mary's |
+|---|---|---|---|---|
+| **Puzzle** | The river crossing | The mislabelled antidote | The fortune teller | The broken picture |
+| **Curtains** | Green | Purple | Yellow | Gold |
+| **What you do** | Row a wolf, a goat and a cabbage over, one at a time. The wolf eats the goat and the goat eats the cabbage if left alone | Find which of twelve capsules is too heavy or too light, and which way, with three weighings on a balance | Answer Madame Vesper's questions, five answers to each | Swap a hundred pieces, two at a time, to put back a picture of the Beast holding flowers |
+| **You win with** | All three across | The right capsule and the right way | Five right | Every piece in place |
+| **You fail with** | Five attempts used | Five attempts used | Three wrong | 2 minutes 30 seconds gone |
+| **Controls** | Click a passenger, then row | Drag, or click a capsule and then a pan. The numbers below keep notes | Click, or keys 1 to 5 | Click two pieces |
+
+- The river can be crossed in seven trips. The odd capsule can always be found in three weighings. Both are tested.
+- A wrong answer about the capsules is told truthfully, and the next attempt has a fresh dozen.
+- There are 200 general knowledge questions. None comes round again until all have been asked, or the page is loaded again. Each names the page its answer was checked against, in `map/src/puzzles/questions.js`.
+- No piece of the picture starts in its place. A piece in its place loses its dark edge, and a small copy of the finished picture hangs beside the frame.
+- One candle is lit for each right answer to Madame Vesper, and one card is turned for each wrong one.
+
+### Hooks for more puzzles (Planned)
 
 | Hook | What it makes possible |
 |---|---|
@@ -452,11 +495,10 @@ This replaces the first idea, from the start of the project, of finding the Beas
 | Eleven finds with ids and blank plaques | Inscriptions, clues, doors that open only to someone with the right find |
 | The empty eighth place in the Circle Club | A place to fill |
 | Scarecrow poles, signal, carousel, organ, church bell | Things to set right |
-| The Beast's close-up | Switching the puzzles on, then giving hints (decided) |
 | Tree whispers | Clues in the nonsense ("Follow the goose", "The daffodils know") |
 | The snow globe | An ending |
 
-Apart from those marked as decided, these are only possibilities the world allows.
+These are only possibilities the world allows.
 
 ## 9. The arcade machines
 
@@ -546,13 +588,13 @@ The music sinks while the Beast speaks.
 
 ### Effects
 
-Wind and distant howls, creaks, footsteps that change on stone, wood and snow, the church bell every 70 to 160 seconds, chiming orbs, knuckles on glass, groaning trees, the tavern fire, owls, crows, straw rustling behind you, the train and its bell, the carousel's broken waltz, and everything the thing in the lake does.
+Wind and distant howls, creaks, footsteps that change on stone, wood and snow, the church bell every 70 to 160 seconds, chiming orbs, knuckles on glass, a rising chord as dead flowers bloom, a low gong when time runs out, groaning trees, the tavern fire, owls, crows, straw rustling behind you, the train and its bell, the carousel's broken waltz, and everything the thing in the lake does.
 
 ### Voices
 
 Only two sounds in the game are recordings, and both are synthetic speech made for it:
 
-- **The Beast.** One line, reshaped into a big, happy, monstrous voice.
+- **The Beast.** Twelve lines: one to open the puzzles, two hints for each, and one of thanks, all reshaped into a big, happy, monstrous voice.
 - **The trees.** 23 recordings of 20 phrases. The echo of a large room swells up *before* each phrase and stops dead with the last word, like the Black Lodge in Twin Peaks. Whispers come from the tree itself, are quiet, carry about 18 m at most, are heard more often from behind, and are sometimes passed from tree to tree. At most two speak at once.
 
 | Heard most | The rest |
@@ -605,6 +647,7 @@ Metres, with x to the east, z to the south and y up. The origin is the Market Ho
 | `map/src/world/` | Data and behaviour, with no drawing: ground, streets, collision, the lake, the Beast, orbs, scarecrows, and which part of town has which music |
 | `map/src/build/` | Turns that into shapes: houses, church, pubs, plants, street clutter |
 | `map/src/fx/` | Materials, sky, snow, water, mist, light, music and sound |
+| `map/src/puzzles/` | The four table puzzles. `index.js` opens one; the `-rules.js` files hold the rules, with no drawing |
 | `map/src/arcade/` | The arcade machines' games, with their pictures in `art/` |
 | `map/src/main.js` | Joins everything together and runs each frame |
 | `map/public/` | Models, textures, town data, voices, credits |
@@ -623,6 +666,9 @@ The game is about 10,700 lines across its source, tests and tools. The [map READ
 | How much of Newent is in the game | `CORNERS` in `src/world/area.js` |
 | A shop front in the centre | `TERRACES` in `src/world/layout.js` |
 | How a street of houses looks | `LOOKS`, `STREET_LOOK` and `KNOWN` in `src/world/town.js` |
+| The five lobbies, their colours and where their curtains hang | `PUZZLES` and `entrances` in `src/world/lobbies.js`; how they look is in `src/build/lobbies.js` |
+| The maze and its time limit | `src/world/maze.js` |
+| What winning, failing and quitting a puzzle do | `src/trials.js`; what is remembered is in `src/quest.js` |
 | Something the space bar does | `actions.add` in `src/main.js`; how it works is in `src/actions.js` |
 | The hidden finds, and what is said of them | `FINDS` and `HIDDEN` in `src/world/lakeside.js`; collecting is in `src/collection.js` |
 | The Beast's walk | `src/world/beast.js` |
@@ -630,6 +676,8 @@ The game is about 10,700 lines across its source, tests and tools. The [map READ
 | When the tentacle comes | `src/world/deep.js` |
 | Which haunted places are open | `OPEN` in `src/world/grounds.js` |
 | Who sits where in the pubs | `CAST` and `SPOTS` in `src/world/regulars.js` |
+| The fortune teller's questions | `src/puzzles/questions.js` |
+| A table puzzle's attempts or time | `TRIES`, `SECONDS`, `WIN` and `LOSE` in `src/puzzles/`. To try one alone, `npm run dev` and open `/puzzle-lab.html?id=library` |
 | An area's music | `src/fx/score.js`; pub songs in `src/fx/songs.js` |
 | Picture quality levels | `QUALITY` in `src/main.js` |
 | Walking speed | `SPEED` in `src/player.js` |
@@ -714,6 +762,8 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 258 MB
 | Street lamp | `street_lamp_01` | 5,367 | 2.5 MB | Poly Haven |
 | Three arcade cabinets | `arcade` | 4,674 to 5,358 / 3,734 to 4,018 each | 2.0 MB | This project |
 | Three fruit machines | `fruit` | 2,716 / 2,512 each | 1.7 MB | This project |
+| Fortune teller, 4 movements | `puzzles` | 1 figure | 3.4 MB for the whole folder, 2.5 MB once built | This project, on a MakeHuman body |
+| Wolf, goat, cabbage, ferryman, face and boat | `puzzles` | up to 16,000 each | | This project |
 | Old tyre | `old_tyre` | 2,880 | 2.3 MB | Poly Haven |
 
 "In all" counts every object in the file, near and far versions together. Everything else you see, including houses, church, pub interiors, trees, faces, plants, boats, snow globe and reflection, is made by the game's own code as it runs and has no file.
@@ -754,6 +804,8 @@ The survey covers a 2 km square with a height every 4 m. Only the part inside th
 | Finds | Scripts in `statues/src/` | The original scans must be downloaded first |
 | Pub customers | `people/get-data.sh`, then `people/all.sh` | About two minutes for all 28 |
 | Haunted places | `areas/all.sh` | Uses Blender's cloth simulation. Not yet run from a clean start |
+| River crossing figures | `python3 figures.py` in `puzzles/src/` | Carved from solid shapes in code |
+| Fortune teller | `python3 fortune.py` in `people/src/` | |
 | Arcade cabinets and pictures | `arcade/all.sh` | Figures are shaped and posed in 3D, then photographed small to make the flat pictures |
 | Tree whispers | `map/tools/make_whispers.py` | Speech is reversed, given a room's echo, and reversed back |
 
@@ -777,8 +829,9 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Scan the World | David and Venus de Milo | **CC BY-SA 4.0. Credit needed, and our versions carry the same licence** |
 | Three D Scans | Nymph | No copyright |
 | Poly Haven | Textures and models | CC0 |
-| MakeHuman and its community | Bodies, some clothes and hair, for the pub customers and arcade characters | CC0 |
+| MakeHuman and its community | Bodies, some clothes and hair, for the pub customers, arcade characters and fortune teller | CC0 |
 | Eater, Rye, Sancreek, Smokum, Cabin, IM Fell English, Press Start 2P, Metal Mania, Uncial Antiqua, Yellowtail | Lettering | SIL Open Font Licence |
+| Wikipedia | Checking the answers to the fortune teller's questions | Facts only; no text is copied |
 | Three.js | Drawing | MIT |
 | Kokoro-82M | Voices | Apache 2.0 |
 
@@ -789,7 +842,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 72 automatic tests in about half a minute. All 72 passed on 24 December 2026.
+`npm test` in `map/` runs 124 automatic tests in about half a minute. All 124 passed on 24 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -802,7 +855,9 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Collection | Every find can be reached and collected once, is remembered, and is forgotten by Start over |
 | Life | Each rule gives or takes the right amount, once; it never passes 100; the game ends once at nothing; it is remembered |
 | Arcade | Every tune keeps time; machines work without sound; a fruit machine pays about one go in three |
+| Puzzles | The whole maze can be walked and no curtain walked through; every lobby can be entered and left; shut until the Beast has spoken; won, failed and quit each lead where they should; hints are only for puzzles still to do |
 | Tokens | They lie all over town on open ground, come back elsewhere out of sight, and are kept until Start over |
+| Table puzzles | Each can be solved; the scale tells the truth; 200 different questions with five different answers each; no piece starts in place |
 | Privacy | Nothing can ask for a microphone or camera |
 
 Adding `?test` to the address gives developers a `window.newent` object for looking at the running game.
@@ -854,7 +909,9 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Machines need game tokens, found about the town. Fruit machines pay gold coins, for later in the game |
 | | Life: red onions take 10, green ones give 10, scarecrows take 1 a second, the Beast gives 50. Game over at nothing. This replaces having no threats |
 | | Twelve shops in the Shambles made explorable |
+| | Five puzzles, each behind a curtained lobby with dead flowers that revive. The Beast opens them, and hints at the ones left. Failing or quitting sends the player to a random street |
 | | Birds of prey at the centre: 32 of them, and a dive that strikes takes 5 life |
+| | Five main puzzles specified. Four are played at tables: river crossing, twelve capsules, trivia, and a swapped picture (first 90 seconds, then 2 minutes 30) |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
@@ -862,17 +919,13 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 
 ### Planned
 
-1. **The Beast switches the puzzles on** when first found, and gives hints on later visits. He has one spoken line today, so hints will need new speech or text.
-2. **Design the puzzles**: what they are, how they connect, and what "saving Newent" means.
-3. **Fill the nine rooms** with those puzzles, using space bar actions.
-4. **Give the collection a purpose** in the puzzles.
-5. **An ending.**
+1. **An ending** when all five puzzles are solved, and what "saving Newent" means.
+2. **Give the collection a purpose.**
 
 ### Still to decide
 
 - What each collected find is for, and what having all eleven is worth.
 - What a gold coin buys, and how many are needed.
-- What happens if the player reaches a puzzle before finding the Beast.
 - Whether the mini map should show the Beast before he has been found.
 
 ### Gaps and risks

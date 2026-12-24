@@ -1,3 +1,6 @@
+import { flower } from './flowers.js';
+import { PUZZLES } from './world/lobbies.js';
+
 const DEFAULTS = { quality: 'medium', weather: 'random', calm: false, volume: 0.8, music: 0.7, sensitivity: 1, brightness: 1 };
 const $ = (q) => document.querySelector(q);
 
@@ -14,7 +17,7 @@ export function bindUI() {
   form.oninput = (e) => { const f = form.elements; s = { quality: f.quality.value, weather: f.weather.value, calm: f.calm.checked, volume: +f.volume.value, music: +f.music.value, sensitivity: +f.sensitivity.value, brightness: +f.brightness.value }; try { localStorage.setItem('newent', JSON.stringify(s)); } catch { /* private browsing */ } e.target.name === 'quality' ? cb.quality?.(s.quality) : cb.settings?.(s); };
   // starting over forgets the places found and the things collected, so when there are any it asks first
   const again = $('#again'), calmDown = () => { again.classList.remove('sure'); again.textContent = 'Start over'; $('#lose').textContent = ''; };
-  again.onclick = () => { const { places = 0, finds = 0, tokens = 0, coins = 0 } = cb.progress?.() || {}, lost = [places && (places === 1 ? 'the one place you have found' : `the ${places} places you have found`), finds && (finds === 1 ? 'the one thing you have collected' : `the ${finds} things you have collected`), tokens && (tokens === 1 ? 'your game token' : `your ${tokens} game tokens`), coins && (coins === 1 ? 'your gold coin' : `your ${coins} gold coins`)].filter(Boolean); if (lost.length && !again.classList.contains('sure')) { again.classList.add('sure'); again.textContent = 'Yes, start over'; $('#lose').textContent = `This forgets ${lost.length > 1 ? `${lost.slice(0, -1).join(', ')} and ${lost.at(-1)}` : lost[0]}, and puts you somewhere new with full life. Your settings stay.`; return; } calmDown(); body.dataset.state = 'loading'; $('#enter').disabled = true; $('#enter').textContent = 'Go out'; cb.again?.(); };
+  again.onclick = () => { const { places = 0, finds = 0, tokens = 0, coins = 0, solved = 0 } = cb.progress?.() || {}, lost = [places && (places === 1 ? 'the one place you have found' : `the ${places} places you have found`), finds && (finds === 1 ? 'the one thing you have collected' : `the ${finds} things you have collected`), tokens && (tokens === 1 ? 'your game token' : `your ${tokens} game tokens`), solved && (solved === 1 ? 'the one puzzle you have solved' : `the ${solved} puzzles you have solved`), coins && (coins === 1 ? 'your gold coin' : `your ${coins} gold coins`)].filter(Boolean); if (lost.length && !again.classList.contains('sure')) { again.classList.add('sure'); again.textContent = 'Yes, start over'; $('#lose').textContent = `This forgets ${lost.length > 1 ? `${lost.slice(0, -1).join(', ')} and ${lost.at(-1)}` : lost[0]}, and puts you somewhere new with full life. Your settings stay.`; return; } calmDown(); body.dataset.state = 'loading'; $('#enter').disabled = true; $('#enter').textContent = 'Go out'; cb.again?.(); };
   $('#enter').addEventListener('click', calmDown);
   addEventListener('keydown', (e) => { if (e.code === 'Escape' || e.code === 'KeyP') pause(); });
   $('#pause').onclick = pause;
@@ -29,6 +32,10 @@ export function bindUI() {
   };
   shelf.querySelector('button').onclick = closeShelf; for (const b of document.querySelectorAll('.finds')) b.onclick = () => cb.collection?.();
   addEventListener('keydown', (e) => { if (!shut) return; e.stopPropagation(); if (e.code === 'Tab') { e.preventDefault(); shelf.querySelector('button').focus(); } if (/^(Escape|KeyC)$/.test(e.code) && !e.repeat) { e.preventDefault(); closeShelf(); } }, true); // nothing typed here reaches the town
+  // a question with two answers. Escape is the same as no; asking null takes the question away unanswered
+  const box = $('#ask'); let answer = null; const settle = (yes) => { if (!answer) return; const f = answer; answer = null; box.hidden = true; f(yes); }, [yes, no] = box.querySelectorAll('button'); yes.onclick = () => settle(true); no.onclick = () => settle(false);
+  const ask = (title, text, y, n, f) => { if (title === null) { answer = null; box.hidden = true; return; } answer = f; box.querySelector('h2').textContent = title; box.querySelector('p').textContent = text; yes.textContent = y; no.textContent = n; box.hidden = false; no.focus({ preventScroll: true }); };
+  addEventListener('keydown', (e) => { if (!answer) return; e.stopPropagation(); if (e.code === 'Tab' || /^Arrow/.test(e.code)) { e.preventDefault(); (document.activeElement === no ? yes : no).focus(); } if (e.repeat) { e.preventDefault(); return; } if (e.code === 'Escape' || e.code === 'KeyN') { e.preventDefault(); settle(false); } if (e.code === 'KeyY') { e.preventDefault(); settle(true); } }, true);
   return {
     settings: s, on: (c) => (cb = c), pause,
     progress: (k, label) => { $('#bar').style.transform = `scaleX(${Math.min(1, k)})`; if (label) $('#status').textContent = label; },
@@ -44,6 +51,15 @@ export function bindUI() {
     over: (how) => { if (body.dataset.state !== 'playing') return; body.dataset.state = 'over'; cb.leave?.(); $('#how').textContent = how; const o = $('#over'), b = o.querySelector('button'); o.hidden = false; b.disabled = true; setTimeout(() => { b.disabled = false; b.focus({ preventScroll: true }); }, 1400); b.onclick = () => { o.hidden = true; body.dataset.state = 'loading'; $('#enter').disabled = true; $('#enter').textContent = 'Go out'; cb.again?.(); }; },
     purse: ({ tokens, coins }) => { const p = $('#purse'), put = (n, kind, name) => { const b = document.createElement('i'); b.className = kind; b.title = name; p.append(b, `${n}`); }; p.replaceChildren(); p.hidden = !tokens && !coins; if (tokens || coins) put(tokens, 'token', 'Game tokens'); if (coins) put(coins, 'coin', 'Gold coins'); },
     act: (t) => { const b = $('#act'); b.hidden = !t; if (t) b.lastElementChild.textContent = t; }, onAct: (f) => { $('#act').onclick = (e) => { e.currentTarget.blur(); f(); }; }, arcade: (on) => { $('#arcade').hidden = !on; return $('#arcade'); },
+    /** The five flowers under the life bar, once the puzzles are open: grey until solved. `wait` is one that is solved but still coming to life, and `fresh` one that has just done so. */
+    flowers: (quest, wait = null, fresh = null) => {
+      const row = $('#flowers'), lit = (p) => quest.solved.has(p.id) && p.id !== wait; row.hidden = !quest.open; if (!row.children.length) row.innerHTML = PUZZLES.map((p) => `<li>${flower(p.flower)}</li>`).join('');
+      PUZZLES.forEach((p, i) => { const li = row.children[i]; li.className = `${lit(p) ? 'lit' : ''}${p.id === fresh ? ' fresh' : ''}`; li.title = `${p.place}: ${lit(p) ? 'solved' : 'not solved yet'}`; li.setAttribute('aria-label', li.title); });
+    },
+    /** While you are in a puzzle: the way to quit it, and the time left if `t` gives one. null when it is over. */
+    clock: (t, low = false) => { const c = $('#trial'); c.hidden = t === null; body.classList.toggle('trial', t !== null); if (t === null) return; const b = c.querySelector('b'); if (b.textContent !== t) b.textContent = t; b.hidden = !t; c.classList.toggle('low', low); },
+    onQuit: (f) => { $('#trial button').onclick = (e) => { e.currentTarget.blur(); f(); }; },
+    ask,
     fps: (f, k) => { $('#fps').textContent = `${Math.round(f)} fps, ${Math.round(k * 100)}% size`; },
   };
 }
