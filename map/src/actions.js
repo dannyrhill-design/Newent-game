@@ -33,14 +33,14 @@ export class Actions {
   /** Is this on offer at the moment, whether or not you are near it? */
   open(a) { return !(a.once && this.done.has(a.id)) && (!a.when || a.when()); }
 
-  /** What somebody at `eye` {x, y, z, yaw, pitch} is looking at, near enough to touch. The one nearest the middle of the view wins. */
+  /** What somebody at `eye` {x, y, z, yaw, pitch} is looking at, near enough to touch. The one nearest the middle of the view wins. `easy`: on a touch screen, facing it is enough, whether or not you look up or down at it. */
   look(eye) {
     let best = null, least = Infinity;
     if (eye) {
-      const c = Math.cos(eye.pitch), f = [-Math.sin(eye.yaw) * c, Math.sin(eye.pitch), -Math.cos(eye.yaw) * c];
       for (const a of this.all.values()) {
         const at = value(a.at), size = a.size ?? 0.4; if (!at) continue; const dx = at.x - eye.x, dy = at.y - eye.y, dz = at.z - eye.z, d = Math.hypot(dx, dy, dz) || 1e-6; if (d - size > (a.reach ?? 1.9)) continue;
-        const off = Math.acos(Math.min(1, Math.max(-1, (dx * f[0] + dy * f[1] + dz * f[2]) / d))), wide = Math.atan2(size, d) + 0.1; if (off > wide || off / wide >= least) continue;
+        const up = eye.easy ? Math.max(eye.pitch - 0.6, Math.min(eye.pitch + 0.6, Math.asin(dy / d))) : eye.pitch, c = Math.cos(up), f = [-Math.sin(eye.yaw) * c, Math.sin(up), -Math.cos(eye.yaw) * c];
+        const off = Math.acos(Math.min(1, Math.max(-1, (dx * f[0] + dy * f[1] + dz * f[2]) / d))), wide = Math.atan2(size, d) + (eye.easy ? 0.22 : 0.1); if (off > wide || off / wide >= least) continue;
         if (!this.open(a) || !value(a.does)) continue; const k = Math.max(0, d - size) / d; if (!this.clear(eye, { x: eye.x + dx * k, y: eye.y + dy * k, z: eye.z + dz * k })) continue; best = a; least = off / wide;
       }
     }

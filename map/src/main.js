@@ -206,7 +206,7 @@ async function start() {
   const cAt = (a, c) => [CHURCH.x + CHURCH.dx * a + CHURCH.dz * c, CHURCH.z + CHURCH.dz * a - CHURCH.dx * c]; outlines.push({ pts: [cAt(-6, 0), cAt(32, 0), cAt(32, 17), cAt(-6, 17)], name: "ST MARY'S CHURCH" }); outlines.push({ pts: [[0, 0], [11, 0], [11, 9], [0, 9]].map(([a, k]) => toWorld(XS[a], ZS[k])), name: 'THE SHAMBLES' });
   const places = outlines.filter((o) => o.name).map((o) => { const [x, z] = middle(o.pts); return { x, z, name: o.name, first: LANDMARK.test(o.name) }; }).filter((p) => !/^\d/.test(p.name)); places.push({ x: 78, z: -252, name: 'NEWENT LAKE', first: true }, { x: 60, z: -185, name: 'THE LIVING FOREST', first: true }, ...Object.values(GROUNDS).map((g) => ({ x: g.at[0], z: g.at[1], name: g.title, first: true }))); for (let i = places.length; i--;) if (terrain.beyond(places[i].x, places[i].z) > 0) places.splice(i, 1);
   const streetAt = (x, z) => { if (inShambles(x, z)) return 'The Shambles'; if (town.inForest(x, z)) return 'The Living Forest'; const g = groundAt(x, z); if (g) return GROUNDS[g].name; let best = '', bd = 45; for (const r of terrain.roads) if (r.name) for (let i = 1; i < r.pts.length; i++) { const [ax, az] = r.pts[i - 1], [bx, bz] = r.pts[i], ux = bx - ax, uz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))), d = Math.hypot(ax + ux * t - x, az + uz * t - z) - r.hw; if (d < bd) { bd = d; best = r.name; } } return best; };
-  const map = new MiniMap(document.querySelector('#map'), data, outlines, places, streetAt, town.trails, FOREST); tap(document.querySelector('#map'), () => { map.toggle(); document.activeElement?.blur(); });
+  const map = new MiniMap(document.querySelector('#map'), data, outlines, places, streetAt, town.trails, FOREST); tap(document.querySelector('#map'), () => { map.toggle(); document.activeElement?.blur(); }); const foldMap = () => { if (map.big) map.toggle(); }; // walking off on a phone puts the big map away
 
   // --- the pubs, bigger inside than out
   const street2 = streetDoors(built.find((p) => p.enter === 'george')), pubMats = pubMaterials(mats), taverns = pubs(street2, terrain, physics, signs, pubMats), doors = new Doors({ ...street2, ...lane.doors }, terrain, [...POCKETS, ...SHOPS]), pubLight = new PubLight(scene, Math.min(Q.moon, 2048)); let pub = null, crackle = 0;
@@ -225,6 +225,9 @@ async function start() {
   // --- life
   const sound = new Sound(), wx = new Weather(Math.random, SAVED), player = new Player(camera, physics, canvas), watcher = new Watcher(scene, physics, mh.window); unseen.push(watcher.roamer, watcher.window);
   window.addEventListener('pointerdown', () => sound.ctx && sound.start());
+  // the doorways a joystick is helped through: into the pubs, shops and lobbies, the doors that stand open to the street, and back out of the room you are in
+  const doorways = [...doors.list.map(({ out }) => out), ...Object.values(ways), ...gates.list.map(({ place, group: { matrix: { elements: m } } }) => { const n = Math.hypot(m[8], m[10]) || 1; return { x: place.x, z: place.z, y: place.y, nx: m[8] / n, nz: m[10] / n, half: 0.5 }; })];
+  player.guide.doorways = () => { const q = doors.inside; if (q) return [{ x: q.x + q.door.x, z: q.z, y: q.y, nx: 0, nz: 1, half: q.door.w / 2 }]; if (halls.maze) return []; if (halls.at) { const o = halls.origin(halls.at); return [{ ...o, nx: 0, nz: 1, half: LOBBY.door / 2 }]; } return doorways; };
   player.place(HOME.x, HOME.z, HOME.yaw, 0.04);
   const grounds = new GroundsView(town.grounds, null, BASE, { renderer, scene, camera, terrain, anisotropy: aniso });
   const fronts = new ShopFronts(lane.fronts, BASE, (m) => grounds.weather(m), { renderer, scene, camera }); for (const g of Object.values(fronts.groups)) add(g, g.userData.at[0], g.userData.at[2], 2, 20);
@@ -261,8 +264,8 @@ async function start() {
     settings: (s) => { sound.setVolume(s.volume, s.music); calm = s.calm; if (wx.mode !== s.weather) wx.setMode(s.weather); player.sensitivity = s.sensitivity; thumbs(s); brighten(s.brightness); }, quality: (q) => { const u = new URL(location); u.searchParams.delete('q'); location.href = u; },
     progress: () => ({ places: found.size, finds: collection.size, tokens: purse.tokens, coins: purse.coins, solved: quest.solved.size }), collection: () => showCollection(), again: () => startOver().catch((e) => { console.error(e); location.reload(); }),
   });
-  function thumbs({ flip, swap }) { player.flip = flip; player.swap = swap; document.body.classList.toggle('swapped', swap); } // which way a drag turns you, and which side the joystick is on
-  player.sensitivity = saved.sensitivity; thumbs(saved);
+  function thumbs({ flip, swap, steer }) { player.steer = steer; player.flip = flip; player.swap = swap; document.body.classList.toggle('swapped', swap); } // whether the joystick turns you, which way a drag does, and which side the joystick is on
+  player.sensitivity = saved.sensitivity; thumbs(saved); player.stick.onPush = ({ held }) => { if (held) foldMap(); };
   /** Out in the sunshine, or in one of the rooms it comes into: not the pubs, the lobbies and the Beast's close-up, which keep lights of their own. */
   function sunny() { return SAVED && !pub && !meeting.face; }
   let glow = 1, bright = saved.brightness ?? 1; function brighten(k = bright) { bright = k; post.final.uniforms.uExposure.value = (ascent?.on || sunny() ? SAVED ? 1.9 * glow : 1.55 : 4.4) * k; }
@@ -272,11 +275,11 @@ async function start() {
   canvas.addEventListener('pointerdown', () => { if (playing && player.enabled && !player.touch && !game && !document.pointerLockElement) lockMouse(); });
 
   // look at something and press the space bar
-  const actions = new Actions((a, b) => physics.lineOfSight(a, b)); let game = null; actions.onSay = ui.note; actions.onChange = (a, says) => ui.act(says);
+  const actions = new Actions((a, b) => physics.lineOfSight(a, b)); let game = null; actions.onSay = ui.note; actions.onChange = (a, says) => { player.near = !!a; ui.act(says); };
   const act = () => { if (playing && player.enabled && !player.held && !game) actions.press(); }; ui.onAct(act); addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat && !e.target.closest?.('input,select,button')) act(); });
 
   // the hidden finds: space adds one to the collection, and C shows what is in it while the town waits
-  const collection = new Collection(town.finds, actions, { eye: () => ({ x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: player.yaw, pitch: player.pitch }), there: (id) => !!seek?.has(id), added: (f, { size: n, finds: all }) => { sound.chime(1); tally(); const name = spoken(f), what = name[0].toUpperCase() + name.slice(1); ui.note(n === all.length ? `${what}. That is all ${n} of them.` : `${what}, ${n} of ${all.length}.${n > 1 ? '' : player.touch ? ' See it under Collection.' : ' Press C to see your collection.'}`); } });
+  const collection = new Collection(town.finds, actions, { eye: () => ({ x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: player.yaw, pitch: player.pitch }), there: (id) => !!seek?.has(id), added: (f, { size: n, finds: all }) => { sound.chime(1); tally(); const name = spoken(f), what = name[0].toUpperCase() + name.slice(1); ui.note(n === all.length ? `${what}. That is all ${n} of them.` : `${what}, ${n} of ${all.length}.${n > 1 ? '' : player.touch ? ' See your collection in the menu.' : ' Press C to see your collection.'}`); } });
   const tally = () => ui.collected(collection.size, collection.finds.length); tally();
   const showCollection = () => {
     const out = playing && player.enabled; if (game || meeting.on || (player.enabled && (!playing || player.held))) return;
@@ -417,7 +420,7 @@ async function start() {
       if (pub === taverns.tavern && (crackle -= dt) < 0) { crackle = 0.04 + Math.random() ** 3 * 0.5; const f = pub.lamps.find((l) => l.reach === 17); sound.crackle(Math.hypot(f.x - camera.position.x, f.z - camera.position.z)); }
     }
     else { shops.near(camera.position); fronts.near(camera.position); }
-    actions.look(playing && player.enabled && !player.held && fade < 0.3 ? { x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: player.yaw, pitch: player.pitch } : null);
+    actions.look(playing && player.enabled && !player.held && fade < 0.3 ? { x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: player.yaw, pitch: player.pitch, easy: player.touch } : null);
     if (playing && player.enabled && !player.held) live(dt); if (!pub) onionView.update(dt, camera.position, calm);
     if (playing && !pub && !SAVED) watcher.update(dt, camera, wx.moon);
     const wd = watcher.roamer.visible ? watcher.roamer.position.distanceTo(camera.position) : 99, dread = Math.max(Math.max(0, 1 - (wd - 9) / 9) * 0.6, pub || SAVED ? 0 : train.chill); post.final.uniforms.uDread.value += (dread - post.final.uniforms.uDread.value) * Math.min(1, dt * 1.5);

@@ -4,7 +4,7 @@
 |---|---|
 | **Game** | Welcome To Newent (package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration and puzzles in a web browser |
-| **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `a3880d4`) |
+| **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `2bb7b92`, with the pull request that changed this line) |
 | **Status** | The game can be played from beginning to end. The world is built, all five puzzles are built, and solving them opens a door in the lake that leads to the Red Room and the last scene. From then on the town is clean and in bright sunshine |
 
 This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
@@ -167,7 +167,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | **Space** or **Enter** during the opening flight | Skip it |
 | **Space** or **Enter** once the last words are up | Back to the front page |
 
-**On a phone or tablet** a joystick waits in the bottom left corner and does the walking. A thumb put down beside it brings it along. A finger anywhere else looks round, and both work at once. What can be done appears as a button at the bottom right, under the other thumb. The map, **Collection**, **Stop** and a puzzle's **Quit** are buttons, and a tap skips the opening flight. The arcade machines get a joystick and named buttons, and the fruit machines a button for each reel. It all works with the phone upright or sideways.
+**On a phone or tablet** a joystick waits in the bottom left corner. Push it up to walk and to a side to turn, so one thumb is enough. The view comes back level by itself as you walk. A thumb put down beside the joystick brings it along. A finger anywhere else looks round, and both work at once. Walk into a post, a wall corner or a tree and you are turned gently round it; walk nearly at a doorway and you are lined up with it. **One-thumb walking** in the menu can be switched off, and then the joystick steps sideways instead of turning. What can be done appears as a button at the bottom right, under the other thumb. The map is in the top right corner: a tap makes it big, and walking on folds it away. Beside it, ☰ stops the game and opens the menu, where the **Collection** is. A puzzle has a **Quit** button, and a tap skips the opening flight. The arcade machines get a joystick and named buttons, and the fruit machines a button for each reel. It all works with the phone upright or sideways.
 
 ### Screens
 
@@ -190,6 +190,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Picture quality | Low, Medium, High, Ultra | Medium, or Low on touch screens |
 | Volume, Music | Sliders | 80% and 70% |
 | Look speed, Brightness | Sliders | 1 |
+| One-thumb walking (touch screens only) | On or off. On, the joystick turns you; off, it steps sideways | On |
 | Reverse looking around (touch screens only) | On or off. On, the view turns against the drag | Off |
 | Joystick on the right (touch screens only) | On or off. On, the joystick and buttons change sides, in town and on the pub machines | Off |
 
@@ -848,6 +849,7 @@ The game is about 15,000 lines across its source, tests and tools. The [map READ
 | An area's music | `src/fx/score.js`; pub songs in `src/fx/songs.js` |
 | Picture quality levels | `QUALITY` in `src/main.js` |
 | Walking speed | `SPEED` in `src/player.js` |
+| How fast the joystick turns, and the way round obstacles | `TURN`, `SPIN`, `LEVEL` and `DRAG` in `src/player.js`; `src/guide.js` |
 | The joystick and touch buttons | `src/stick.js`; the arcade's are in `src/arcade/buttons.js` |
 
 ## 14. Coding decisions and why they were made
@@ -1033,7 +1035,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 155 automatic tests in about half a minute. All 155 passed on 24 December 2026.
+`npm test` in `map/` runs 159 automatic tests in about half a minute. All 159 passed on 24 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1048,7 +1050,8 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Birds of prey | There is always a warning, never two dives at once, stepping aside works, and nobody is hunted under a roof |
 | Doors and shops | Each place has one door; every shop has its own room, door, window and model |
 | Speeches | Every line has its movement, voice and captions; each puzzle has two hints; the opening announcement says the right words and lets the music back once |
-| Joystick | It pushes the way the thumb goes and no further than all the way; eight ways on an arcade machine |
+| Joystick | It pushes the way the thumb goes and no further than all the way; eight ways on an arcade machine; pushed to the side it turns you |
+| Way round obstacles | A post, a corner and a doorway missed by a little are all got past; a wall ahead of you never spins you about while something can be done there |
 | Arcade | Every tune keeps time; machines work without sound; a fruit machine pays about one go in three |
 | Puzzles | The whole maze can be walked and no curtain walked through; every lobby can be entered and left; shut until the Beast has spoken; won, failed and quit each lead where they should; hints are only for puzzles still to do |
 | Tokens | They lie all over town on open ground, come back elsewhere out of sight, and are kept until Start over |
@@ -1113,6 +1116,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Five main puzzles specified. Four are played at tables: river crossing, twelve capsules, trivia, and a swapped picture (first 90 seconds, then 2 minutes 30) |
 | | A joystick on the screen for phones, and touch buttons for the arcade and fruit machines |
 | | Menu options to reverse the touch controls: the way a drag turns the view, and the side the joystick is on |
+| | Simpler walking on a phone: the joystick turns as well as walks, you are steered round what you bump into and through doorways, and fewer buttons are on the screen |
 | | A voice announces the quest during the opening flight |
 | | Madame Vesper asks her questions aloud, with a face that moves to the words |
 | | She claps and cheers at a right answer, and cackles at a wrong one |

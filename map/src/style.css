@@ -77,7 +77,7 @@ body > .stick { display: none; } [data-state=playing] > .stick.held { display: g
   #act { left: auto; transform: none; right: max(1.4rem, env(safe-area-inset-right)); bottom: max(3.4rem, env(safe-area-inset-bottom)); min-height: 3.6rem; max-width: calc(100vw - 13rem); font-size: 1.15rem; line-height: 1.25; background: rgba(10, 14, 19, .72); border-color: rgba(230, 223, 205, .5); }
   #note { bottom: 12.5rem; }
 }
-@media (pointer: coarse) and (orientation: landscape) { #act { max-width: 34vw; bottom: max(1.6rem, env(safe-area-inset-bottom)); } [data-state=playing] #map { top: max(1rem, env(safe-area-inset-top)); right: calc(max(1rem, env(safe-area-inset-right)) + 15.6rem); } body.trial #map { right: max(1rem, env(safe-area-inset-right)) !important; } #note { left: calc(env(safe-area-inset-left) + 11.2rem); transform: none; bottom: 1.6rem; max-width: calc(66vw - 14rem); font-size: 1.1rem; } }
+@media (pointer: coarse) and (orientation: landscape) { #act { max-width: 34vw; bottom: max(1.6rem, env(safe-area-inset-bottom)); } #note { left: calc(env(safe-area-inset-left) + 11.2rem); transform: none; bottom: 1.6rem; max-width: calc(66vw - 14rem); font-size: 1.1rem; } }
 .thumbs { position: absolute; inset: 0; pointer-events: none; font: 1.1rem/1 "Iowan Old Style", Palatino, Georgia, serif; } .thumbs > *, .thumbs button { pointer-events: auto; touch-action: none; }
 .thumbs button { font: inherit; color: var(--bone); background: #1b1a24; border: 1px solid rgba(230, 223, 205, .4); border-radius: 999px; } .thumbs button.down { background: var(--bone); color: #11151a; }
 .thumbs .pushes { position: absolute; left: 0; bottom: 0; } .thumbs .begin, .thumbs .leave { position: absolute; min-height: 44px; min-width: 6rem; } .thumbs .hits { position: absolute; } .thumbs .hit { width: 5rem; height: 5rem; }
@@ -89,7 +89,7 @@ body > .stick { display: none; } [data-state=playing] > .stick.held { display: g
   .thumbs .stick { left: 1.25rem; } .thumbs .pushes { width: 176px; height: 75%; } .thumbs .leave { left: 1.6rem; top: .8rem; } .thumbs .begin { right: 1.6rem; top: .8rem; }
   .thumbs .hits { right: 1.6rem; width: 6rem; bottom: 1rem; display: flex; flex-direction: column-reverse; align-items: center; gap: .5rem; } .thumbs .hit { --d: min(4.7rem, calc((100vh - 5.4rem) / 3 - .5rem)); width: var(--d); height: var(--d); } .thumbs.plain .begin { top: auto; bottom: 1.6rem; left: 1.6rem; right: auto; height: 6rem; width: 6rem; min-width: 0; }
 }
-@media (pointer: coarse) and (orientation: portrait) { [data-state=playing] #life { width: min(13rem, calc(100vw - 17.2rem)); } }
+@media (pointer: coarse) and (orientation: portrait) { [data-state=playing] #life { width: min(13rem, calc(100vw - 14.4rem)); } #flowers li { width: 1.75rem; height: 1.75rem; } body.trial #trial:not([hidden]) { left: max(1.1rem, env(safe-area-inset-left)); top: calc(max(1rem, env(safe-area-inset-top)) + 6.2rem); transform: none; align-items: flex-start; } }
 .check.touch { display: none; } @media (pointer: coarse) { .check.touch { display: flex; } }
 /* the joystick on the right instead, and what was there on the left */
 .swapped .stick { left: auto; right: max(1.4rem, env(safe-area-inset-right)); }
@@ -104,3 +104,10 @@ body > .stick { display: none; } [data-state=playing] > .stick.held { display: g
 #saved.on { visibility: visible; } #saved p, #saved small { margin: 0; opacity: 0; transition: opacity 4.5s ease-in-out; } #saved.on p, #saved.done small { opacity: 1; } #saved small { transition-duration: 1.6s; }
 #saved p { font: 400 clamp(2.9rem, 9.5vw, 8.5rem)/1.05 "Newent Saved", Georgia, serif; color: #fff6e0; text-shadow: 0 0 .12em rgb(20 8 40 / .75), 0 0 .5em rgb(255 176 74 / .55), 0 .04em .06em rgb(10 6 30 / .6); text-wrap: balance; }
 #saved small { font-size: 1rem; color: #f3ead6; text-shadow: 0 0 6px #0a0820, 0 0 2px #0a0820; }
+/* and only what is needed out there: the collection is in the menu, which has a small button of its own, with the map beside it */
+@media (pointer: coarse) {
+  nav .finds { display: none; } nav #pause { width: 2.9rem; height: 2.9rem; padding: 0; font-size: 0; display: grid; place-content: center; } nav #pause::before { content: ""; width: 1.15rem; height: .85rem; background: linear-gradient(var(--bone) 0 2px, transparent 2px calc(50% - 1px), var(--bone) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px) calc(100% - 2px), var(--bone) calc(100% - 2px)); }
+  [data-state=playing] #map { top: max(1rem, env(safe-area-inset-top)); right: calc(max(1rem, env(safe-area-inset-right)) + 3.5rem); } [data-state=playing] #map.big { right: 50%; transform: translateX(50%); top: calc(max(1rem, env(safe-area-inset-top)) + 3.4rem); } #map.big canvas { width: min(66vh, 90vw); height: min(66vh, 90vw); }
+}
+@media (pointer: coarse) and (orientation: landscape) { [data-state=playing] #map.big { top: .6rem; } #map.big canvas { width: 78vh; height: 78vh; } }
+@media (pointer: coarse) { body:has(#map.big) #caption { visibility: hidden; } }

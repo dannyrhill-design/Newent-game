@@ -22,3 +22,7 @@ test('one action can need what another gives, and it is all remembered until you
   a = make(); assert.ok(a.has.has('boots')); assert.equal(a.look(eye()), null); a.forget(); assert.equal(a.look(eye()).id, 'boots'); assert.deepEqual(s.o, { has: [], done: [] });
   assert.throws(() => a.add({ id: 'gate' }));
 });
+test('on a touch screen facing something is enough, without looking down at it', () => {
+  const a = new Actions(() => true, { read: () => ({ has: [], done: [] }), write() {} }); a.add({ id: 'low', at: { x: 0, y: 0.4, z: -1 }, does: 'Pick it up', reach: 2.5 }); const eye = { x: 0, y: 1.3, z: 0, yaw: 0, pitch: 0 };
+  assert.equal(a.look(eye), null); assert.equal(a.look({ ...eye, easy: true })?.id, 'low'); assert.equal(a.look({ ...eye, yaw: 1.2, easy: true }), null);
+});

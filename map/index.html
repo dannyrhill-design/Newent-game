@@ -16,6 +16,7 @@
   <div class="go"><button id="enter" disabled>Go out</button><button id="again" type="button">Start over</button><button class="finds" type="button">Collection</button><small id="lose" role="status"></small></div>
   <div id="load"><span id="status" role="status">Finding the way</span><i><b id="bar"></b></i></div>
   <label class="check"><input type="checkbox" name="calm"><span>Steady lights<small>Street lamps stop flickering. Turn this on if flickering lights affect you.</small></span></label>
+  <label class="check touch"><input type="checkbox" name="steer"><span>One-thumb walking<small>The joystick turns you as you walk. Turn this off to sidestep with it and look with your other thumb.</small></span></label>
   <label class="check touch"><input type="checkbox" name="flip"><span>Reverse looking around<small>Drag left to turn right, and up to look down, as if you were pulling the picture along.</small></span></label>
   <label class="check touch"><input type="checkbox" name="swap"><span>Joystick on the right<small>The joystick and the buttons change sides, in town and on the pub machines.</small></span></label>
   <fieldset>
@@ -27,7 +28,7 @@
     <label>Brightness<input type="range" name="brightness" min="0.6" max="2.2" step="0.1"></label>
   </fieldset>
   <p class="keys mouse"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>Space</kbd> do what it says <kbd>C</kbd> collection <kbd>M</kbd> bigger map <kbd>Esc</kbd> stop</p>
-  <p class="keys touch">The joystick walks. Drag anywhere else to look around. Tap what it says to do it, and the map to make it bigger.</p>
+  <p class="keys touch">The joystick walks and turns you. You can also drag anywhere else to look around. Tap what it says to do it, and the map to make it bigger.</p>
   <footer><span id="fps"></span><a href="./credits.html">Sources and credits</a></footer>
 </form>
 <p id="note" role="status"></p>
@@ -43,7 +44,7 @@
 <div id="saved" role="status"><p></p><small></small></div>
 <p id="caption" aria-live="assertive"></p>
 <button id="map" type="button" aria-label="Map. Press to make it bigger or smaller" aria-pressed="false"><canvas></canvas><span></span><b id="purse" hidden></b></button>
-<nav><button class="finds" type="button">Collection</button><button id="pause" type="button">Stop</button></nav>
+<nav><button class="finds" type="button">Collection</button><button id="pause" type="button" aria-label="Stop, and open the menu">Stop</button></nav>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
