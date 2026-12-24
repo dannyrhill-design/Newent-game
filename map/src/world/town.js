@@ -281,11 +281,14 @@ export function town(data, terrain, physics) {
   const wood = rng(606), S = 8, rail = new Lines(data.rail.map((pts) => ({ pts })), 16);
   const spacious = (x, z, pad) => open(x, z, pad) && !byHand(x, z) && terrain.roadEdge(x, z) > 2.2 && terrain.pathLines.distance(x, z) > 1.2;
   const { cx, cz, half } = terrain, site = { out, chunk, terrain, physics, shore, byLake, spacious }, { clear, rim } = planLake(site); Object.assign(site, { clear, rim });
+  // the hill and the ground beyond the railway: little woods, with clearings between them
+  const hill = (x, z) => (x > 92 && z > -36) || z > 74, copses = (x, z) => Math.sin(x * 0.083 + 1.3 * Math.sin(z * 0.051)) + Math.sin(z * 0.097 + 1.1 * Math.sin(x * 0.043)) > 0.25;
   for (let gx = cx - half + S; gx < cx + half - S; gx += S) for (let gz = cz - half + S; gz < cz + half - S; gz += S) {
     const x = gx + wood.range(-3.4, 3.4), z = gz + wood.range(-3.4, 3.4), a = wood(), b = wood(), edge = terrain.beyond(x, z); if (edge > -3.5) continue;
     const place = inArea(x, z, /^(park|grass|recreation_ground|cemetery|school|farmland|playground)$/), lake = lakeLines.distance(x, z), track = rail.distance(x, z);
     let p = 0.015, ever = 0.12;
     if (/Arboretum/.test(place?.name)) { p = 0.5; ever = 0.2; } else if (track < 16) { p = track < 4.5 ? 0 : 0.6; ever = 0.3; } else if (lake < 14) { p = 0.7; ever = 0.3; } else if (place?.cls === 'park') { p = 0.4; ever = 0.25; } else if (place?.cls === 'cemetery') { p = 0.14; ever = 0.75; } else if (place?.cls === 'grass') p = 0.1; else if (place?.cls === 'school' || place?.cls === 'recreation_ground') p = edge > -9 ? 0.4 : 0.02; else if (terrain.streamLines.distance(x, z) < 4) p = 0.5; else p = shore.distance(x, z) < 47 ? 0.3 : noise(x / 34 + 5, z / 34) > 0.6 ? 0.26 : 0.045;
+    if (hill(x, z)) { p = Math.max(p, copses(x, z) ? 0.5 : 0.07); ever = 0.24; }
     if (a > p || !spacious(x, z, 1.4) || clear(x, z, 1)) continue;
     b < ever ? dark([x, z, wood.range(6, 14), wood.range(3, 5)]) : plant(x, z, wood.range(0.7, 1.35));
   }

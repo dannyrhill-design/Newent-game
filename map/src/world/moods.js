@@ -1,4 +1,5 @@
 import { STREETS } from './streets.js';
+import { GROUNDS } from './grounds.js';
 
 /**
  * Which part of Newent you are in, as a blend. No sound in here: it only answers
@@ -9,7 +10,7 @@ import { STREETS } from './streets.js';
 export const MOOD_NAMES = ['square', 'church', 'lake', 'homes', 'railway', 'fields', 'fayre', 'birds', 'scarecrows', 'club', 'george', 'blackdog', 'redlion'];
 
 /** Places with a mood of their own: x, z, metres of it at full strength, and metres to where it is gone. */
-export const PLACES = [['fayre', -25, -280, 22, 75], ['birds', 115, -325, 18, 60], ['scarecrows', 330, -165, 20, 70], ['scarecrows', 400, -215, 20, 70], ['railway', -115, 40, 14, 50]];
+export const PLACES = [['fayre', 'fayre', 22, 75], ['birds', 'mews', 18, 60], ['scarecrows', 'butts', 20, 70], ['scarecrows', 'crofts', 20, 70], ['railway', 'halt', 20, 50]].filter(([, g]) => GROUNDS[g]).map(([mood, g, full, none]) => [mood, ...GROUNDS[g].at, full, none]);
 
 /** Rooms set the mood by themselves. A room that isn't listed keeps the mood of the street outside. */
 export const ROOM_MOODS = { "St Mary's Church": 'church', 'The Circle Club': 'club', 'The Market House': 'square', 'Chamber 22': 'club', 'Newent Library': 'church', 'The Black Dog': 'blackdog', 'The Red Lion': 'redlion', 'The George Hotel': 'george', 'Holts Health Centre': 'church' };

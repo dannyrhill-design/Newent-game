@@ -113,6 +113,7 @@ export class GhostTrain {
 
   update(dt, eye) {
     this.chill = Math.max(0, this.chill - dt * 0.45); this.arm = ease(this.arm, this.step === 'away' ? 0 : 1, dt * 3);
+    if (eye) { const [x, z] = LINE.take(eye.x, eye.z); eye = { x, z, y: eye.y }; }
     const near = eye && Math.abs(eye.x - LINE.x) < 58 && eye.z > LINE.z0 - 35 && eye.z < LINE.z1 + 10;
     if (this.step === 'away') { if (near && (this.left -= dt) < 0) { this.step = 'due'; this.left = TRAIN.warn; this.onDue?.(); } return; }
     if (this.step === 'due') { if ((this.left -= dt) < 0) { this.step = 'running'; this.at = LINE.z0 - 1; this.runs++; this.met = false; this.onRun?.(); } return; }

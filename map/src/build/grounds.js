@@ -55,7 +55,7 @@ export class GroundsView {
     if (m.userData.seen) return; m.userData.seen = true; if (m.map) m.map.anisotropy = this.anisotropy; m.customProgramCacheKey = () => 'ghost-train';
     m.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <project_vertex>', '#include <project_vertex>\nvAt = (modelMatrix * vec4(transformed, 1.)).xyz;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <clipping_planes_fragment>', `float in_ = min(vAt.z - ${(LINE.z0 - 3).toFixed(1)}, ${END.toFixed(1)} - vAt.z); if (in_ < 0.) discard;`)
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <clipping_planes_fragment>', `float on_ = dot(vAt.xz - vec2(${LINE.put(0, 0).map((v) => v.toFixed(3))}), vec2(${LINE.turn(0, 1).map((v) => v.toFixed(5))})), in_ = min(on_ - ${(LINE.z0 - 3).toFixed(1)}, ${END.toFixed(1)} - on_); if (in_ < 0.) discard;`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         { float rim_ = pow(1. - abs(dot(normalize(normal), normalize(vViewPosition))), 3.); totalEmissiveRadiance += vec3(.10, .34, .30) * (rim_ * .26 + .012) + vec3(.4, 1.1, .95) * exp(-in_ * 1.6); }`);
     };
@@ -106,7 +106,9 @@ export class GroundsView {
   }
 
   /** The engine and two coaches, with other passengers in the second. Returns what moves them. */
-  couple(kit, o) {
+  couple(kit, place) {
+    // everything here is in the railway's own metres, and the group turns it to lie along the track
+    const o = new THREE.Group(), [ox, oz] = LINE.put(0, 0), [dx, dz] = LINE.turn(0, 1); o.position.set(ox, 0, oz); o.rotation.y = Math.atan2(dx, dz); place.add(o); o.updateMatrixWorld(true);
     const at = { x: LINE.x, y: 0, z: 0, fx: 0, fz: 1 }, cars = [['ghost-engine', 4.6], ['ghost-coach', 17.2], ['ghost-coach', 32.7]].map(([name, back], n) => {
       const c = this.living(kit, name, at); o.add(c.o); c.back = back; c.views = [c.near, c.light].filter(Boolean).map((v) => { const axles = [], out = { o: v.o, axles, rods: [v.part('rod-l'), v.part('rod-r')] }; v.o.traverse((q) => { if (/axle/.test(q.name) && !/axle/.test(q.parent.name)) axles.push(q); const g = /^ghosts-([ab])/.exec(q.name); if (g) q.visible = g[1] === (n === 1 ? 'a' : 'b'); q.castShadow = false; }); return out; }); return c;
     });
@@ -114,8 +116,8 @@ export class GroundsView {
     const puff = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), f = g.createRadialGradient(32, 32, 2, 32, 32, 31); f.addColorStop(0, 'rgba(255,255,255,.85)'); f.addColorStop(0.45, 'rgba(255,255,255,.35)'); f.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = f; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
     const steam = Array.from({ length: 34 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, color: 0x7fa39c, transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; o.add(s); return { s, age: 9 }; }); let beat = 0, next = 0;
     return (dt, eye) => {
-      const t = this.life.train, on = t.running; for (const c of cars) {
-        const z = t.at - c.back, near = Math.hypot(LINE.x - eye.x, z - eye.z) < 40; c.near.o.visible = on && near; if (c.light) c.light.o.visible = on && !near; if (!on) continue;
+      const t = this.life.train, on = t.running, [ex, ez] = LINE.take(eye.x, eye.z); for (const c of cars) {
+        const z = t.at - c.back, near = Math.hypot(LINE.x - ex, z - ez) < 40; c.near.o.visible = on && near; if (c.light) c.light.o.visible = on && !near; if (!on) continue;
         const sway = Math.sin(z * 0.9 + c.back) * 0.006; c.o.matrix.makeRotationZ(sway).setPosition(LINE.x, t.y(z), z); c.o.matrixWorldNeedsUpdate = true; const v = c.views[near || !c.light ? 0 : 1], engine = c.back < 5, turn = t.at / (engine ? 0.705 : 0.5); for (const a of v.axles) a.rotation.x = turn;
         if (engine) { const [l, r] = v.rods; l.position.set(0.9, 0.705 + 0.305 * Math.cos(turn), 0.305 * Math.sin(turn)); r.position.set(-0.9, 0.705 - 0.305 * Math.sin(turn), 0.305 * Math.cos(turn)); }
       }

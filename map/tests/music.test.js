@@ -6,6 +6,7 @@ import { Score, SCORE } from '../src/fx/score.js';
 import { SONGS, DRUMS, Band } from '../src/fx/songs.js';
 import { pubIn } from '../src/fx/music.js';
 import { waltz } from '../src/fx/organ.js';
+import { GROUNDS } from '../src/world/grounds.js';
 import { rng } from '../src/world/rng.js';
 
 const moods = new Moods(JSON.parse(fs.readFileSync(new URL('../public/data/world.json', import.meta.url))));
@@ -14,9 +15,9 @@ const most = (x, z, room) => Object.entries(moods.at(x, z, room)).sort((a, b) =>
 test('each part of Newent has its own mood', () => {
   assert.equal(most(8, -10), 'square'); assert.equal(most(-92, -71), 'square');
   assert.equal(most(97, -112), 'church'); assert.equal(most(-700, 330), 'church', 'the cemetery');
-  assert.equal(most(180, -290), 'lake'); assert.equal(most(-228, -512), 'railway');
+  assert.equal(most(78, -252), 'lake'); assert.equal(most(-228, -512), 'railway');
   assert.equal(most(-90, 400), 'homes'); assert.equal(most(700, 900), 'fields');
-  assert.equal(most(-25, -280), 'fayre'); assert.equal(most(115, -325), 'birds'); assert.equal(most(330, -165), 'scarecrows'); assert.equal(most(400, -215), 'scarecrows'); assert.equal(most(-115, 40), 'railway', 'the ghost halt');
+  for (const [g, m] of [['fayre', 'fayre'], ['mews', 'birds'], ['butts', 'scarecrows'], ['crofts', 'scarecrows'], ['halt', 'railway']]) assert.equal(most(...GROUNDS[g].at), m, g);
   assert.equal(most(-50, -38, 'The Circle Club'), 'club'); assert.equal(most(90, -115, "St Mary's Church"), 'church');
 });
 

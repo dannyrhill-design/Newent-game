@@ -23,10 +23,11 @@ A walkable, abandoned Newent at night: the centre round the Market House and St 
 - `src/build/patrons.js`: the customers of the pubs, one model for each, seated by `CAST` in `src/world/regulars.js`. Their files are in `public/models/people`.
 - `src/world/grounds.js`, `src/world/haunts.js`, `src/build/grounds.js`, `src/fx/haunting.js`: the places that are the game's own (Onion Fayre, birds of prey centre, scarecrow fields, railway halt): what stands where, how it behaves, how it is drawn and how it sounds. A place exists only once it is named in `OPEN`, and its models are in `public/models/places`.
 - `src/actions.js`: look at something, press the space bar, and it happens. Every action is one `actions.add({ id, at, does, run })` in `main.js`, and can also need, give or take things, and be done only once. The comment at the top lists it all. What the player has and has done is kept in the browser.
-- `src/world/machines.js`, `src/build/machines.js`: the arcade machine in each pub. `src/arcade/` holds the games: `openArcade` plays one over the whole page until Escape, and `attract` draws the machine's screen.
+- `src/world/machines.js`, `src/build/machines.js`: the arcade machine and the fruit machine in each pub. `src/arcade/` holds the games: `openArcade` plays one over the whole page until Escape, and `attract` draws the machine's screen.
 - `tools/pack_finds.py`: packs `.glb` models for the game. `--whole` keeps the pictures inside the model file, as for people and places.
 - `src/collection.js`: the hidden finds the player has collected by pressing space on them (press C to look). A rule can need one with `needs: 'find-david'`. Names and lines are in `FINDS` in `src/world/lakeside.js`, pictures in `public/finds/`.
 - `src/ui.js`: the front page and the collection screen. "Start over" forgets the places found and the things collected and calls `startOver` in `main.js`.
+- `src/world/pickups.js`: things that lie about the town and come back elsewhere after being picked up. `scatter` finds the places by rule, so they follow the map. `src/build/tokens.js` draws the game tokens; `src/purse.js` keeps the count of tokens and gold coins.
 - `src/found.js`: remembers, in the browser, which rooms the player has found, for the mini map.
 - `src/world/start.js`: picks a different street to begin on each visit.
 - `src/build/interiors.js`: the insides of the Circle Club and St Mary's. Rooms are filed with `physics.addRoom`, and `physics.roomAt` says which one you are in, ready for the puzzles.

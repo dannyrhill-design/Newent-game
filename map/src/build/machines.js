@@ -13,7 +13,7 @@ export class Machines {
     for (const d of list) for (const [kind, spots, SIZE, all] of [['arcade', MACHINES, ARCADE, this.all], ['fruit', FRUITS, FRUIT_SIZE, this.fruits]]) {
       const m = spots[d.id]; if (!m) continue; const s = Math.sin(m.face), c = Math.cos(m.face), o = new THREE.Group(); o.name = `${kind}-${d.id}`; o.position.set(d.x + m.x, d.y, d.z + m.z); o.rotation.y = m.face; taverns[d.id].group.add(o);
       const at = (out, up) => ({ x: o.position.x + s * out, y: d.y + up, z: o.position.z + c * out });
-      const lamp = { ...at(1, 1.35), colour: kind === 'fruit' ? [1, 0.75, 0.4] : [0.45, 0.7, 1], power: kind === 'fruit' ? 0.35 : 0.55, reach: 3.2 }; taverns[d.id].lamps.push(lamp);
+      if (kind === 'arcade') taverns[d.id].lamps.push({ ...at(1, 1.35), colour: [0.45, 0.7, 1], power: 0.55, reach: 3.2 }); // one lamp does for the pair: a room can only have so many
       all[d.id] = { id: d.id, kind, glow: m.glow, o, screen: at(SIZE.d * 0.55, SIZE.screen), stand: at(SIZE.d + 0.55, 0), face: m.face, next: 0, box: { ...at(SIZE.d / 2, 0), dx: c, dz: -s, hx: SIZE.w / 2, hz: SIZE.d / 2, y0: d.y, y1: d.y + SIZE.h, pocket: true, seeThrough: true } };
     }
   }

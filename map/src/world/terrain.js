@@ -4,6 +4,7 @@
  */
 import { Lake } from './lake.js';
 import { trim, past } from './area.js';
+import { relief } from './arrange.js';
 import { clearPlot } from './shambles.js';
 import { clearGrounds, levelled } from './grounds.js';
 
@@ -48,6 +49,7 @@ export class Terrain {
     [this.cx, this.cz] = data.center;
     this.heights = Float32Array.from(unpack(data.heights, Int16Array), (v) => v / 100);
     this.edge = Float32Array.from({ length: data.n ** 2 }, (_, k) => Math.min(60, past(this.cx - this.half + (k % data.n) * data.step, this.cz - this.half + Math.floor(k / data.n) * data.step)));
+    const land = relief((x, z) => this.survey(x, z)); this.heights = this.heights.map((h, k) => (this.edge[k] < 60 ? land(this.cx - this.half + (k % data.n) * data.step, this.cz - this.half + Math.floor(k / data.n) * data.step) : h));
     this.levels = levelled((x, z) => this.survey(x, z));
     this.roads = data.roads
       .filter((r) => HALF_WIDTH[r.cls])
