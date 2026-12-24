@@ -6,7 +6,7 @@ import { weatherise } from '../fx/materials.js';
 import { mirrored } from '../fx/water.js';
 import { GROUNDS } from '../world/grounds.js';
 
-const CLOSE = 34, SOON = 150, CELL = 22; // metres: when the full copies are shown, when a place is fetched, and how big a piece of it is drawn at once
+const CLOSE = 24, SOON = 150, CELL = 22; // metres: when the full copies are shown, when a place is fetched, and how big a piece of it is drawn at once
 const FILE = { fayre: 'fayre', mews: 'mews', butts: 'scarecrows', crofts: 'scarecrows', halt: 'halt' };
 const ALIVE = /^(carousel|signal)$/; // drawn on their own, because parts of them move
 
@@ -19,7 +19,7 @@ export class GroundsView {
   constructor(plan, life, base, { renderer, scene, camera, terrain, anisotropy = 4 }) {
     Object.assign(this, { plan, life, dir: `${base}models/places/`, renderer, scene, camera, terrain, anisotropy, files: {}, places: {}, still: [], moved: true });
     this.group = new THREE.Group(); scene.add(this.group);
-    this.train = null; this.owls = []; this.crows = []; this.rides = []; this.t = 0;
+    this.train = null; this.owls = []; this.crows = []; this.alive = []; this.t = 0;
   }
 
   /** One model file, unpacked once: its objects by name. */
@@ -36,7 +36,7 @@ export class GroundsView {
     if (!/lamp|eyes|window|fire|glow|ghost/i.test(m.name)) weatherise(m, { key: `place-${m.alphaTest > 0 ? 'cut' : 'solid'}`, porous: 0.5, snow: 0.75 });
   }
 
-  place(i) { return new THREE.Matrix4().makeRotationY(Math.atan2(i.fx, i.fz)).setPosition(i.x, i.y, i.z); }
+  place(i) { const m = new THREE.Matrix4().makeRotationY(Math.atan2(i.fx, i.fz)); if (i.stretch) m.scale(new THREE.Vector3(i.stretch, 1, 1)); return m.setPosition(i.x, i.y, i.z); }
 
   /** Everything that keeps still, joined into a few pieces for each patch of ground. */
   settle(kit, items, far) {
@@ -53,7 +53,7 @@ export class GroundsView {
   /** An object that has moving parts: a full and a light copy of it, with those parts by name. */
   living(kit, name, i) {
     const o = new THREE.Group(); o.matrixAutoUpdate = false; o.matrix.copy(this.place(i)); const out = { o, x: i.x, z: i.z };
-    for (const [k, suffix] of [['near', ''], ['light', '-far']]) { const node = kit.of.get(name + suffix); if (!node) continue; const c = clone(node); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.traverse((m) => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; if (m.isSkinnedMesh) m.frustumCulled = false; } }); o.add(c); out[k] = { o: c, part: (n) => { let hit = null; c.traverse((q) => { if (!hit && (q.name === n || q.name === `${n}${suffix}` || q.name === `${name}-${n}` || q.name === `${name}${suffix}-${n}`)) hit = q; }); return hit; } }; }
+    for (const [k, suffix] of [['near', ''], ['light', '-far']]) { const node = kit.of.get(name + suffix); if (!node) continue; const c = clone(node); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.traverse((m) => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; if (m.isSkinnedMesh) m.frustumCulled = false; } }); o.add(c); out[k] = { o: c, part: (n) => { let hit = null; c.traverse((q) => { if (!hit && q.name.replace(/_\d+$/, '') === n) hit = q; }); return hit; } }; }
     return out;
   }
 
@@ -69,12 +69,24 @@ export class GroundsView {
   /** The model for an item: some have been given another name in Blender. */
   called(i, kit) { return kit.of.has(i.name) ? i.name : null; }
 
-  async populate() {}
+  /** The things that move, once the rest of a place is standing. */
+  async populate(id, kit, items, o) {
+    if (id === 'fayre') for (const i of items.filter((q) => q.name === 'carousel')) {
+      const c = this.living(kit, 'carousel', i), mounts = (v) => { const list = []; v.part('turn').traverse((m) => { if (/^mount/.test(m.name)) list.push({ m, y: m.position.y }); }); return list; };
+      this.show(o, c, (v) => { v.turn ??= v.part('turn'); v.mounts ??= mounts(v); v.turn.rotation.y = -this.life.carousel.angle; v.mounts.forEach((r, n) => { r.m.position.y = r.y + this.life.carousel.ride(n); }); }); // the rides face clockwise
+    }
+  }
+
+  /** Put a living thing in the world; `pose(copy)` sets whichever copy is in sight. */
+  show(o, c, pose) { o.add(c.o); this.alive.push({ ...c, pose }); }
 
   update(dt, eye, far) {
     this.t += dt;
     for (const [id, g] of Object.entries(GROUNDS)) { const d = Math.hypot(g.at[0] - eye.x, g.at[1] - eye.z); if (d < SOON) this.build(id); }
     for (const p of Object.values(this.places)) for (const c of p.still) { const d = Math.hypot(c.x - eye.x, c.z - eye.z), on = d < far + CELL && (d < CLOSE) !== c.far; if (c.o.visible !== on) { c.o.visible = on; this.moved = true; } }
+    for (const a of this.alive) {
+      const d = Math.hypot(a.x - eye.x, a.z - eye.z), on = d < far + 10, near = a.near && (d < CLOSE || !a.light); if (a.near && a.near.o.visible !== (on && near)) { a.near.o.visible = on && near; this.moved = true; } if (a.light && a.light.o.visible !== (on && !near)) { a.light.o.visible = on && !near; this.moved = true; }
+      if (on) a.pose(near ? a.near : a.light, dt, d);
+    }
   }
 }
-

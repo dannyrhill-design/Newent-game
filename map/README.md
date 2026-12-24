@@ -20,6 +20,9 @@ A walkable, abandoned Newent at night: the centre round the Market House and St 
 - `src/world/shambles.js`, `src/build/shambles.js`: the maze of lanes between Church Street and Court Lane.
 - `src/world/forest.js`, `src/build/forest.js`: the living forest between the church and the lake, where the trees with faces stand and how they look. `gape` says how far a mouth is open.
 - `src/world/pockets.js`, `src/build/pubs.js`, `src/fx/pub.js`: the three pubs, bigger inside than out. Their rooms stand 300 metres and more above the town; `Doors` carries the player in and out, and `fx/pub.js` lights them on their own layer. `src/world/regulars.js` lists the places where people can sit or stand.
+- `src/build/patrons.js`: the customers of the pubs, one model for each, seated by `CAST` in `src/world/regulars.js`. Their files are in `public/models/people`.
+- `src/world/grounds.js`, `src/world/haunts.js`, `src/build/grounds.js`, `src/fx/haunting.js`: the places that are the game's own (Onion Fayre, birds of prey centre, scarecrow fields, railway halt): what stands where, how it behaves, how it is drawn and how it sounds. A place exists only once it is named in `OPEN`, and its models are in `public/models/places`.
+- `tools/pack_finds.py`: packs `.glb` models for the game. `--whole` keeps the pictures inside the model file, as for people and places.
 - `src/ui.js`: the front page. "Start over" forgets the places found and calls `startOver` in `main.js`.
 - `src/found.js`: remembers, in the browser, which rooms the player has found, for the mini map.
 - `src/world/start.js`: picks a different street to begin on each visit.

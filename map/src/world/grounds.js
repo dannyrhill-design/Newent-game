@@ -17,7 +17,7 @@ export const LINE = { x: -113, z0: 3, z1: 122, y0: -0.12, y1: 0.42, platform: { 
 export const railY = (z) => LINE.y0 + ((LINE.y1 - LINE.y0) * (z - LINE.z0)) / (LINE.z1 - LINE.z0);
 
 /** The places that have their models. The others keep out of the way until theirs are made. */
-export const OPEN = new Set([]);
+export const OPEN = new Set(['fayre']);
 const ALL = {
   fayre: { name: 'The Onion Fayre', title: 'THE ONION FAYRE', at: [-30, -276], bounds: [[-5, -23], [-5, 14], [9, 27], [34, 27], [46, 17], [60, 9], [73, 4.5], [73, -9], [56, -13], [38, -24]].map(([s, o]) => MIDWAY.at(s, o)) },
   mews: { name: 'The Birds of Prey Centre', title: 'BIRDS OF PREY CENTRE', at: BANK.at(52, 12), bounds: [[4, 1.8], [4, 21], [24, 26], [54, 22.5], [100, 20], [106, 1.8]].map(([s, o]) => BANK.at(s, o)) },
@@ -36,8 +36,9 @@ export function clearGrounds(data) { return { ...data, buildings: data.buildings
 // --- what stands where. `f` is the way it faces; hx, hz, h its half width, half depth and height; `solid` how it stops you
 const box = (hx, hz, h, o = {}) => ({ hx, hz, h, solid: 'box', ...o }), thing = (hx, hz, h) => ({ hx, hz, h, solid: null });
 const SIZES = {
-  carousel: { hx: 5.1, hz: 5.1, h: 7, solid: 'round' }, 'helter-skelter': box(1.7, 1.7, 11), arch: { hx: 3.4, hz: 0.4, h: 5.2, solid: 'posts', posts: [[-2.8, 0], [2.8, 0]], post: 0.42 }, 'show-wagon': box(2.7, 1.15, 3.3), 'stall-onions': box(1.6, 1.2, 2.9), 'stall-torn': box(1.6, 1.2, 2.9), 'stall-fallen': box(1.7, 1.3, 1.5), booth: box(0.7, 0.7, 2.6), 'giant-onion': box(1.15, 1.15, 2.6), 'onion-heap': box(0.8, 0.6, 0.8, { low: true }),
-  crates: box(0.5, 0.4, 0.8, { low: true }), trestle: box(0.95, 0.4, 0.75, { low: true }), bench: box(0.8, 0.28, 0.8, { low: true }), bale: box(0.5, 0.25, 0.45, { low: true }), 'lamp-pole': { hx: 0.1, hz: 0.1, h: 3.6, solid: 'box', thin: true },
+  carousel: { hx: 5.1, hz: 5.1, h: 7.8, solid: 'round' }, 'helter-skelter': box(1.75, 1.75, 11), 'fayre-arch': { hx: 3.4, hz: 0.6, h: 4.6, solid: 'posts', posts: [[-2.85, 0], [2.85, 0]], post: 0.55 }, 'show-wagon': box(2.5, 1.1, 3.3), 'stall-onions': box(1.6, 1.05, 2.9), 'stall-hoopla': box(1.6, 1.05, 2.9), 'stall-teas': box(1.6, 1.05, 2.9), marquee: box(5, 3.5, 3.6),
+  'ticket-booth': box(0.65, 0.65, 2.6), 'onion-giant': box(1, 1, 2.8), 'onion-heap': box(0.75, 0.55, 0.8, { low: true }), 'contest-table': box(1.3, 0.4, 0.78, { low: true }), 'fayre-bench': box(1.1, 0.16, 0.46, { low: true }), 'straw-bale': box(0.5, 0.25, 0.46, { low: true }), 'fayre-lamp': { hx: 0.1, hz: 0.1, h: 3.6, solid: 'box', thin: true }, bunting: thing(3, 0.05, 0.6), 'onion-string': thing(0.12, 0.12, 0.8),
+  crates: box(0.5, 0.4, 0.8, { low: true }), trestle: box(0.95, 0.4, 0.75, { low: true }), bench: box(0.8, 0.28, 0.8, { low: true }),
   mews: box(4.5, 1.5, 2.8), aviary: box(3, 2.5, 4, { thin: true }), 'aviary-small': box(1.5, 1.5, 2.8, { thin: true }), 'mews-sign': box(1.1, 0.12, 2.3, { thin: true }), 'perch-block': { ...box(0.2, 0.2, 1), thin: true }, 'perch-bow': thing(0.45, 0.15, 0.6), 'perch-stump': { ...box(0.28, 0.28, 0.8), low: true }, 'nest-box': thing(0.2, 0.2, 0.4),
   pole: { ...box(0.08, 0.08, 2), thin: true }, shelter: box(2.7, 1.2, 2.9, { open: true }), nameboard: { ...box(1.6, 0.1, 2.4), thin: true }, 'halt-lamp': { ...box(0.1, 0.1, 3), thin: true }, 'halt-bench': box(0.9, 0.3, 0.9, { low: true }), signal: { ...box(0.18, 0.18, 6), thin: true }, churns: box(0.5, 0.3, 0.7, { low: true }), trolley: box(0.9, 0.5, 0.9, { low: true }), 'crossing-gate': { ...box(1.6, 0.08, 1.2), thin: true }, tunnel: { hx: 4.5, hz: 1.5, h: 6.5, solid: 'tunnel' }, 'buffer-stop': box(1.2, 0.5, 1.2),
 };
@@ -46,11 +47,13 @@ function layout() {
   const list = [], put = (ground, name, [x, z], f, o = {}) => { const l = Math.hypot(...f); list.push({ ground, name, x, z, fx: f[0] / l, fz: f[1] / l, ...SIZES[name], ...o }); return list.at(-1); }, r = rng(1298);
   { // --- the fayre: stalls either side of the old path, the carousel in the middle of it all
     const { at, left, right, on, back } = MIDWAY, F = (n, s, o, f, q) => put('fayre', n, at(s, o), f, q);
-    F('arch', 1, 0, back); F('arch', 67, 0, on); F('booth', 5, 4.4, right); F('carousel', 27, -13.5, left); F('helter-skelter', 26, 20, right); F('giant-onion', 43, 10.5, right); F('show-wagon', 9, -13, left); F('show-wagon', 41, -18, [left[0] + on[0], left[1] + on[1]]);
-    F('stall-onions', 12, 5.2, right); F('stall-torn', 18.5, 5.4, right); F('stall-fallen', 32, 5.6, right); F('stall-torn', 9, -5.2, left); F('stall-onions', 40, -6, left); F('stall-fallen', 47, -5.6, left); F('stall-torn', 54, 5, right); F('stall-onions', 56, -5.2, left);
-    F('onion-heap', 15.3, 5, right); F('onion-heap', 36, -5, left); F('onion-heap', 44.5, 8, right); F('onion-heap', 59.5, -4.6, left); F('crates', 21.8, 5.2, right); F('crates', 43.6, -5.4, left); F('crates', 6, -4.6, left); F('crates', 50.5, 5.6, right);
-    F('trestle', 26, 6.2, right); F('trestle', 13.5, 13, on); F('bench', 34.6, -8, [-1, -0.6]); F('bench', 23.6, 12.8, left); F('bench', 38.5, 9.5, left); for (const [s, o] of [[17, 12], [18.2, 12.4], [29.5, 14.8], [48, 9.4], [33.6, -16.5], [3, -9], [61, 5]]) F('bale', s, o, [r.range(-1, 1), r.range(-1, 1)]);
-    [2.5, 14.5, 25, 35.5, 46, 57, 65].forEach((s, i) => F('lamp-pole', s, i % 2 ? 2.9 : -2.9, i % 2 ? right : left, { lit: i % 3 !== 1 }));
+    F('fayre-arch', 1, 0, back); F('fayre-arch', 67, 0, on); F('ticket-booth', 5, 4.4, right); F('carousel', 27, -13.5, left); F('helter-skelter', 26, 20, right); F('marquee', 35.6, 17, right); F('onion-giant', 45, 10.5, right); F('show-wagon', 9, -13, left); F('show-wagon', 41, -18, [left[0] + on[0], left[1] + on[1]]);
+    F('stall-onions', 12, 5.2, right); F('stall-hoopla', 18.5, 5.4, right); F('stall-teas', 31, 5.8, right); F('stall-hoopla', 9.4, -5.2, left); F('stall-onions', 40, -6, left); F('stall-teas', 47.5, -5.6, left); F('stall-hoopla', 54, 5, right); F('stall-onions', 56, -5.2, left);
+    F('onion-heap', 15.3, 5, right); F('onion-heap', 36, -5, left); F('onion-heap', 43, 8, right); F('onion-heap', 59.5, -4.6, left); F('onion-heap', 47.6, 12.4, on); F('contest-table', 24.6, 5.8, right); F('contest-table', 14, 13, on); F('contest-table', 39, 9.8, right); F('onion-heap', 13.8, 10.3, on);
+    F('fayre-bench', 35, -7.6, [-1, -0.6]); F('fayre-bench', 21.4, 12.8, left); F('fayre-bench', 34.5, 9.6, left); F('fayre-bench', 50.4, -8.6, back); for (const [s, o] of [[17, 12], [18.2, 12.4], [21.8, 5.2], [28.2, 12.2], [48, 9.4], [33.6, -16.5], [3, -9], [61, 5], [43.6, -5.2], [6, -4.6], [50.5, 5.6]]) F('straw-bale', s, o, [r.range(-1, 1), r.range(-1, 1)]);
+    const posts = [2.5, 14.5, 25, 35.5, 46, 57, 65].map((s, i) => F('fayre-lamp', s, i % 2 ? 2.9 : -2.9, i % 2 ? right : left, { lit: i % 3 !== 1 }));
+    // flags from lamp to lamp across the path, each run made of as many lengths as it needs
+    for (let i = 1; i < posts.length; i++) { const p = posts[i - 1], q = posts[i], dx = q.x - p.x, dz = q.z - p.z, n = Math.max(1, Math.round(Math.hypot(dx, dz) / 6)); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; put('fayre', 'bunting', [p.x + dx * t, p.z + dz * t], [-dz, dx], { from: [p.x, p.z], to: [q.x, q.z], t, up: 3.3, stretch: Math.hypot(dx, dz) / n / 6 }); } }
   }
   { // --- the birds of prey centre: a line of old cages above the lake path, and the flying ground they looked over
     const { at, right, on, left } = BANK, M = (n, s, o, f = right, q) => put('mews', n, at(s, o), f, q);
@@ -75,7 +78,7 @@ function layout() {
 const ITEMS = layout().filter((i) => OPEN.has(i.ground));
 export const grounded = (name) => ITEMS.filter((i) => i.name === name);
 
-const LEVEL = { carousel: 6.2, mews: 4.4, aviary: 3.6, 'aviary-small': 2, 'show-wagon': 2.6, 'stall-onions': 1.9, 'stall-torn': 1.9 };
+const LEVEL = { carousel: 6.2, mews: 4.4, aviary: 3.6, 'aviary-small': 2, 'show-wagon': 2.6, marquee: 5.2, 'stall-onions': 1.9, 'stall-hoopla': 1.9, 'stall-teas': 1.9 };
 /** Ground made level before anything else is worked out: { x, z, dx, dz, hx, hz, y0, y1, fade }, y rising along its x-axis. */
 export function levelled(survey) {
   const pads = ITEMS.filter((i) => LEVEL[i.name]).map((i) => { const y = survey(i.x, i.z); return { x: i.x, z: i.z, dx: i.fz, dz: -i.fx, hx: Math.max(i.hx, LEVEL[i.name] - 0.6), hz: Math.max(i.hz, Math.min(i.hz + 0.8, LEVEL[i.name])), y0: y, y1: y, fade: 1.6 }; });
@@ -96,7 +99,7 @@ export function planGrounds(terrain, physics) {
   { const a = LINE.z0 - 2, b = LINE.z1 + 6; physics.addFloor({ x: LINE.x, z: (a + b) / 2, dx: 0, dz: 1, hx: (b - a) / 2, hz: 1.45, y0: railY(a) - 0.12, y1: railY(b) - 0.12 }); }
   }
   for (const i of items) {
-    i.y = i.on === 'platform' ? top : i.name === 'tunnel' ? railY(LINE.z0) : terrain.height(i.x, i.z); const see = { seeThrough: !!(i.thin || i.low) };
+    i.y = i.from ? i.up + terrain.height(...i.from) * (1 - i.t) + terrain.height(...i.to) * i.t : i.on === 'platform' ? top : i.name === 'tunnel' ? railY(LINE.z0) : terrain.height(i.x, i.z); const see = { seeThrough: !!(i.thin || i.low) };
     if (i.solid === 'box') { if (i.open) { solid(i, 0, -i.hz + 0.1, i.hx, 0.1, i.h); for (const s of [-1, 1]) solid(i, s * (i.hx - 0.08), 0, 0.08, i.hz, i.h); } else solid(i, 0, 0, i.hx, i.hz, i.h, see); }
     else if (i.solid === 'posts') for (const [u, v] of i.posts) solid(i, u, v, i.post, i.post, i.h);
     else if (i.solid === 'round') for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 8, c = Math.cos(a), s = Math.sin(a), long = i.hx * 0.981, half = i.hx * 0.4; physics.addBox({ x: i.x, z: i.z, dx: c, dz: s, hx: long, hz: half, y0: i.y - 1, y1: i.y + 0.62, seeThrough: true }); physics.addBox({ x: i.x, z: i.z, dx: -s, dz: c, hx: long, hz: half, y0: i.y - 1, y1: i.y + 0.62, seeThrough: true }); }

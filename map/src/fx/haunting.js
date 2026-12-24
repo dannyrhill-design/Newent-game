@@ -1,17 +1,8 @@
 import { LINE } from '../world/grounds.js';
 
-/** The sounds of the four places: a broken organ, owls, straw underfoot, and the train. `sound` is the game's Sound. */
-const TUNE = [0, 4, 7, 12, 11, 7, 9, 5, 7, 4, 5, 2, 4, 0, 2, -5, 0, 4, 7, 12, 14, 12, 11, 7, 9, 12, 11, 9, 7, 5, 4, 2]; // a waltz of its own, in quavers
+/** The sounds of the four places (the carousel's organ is in organ.js): owls, straw underfoot, and the train. `sound` is the game's Sound. */
 export class Haunting {
-  constructor(sound) { this.s = sound; this.beat = 0; this.note = 0; this.roll = null; }
-
-  /** Pipes worked by the turning of the carousel: slower and flatter as it runs down. */
-  organ(item, speed, dt) {
-    const s = this.s; if (!s.ctx || !s.ear) return; const d = Math.hypot(item.x - s.ear.x, item.z - s.ear.z), rate = Math.abs(speed) / 0.46; if (d > 75 || rate < 0.12) return;
-    if ((this.beat -= dt * rate) > 0) return; this.beat = 0.29; const n = this.note++, { k, pan } = s.from(item.x, item.z), v = 0.075 * k * Math.min(1, (75 - d) / 25), sour = 0.94 + 0.06 * rate + (n % 7 === 3 ? 0.018 : 0) - (speed < 0 ? 0.05 : 0), f = 392 * 2 ** (TUNE[(speed < 0 ? 3200 - (n % 3200) : n) % TUNE.length] / 12) * sour, long = 0.3 / Math.max(0.35, rate);
-    if (n % 11 !== 6) { s.slide('triangle', f, f * 0.996, v, long, pan, 0, 0.03); s.slide('square', f * 2.004, f * 1.99, v * 0.1, long * 0.9, pan, 0.01, 0.03); }
-    if (n % 3 === 0) s.slide('triangle', 98 * sour * (n % 6 ? 1.5 : 1), 97 * sour * (n % 6 ? 1.5 : 1), v * 1.1, long * 1.3, pan, 0, 0.03); else if (n % 2) s.burst(s.white, 'highpass', 5200, 4200, v * 0.22, 0.05, pan);
-  }
+  constructor(sound) { this.s = sound; this.roll = null; }
 
   hoot(o) {
     const s = this.s; if (!s.ctx) return; const { k, pan } = s.from(o.x, o.z), v = 0.16 * k;

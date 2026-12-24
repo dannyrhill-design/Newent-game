@@ -1,3 +1,4 @@
+import { groundAt } from './grounds.js';
 import { rng } from './rng.js';
 import { noise } from './lake.js';
 
@@ -156,6 +157,7 @@ export function underwood({ out, chunk, terrain, physics, clear, spacious, byLak
   for (let gx = lake.x0 - 110; gx < lake.x1 + 48; gx += 1.75) for (let gz = lake.z0 - 48; gz < lake.z1 + 80; gz += 1.75) {
     const x = gx + r.range(-0.8, 0.8), z = gz + r.range(-0.8, 0.8), a = r(), b = r(); if (!byLake(x, z)) continue;
     const d = lake.signed(x, z), t = trailLines.distance(x, z); if (d < 1.8 || t < 0.35 || clear(x, z, 0.35) || !allowed(x, z) || !terrain.offWays(x, z, 1.2, 0.5) || physics.blocked(x, z, 0.3)) continue;
+    if (groundAt(x, z)) { if (a < 0.2) put(b < 0.82 ? 'sedge' : b < 0.93 ? 'stalks' : 'fern', x, z, r.range(0.5, 0.95)); continue; } // trodden flat once: nothing here is tall enough to hide the stalls
     const low = !gap(x, z) && d < 11, n = noise(x / 13, z / 13), m = noise(x / 7 + 31, z / 7); if (a > (low ? 0.4 : 0.52 + 0.4 * n)) continue;
     if (low || t < 1.1) { b < 0.45 ? put('fern', x, z, r.range(0.6, 1)) : put('sedge', x, z, r.range(0.6, 1.2)); continue; }
     if (n > 0.6 && b < 0.55) put('bramble', x, z, r.range(0.8, 1.4)); else if (m > 0.62 && b < 0.6) { if (t > 1.7 && spacious(x, z, 0.6)) bush(x, z, r.range(0.7, 1.35)); }

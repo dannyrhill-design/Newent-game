@@ -195,8 +195,10 @@ async function start() {
   sound.trees.onWhisper = (m, seconds) => whisper(m.tree, seconds);
   // the four haunted places: what moves in them, and the lamps still burning there
   const plan = town.grounds, carousel = GROUNDS.fayre && new Carousel(plan.of('carousel')[0]), owls = new Owls(plan.items, terrain), crows = new Scarecrows(plan.items, terrain, physics), train = new GhostTrain(1 + Math.floor(Math.random() * 1e6)), haunting = new Haunting(sound);
+  for (const i of plan.items) if (/^(stall|marquee)/.test(i.name)) fires.push({ x: i.x + i.fx * (i.name === 'marquee' ? 0 : 0.35), y: i.y + 2.05, z: i.z + i.fz * (i.name === 'marquee' ? 0 : 0.35), power: 1.5, tint: [1, 0.6, 0.27] });
+  for (const i of plan.items) if (i.name === 'fayre-arch') fires.push({ x: i.x + i.fx * 1.8, y: i.y + 3.1, z: i.z + i.fz * 1.8, power: 2.6, tint: [1, 0.62, 0.3] });
   for (const i of plan.items) if (i.lit) fires.push({ x: i.x + i.fx * 0.3, y: i.y + i.h - 0.35, z: i.z + i.fz * 0.3, power: i.ground === 'halt' ? 2.4 : 2, tint: i.ground === 'halt' ? [0.75, 0.9, 1] : [1, 0.55, 0.22] });
-  if (carousel) fires.push({ x: carousel.item.x, y: carousel.item.y + 3.4, z: carousel.item.z, power: 3.6, tint: [1, 0.5, 0.2] }); const headlamp = { x: LINE.x, y: -50, z: LINE.z0, power: 5, tint: [0.62, 0.86, 1] }, cab = { x: LINE.x, y: -50, z: LINE.z0, power: 3, tint: [0.4, 1, 0.75] }; fires.push(headlamp, cab);
+  if (carousel) for (let k = 0; k < 4; k++) fires.push({ x: carousel.item.x + 3.9 * Math.cos(k * 1.571 + 0.4), y: carousel.item.y + 3.7, z: carousel.item.z + 3.9 * Math.sin(k * 1.571 + 0.4), power: 3.4, tint: [1, 0.55, 0.22] }); const headlamp = { x: LINE.x, y: -50, z: LINE.z0, power: 5, tint: [0.62, 0.86, 1] }, cab = { x: LINE.x, y: -50, z: LINE.z0, power: 3, tint: [0.4, 1, 0.75] }; fires.push(headlamp, cab);
   owls.onCall = (o) => haunting.hoot(o); crows.onRustle = (o, d) => haunting.rustle(o, d); crows.onNotice = (o, d) => haunting.notice(o, d); train.onDue = () => haunting.due(); train.onRun = () => haunting.whistle(); train.onBeat = (z) => haunting.chuff(z); train.onThrough = () => haunting.through();
   grounds.life = { carousel, owls, crows, train };
   let seek = null; for (const f of fires) Object.assign(f, { colour: new THREE.Color(...(f.tint || [1, 0.62, 0.3])), seed: (f.x * 7.3 + f.z * 3.1) % 50, reach: 13, weight: 1, base: f.power });
@@ -229,7 +231,7 @@ async function start() {
   // before the first step outside: the whole town in its snow globe, then down through the glass to the street
   /** One moment in the four places. */
   const haunt = (dt) => {
-    const at = camera.position; if (carousel) { carousel.update(dt); haunting.organ(carousel.item, carousel.speed, dt); } owls.update(dt, at); crows.update(dt, { x: at.x, y: at.y, z: at.z, yaw: player.yaw, half: Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect) }); crows.push(player.pos); if (GROUNDS.halt) { train.update(dt, at); haunting.rumble(train); } grounds.update(dt, at, Q.far);
+    const at = camera.position; if (carousel) { carousel.update(dt); sound.organ(carousel.item, Math.abs(carousel.speed) / 0.46); } owls.update(dt, at); crows.update(dt, { x: at.x, y: at.y, z: at.z, yaw: player.yaw, half: Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect) }); crows.push(player.pos); if (GROUNDS.halt) { train.update(dt, at); haunting.rumble(train); } grounds.update(dt, at, Q.far); if (grounds.moved) { grounds.moved = false; moon.shadow.needsUpdate = true; }
     for (const [f, back, up] of [[headlamp, -1.2, 1.9], [cab, 7.4, 2.1]]) { const z = train.at - back; Object.assign(f, train.running && z > LINE.z0 && z < LINE.z1 + 3 ? { z, y: train.y(z) + up } : { y: -50, z: 9999 }); }
   };
   const NOBODY = []; let title = null, arriving = 1; const DOWN = 3;
