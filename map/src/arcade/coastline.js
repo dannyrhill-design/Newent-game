@@ -2,6 +2,7 @@
  * COASTLINE FEVER. An open car, a dog, and a road that forks four times: fifteen stretches of country, five ends.
  * z runs along the road, 200 to a segment. Across, 1 is half the width of the road.
  */
+import { says } from './buttons.js';
 import { W, H, drawing, picture, sprite, text } from './machine.js';
 import { Cabinet, Bits, clamp, lerp, rnd, pickOne, disc, sky } from './cabinet.js';
 import * as songs from './songs.js';
@@ -57,7 +58,7 @@ const boards = new Map();
 function board(s) { let b = boards.get(s); if (!b) { const [c, g] = drawing(200, 26); g.fillStyle = '#1a2a6a'; g.fillRect(0, 0, 200, 26); g.fillStyle = '#ffd84a'; g.fillRect(0, 0, 200, 3); g.fillRect(0, 23, 200, 3); for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) { g.fillStyle = '#fff'; g.fillRect(i * 5, 3 + j * 5, 5, 5); g.fillRect(170 + i * 5, 3 + j * 5, 5, 5); } text(g, s, 100, 9, '#fff', { to: 0.5 }); b = { c, s }; if (s) boards.set(s, b); } return b.c; }
 
 export class Coastline extends Cabinet {
-  constructor(synth) { super(synth, { id: 'coastline', title: picture(titleUrl), colour: '#8af0e8', first: 500000, help: ['ARROWS STEER   Z GAS', 'X BRAKE   C GEAR   ESC LEAVE'], tunes: { title: songs.coastTitle, over: songs.over, name: songs.letters } }); this.bits = new Bits(); this.pick = 0; }
+  constructor(synth) { super(synth, { id: 'coastline', title: picture(titleUrl), colour: '#8af0e8', first: 500000, help: says(['ARROWS STEER   Z GAS', 'X BRAKE   C GEAR   ESC LEAVE'], []), touch: { buttons: [['Gas', 'KeyZ'], ['Brake', 'KeyX'], ['Gear', 'KeyC']] }, tunes: { title: songs.coastTitle, over: songs.over, name: songs.letters } }); this.bits = new Bits(); this.pick = 0; }
   begin(demo) {
     Object.assign(this, { segs: [], node: 0, row: 0, path: [0], z: 0, x: 0, v: 0, steer: 0, time: 68, clock: 0, pt: 0, turn: 0, side: 0, spin: 0, hop: 0, shake: 0, traffic: [], gear: 1, own: false, slide: 0, laps: [], lap: 0, note: null, from: 0, blend: 1, off: false, passed: 0, bits: new Bits() }); this.motor = this.tyres = null;
     if (demo) { const row = Math.floor(rnd(4)); this.node = first(row) + Math.floor(rnd(row + 1)); this.row = row; this.from = this.node; this.phase = 'drive'; this.v = 7000; } else this.phase = 'radio';
@@ -160,7 +161,7 @@ export class Coastline extends Cabinet {
   }
   panel(g) {
     if (this.phase === 'radio') { this.radio(g); return; } const kph = Math.round((this.v / TOP) * 293), low = this.time < 10; text(g, 'TIME', 10, 6, '#ffd84a'); text(g, Math.ceil(this.time), 10, 17, low && this.clock % 0.5 < 0.25 ? '#ff4a4a' : '#fff', { k: 2 }); text(g, 'SCORE', W / 2, 6, '#ffd84a', { to: 0.5 }); text(g, Math.round(this.score), W / 2, 17, '#fff', { to: 0.5 }); text(g, `TOP ${Math.max(this.best.top, Math.round(this.score))}`, W - 8, 6, '#8af0e8', { to: 1 });
-    this.map(g, W - 50, 20, 4); text(g, kph, 62, 262, '#fff', { to: 1, k: 2 }); text(g, 'KM/H', 66, 270, '#ffd84a'); for (let i = 0; i < 18; i++) { g.fillStyle = '#0a0a18'; g.fillRect(7 + i * 5, 279, 5, 6); g.fillStyle = i < (kph / 293) * 18 ? (i > 14 ? '#ff4a4a' : i > 10 ? '#ffd84a' : '#5af07a') : '#2a2a40'; g.fillRect(8 + i * 5, 280, 3, 4); } text(g, this.gear ? 'HI' : 'LO', W - 10, 270, this.gear ? '#ff8a5a' : '#5af07a', { to: 1, k: 2 }); if (this.clock < 14 && this.row === 0 && !this.own) text(g, 'C: GEAR', W - 10, 256, '#c8c8e0', { to: 1 });
+    this.map(g, W - 50, 20, 4); text(g, kph, 62, 262, '#fff', { to: 1, k: 2 }); text(g, 'KM/H', 66, 270, '#ffd84a'); for (let i = 0; i < 18; i++) { g.fillStyle = '#0a0a18'; g.fillRect(7 + i * 5, 279, 5, 6); g.fillStyle = i < (kph / 293) * 18 ? (i > 14 ? '#ff4a4a' : i > 10 ? '#ffd84a' : '#5af07a') : '#2a2a40'; g.fillRect(8 + i * 5, 280, 3, 4); } text(g, this.gear ? 'HI' : 'LO', W - 10, 270, this.gear ? '#ff8a5a' : '#5af07a', { to: 1, k: 2 }); if (this.clock < 14 && this.row === 0 && !this.own) text(g, says('C: GEAR', 'GEAR'), W - 10, 256, '#c8c8e0', { to: 1 });
     if (this.phase === 'ready') { const n = Math.floor(this.pt / 0.9); for (let i = 0; i < 3; i++) { disc(g, W / 2 - 28 + i * 28, 78, 12, '#0a0a18'); disc(g, W / 2 - 28 + i * 28, 78, 10, i < n ? '#ff3a3a' : '#3a1a24'); } text(g, LAND[0].name, W / 2, 104, '#fff', { to: 0.5 }); }
     const s = this.seg(this.z + 90 * SEG); if (this.phase === 'drive' && !this.side && s.a0 !== undefined && this.row < 4) { const a = first(this.row + 1) + this.node - first(this.row); if (this.clock % 0.6 < 0.45) { text(g, '<', 14, 92, '#ffd84a', { k: 2 }); text(g, '>', W - 14, 92, '#ffd84a', { k: 2, to: 1 }); } text(g, LAND[a].name.slice(0, 19), 34, 88, '#fff'); text(g, LAND[a + 1].name.slice(0, 19), W - 34, 102, '#fff', { to: 1 }); }
     if (this.blend < 1 && this.clock > 5) text(g, LAND[this.node].name, W / 2, 62, '#fff', { to: 0.5, k: LAND[this.node].name.length > 16 ? 1 : 2 }); if (this.note) text(g, this.note.s, W / 2, 84, '#ffd84a', { to: 0.5, k: 2 }); if (this.phase === 'goal' && this.pt > 1) text(g, `TIME BONUS ${this.bonus}`, W / 2, 110, '#fff', { to: 0.5 });

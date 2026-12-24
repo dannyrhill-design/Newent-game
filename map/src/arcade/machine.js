@@ -3,6 +3,7 @@
  * and leaving with Escape. A game has update(dt, pad, synth) and draw(g), on a screen of W by H dots.
  */
 import { Synth } from './synth.js';
+import { Buttons, TOUCH, says } from './buttons.js';
 import lettersUrl from './art/letters.webp';
 
 export const W = 384, H = 288, STEP = 1 / 60;
@@ -56,7 +57,7 @@ export class Initials {
   constructor() { this.v = [0, 0, 0]; this.i = 0; this.wait = 0; }
   update(dt, pad, s) { this.wait -= dt; const turn = (pad.down.up ? 1 : 0) - (pad.down.down ? 1 : 0); if (turn && this.wait <= 0) { this.v[this.i] = (this.v[this.i] + turn + 26) % 26; this.wait = 0.13; s.sfx('pick'); } if (!turn) this.wait = 0; if (pad.hit.left && this.i) this.i--; if (pad.hit.a || pad.hit.b || pad.hit.start || pad.hit.right) { s.sfx('go'); if (++this.i > 2) return this.name; } return null; }
   get name() { return this.v.map((n) => String.fromCharCode(65 + n)).join(''); }
-  draw(g, y, t, c = '#ffd84a') { [...this.name].forEach((l, i) => { if (i !== this.i || t % 0.4 < 0.28) text(g, l, W / 2 - 40 + i * 28, y, i === this.i ? '#fff' : c, { k: 3 }); }); text(g, 'UP DOWN TO CHOOSE   Z TO SET', W / 2, y + 36, '#c8c8e0', { to: 0.5 }); }
+  draw(g, y, t, c = '#ffd84a') { [...this.name].forEach((l, i) => { if (i !== this.i || t % 0.4 < 0.28) text(g, l, W / 2 - 40 + i * 28, y, i === this.i ? '#fff' : c, { k: 3 }); }); text(g, says('UP DOWN TO CHOOSE   Z TO SET', 'UP DOWN TO CHOOSE   START TO SET'), W / 2, y + 36, '#c8c8e0', { to: 0.5 }); }
 }
 
 /**
@@ -64,17 +65,17 @@ export class Initials {
  * host: an element filling the window. ctx, out: a running AudioContext and where to play into. slot: where tokens go in, see index.js.
  */
 export function run(make, { host, ctx, out, slot = null, onExit }) {
-  const [screen, g] = drawing(), pad = new Pad(), synth = new Synth(ctx, out); let game, shut = false, last = 0, spare = 0, frame = 0, still = false;
+  const [screen, g] = drawing(), pad = new Pad(), synth = new Synth(ctx, out); let game, shut = false, last = 0, spare = 0, frame = 0, still = false, thumbs = null;
   screen.tabIndex = -1; screen.setAttribute('aria-label', 'Arcade game. Press Escape to stop playing.');
   Object.assign(screen.style, { position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', imageRendering: 'pixelated', background: '#000', outline: 'none', borderRadius: '10px', boxShadow: '0 0 90px rgba(120, 150, 255, .28)' });
   const lines = document.createElement('div'); // the lines and the dark corners of an old picture tube
   Object.assign(lines.style, { position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', pointerEvents: 'none', borderRadius: '10px' });
   const lay = () => {
-    const b = host.getBoundingClientRect(), w = b.width || innerWidth, h = b.height || innerHeight, k = Math.min(w / W, h / H) * 0.97, q = devicePixelRatio || 1, n = Math.floor(k * q) >= 2 ? Math.floor(k * q) / q : k, dark = 'radial-gradient(ellipse at center, transparent 62%, rgba(0,0,0,.36) 100%)';
-    for (const e of [screen, lines]) { e.style.width = `${W * n}px`; e.style.height = `${H * n}px`; }
+    const b = host.getBoundingClientRect(), all = { x: 0, y: 0, w: b.width || innerWidth, h: b.height || innerHeight }, { x, y, w, h } = thumbs ? Buttons.room(all.w, all.h) : all, k = Math.min(w / W, h / H) * 0.97, q = devicePixelRatio || 1, n = Math.floor(k * q) >= 2 ? Math.floor(k * q) / q : k, dark = 'radial-gradient(ellipse at center, transparent 62%, rgba(0,0,0,.36) 100%)';
+    for (const e of [screen, lines]) { e.style.width = `${W * n}px`; e.style.height = `${H * n}px`; e.style.left = `${x + w / 2}px`; e.style.top = `${y + h / 2}px`; }
     lines.style.background = n * q >= 3 ? `${dark}, repeating-linear-gradient(0deg, rgba(0,0,0,.17) 0 ${n / 3}px, transparent ${n / 3}px ${n}px)` : dark;
   };
-  const close = () => { if (shut) return; shut = true; cancelAnimationFrame(frame); for (const [t, f] of on) removeEventListener(t, f, true); removeEventListener('resize', lay); synth.close(); screen.remove(); lines.remove(); onExit?.(); };
+  const close = () => { if (shut) return; shut = true; cancelAnimationFrame(frame); for (const [t, f] of on) removeEventListener(t, f, true); removeEventListener('resize', lay); synth.close(); screen.remove(); lines.remove(); thumbs?.remove(); onExit?.(); };
   const key = (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || /^F\d/.test(e.code)) return; e.preventDefault(); e.stopImmediatePropagation();
     if (e.code === 'Escape') { if (e.type === 'keydown') close(); return; }
@@ -83,12 +84,12 @@ export function run(make, { host, ctx, out, slot = null, onExit }) {
   const on = [['keydown', key], ['keyup', key], ['blur', () => pad.clear()]];
   pad.blocked.add('Space'); const free = setTimeout(() => pad.blocked.delete('Space'), 700); // the press that opened the game
   for (const [t, f] of on) addEventListener(t, f, true); addEventListener('resize', lay);
-  host.append(screen, lines); lay(); screen.focus({ preventScroll: true });
+  host.append(screen, lines); screen.focus({ preventScroll: true });
   const loop = (now) => {
     if (shut) return; frame = requestAnimationFrame(loop); const dt = Math.min(0.1, (now - (last || now)) / 1000); last = now; if (still) { text(g, 'PAUSED', W / 2, 136, '#fff', { to: 0.5, k: 2 }); return; } spare += dt;
     while (spare >= STEP) { spare -= STEP; game.update(STEP, pad, synth); pad.step(); } // always the same step, so it plays alike on every computer
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; game.draw(g); synth.tick();
   };
-  game = make(synth); game.slot = slot; frame = requestAnimationFrame(loop);
+  game = make(synth); game.slot = slot; if (TOUCH) thumbs = new Buttons(host, pad, game.touch, close); lay(); frame = requestAnimationFrame(loop);
   return { close, pad, canvas: screen, get game() { return game; }, get synth() { return synth; }, free };
 }

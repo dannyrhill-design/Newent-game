@@ -6,7 +6,7 @@ const SIDE = 0.84; // of the whole picture, metres
 export const clock = (s) => { const n = Math.max(0, Math.ceil(s)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
 
 export default async function picture(stage) {
-  const n = SIZE, cell = SIDE / n, url = `${stage.base}models/puzzles/beast-flowers.webp`; stage.heading('The broken picture', 'Click two pieces and they change places. Put the Beast back together before the time runs out.'); stage.el.classList.add('picture');
+  const n = SIZE, cell = SIDE / n, url = `${stage.base}models/puzzles/beast-flowers.webp`; stage.heading('The broken picture', 'Pick two pieces and they change places. Put the Beast back together before the time runs out.'); stage.el.classList.add('picture');
   const map = await new THREE.TextureLoader().loadAsync(url); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
   stage.table(0.72, 0.62); stage.view = { at: [0, TOP + 1.32, 0.001], to: [0, TOP, 0], fov: 45, wide: 1.06 }; stage.key.position.set(0.9, 3.6, 0.9); stage.key.intensity = 44;
   // a gilt frame, mitred at the corners

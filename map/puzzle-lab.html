@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>Puzzles</title><style>html,body{margin:0;height:100%;background:#000}#host{position:fixed;inset:0}</style><!-- For working on a puzzle without the town: npm run dev, then /puzzle-lab.html?id=library (or surgery, club, church), with &q=low and &calm if wanted. Not part of the built game. -->
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Puzzles</title><style>html,body{margin:0;height:100%;background:#000}#host{position:fixed;inset:0}</style><!-- For working on a puzzle without the town: npm run dev, then /puzzle-lab.html?id=library (or surgery, club, church), with &q=low and &calm if wanted. Not part of the built game. -->
 <div id="host"></div>
 <script type="module">import { openPuzzle } from './src/puzzles/index.js'; const q = new URLSearchParams(location.search);
 window.ended = null; window.opened = openPuzzle(q.get('id') || 'library', { host: document.querySelector('#host'), base: './', calm: q.has('calm'), quality: q.get('q') || 'high', onEnd: (r) => { window.ended = r; document.title = r; } }).then((p) => { window.p = p; });</script>

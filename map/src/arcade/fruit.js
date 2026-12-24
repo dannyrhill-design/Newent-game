@@ -1,4 +1,5 @@
 import { W, H, drawing, picture, text } from './machine.js';
+import { says } from './buttons.js';
 import { Bits, clamp, rnd } from './cabinet.js';
 import { Reels, REELS, SPINS, STRIP } from './reels.js';
 import { fruitGeorge, fruitDog, fruitLion, jackpot } from './songs.js';
@@ -18,7 +19,7 @@ const LOOKS = {
 const papers = new Map(), paper = (look) => { let c = papers.get(look); if (!c) { const [cv, g] = drawing(WIDE, TALL), f = g.createLinearGradient(0, 0, 0, TALL); f.addColorStop(0, look.paper[2]); f.addColorStop(0.28, look.paper[0]); f.addColorStop(0.5, look.paper[1]); f.addColorStop(0.72, look.paper[0]); f.addColorStop(1, look.paper[2]); g.fillStyle = f; g.fillRect(0, 0, WIDE, TALL); papers.set(look, (c = cv)); } return c; };
 
 export class Fruit {
-  constructor(synth, id) { this.look = LOOKS[id]; this.reels = new Reels(); this.mode = 'rest'; this.t = 0; this.time = 0; this.place = [...this.reels.at]; this.stopped = [true, true, true]; this.bits = new Bits(); this.won = 0; }
+  constructor(synth, id) { this.touch = { stick: false, buttons: [['Reel 1', 'ArrowLeft'], ['Reel 2', 'ArrowDown'], ['Reel 3', 'ArrowRight']], start: 'Spin' }; this.look = LOOKS[id]; this.reels = new Reels(); this.mode = 'rest'; this.t = 0; this.time = 0; this.place = [...this.reels.at]; this.stopped = [true, true, true]; this.bits = new Bits(); this.won = 0; }
   go(mode) { this.mode = mode; this.t = 0; }
   /** The machine left to itself, for the glass in the pub: only the lamps move. */
   demo(dt) { this.time += dt; this.t += dt; }
@@ -75,11 +76,11 @@ export class Fruit {
   words(g, blink, fast) {
     const say = (a, b, c = '#ffd84a') => { text(g, a, W / 2, 247, c, { to: 0.5 }); text(g, b, W / 2, 266, '#fff', { to: 0.5 }); }, none = this.slot && !this.slot.left();
     switch (this.mode) {
-      case 'rest': if (none) say(this.short && !fast ? '' : 'NO TOKENS LEFT', 'MORE ARE LYING ABOUT THE TOWN', '#ff7a6a'); else say(blink ? 'PRESS ENTER' : '', 'ONE TOKEN BUYS THREE SPINS'); break;
+      case 'rest': if (none) say(this.short && !fast ? '' : 'NO TOKENS LEFT', 'MORE ARE LYING ABOUT THE TOWN', '#ff7a6a'); else say(blink ? says('PRESS ENTER', 'PRESS SPIN') : '', 'ONE TOKEN BUYS THREE SPINS'); break;
       case 'spin': say('GOOD LUCK', this.reels.spins ? `${this.reels.spins} MORE TO COME` : 'LAST SPIN'); break;
-      case 'hold': say('HOLD ANY WITH THE ARROW KEYS', blink ? 'ENTER TO SPIN AGAIN' : ''); break;
-      case 'nudge': say(`${this.reels.nudges} NUDGE${this.reels.nudges > 1 ? 'S' : ''}`, 'AN ARROW KEY MOVES A REEL DOWN'); break;
-      case 'win': say(fast ? 'YOU WIN A GOLD COIN' : '', this.t > 2 && blink ? 'PRESS ENTER' : 'KEEP IT SAFE'); break;
+      case 'hold': say(says('HOLD ANY WITH THE ARROW KEYS', 'HOLD ANY REEL YOU LIKE'), blink ? says('ENTER TO SPIN AGAIN', 'THEN SPIN AGAIN') : ''); break;
+      case 'nudge': say(`${this.reels.nudges} NUDGE${this.reels.nudges > 1 ? 'S' : ''}`, says('AN ARROW KEY MOVES A REEL DOWN', 'A BUTTON MOVES ITS REEL DOWN')); break;
+      case 'win': say(fast ? 'YOU WIN A GOLD COIN' : '', this.t > 2 && blink ? says('PRESS ENTER', 'PRESS SPIN') : 'KEEP IT SAFE'); break;
       case 'lose': say('NO LUCK THIS TIME', ''); break;
     }
   }
