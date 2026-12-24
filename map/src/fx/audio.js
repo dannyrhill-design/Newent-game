@@ -107,8 +107,8 @@ export class Sound {
     for (const [r, a, d] of [[0.5, 0.05, 9], [1, 0.055, 7], [1.19, 0.03, 5], [1.5, 0.022, 4], [2, 0.03, 3.4], [2.74, 0.012, 2]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 233 * r * (1 + (Math.random() - 0.5) * 0.002); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a * (0.7 + near * 2), t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(f); o.start(t); o.stop(t + d); }
   }
 
-  /** Fetch a recording (sound file as base64 in JSON) to be played later with `say`. */
-  async record(url) { this.takes ??= new Map(); this.takes.set(url, await fetch(url).then((r) => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); }).then(({ data }) => Uint8Array.from(atob(data), (c) => c.charCodeAt(0)).buffer)); }
+  /** Fetch a recording (sound file as base64 in JSON) to be played later with `say`. Returns whatever else the file tells about it. */
+  async record(url) { let about; this.takes ??= new Map(); this.takes.set(url, await fetch(url).then((r) => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); }).then(({ data, ...rest }) => { about = rest; return Uint8Array.from(atob(data), (c) => c.charCodeAt(0)).buffer; })); return about; }
 
   /** Speak a recording from `at` seconds in. `said` tells how far it has got. */
   async say(url, at = 0) {
