@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { rng } from '../world/rng.js';
 import { PLOT, XS, ZS, BRIDGES, toWorld } from '../world/shambles.js';
+import { SHOPS, DOOR } from '../world/shops.js';
 import { frameAt } from './batch.js';
 import { outside } from './furnish.js';
 import { roof, chimney, timbers, windowInto } from './houses.js';
@@ -8,22 +9,21 @@ import { roof, chimney, timbers, windowInto } from './houses.js';
 /**
  * The Shambles drawn: tall timbered houses, each floor standing out over the one below
  * and the whole house leaning in, as in York's Shambles. Butchers' shelves and hooks,
- * hanging signs, a gutter down the middle of the cobbles.
+ * hanging signs, a gutter down the middle of the cobbles. The houses with a sign are the
+ * shops you can go into (world/shops.js); their doors come from Blender (build/shops.js).
  */
-const UNITS = ['TOADSTOOLS BOOKSHOP', 'CRAFTS AND GIFTS', 'THE MANCAVE', 'MUSEUM OF BOARD GAMES', 'THE OLD SHAMBLES']; // here today
-const TRADES = ['BUTCHER', 'TALLOW CHANDLER', 'SADDLER', 'COFFIN MAKER', 'CLOCK MENDER', 'PORK BUTCHER', 'APOTHECARY', 'BONE SETTER', 'CORDWAINER', 'GLASS EYES', 'TRIPE DRESSER', 'MOURNING WEAR', 'BIRD STUFFER', 'TOOTH PULLER', 'LAMP OIL']; // made up
-export const SHAMBLES_SIGNS = ['THE SHAMBLES', 'MISSION CHAPEL', ...UNITS, ...TRADES];
+export const SHAMBLES_SIGNS = ['THE SHAMBLES', 'MISSION CHAPEL', ...SHOPS.map((q) => q.sign)];
 
 const LIME = [[1.0, 0.98, 0.9], [0.92, 0.86, 0.72], [0.86, 0.82, 0.76], [0.98, 0.84, 0.66], [0.8, 0.8, 0.8], [0.9, 0.74, 0.66]], OAK = [0.26, 0.23, 0.2], JUT = 0.33, GROUND = 2.45, UPPER = 2.2, SIDES = ['s', 'n', 'e', 'w'];
 const dim = (c, k) => c.map((v) => v * k);
 
 export function shambles(b, plan, signs) {
   const lights = [], ground = (x, z) => plan.at(x, z), base = (x, y, z) => { const [wx, wz] = toWorld(x, z); return frameAt(wx, y, wz, PLOT.dx, PLOT.dz); };
-  const names = rng(77), queue = [...UNITS, ...TRADES].map((n) => [names(), n]).sort((p, q) => p[0] - q[0]).map((q) => q[1]); let turn = 0; const next = () => queue[turn++ % queue.length];
+  const fronts = []; // where the shops' own doors and window displays go
 
   for (const h of plan.houses) {
     const chapel = h.a0 === 4 && h.b0 === 8, glasshouse = h.a0 === 10 && h.b0 === 5;
-    if (chapel) mission(b, h, base(0, h.y, 0), signs); else if (glasshouse) conservatory(b, h, base(0, h.y, 0)); else dwelling(b, h, base(0, h.y, 0), signs, next);
+    if (chapel) mission(b, h, base(0, h.y, 0), signs); else if (glasshouse) conservatory(b, h, base(0, h.y, 0)); else dwelling(b, h, base(0, h.y, 0), signs, fronts);
   }
   for (const [a, k] of BRIDGES) bridge(b, { x0: XS[a] - 0.35, x1: XS[a + 1] + 0.35, z0: ZS[k + 1] - 0.35, z1: ZS[k] + 0.35 }, a % 2 === 1, Math.max(ground(XS[a], ZS[k]), ground(XS[a + 1], ZS[k + 1])), base, rng(a * 31 + k));
   gatehouse(b, plan.gate, base, signs, lights);
@@ -35,7 +35,8 @@ export function shambles(b, plan, signs) {
     b.small.frame(base(l.x, 0, l.z)); b.small.beam('iron', [0, y + 0.36, 0], [l.sx * 0.5, y + 0.36, 0], 0.03); b.small.beam('iron', [l.sx * 0.1, y + 0.36, 0], [l.sx * 0.5, y - 0.02, 0], 0.022);
     const [x, z] = toWorld(l.x, l.z); lights.push({ x, y: y + 0.05, z, power: 3.6, tint: [1, 0.58, 0.24] });
   }
-  return { lights };
+  for (const f of fronts) if (f.kind === 'door') { const [x, y, z] = new THREE.Vector3(0, 1.75, 0.5).applyMatrix4(f.at).toArray(); lights.push({ x, y, z, power: 2.6, tint: f.shop.tint }); }
+  return { lights, fronts };
 }
 
 function lantern(b, x, y, z) {
@@ -43,15 +44,20 @@ function lantern(b, x, y, z) {
   b.box('iron', x, y - 0.08, z, 0.23, 0.03, 0.23); b.box('iron', x, y + 0.27, z, 0.25, 0.1, 0.25, null, undefined, 0.25); b.box('flame', x, y + 0.02, z, 0.024, 0.07, 0.024); b.box('pale', x, y - 0.05, z, 0.05, 0.08, 0.05);
 }
 
-/** Openings along one lane side of a ground floor: a door, and a shop window or two. */
-function shopfront(L, r) {
+/** Openings along one lane side of a ground floor: a door, and a shop window or two. `mid`: where a shop's own door must be. */
+function shopfront(L, r, mid, span) {
+  if (mid !== undefined) {
+    const door = { x0: mid - DOOR.w / 2, x1: mid + DOOR.w / 2, y0: 0.02, y1: DOOR.tall }, windows = [];
+    for (const [a, c] of [[Math.max(0.3, span[0] + 0.1), mid - 1], [mid + 1, Math.min(L - 0.3, span[1] - 0.1)]]) if (c - a > 0.55) { const n = Math.max(1, Math.round((c - a) / 1.75)), w = (c - a) / n; for (let i = 0; i < n; i++) windows.push({ x0: a + i * w + 0.08, x1: a + (i + 1) * w - 0.08, y0: 0.92, y1: 1.92 }); }
+    return { door, windows };
+  }
   const list = [], dw = 0.88, left = r.chance(0.5), door = L > 2.6 ? { x0: left ? 0.35 : L - 0.35 - dw, x1: left ? 0.35 + dw : L - 0.35, y0: 0.05, y1: 1.98 } : null, from = door && left ? door.x1 + 0.35 : 0.35, to = door && !left ? door.x0 - 0.35 : L - 0.35, n = Math.max(1, Math.round((to - from) / 1.75)), w = (to - from) / n;
   if (to - from > 0.8) for (let i = 0; i < n; i++) list.push({ x0: from + i * w + 0.12, x1: from + (i + 1) * w - 0.12, y0: 0.92, y1: 1.92 });
   return { door, windows: list };
 }
 
-function dwelling(b, h, m, signs, next) {
-  const r = rng(h.seed), { R } = h, lime = dim(r.pick(LIME), r.range(0.8, 1)), brick = r.chance(0.35), butcher = r.chance(0.45), W = R.x1 - R.x0, D = R.z1 - R.z0;
+function dwelling(b, h, m, signs, fronts) {
+  const r = rng(h.seed), { R } = h, lime = dim(r.pick(LIME), r.range(0.8, 1)), brick = r.chance(0.35), old = r.chance(0.45), W = R.x1 - R.x0, D = R.z1 - R.z0;
   // the lean: towards the lanes, and more the higher you look
   const push = (r.chance(0.5) ? 1 : 0.4), lx = ((h.lane.e ? 1 : 0) - (h.lane.w ? 1 : 0)) * r.range(0.006, 0.02) * push, lz = ((h.lane.s ? 1 : 0) - (h.lane.n ? 1 : 0)) * r.range(0.006, 0.02) * push;
   const lean = (y0) => m.clone().multiply(new THREE.Matrix4().set(1, lx, 0, -lx * y0, 0, 1, 0, 0, 0, lz, 1, -lz * y0, 0, 0, 0, 1));
@@ -80,15 +86,20 @@ function dwelling(b, h, m, signs, next) {
           return;
         }
         // the shop below
-        const { door, windows } = shopfront(L, r), all = [...(door ? [door] : []), ...windows]; b.wall(brick ? 'brick' : 'plaster', 0, L, from, y1, 0, all, brick ? [0.82, 0.74, 0.7] : dim(lime, 0.86)); b.box('stone', L / 2, -0.32, 0.03, L, 1.0, 0.1, null, [0.55, 0.53, 0.5]);
+        const shop = h.shop?.side === side ? h.shop : null, butcher = shop ? shop.id === 'butcher' : old && !h.shop, { door, windows } = shopfront(L, r, shop?.mid, shop?.span), all = [...(door ? [door] : []), ...windows]; b.wall(brick ? 'brick' : 'plaster', 0, L, from, y1, 0, all, brick ? [0.82, 0.74, 0.7] : dim(lime, 0.86)); b.box('stone', L / 2, -0.32, 0.03, L, 1.0, 0.1, null, [0.55, 0.53, 0.5]);
         if (!brick) timbers(b, 0, L, 0.12, y1, 0, all, r, false);
-        if (door) { b.reveal('darkwood', door, 0, 0.18, OAK); b.darkness(door, -0.02, 0.9); const c = r.pick([[0.4, 0.3, 0.24], [0.3, 0.36, 0.32], [0.42, 0.2, 0.18]]); b.box('door', (door.x0 + door.x1) / 2, 1.02, -0.1, 0.88, 1.93, 0.06, null, c); b.box('stone', (door.x0 + door.x1) / 2, 0, 0.12, 1.1, 0.12, 0.34); b.small.box('iron', door.x1 - 0.12, 1, -0.05, 0.05, 0.16, 0.04); }
+        if (shop) { // the leaf and all that is round it are a model of their own
+          b.reveal('darkwood', door, 0, DOOR.deep, OAK); b.quad('stone', [door.x0, 0.02, 0], [door.x1, 0.02, 0], [door.x1, 0.02, -DOOR.deep], [door.x0, 0.02, -DOOR.deep], undefined, [0.5, 0.48, 0.45]); b.darkness(door, -DOOR.deep + 0.01, 0.1); b.box('stone', shop.mid, -0.06, 0.1, 1.24, 0.16, 0.3);
+          const put = (kind, x, y, z, k = 1) => fronts.push({ kind, shop, at: b.m.clone().multiply(new THREE.Matrix4().makeTranslation(x, y, z)).scale(new THREE.Vector3(k, k, k)) }), near = (q) => Math.abs((q.x0 + q.x1) / 2 - shop.mid), wide = windows.slice().sort((p, q) => near(p) - near(q))[0]; put('door', shop.mid, 0.02, 0);
+          if (wide) put('window', (wide.x0 + wide.x1) / 2, 0.875, 0.15, Math.min(1, (wide.x1 - wide.x0 + 0.1) / 0.95));
+          if (wide) hanging(b, signs, shop.sign, (wide.x0 + wide.x1) / 2, 2.12); else facing(b, signs, shop.sign, shop.mid, 2.42);
+        } else if (door) { b.reveal('darkwood', door, 0, 0.18, OAK); b.darkness(door, -0.02, 0.9); const c = r.pick([[0.4, 0.3, 0.24], [0.3, 0.36, 0.32], [0.42, 0.2, 0.18]]); b.box('door', (door.x0 + door.x1) / 2, 1.02, -0.1, 0.88, 1.93, 0.06, null, c); b.box('stone', (door.x0 + door.x1) / 2, 0, 0.12, 1.1, 0.12, 0.34); b.small.box('iron', door.x1 - 0.12, 1, -0.05, 0.05, 0.16, 0.04); }
         for (const q of windows) {
-          const c = (q.x0 + q.x1) / 2, w = q.x1 - q.x0; windowInto(b, q, 0, r, { wallMat: 'darkwood', boarded: !butcher && r.chance(0.18), bars: [Math.max(2, Math.round(w / 0.24)), 4], tint: OAK, trim: [0.24, 0.21, 0.18] });
+          const c = (q.x0 + q.x1) / 2, w = q.x1 - q.x0; windowInto(b, q, 0, r, { wallMat: 'darkwood', boarded: !shop && r.chance(butcher ? 0.35 : 0.5), bars: [Math.max(2, Math.round(w / 0.24)), 4], tint: OAK, trim: [0.24, 0.21, 0.18] });
+          if (shop) b.quad('ember', [q.x0, q.y0, -0.4], [q.x1, q.y0, -0.4], [q.x1, q.y1, -0.4], [q.x0, q.y1, -0.4]);
           b.box('wood', c, 0.84, 0.14, w + 0.2, 0.06, 0.3, [0.05, 0, 0], [0.62, 0.52, 0.42]); for (const u of [q.x0 + 0.1, q.x1 - 0.1]) b.small.beam('darkwood', [u, 0.5, 0.02], [u, 0.8, 0.24], 0.06, 0.06, OAK); // the shelf where the meat was laid out
           if (butcher) { b.small.box('iron', c, 2.08, 0.2, w + 0.1, 0.03, 0.03); for (const u of [q.x0, q.x1]) b.small.box('iron', u, 2.08, 0.1, 0.025, 0.025, 0.22); for (let u = q.x0 + 0.12; u < q.x1; u += 0.2) { const l = r.range(0.1, 0.2); b.small.beam('iron', [u, 2.07, 0.2], [u, 2.07 - l, 0.2], 0.012); b.small.beam('iron', [u, 2.07 - l, 0.2], [u + 0.05, 2.02 - l, 0.2], 0.012); b.small.beam('iron', [u + 0.05, 2.02 - l, 0.2], [u + 0.07, 2.1 - l, 0.2], 0.01); } if (r.chance(0.5)) b.small.box('stain', c + r.range(-0.2, 0.2), 0.6, 0.012, 0.3, 0.5, 0.004); }
         }
-        if (L > 3 && (door || windows.length)) hanging(b, signs, next(), Math.min(L - 0.5, Math.max(0.5, L * r.range(0.35, 0.65))), 2.12);
       });
     }
     y = y1;
@@ -106,6 +117,12 @@ function hanging(b, signs, name, x, y) {
   const s = signs.get(name), w = 0.92, h = Math.min(0.3, (w * s.h) / s.w), z = 0.62; b.small.box('iron', x, y + 0.3, 0.55, 0.025, 0.025, 1.1); b.small.beam('iron', [x, y + 0.02, 0.02], [x, y + 0.3, 0.5], 0.018); for (const u of [z - 0.35, z + 0.35]) b.small.box('iron', x, y + 0.24, u, 0.012, 0.12, 0.012);
   b.box('darkwood', x, y, z, 0.035, 0.36, w + 0.08, null, [0.5, 0.42, 0.36]); const [y0, y1, a, c] = [y - h / 2, y + h / 2, z - w / 2, z + w / 2];
   b.quad('sign', [x + 0.02, y0, c], [x + 0.02, y0, a], [x + 0.02, y1, a], [x + 0.02, y1, c], s.uv); b.quad('sign', [x - 0.02, y0, a], [x - 0.02, y0, c], [x - 0.02, y1, c], [x - 0.02, y1, a], s.uv);
+}
+
+/** The same, turned to meet you: for a door at the end of a lane. */
+function facing(b, signs, name, x, y) {
+  const s = signs.get(name), w = 1.16, h = Math.min(0.2, (w * s.h) / s.w), z = 0.66; for (const u of [-0.5, 0.5]) b.small.box('iron', x + u, y + 0.24, z, 0.012, 0.26, 0.012);
+  b.box('darkwood', x, y, z, w + 0.1, 0.25, 0.035, null, [0.5, 0.42, 0.36]); b.quad('sign', [x - w / 2, y - h / 2, z + 0.02], [x + w / 2, y - h / 2, z + 0.02], [x + w / 2, y + h / 2, z + 0.02], [x - w / 2, y + h / 2, z + 0.02], s.uv);
 }
 
 /** A room across the lane, from one house to the next. `over`: the lane runs along z beneath it. */

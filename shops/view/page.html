@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8><canvas id=c></canvas><script type=importmap>{"imports":{"three":"/map/node_modules/three/build/three.module.js","three/addons/":"/map/node_modules/three/examples/jsm/"}}</script>
+<script type=module>
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { fitOut } from '/map/src/build/shops.js'; import { PubLight, ROOM_LAYER } from '/map/src/fx/pub.js';
+const W = 1000, H = 640, r = new THREE.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.shadowMap.enabled = true; r.toneMapping = THREE.ACESFilmicToneMapping; const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(68, W / H, .05, 60); cam.layers.set(ROOM_LAYER); const light = new PubLight(scene, 1024), at = Array.from({ length: 8 }, () => new THREE.Vector4()), col = Array.from({ length: 8 }, () => new THREE.Color()); let now = null;
+/** The street doors stand in the town, so they get plain light here. */
+const sun = new THREE.HemisphereLight(0xffffff, 0x554433, 2.5), side = new THREE.DirectionalLight(0xffffff, 2); side.position.set(2, 4, 5); sun.layers.set(1); side.layers.set(1);
+window.open_ = async (id, fit) => { if (now) scene.remove(now.o); const g = await new GLTFLoader().loadAsync(`/shops/model/${id}.glb`); const o = g.scene, m = fitOut(o); scene.add(o); now = { o, m }; light.use({ ...fit, lamps: fit.lamps.map((l) => ({ ...l, ...(l.to && { dir: new THREE.Vector3(l.to[0] - l.x, l.to[1] - l.y, l.to[2] - l.z).normalize().toArray() }) })) }); };
+window.shot = ({ p, t, time = 1.3, open, ex = 2.6 }) => { r.toneMappingExposure = ex; cam.position.set(...p); cam.lookAt(...t); if (open) { now.m.toggle(open); for (let i = 0; i < 40; i++) now.m.update(time, .05); } const d = cam.getWorldDirection(new THREE.Vector3()); now.m.update(time, 0, cam.position, { x: d.x, z: d.z }); light.update(time, true, at, col); r.render(scene, cam); return c.toDataURL('image/jpeg', .9); };
+window.doors = async (kind) => {
+  const g = (await new GLTFLoader().loadAsync('/shops/model/doors.glb')).scene, all = new THREE.Scene(); all.background = new THREE.Color(0x30343a); all.add(new THREE.HemisphereLight(0xffffff, 0x665544, 2.2)); const s = new THREE.DirectionalLight(0xfff0dd, 2.5); s.position.set(3, 5, 6); all.add(s); let i = 0; const k = kind === 'door' ? [2.35, 3.1] : [1.15, .75], n = 6;
+  for (const o of [...g.children]) { if (!o.name.startsWith(kind)) continue; o.traverse((m) => { if (m.isMesh) { m.material.vertexColors = true; if (m.material.name === 'glow') m.material = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color().setScalar(25) }); } }); o.position.set((i % n - (n - 1) / 2) * k[0], -Math.floor(i / n) * k[1], 0); all.add(o); i++; }
+  r.setSize(2000, 900); r.toneMappingExposure = 1; const e = new THREE.PerspectiveCamera(22, 2000 / 900, .1, 90); e.position.set(0, k[1] * -.05, kind === 'door' ? 16.5 : 4.2); e.lookAt(0, -k[1] * .12, 0); r.render(all, e); return c.toDataURL('image/jpeg', .9);
+};
+window.ready = true;
+</script>
