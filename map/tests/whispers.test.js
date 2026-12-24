@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Whisperers, HEARING } from '../src/world/whisperers.js';
+import { PHRASES, SOUNDS } from '../src/fx/whispers.js';
 import { rng } from '../src/world/rng.js';
 
 const grove = Array.from({ length: 60 }, (_, i) => ({ x: (i % 10) * 5 - 22, y: 1.8, z: Math.floor(i / 10) * 5 - 12 }));
@@ -20,4 +21,8 @@ test('more whispers come from behind you, and some are passed from tree to tree'
   const ring = Array.from({ length: 24 }, (_, i) => ({ x: Math.cos(i * 0.2618 + 0.1) * 8, y: 2, z: Math.sin(i * 0.2618 + 0.1) * 8 })), said = listen({ x: 0, z: 0 }, 0, ring, 1500);
   const behind = said.filter((s) => s.tree.z > 0).length; assert.ok(behind > said.length * 0.52, `${behind} of ${said.length}`); // facing yaw 0 looks along -z
   assert.ok(said.some((s, i) => i && said[i - 1].phrase === s.phrase && s.t - said[i - 1].t < 1.1 && s.tree !== said[i - 1].tree));
+});
+
+test('everything the trees say can be pronounced', () => {
+  assert.ok(new Set(PHRASES.map(String)).size >= 20); for (const p of PHRASES) for (const s of p) assert.ok(SOUNDS.has(s), `${s} in ${p.join(' ')}`);
 });

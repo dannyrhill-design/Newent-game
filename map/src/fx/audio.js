@@ -71,7 +71,7 @@ export class Sound {
   };
 
   /** One snap from the tavern fire, `d` metres off, and now and then the low roar of it. */
-  crackle(d) { if (!this.ctx) return; const v = 1 / (1 + (d / 5) ** 2); this.burst(this.white, 'bandpass', 1300 + Math.random() * 3200, 700, (0.05 + 0.22 * Math.random() ** 4) * v, 0.02 + Math.random() * 0.05, Math.random() * 0.6 - 0.3, 0.001); if (Math.random() < 0.3) this.burst(this.brown, 'lowpass', 260, 120, 0.38 * v, 1.3, 0, 0.5); }
+  crackle(d) { if (!this.ctx) return; const v = 0.6 / (1 + (d / 5) ** 2); this.burst(this.white, 'bandpass', 1300 + Math.random() * 3200, 700, (0.05 + 0.22 * Math.random() ** 4) * v, 0.02 + Math.random() * 0.05, Math.random() * 0.6 - 0.3, 0.001); if (Math.random() < 0.3) this.burst(this.brown, 'lowpass', 260, 120, 0.38 * v, 1.3, 0, 0.5); }
 
   /** A tree opening its mouth: old wood straining, and a voice somewhere inside it. */
   groan(f, d) {
