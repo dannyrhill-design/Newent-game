@@ -1,5 +1,6 @@
 import { rng } from './rng.js';
 import { LAKE, piece } from './arrange.js';
+import { SAVED } from './saved.js';
 
 /**
  * Four places that are the game's own, on ground that is really there: the abandoned Onion Fayre in the
@@ -91,7 +92,7 @@ function layout() {
   }
   return list;
 }
-const ITEMS = layout().filter((i) => OPEN.has(i.ground));
+const ITEMS = layout().filter((i) => OPEN.has(i.ground) && !(SAVED && i.stray)); // no scarecrow waits in the streets of the saved town
 export const grounded = (name) => ITEMS.filter((i) => i.name === name);
 
 const LEVEL = { carousel: 6.2, 'mews-hut': 3.4, 'aviary-row': 4.8, aviary: 2.1, 'show-wagon': 2.6, marquee: 5.2, 'stall-onions': 1.9, 'stall-hoopla': 1.9, 'stall-teas': 1.9 };

@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { rng } from '../world/rng.js';
+import { crown, foliage, instances } from './vegetation.js';
 import { weather, weatherise } from '../fx/materials.js';
 import { CYCLE, FACES, FAR, NEAR } from '../world/forest.js';
+import { SAVED, either } from '../world/saved.js';
 
 /**
  * Trees with faces in their trunks. Each trunk is a skin of points pushed in and out to
@@ -81,6 +83,9 @@ function grow(kind, cols, rows, fine, far = false) {
   const g = new THREE.BufferGeometry(), put = (n, v, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(v, k)); put('position', pos, 3); put('normal', nor, 3); put('uv', uv, 2); put('color', col, 3); put('aOpen', open, 4); put('aFrown', frown, 4); put('aOpenN', openN, 3); put('aFrownN', frownN, 3); put('aEye', eye, 3); g.setIndex(idx); return g;
 }
 
+/** A round green crown over the bare limbs, for the saved town. */
+function leaves(light) { const r = rng(61), tips = []; for (let i = 0; i < 260; i++) { const a = r() * 6.283, v = r(), d = 1.1 + 2.6 * Math.sqrt(r()) * Math.sin(Math.PI * (0.15 + v * 0.75)); tips.push(new THREE.Vector3(Math.cos(a) * d, 4.9 + v * 3.9, Math.sin(a) * d)); } return crown(tips, 1, light); }
+
 const spoken = Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 0, 0)); // trees whispering now: x, z, how far the mouth is open, how much the face has woken
 /** Give the trees that are speaking their faces for this moment: [{ tree: { tree }, open, here }] from `Whispers.faces`. */
 export function mutter(faces) { spoken.forEach((v, i) => { const f = faces[faces.length - 1 - i]; f ? v.set(f.tree.tree.x, f.tree.tree.z, f.open, f.here) : v.set(0, 0, 0, 0); }); }
@@ -88,11 +93,12 @@ export const watching = { value: new THREE.Vector3(0, 0, 0) }; // whoever the ey
 
 /** Returns a function that makes the meshes for one patch of living trees. `tier` 0 close by, 1 a little way off, 2 beyond. */
 export function livingKit(barkMap) {
-  const mat = weatherise(new THREE.MeshStandardMaterial({ map: barkMap.map, normalMap: barkMap.normalMap, normalScale: new THREE.Vector2(1.7, 1.7), color: 0xa2917e, roughness: 0.93, vertexColors: true, side: THREE.DoubleSide }), { key: 'living', porous: 0.9, snow: 0.4 }, (s) => {
+  const mat = weatherise(new THREE.MeshStandardMaterial({ map: barkMap.map, normalMap: barkMap.normalMap, normalScale: new THREE.Vector2(1.7, 1.7), color: SAVED ? 0xd8c4a4 : 0xa2917e, roughness: 0.93, vertexColors: true, side: THREE.DoubleSide }), { key: 'living', porous: 0.9, snow: 0.4 }, (s) => {
     s.uniforms.uSeer = watching; s.uniforms.uSaid = { value: spoken };
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       uniform float uTime; uniform vec3 uSeer; uniform vec4 uSaid[4]; attribute vec4 aOpen, aFrown; attribute vec3 aOpenN, aFrownN, aEye; attribute vec4 aLife; varying float vGape; varying vec3 vEye, vGaze; varying float vLid, vFrown; float up_;
       vec2 mood_(){ // how far the mouth is open, how hard it scowls
+        ${either('', 'if (uTime >= 0.) { up_ = aLife.x; for (int i = 0; i < 4; i++) if (distance(uSaid[i].xy, instanceMatrix[3].xz) < .4) up_ = max(up_, uSaid[i].w); return vec2(.10 + .08 * sin(uTime * .5 + aLife.y * 30.), 0.); }') /* saved: a contented face */}
         float d = distance(uSeer.xz, instanceMatrix[3].xz), k = 1. - smoothstep(${NEAR.toFixed(1)}, ${FAR.toFixed(1)}, d), p = fract(uTime / ${CYCLE.toFixed(1)} + aLife.y);
         float o = smoothstep(0., .1, p) * (1. - smoothstep(.34, .56, p)) * (.3 + .7 * k); o *= 1. + .07 * sin(uTime * 27. + aLife.y * 9.);
         vec2 mood = mix(vec2(aLife.z, .55), vec2(o, clamp(.35 + .35 * sin(uTime * .7 + aLife.y * 30.) + .5 * k - .5 * o, 0., 1.)), aLife.x);
@@ -106,18 +112,19 @@ export function livingKit(barkMap) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGape, vLid, vFrown; varying vec3 vEye, vGaze;')
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 1. - .93 * vGape;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      if (dot(vEye, vEye) > .2) { float g_ = dot(normalize(vEye), normalize(vGaze)), slit_ = length((normalize(vEye) - normalize(vGaze)) * vec3(2.6, .85, 1.)), iris_ = smoothstep(.62, .80, g_); vec3 glow_ = mix(vec3(.55, .16, .02), vec3(1.5, .72, .12), iris_) * smoothstep(.16, .30, slit_); float top_ = mix(.62, .16, vFrown) - .22 * abs(vEye.x), open_e = smoothstep(top_ + .05, top_ - .02, vEye.y) * smoothstep(-.62, -.5, vEye.y); diffuseColor.rgb *= mix(.55, .05, open_e); totalEmissiveRadiance += glow_ * vLid * .40 * open_e; }
+      if (dot(vEye, vEye) > .2) { float g_ = dot(normalize(vEye), normalize(vGaze)), slit_ = length((normalize(vEye) - normalize(vGaze)) * vec3(2.6, .85, 1.)), iris_ = smoothstep(.62, .80, g_); vec3 glow_ = mix(${either('vec3(.55, .16, .02), vec3(1.5, .72, .12)', 'vec3(2.6, 2.4, 2.1), vec3(.25, .75, .35)')}, iris_) * smoothstep(.16, .30, slit_); float top_ = mix(.62, .16, vFrown) - .22 * abs(vEye.x), open_e = smoothstep(top_ + .05, top_ - .02, vEye.y) * smoothstep(-.62, -.5, vEye.y); diffuseColor.rgb *= mix(.55, .05, open_e); totalEmissiveRadiance += glow_ * vLid * .40 * open_e; }
       else { vec3 low_ = normalize(vec3(-.45, -.55, .75)); float fill_ = max(dot(normal, low_), 0.); totalEmissiveRadiance += diffuseColor.rgb * vec3(.42, .62, .55) * fill_ * fill_ * .55 * (1. - smoothstep(9., 24., length(vViewPosition))) * (1. - lies_); }`);
   });
   const kinds = Array.from({ length: FACES }, (_, k) => k), tiers = [kinds.map((k) => grow(k, 92, 104, true)), kinds.map((k) => grow(k, 40, 44, false)), kinds.map((k) => grow(k, 20, 20, false, true))];
-  const Q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
-  const cap = new THREE.SphereGeometry(1, 10, 6, 0, 6.2832, 0, 1.6), stalk = new THREE.CylinderGeometry(0.25, 0.32, 1.4, 6).translate(0, -0.6, 0), toad = new THREE.MeshStandardMaterial({ color: 0x9fd8b0, emissive: 0x3dff8a, emissiveIntensity: 0.5, roughness: 0.6 });
+  const Q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), crowns = SAVED ? [leaves(), leaves(true)] : null;
+  const cap = new THREE.SphereGeometry(1, 10, 6, 0, 6.2832, 0, 1.6), stalk = new THREE.CylinderGeometry(0.25, 0.32, 1.4, 6).translate(0, -0.6, 0), toad = new THREE.MeshStandardMaterial({ color: either(0x9fd8b0, 0xff5a3c), emissive: 0x3dff8a, emissiveIntensity: either(0.5, 0), roughness: 0.6 });
   return (spots, tier) => {
     const out = kinds.map((k) => {
       const list = spots.filter((t) => t.face === k); if (!list.length) return null;
       const g = tiers[tier][k].clone(); g.setAttribute('aLife', new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap((t) => [t.awake ? 1 : 0, t.phase, t.ajar, 0])), 4));
       const m = new THREE.InstancedMesh(g, mat, list.length); list.forEach((t, i) => m.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(t.x, t.y - 0.05, t.z), Q.setFromAxisAngle(up, t.yaw), new THREE.Vector3(t.s, t.s, t.s)))); m.castShadow = tier < 2; m.receiveShadow = true; m.computeBoundingSphere(); m.userData.own = 'instances'; m.addEventListener('dispose', () => g.dispose()); return m;
     }).filter(Boolean);
+    if (SAVED && spots.length) { const l = []; for (const t of spots) l.push(new THREE.Matrix4().compose(new THREE.Vector3(t.x, t.y - 0.05, t.z), Q.setFromAxisAngle(up, t.yaw), new THREE.Vector3(t.s, t.s, t.s)), new THREE.Color().setScalar(0.85 + 0.3 * t.phase)); out.push(instances(crowns[tier ? 1 : 0], foliage(), l)); }
     if (tier < 2) { // toadstools that light a face from below
       const l = []; for (const t of spots) if (t.lit) { const r = rng(Math.floor(t.phase * 1e6)); for (let i = 0; i < 9; i++) { const a = t.yaw + r.range(-1.1, 1.1), d = t.s * r.range(0.95, 1.5), k = r.range(0.03, 0.075); l.push(new THREE.Matrix4().compose(new THREE.Vector3(t.x + Math.sin(a) * d, t.ground(t.x + Math.sin(a) * d, t.z + Math.cos(a) * d) + k * 1.2, t.z + Math.cos(a) * d), Q.set(0, 0, 0, 1), new THREE.Vector3(k, k * 0.8, k))); } }
       if (l.length) for (const g of [cap, stalk]) { const m = new THREE.InstancedMesh(g, toad, l.length); l.forEach((q, i) => m.setMatrixAt(i, q)); m.computeBoundingSphere(); m.userData.own = 'instances'; out.push(m); }

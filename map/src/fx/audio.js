@@ -44,13 +44,14 @@ export class Sound {
     const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); const p = c.createStereoPanner(); p.pan.value = pan; s.connect(f).connect(g).connect(p).connect(this.into); s.start(t, Math.random() * 3); s.stop(t + dur + 0.05);
   }
 
-  update(dt, { snow, covered, time, church, moods }) {
+  /** `fine`: a summer's day, with a breeze and none of the howling, humming and creaking. */
+  update(dt, { snow, covered, time, church, moods, fine = false }) {
     if (!this.ctx) return; this.music.update(moods); const t = this.ctx.currentTime, pub = !!this.music.pub; if (pub !== this.shut) { this.shut = pub; this.out.gain.setTargetAtTime(pub ? 0 : 1, t, pub ? 0.15 : 0.5); }
     const gust = 0.5 + 0.5 * Math.sin(time * 0.23) * Math.sin(time * 0.071 + 2);
-    this.wind.g.gain.setTargetAtTime((0.10 + gust * 0.2) * (1 - 0.3 * snow) * (covered ? 0.6 : 1), t, 0.8); this.wind.f.frequency.setTargetAtTime(260 + gust * 420, t, 0.8);
-    this.howl.g.gain.setTargetAtTime(Math.max(0, gust - 0.55) * 0.16, t, 1); this.howl.f.frequency.setTargetAtTime(430 + gust * 380, t, 1.3);
+    this.wind.g.gain.setTargetAtTime((fine ? 0.03 + gust * 0.04 : 0.10 + gust * 0.2) * (1 - 0.3 * snow) * (covered ? 0.6 : 1), t, 0.8); this.wind.f.frequency.setTargetAtTime(260 + gust * 420, t, 0.8);
+    this.howl.g.gain.setTargetAtTime(fine ? 0 : Math.max(0, gust - 0.55) * 0.16, t, 1); this.drone.gain.setTargetAtTime(fine ? 0 : 0.035, t, 1); this.howl.f.frequency.setTargetAtTime(430 + gust * 380, t, 1.3);
     if ((this.nextBell -= dt) < 0) { this.bell(church); this.nextBell = 70 + Math.random() * 90; }
-    if ((this.nextCreak -= dt) < 0) { this.creak(); this.nextCreak = 10 + Math.random() * 28; }
+    if (!fine && (this.nextCreak -= dt) < 0) { this.creak(); this.nextCreak = 10 + Math.random() * 28; }
   }
 
   step(surface, run) { if (this.ctx) this.close(() => this.tread(surface, run)); }

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { AREA, MIDDLE, OUTLINE, past, inward } from '../world/area.js';
 import { MOON_DIR } from './sky.js';
 import { Figure, GLASS } from './figure.js';
+import { SAVED, either } from '../world/saved.js';
 
 const TOP = 250, NEAR = 26, ROWS = [-3, 0, 0.6, 1.3, 2.2, 3.5, 5, 8, 12, 18, 26, 38, 54, 74, 98, 124, 150, 175, 198, 218, 234, 245, 249.5, 250];
 
@@ -34,6 +35,8 @@ export class Globe {
         c += vec3(1., .5, .17) * (.030 * blob(d, vec3(-.9, .24, .32), .34) + .012 * blob(d, vec3(-.8, .3, .55), .5));
         c += vec3(.34, .5, .9) * .013 * blob(d, vec3(.75, .42, -.62), .3);
         for (int i = 0; i < 9; i++){ float f = float(i); vec3 q = vec3(sin(f * .21 - 2.6), .27 + .06 * sin(f * 1.3) + .05 * abs(f - 4.) * .3, cos(f * .21 - 2.6)); c += (.6 + .4 * sin(uTime * .5 + f * 2.)) * mix(vec3(.9, .25, .1), vec3(.9, .7, .25), fract(f * .37)) * .02 * blob(d, q, .05); } return c; }
+      // or, once Newent is saved, the hills and a summer sky
+      vec3 fields(vec3 d){ float a = atan(d.z, d.x), hill = .035 + .05 * n2(vec2(a * 3., 1.)) + .02 * n2(vec2(a * 11., 5.)); vec3 up = mix(vec3(.42, .60, .80), vec3(.055, .19, .53), pow(max(d.y, 0.), .5)); float c = fbm(d.xz / (max(d.y, 0.) + .16) * 1.1); up = mix(up, vec3(.92, .93, .93), smoothstep(.52, .8, c) * .75 * smoothstep(0., .12, d.y)); vec3 low = mix(mix(vec3(.10, .20, .05), vec3(.26, .30, .08), smoothstep(.45, .55, n2(vec2(a * 9., d.y * 42.)))), vec3(.30, .45, .55), .45); return mix(low, up, smoothstep(hill - .004, hill + .004, d.y)); }
       void main(){
         vec3 ray = vP - cameraPosition; float dist = length(ray); ray /= dist; vec3 N = normalize(vN); if (dot(N, ray) > 0.) N = -N;
         float along = atan(vP.z, vP.x) * 340.; vec2 g = vec2(along, vP.y);
@@ -43,18 +46,19 @@ export class Globe {
         float roofs = .06 + .10 * n2(vec2(atan(r.z, r.x) * 9., 3.)); vec3 sky = mix(vec3(.022, .030, .046), vec3(.005, .008, .016), smoothstep(0., .7, r.y));
         vec3 back = mix(vec3(.030, .038, .055) * (.4 + .6 * uMoon), mix(vec3(.010, .013, .019), sky, smoothstep(roofs - .03, roofs + .05, r.y)), smoothstep(-.06, .02, r.y));
         back += vec3(.62, .74, 1.) * uMoon * (pow(max(dot(r, uMoonDir), 0.), 420.) * 1.6 + pow(max(dot(r, uMoonDir), 0.), 24.) * .035);
+        ${SAVED ? 'back = fields(r);' : ''}
         // what is really there, when you are close enough to see it
         if (uSelf > 0.) { vec4 q = uSelfVP * vec4(vP, 1.); vec2 u = q.xy / q.w * .5 + .5;
           u += (vec2(n2(vP.xy * 1.7 + vP.z * 1.7 + uTime * .11), n2(vP.yx * 2.1 + vP.z - uTime * .09)) - .5) * .022;
           vec2 e = smoothstep(vec2(0.), vec2(.06), u) * smoothstep(vec2(0.), vec2(.06), 1. - u); vec3 s = vec3(0.); float w = 0., far = 0.;
           for (int i = 0; i < 8; i++){ float a = float(i) * 2.4, k = sqrt(float(i) / 8.); vec2 o = vec2(cos(a), sin(a) * 1.6) * k * .0045; float z = texture2D(tSelfDepth, u + o).r; z = z > .99999 ? 999. : uNF.x * uNF.y / (uNF.y - z * (uNF.y - uNF.x)); float m = exp(-max(z - dist, 0.) / 13.); s += mix(back, min(texture2D(tSelf, u + o, 1.).rgb, vec3(.6)), m); w += 1.; }
           back = mix(back, s / w * .85 + .0015, uSelf * e.x * e.y * smoothstep(${NEAR}., ${NEAR - 14}., dist)); }
-        float k = clamp(.42 + fres, 0., 1.); vec3 col = mix(room(ray), back, k);
+        float k = clamp(${either('.42', '.10')} + fres, 0., 1.); vec3 col = mix(${either('room', 'fields')}(ray), back, k);
         // frost creeps up from the snow, with finer feathers above it; old smears catch the light
         float f1 = fbm(g * vec2(.9, .7)), f2 = fbm(g * vec2(5., 3.4) + f1 * 5.), bank = smoothstep(.16, .0, vH - .75 * f1 + .02), frost = smoothstep(2.6 * f1 + .5, .1, vH) * smoothstep(.34, .60, f2 + .28 * smoothstep(1.2, .2, vH));
         float feather = pow(1. - abs(2. * fbm(g * vec2(2.2, 1.5) + vec2(f2 * 1.5, 0.)) - 1.), 9.) * smoothstep(.45, .72, fbm(g * .23)) * smoothstep(7., 1.5, vH); vec3 cold = vec3(.46, .60, .86) * (.10 + .30 * uMoon) * .15;
         float smear = smoothstep(.52, .8, fbm(vec2(along * .5 + vP.y * .35, vP.y * .12))) * .10, breath = uBreath.w * exp(-dot(vP - uBreath.xyz, vP - uBreath.xyz) * 7.) * (.75 + .25 * f2);
-        col = mix(col, cold * 1.15, clamp(frost * .62 + feather * .35 + smear + breath * .55, 0., .9)); col = mix(col, cold * (1.5 + .5 * f2), bank);
+        col = mix(col, cold * 1.15, clamp(frost * .62 + feather * .35 + smear + breath * .55, 0., .9) * ${either('1.', '0.')}); col = mix(col, cold * (1.5 + .5 * f2), bank * ${either('1.', '0.')});
         // the long curved highlights that tell you it is a globe
         float az = atan(vP.z - ${MIDDLE[1].toFixed(1)}, vP.x - ${MIDDLE[0].toFixed(1)}), hi = vH / ${TOP}.; float arc = smoothstep(.05, .0, abs(hi - .52 - .05 * sin(az * 2.))) * smoothstep(.62, .25, abs(az + 2.1)) + .7 * smoothstep(.018, 0., abs(hi - .66)) * smoothstep(.4, .15, abs(az + 2.2)) + .5 * smoothstep(.03, 0., abs(hi - .4)) * smoothstep(.3, .1, abs(az - .9));
         float gl = pow(max(dot(normalize(vec3(r.x, r.y * .16, r.z)), normalize(vec3(uMoonDir.x, .06, uMoonDir.z))), 0.), 900.) * smoothstep(-.02, .5, r.y); col += vec3(.62, .74, 1.) * gl * .05 * uMoon; // the moon, drawn out down the curve of the wall

@@ -5,6 +5,7 @@ import { frameAt } from './batch.js';
 import { WALLS } from '../world/layout.js';
 import { rng } from '../world/rng.js';
 import { weatherise } from '../fx/materials.js';
+import { SAVED, either } from '../world/saved.js';
 
 /** Faded painted lettering, packed into one texture. */
 export function signAtlas(names, key = 'sign', rowH = 96) {
@@ -17,7 +18,7 @@ export function signAtlas(names, key = 'sign', rowH = 96) {
     g.font = plate ? `bold ${62 * f}px Georgia, serif` : `700 ${72 * f}px Georgia, "Times New Roman", serif`;
     g.textBaseline = 'middle'; g.textAlign = 'center';
     const w = Math.min(W - 20, g.measureText(n).width + (plate ? 60 : 24) * f);
-    if (plate) { g.clearRect(w, y, W, rowH); g.strokeRect(5, y + 5, w - 10, rowH - 14); g.fillStyle = '#16150f'; } else g.fillStyle = r.pick(['#d8c48a', '#e4dcc6', '#c9b27a']);
+    if (plate) { g.clearRect(w, y, W, rowH); g.strokeRect(5, y + 5, w - 10, rowH - 14); g.fillStyle = '#16150f'; } else g.fillStyle = r.pick(either(['#d8c48a', '#e4dcc6', '#c9b27a'], ['#ffe9a8', '#fffaf0', '#ffdf8a']));
     g.fillText(n, w / 2, y + rowH / 2 - 2, w - 16);
     map.set(n, { w, h: rowH - 4, uv: [[0, 1 - (y + rowH - 4) / tall], [w / W, 1 - (y + rowH - 4) / tall], [w / W, 1 - y / tall], [0, 1 - y / tall]] });
   });
@@ -27,7 +28,7 @@ export function signAtlas(names, key = 'sign', rowH = 96) {
   for (let y = 0; y < im.height; y++) for (let x = 0; x < W; x++) {
     const o = (y * W + x) * 4; if (!d[o + 3]) continue;
     const a = n1[((y >> 3) % 260) * 130 + (x >> 3)] * 0.6 + n1[((y >> 1) % 250) * 130 + ((x >> 1) % 130)] * 0.4;
-    if (a > 0.68) d[o + 3] = 0; else { const k = 0.65 + a * 0.4; d[o] *= k; d[o + 1] *= k; d[o + 2] *= k; }
+    if (SAVED) continue; if (a > 0.68) d[o + 3] = 0; else { const k = 0.65 + a * 0.4; d[o] *= k; d[o + 1] *= k; d[o + 2] *= k; }
   }
   g.putImageData(im, 0, 0);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
@@ -48,7 +49,7 @@ export function kiosk(b, x, y, z, a, physics) {
     if (back) { b.box('red', 0, 1.1, f, S - 0.18, 1.8, 0.04); } else {
       for (const u of [-0.24, 0.24]) b.box('red', u, 1.15, f, 0.022, 1.65, 0.035);
       for (let i = 0; i <= 8; i++) b.box('red', 0, 0.34 + i * 0.2, f, S - 0.18, 0.022, 0.035);
-      for (let i = 0; i < 8; i++) if ((i * 5 + s) % 6) b.quad('glass', [-0.24, 0.34 + i * 0.2, f], [0.24, 0.34 + i * 0.2, f], [0.24, 0.54 + i * 0.2, f], [-0.24, 0.54 + i * 0.2, f]);
+      for (let i = 0; i < 8; i++) if (SAVED || (i * 5 + s) % 6) b.quad('glass', [-0.24, 0.34 + i * 0.2, f], [0.24, 0.34 + i * 0.2, f], [0.24, 0.54 + i * 0.2, f], [-0.24, 0.54 + i * 0.2, f]);
     }
     b.box('red', 0, H + 0.2, f + 0.02, S, 0.28, 0.08); b.box('opal', 0, H + 0.2, f + 0.066, 0.62, 0.13, 0.012);
     b.quad('red', [-S / 2, H + 0.34, S / 2], [S / 2, H + 0.34, S / 2], [0.12, H + 0.56, 0.12], [-0.12, H + 0.56, 0.12]);
@@ -64,7 +65,7 @@ export function ringSeat(b, x, y, z, physics) {
   b.frame(frameAt(x, y, z, 1, 0));
   const n = 16;
   for (let i = 0; i < n; i++) {
-    if (i === 5) continue;
+    if (i === 5 && !SAVED) continue;
     const a = (i / n) * Math.PI * 2, c = ((i + 1) / n) * Math.PI * 2, p = (t, r, h) => [Math.cos(t) * r, h, Math.sin(t) * r];
     for (const r of [0.62, 0.72, 0.82, 0.92]) b.beam('iron', p(a, r, 0.45), p(c, r, 0.45), 0.035, 0.012);
     for (const h of [0.62, 0.78, 0.92]) b.beam('iron', p(a, 0.56, h), p(c, 0.56, h), 0.018, 0.018);
@@ -82,7 +83,7 @@ export function boundaryWalls(b, terrain, physics) {
     for (let k = 0, from = 0; k <= n; k++) if (!stands[k]) { if (k - from < 3 && k - from < n) stands.fill(false, from, k); from = k + 1; }
     for (let k = 0; k < n; k++) {
       const bumps = [r(), r(), r()]; if (!stands[k]) continue;
-      const u = ((k + 0.5) * len) / n, x = ax + dx * u, z = az + dz * u, y = terrain.height(x, z), collapsed = w.gap && Math.abs(k / n - w.gap) < 0.05;
+      const u = ((k + 0.5) * len) / n, x = ax + dx * u, z = az + dz * u, y = terrain.height(x, z), collapsed = !SAVED && w.gap && Math.abs(k / n - w.gap) < 0.05;
       const h = collapsed ? 0.4 + bumps[0] * 0.4 : w.h + bumps[1] * 0.08 - 0.05;
       b.frame(frameAt(x, y, z, dx, dz));
       b.box('brick', 0, h / 2 - 0.5, 0, len / n + 0.01, h + 1, 0.24, null, [0.8, 0.78, 0.76]);
@@ -141,20 +142,24 @@ export async function models(base, onStep) {
 /** An iron street lamp. Fills in the parts of `L` that flicker. */
 export function ironLamp(m, L) {
   const r = rng(Math.floor(L.x * 13 + L.z * 7) >>> 0), o = m.street_lamp_01.clone(); let bulb, glass;
-  o.position.set(L.x, L.y - 0.03, L.z); o.rotation.set(r.range(-0.02, 0.02), r() * 6, L.glow === 'dead' ? 0.09 : r.range(-0.02, 0.02));
+  o.position.set(L.x, L.y - 0.03, L.z); o.rotation.set(r.range(-0.02, 0.02), r() * 6, L.glow === 'dead' && !SAVED ? 0.09 : r.range(-0.02, 0.02));
   o.traverse((q) => { if (/bulb/.test(q.material?.name)) bulb = q; if (/glass/.test(q.material?.name)) { glass = q; q.castShadow = false; } });
-  bulb.material = new THREE.MeshBasicMaterial({ color: 0x000000 }); bulb.castShadow = false;
-  glass.material = glass.material.clone(); glass.material.emissive = new THREE.Color(0xffa04a);
+  bulb.material = new THREE.MeshBasicMaterial({ color: SAVED ? 0x9a958a : 0x000000 }); bulb.castShadow = false;
+  glass.material = glass.material.clone(); glass.material.emissive = new THREE.Color(SAVED ? 0x000000 : 0xffa04a);
   Object.assign(L, { bulb, glass }); return o;
 }
 
+const sheets = new Map(), SHEET = [[2.6, 3.4, 4.4], [4.2, 3.9, 3.2], [4.4, 2.3, 2.0], [2.7, 3.8, 2.7]];
+/** Clean, bright car covers for the saved town, in four colours. */
+const sheet = (was, i) => { const k = was.uuid + i; if (!sheets.has(k)) { const m = was.clone(); m.onBeforeCompile = was.onBeforeCompile; m.customProgramCacheKey = was.customProgramCacheKey; m.color.setRGB(...SHEET[i]); sheets.set(k, m); } return sheets.get(k); };
 export function car(m, terrain, c) {
   const o = m.covered_car.clone(), dx = Math.sin(c.a), dz = Math.cos(c.a), f = terrain.height(c.x + dx * 1.3, c.z + dz * 1.3), k = terrain.height(c.x - dx * 1.3, c.z - dz * 1.3);
-  o.position.set(c.x, (f + k) / 2 - 0.04, c.z); o.rotation.set(Math.atan2(k - f, 2.6), c.a, 0, 'YXZ'); return o;
+  o.position.set(c.x, (f + k) / 2 - 0.04, c.z); o.rotation.set(Math.atan2(k - f, 2.6), c.a, 0, 'YXZ'); if (SAVED) o.traverse((q) => { if (q.isMesh) q.material = sheet(q.material, (c.x * 7 + c.z * 3) & 3); }); return o;
 }
 
 /** Debris round the square and churchyard. `add(object, x, z, radius)` puts each piece in the scene. */
 export function debris(add, m, terrain) {
+  if (SAVED) return; // swept up
   const r = rng(404);
   const drop = (n, x, z, s, tilt = 0, up = 0) => { const o = m[n].clone(); o.position.set(x, terrain.height(x, z) + up, z); o.scale.setScalar(s); o.rotation.set(tilt, r() * 6, 0); add(o, x, z, -1); };
   drop('old_tyre', 12, -5.8, 1, Math.PI / 2, 0.09); drop('old_tyre', 11.6, -5.5, 1, Math.PI / 2 - 0.15, 0.24);

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { SAVED } from '../world/saved.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
@@ -34,15 +35,19 @@ export class Post {
       tDepth: { value: null }, uInvVP: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() }, uTime: { value: 0 }, uFrame: { value: 0 },
       tNoise: { value: mistNoise() }, tTerrain: { value: terrainTex }, uTerrain: { value: new THREE.Vector3(terrain.cx, terrain.cz, terrain.half) }, tMoon: { value: null }, uMoonVP: { value: new THREE.Matrix4() }, uMoonDir: { value: new THREE.Vector3() },
       uMoon: { value: 1 }, uMist: { value: 1 }, uLamp: { value: [] }, uLampCol: { value: [] },
-      uFar: { value: 165 },
+      uFar: { value: 165 }, uHaze: { value: new THREE.Color() },
     };
-    this.fog = new THREE.ShaderMaterial({ uniforms: this.u, defines: { STEPS: 28 }, vertexShader: VERT, depthTest: false, depthWrite: false, fragmentShader: /* glsl */`
+    this.fog = new THREE.ShaderMaterial({ uniforms: this.u, defines: SAVED ? { STEPS: 28, FINE: 1 } : { STEPS: 28 }, vertexShader: VERT, depthTest: false, depthWrite: false, fragmentShader: /* glsl */`
       precision highp sampler3D; varying vec2 vUv;
       uniform sampler2D tDepth, tTerrain, tMoon; uniform sampler3D tNoise; uniform mat4 uInvVP, uMoonVP; uniform vec3 uEye, uMoonDir, uTerrain;
-      uniform float uTime, uFrame, uMoon, uMist, uFar; uniform vec4 uLamp[8]; uniform vec3 uLampCol[8];
+      uniform float uTime, uFrame, uMoon, uMist, uFar; uniform vec3 uHaze; uniform vec4 uLamp[8]; uniform vec3 uLampCol[8];
       float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
       void main(){
         float z = texture2D(tDepth, vUv).r; vec4 w = uInvVP * vec4(vUv * 2. - 1., z * 2. - 1., 1.); vec3 rd = w.xyz / w.w - uEye; float dist = length(rd); rd /= dist;
+        #ifdef FINE // no mist on a summer's day: only the blue of distance, deepening to hide where the town ends. uMist 0 is a room high above it
+        vec3 q = uEye + rd * dist; float far = z < 1. && uMist > 0. ? max(1. - exp(-pow(dist * .0024, 2.)), smoothstep(uFar * .55, uFar * .94, dist) * (1. - smoothstep(16., 32., q.y - texture2D(tTerrain, (q.xz - uTerrain.xy) / uTerrain.z * .5 + .5).r))) : 0.;
+        gl_FragColor = vec4(far * uHaze * (1. + .5 * pow(max(dot(rd, uMoonDir), 0.), 8.)), 1. - far); return;
+        #endif
         float tm = min(dist, 95.), T = 1., jit = ign(gl_FragCoord.xy + 5.588238 * mod(uFrame, 32.)), prev = 0.; vec3 S = vec3(0.);
         float mu = dot(rd, uMoonDir), g = .62, phase = .055 + .11 * (1. - g*g) / pow(1. + g*g - 2.*g*mu, 1.5);
         vec3 wind = vec3(uTime * .011, uTime * .0035, uTime * .006); float mean = 0.;

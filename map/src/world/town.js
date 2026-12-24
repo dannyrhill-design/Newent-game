@@ -8,6 +8,7 @@ import { planLake, bankTrees, underwood, gap } from './lakeside.js';
 import { plantForest, inForest } from './forest.js';
 import { groundAt, planGrounds } from './grounds.js';
 import { TREES, EVERGREENS, LAMPS, CARS, CHURCHYARD, VENUES } from './layout.js';
+import { SAVED, worn } from './saved.js';
 
 /**
  * The rest of Newent, worked out from the mapped outlines: which kind of building
@@ -161,17 +162,17 @@ export function town(data, terrain, physics) {
     let top = 4;
     if (kind === 'old') {
       const s = k?.set || {}, n = k && !/62 to 70|50 and 52/.test(k.name) ? 1 : Math.max(1, Math.round(p.w / 7.5)), storeys = s.storeys || (p.h > 6.8 && r.chance(0.6) ? 3 : 2);
-      o.plots = Array.from({ length: n }, (_, j) => { const w = p.w / n; return { x: p.x + p.dx * w * j, z: p.z + p.dz * w * j, y, dx: p.dx, dz: p.dz, w, depth: p.depth, storeys, wall: r.pick(['brick', 'brick', 'plaster', 'whitebrick', 'timber']), roof: r.pick(['clay', 'clay', 'slate']), sag: r.range(0.05, 0.25), hole: r.chance(0.2) ? r.range(0.2, 0.6) : 0, ivy: r.chance(0.28) ? r.range(0.3, 0.8) : 0, boarded: r.chance(0.15), paint: undefined, ...s, seed: o.seed + j * 31, first: j === 0, last: j === n - 1, dist: 999, listed: k?.name }; });
+      o.plots = Array.from({ length: n }, (_, j) => { const w = p.w / n; return { x: p.x + p.dx * w * j, z: p.z + p.dz * w * j, y, dx: p.dx, dz: p.dz, w, depth: p.depth, storeys, wall: r.pick(['brick', 'brick', 'plaster', 'whitebrick', 'timber']), roof: r.pick(['clay', 'clay', 'slate']), sag: r.range(0.05, 0.25), hole: worn(r, 0.2) ? r.range(0.2, 0.6) : 0, ivy: r.chance(0.28) ? r.range(0.3, 0.8) : 0, boarded: r.chance(0.15), paint: undefined, ...s, seed: o.seed + j * 31, first: j === 0, last: j === n - 1, dist: 999, listed: k?.name }; });
       if (k?.split) { const all = k.split.reduce((s, q) => s + q[0], 0); let at = 0; o.plots = k.split.map(([v, more], j) => { const w = (p.w * v) / all, q = { ...o.plots[0], x: p.x + p.dx * at, z: p.z + p.dz * at, w, ...more, seed: o.seed + j * 31, first: j === 0, last: j === k.split.length - 1 }; at += w; return q; }); }
       top = 9;
     } else if (kind === 'estate') {
       const look = (STREET_LOOK.find(([re]) => re.test(p.street)) || [0, ['council', 'redbrick', 'buff', 'boarded', 'redbrick'][h % 5]])[1], L = LOOKS[look];
       o.look = look; o.storeys = p.h ? (p.h < 3.75 || (p.h < 4.3 && area > 125 && p.w < 16) ? 1 : 2) : area > 95 && p.w < 15 ? 1 : 2;
       o.units = p.w > 11.4 && p.depth < 12 ? Math.max(2, Math.round(p.w / (L.unit + (o.storeys === 1 ? 2 : 0)))) : 1;
-      o.fate = r.chance(0.035) ? 'burnt' : r.chance(0.16) ? 'boarded' : r.chance(0.1) ? 'steel' : 'left';
+      o.fate = r.chance(0.035) ? 'burnt' : r.chance(0.16) ? 'boarded' : r.chance(0.1) ? 'steel' : 'left'; if (SAVED) o.fate = 'left';
       if (L.mixed) { o.wallMat = ['brick', 'brick', 'plaster', 'whitebrick'][(h + (i % 3)) % 4]; o.tint = o.wallMat === 'plaster' ? r.pick(PAINTED) : o.wallMat === 'whitebrick' ? [1, 0.88, 0.72] : undefined; }
       if (r.chance(0.14)) o.ivy = r.range(0.4, 0.9);
-      if (o.units > 1 ? r.chance(0.02 * o.units) : r.chance(0.018)) o.ember = r.int(0, o.units - 1); // someone, or something, has left a light on
+      if (o.units > 1 ? worn(r, 0.02 * o.units) : worn(r, 0.018)) o.ember = r.int(0, o.units - 1); // someone, or something, has left a light on
       top = 3 + o.storeys * 2.5;
     } else if (kind === 'works') { o.height = Math.max(4.5, Math.min(9, (p.h || 5) + 1.5)); top = o.height; } else if (kind === 'block') { o.storeys = p.h > 5 || (school && area > 260) ? 2 : 1; top = 1 + o.storeys * 3.2; } else if (k) { Object.assign(o, k.set); top = 9; } else top = 2.6;
     if (label && o.plots) o.plots[o.plots.length >> 1].label = label;
@@ -198,7 +199,7 @@ export function town(data, terrain, physics) {
       if (gaps.some(([p, q]) => u > p && u < q) || !clearWay(x, z, 1.5) || !clearWay(x - dx * step * 0.5, z - dz * step * 0.5, 1.5) || !clearWay(x + dx * step * 0.5, z + dz * step * 0.5, 1.5)) continue;
       const near = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => posts.has(postKey(x + a * 0.9, z + b * 0.9)));
       if (near) continue;
-      const down = type !== 'hedge' && r.chance(type === 'fence' ? 0.13 : 0.05), y = terrain.height(x, z), c = chunk(x, z), hh = h * r.range(0.96, 1.04);
+      const down = type !== 'hedge' && worn(r, type === 'fence' ? 0.13 : 0.05), y = terrain.height(x, z), c = chunk(x, z), hh = h * r.range(0.96, 1.04);
       const item = { type, x, z, y, dx, dz, w: step, h: hh, down, seed: Math.floor(r() * 1e9) };
       (type === 'hedge' ? c.hedges : c.barriers).push(item); fresh.push(postKey(x, z));
       const solid = down ? null : { x, z, dx, dz, hx: step / 2 + 0.02, hz: type === 'hedge' ? 0.4 : 0.07, y0: y - 1, y1: y + hh };
@@ -223,7 +224,7 @@ export function town(data, terrain, physics) {
           out.drives.push([...at(u * W + 1, -0.2), ...at(u * W + 1, f + 2.4), 2.9]);
           if (r.chance(0.17)) { const v = r.range(2.6, Math.max(2.7, f - 2.2)), [x, z] = at(u * W + 1.05, v); if ([-1.9, 0, 1.9].every((q) => open(x + p.nx * q, z + p.nz * q, 1.0) && terrain.roadEdge(x + p.nx * q, z + p.nz * q) > 0.4)) out.cars.push({ x, z, a: Math.atan2(p.nx, p.nz) + r.range(-0.06, 0.06) }); }
         }
-        if (r.chance(0.3)) { const [x, z] = at(u * W + W * 0.4, r.range(0.6, 1.4)); if (open(x, z, 0.35) && terrain.offWays(x, z, 1, 0.7)) chunk(x, z).props.push({ kind: 'bin', x, z, a: r() * 6.3, over: r.chance(0.45), seed: Math.floor(r() * 1e6) }); }
+        if (r.chance(0.3)) { const [x, z] = at(u * W + W * 0.4, r.range(0.6, 1.4)); if (open(x, z, 0.35) && terrain.offWays(x, z, 1, 0.7)) chunk(x, z).props.push({ kind: 'bin', x, z, a: r() * 6.3, over: worn(r, 0.45), seed: Math.floor(r() * 1e6) }); }
         if (r.chance(0.04)) { const [x, z] = at(u * W + W * 0.5, f - 0.6); if (open(x, z, 0.2) && terrain.roadEdge(x, z) > 1) chunk(x, z).props.push({ kind: 'board', x, z, dx: p.dx, dz: p.dz, lean: r.range(-0.25, 0.25) }); }
       }
     }

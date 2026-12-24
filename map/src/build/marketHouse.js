@@ -5,6 +5,7 @@ import { frameAt } from './batch.js';
 import { roof } from './houses.js';
 import { lantern } from './interiors.js';
 import { furniture, picture } from './furnish.js';
+import { SAVED, worn } from '../world/saved.js';
 
 /**
  * The Market House, from its listing description, its mapped outline and openly
@@ -55,7 +56,7 @@ export function marketHouse(b, terrain, physics) {
   // floor, a few boards missing over the undercroft
   for (let z = -W + 0.12, i = 0; z < W - 0.02; z += 0.235, i++) {
     const g = r.range(0.55, 0.95);
-    if (i === 6 || i === 21) { b.box('wood', -2.6, FLOOR - 0.035, z, 4.3, 0.045, 0.22, null, [g, g, g]); b.box('wood', 2.9, FLOOR - 0.035, z, 3.6, 0.045, 0.22, null, [g, g, g]); } else b.box('wood', 0, FLOOR - 0.035, z, L * 2 - 0.05, 0.045, 0.228, null, [g, g * 0.97, g * 0.93]);
+    if (!SAVED && (i === 6 || i === 21)) { b.box('wood', -2.6, FLOOR - 0.035, z, 4.3, 0.045, 0.22, null, [g, g, g]); b.box('wood', 2.9, FLOOR - 0.035, z, 3.6, 0.045, 0.22, null, [g, g, g]); } else b.box('wood', 0, FLOOR - 0.035, z, L * 2 - 0.05, 0.045, 0.228, null, [g, g * 0.97, g * 0.93]);
   }
 
   // --- upper hall: close studding and white infill
@@ -226,7 +227,7 @@ export function marketHouse(b, terrain, physics) {
   const cy = EAVE + 1.85, cz = W * (1 - 1.85 / RISE) - 0.1;
   for (const s of [-1, 1]) for (let i = 0; i < 22; i++) {
     const x = -L + 0.2 + ((L * 2 - 0.4) * (i + 0.5)) / 22, wd = (L * 2 - 0.4) / 22 - 0.01, g = r.range(0.45, 0.72);
-    if (s < 0 && (i === 6 || i === 7)) continue;
+    if (!SAVED && s < 0 && (i === 6 || i === 7)) continue;
     b.beam('wood', [x, EAVE - 0.02, s * (W - 0.14)], [x, cy, s * cz], wd, 0.03, [g * 0.9, g * 0.56, g * 0.36]);
   }
   b.quad('wood', [-L, cy, -cz], [L, cy, -cz], [L, cy, cz], [-L, cy, cz], undefined, [0.44, 0.27, 0.17]);
@@ -281,7 +282,7 @@ function leaded(b, q, r) {
   for (let i = 1; i < lights; i++) b.box('darkwood', q.x0 + lw * i, (q.y0 + q.y1) / 2, z + 0.03, 0.08, h, 0.12, null, oak(r));
   for (let i = 0; i < lights; i++) {
     const nx = Math.max(2, Math.round(lw / 0.17)), ny = Math.round(h / 0.22), x0 = q.x0 + lw * i;
-    for (let a = 0; a < nx; a++) for (let c = 0; c < ny; c++) if (!r.chance(0.17)) {
+    for (let a = 0; a < nx; a++) for (let c = 0; c < ny; c++) if (!worn(r, 0.17)) {
       const u0 = x0 + (lw * a) / nx, u1 = x0 + (lw * (a + 1)) / nx, v0 = q.y0 + (h * c) / ny, v1 = q.y0 + (h * (c + 1)) / ny, t = r.range(-0.008, 0.008), k = r.range(0.4, 1.3);
       b.quad('leaded', [u0, v0, z + t], [u1, v0, z - t], [u1, v1, z - t], [u0, v1, z + t], undefined, [k, k, k * 0.95]);
     }

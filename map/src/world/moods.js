@@ -7,13 +7,16 @@ import { GROUNDS } from './grounds.js';
  * The edges are wide and soft, so walking from one part to the next takes the
  * music with it gradually.
  */
-export const MOOD_NAMES = ['square', 'church', 'lake', 'homes', 'railway', 'fields', 'fayre', 'birds', 'scarecrows', 'club', 'redroom', 'george', 'blackdog', 'redlion'];
+export const MOOD_NAMES = ['square', 'church', 'lake', 'homes', 'railway', 'fields', 'fayre', 'birds', 'scarecrows', 'club', 'redroom', 'george', 'blackdog', 'redlion', 'day'];
 
 /** Places with a mood of their own: x, z, metres of it at full strength, and metres to where it is gone. */
 export const PLACES = [['fayre', 'fayre', 22, 75], ['birds', 'mews', 18, 60], ['scarecrows', 'butts', 20, 70], ['scarecrows', 'crofts', 20, 70], ['railway', 'halt', 20, 50]].filter(([, g]) => GROUNDS[g]).map(([mood, g, full, none]) => [mood, ...GROUNDS[g].at, full, none]);
 
 /** Rooms set the mood by themselves. A room that isn't listed keeps the mood of the street outside. */
 export const ROOM_MOODS = { "St Mary's Church": 'church', 'The Circle Club': 'club', 'The Market House': 'square', 'Chamber 22': 'club', 'Newent Library': 'church', 'The Black Dog': 'blackdog', 'The Red Lion': 'redlion', 'The George Hotel': 'george', 'Holts Health Centre': 'church', 'The Green Lobby': 'church', 'The Purple Lobby': 'church', 'The Yellow Lobby': 'club', 'The Gold Lobby': 'church', 'The curtain maze': 'club', 'The Red Room': 'redroom' };
+
+/** The same place once Newent is saved: every lonely outdoor mood gives way to the bright one. The lake, the church and the rooms keep their own. */
+export function sunny(shares) { const out = { ...shares }; for (const n of ['square', 'homes', 'railway', 'fields', 'fayre', 'birds', 'scarecrows']) { out.day += out[n]; out[n] = 0; } return out; }
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const near = (full, none, d) => 1 - smooth(full, none, d);

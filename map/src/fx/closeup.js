@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { packed } from '../build/props.js';
+import { either } from '../world/saved.js';
 
 const LIGHT = 0.47; // the town's exposure is higher than the one his lights were set for
 const PALE = [[0.12, 1, 0.2], [1, 0.36, 0.05], [0.78, 1, 0.46]];
@@ -8,7 +9,7 @@ const PALE = [[0.12, 1, 0.2], [1, 0.36, 0.05], [0.78, 1, 0.46]];
 /** The Beast's face, filling the screen: a small stage of its own, with the lake's lights out of focus behind him. */
 export class CloseUp {
   constructor() {
-    this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(22, 1, 0.05, 20); const s = this.scene; s.background = new THREE.Color(0.0022, 0.0036, 0.006);
+    this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(22, 1, 0.05, 20); const s = this.scene; s.background = either(new THREE.Color(0.0022, 0.0036, 0.006), new THREE.Color(0.07, 0.14, 0.17)); // by day, the lake in the sun
     const spot = (x, y, z, c, i, shadow) => { const l = new THREE.SpotLight(c, i * LIGHT, 0, 0.5, 0.8); l.position.set(x, y, z); l.target.position.set(0, 1.88, 0.1); if (shadow) { l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.004; l.shadow.camera.near = 0.5; l.shadow.camera.far = 6; } s.add(l, l.target); };
     spot(-1.1, 2.75, 2.3, 0xffe6cb, 52, true); spot(1.6, 1.6, 2, 0xc9d8ff, 14); spot(1.7, 2.7, -1.5, 0x9db8f0, 26); spot(-1.8, 2.4, -1.3, 0x9db8f0, 14);
     const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), k = g.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [t, a] of [[0, 0.8], [0.55, 0.75], [0.8, 0.45], [1, 0]]) k.addColorStop(t, `rgba(255,255,255,${a})`); g.fillStyle = k; g.fillRect(0, 0, 128, 128); const map = new THREE.CanvasTexture(c);
