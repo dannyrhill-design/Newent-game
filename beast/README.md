@@ -46,4 +46,4 @@ For the moment the player walks right up to him. He says one line and his face m
 
 Rebuild: `all.sh 2048` first (it makes the sculpt), then `face.sh 2048`. The face shapes, mouth positions and acting are in `src/face.py`. The voice is made by `voice/speak.py`, which needs kokoro-onnx, onnx, pyworld, soundfile and scipy, and the two model files named at its top. To add or change a line, edit `LINES` there and `SAY` in `src/face.py`; `src/face.py` reads the sound times from `voice/`. Then run the map's `tools/pack_beast.py` and `tools/pack_speeches.py`.
 
-`src/puzzle_picture.py SIZE SAMPLES out.png` makes the picture for the puzzle in St Mary's: him with daffodils in front of a stained glass window. It is built so that no two pieces of a 10 by 10 cut look alike.
+`src/puzzle_picture.py SIZE SAMPLES out.png` makes the picture for the puzzle in St Mary's: him with daffodils in front of a stained glass window. It is built so that no two pieces of a 10 by 10 cut look alike; the puzzle now cuts it 5 by 5.
