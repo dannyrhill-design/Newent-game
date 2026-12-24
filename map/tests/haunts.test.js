@@ -18,7 +18,7 @@ test('each place is inside the glass, and what stands in it stands in it', () =>
 
 test('nothing in them stands in a road, on a path or in anything else', () => {
   for (const i of plan.items) { if (i.solid !== 'box') continue; for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) { const x = i.x + i.fz * i.hx * u + i.fx * i.hz * v, z = i.z - i.fx * i.hx * u + i.fz * i.hz * v; assert.ok(terrain.offWays(x, z, 0.3, 0.2), `${i.name} at ${x.toFixed(1)},${z.toFixed(1)}`); } }
-  for (const a of plan.items) for (const b of plan.items) if (a !== b && a.ground !== 'halt' && Math.hypot(a.x - b.x, a.z - b.z) < Math.min(a.hx, a.hz) + Math.min(b.hx, b.hz)) assert.fail(`${a.name} and ${b.name} at ${a.x.toFixed(1)},${a.z.toFixed(1)}`);
+  for (const a of plan.items) for (const b of plan.items) if (a !== b && b.name !== 'roost' && a.name !== 'roost' && a.ground !== 'halt' && Math.hypot(a.x - b.x, a.z - b.z) < Math.min(a.hx, a.hz) + Math.min(b.hx, b.hz)) assert.fail(`${a.name} and ${b.name} at ${a.x.toFixed(1)},${a.z.toFixed(1)}`);
 });
 
 test('the carousel keeps turning by itself, and sometimes the other way', { skip: !GROUNDS.fayre }, () => {

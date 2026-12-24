@@ -71,10 +71,17 @@ export class GroundsView {
 
   /** The things that move, once the rest of a place is standing. */
   async populate(id, kit, items, o) {
+    if (id === 'mews') for (const q of this.life.owls.list) this.owl(o, kit, q);
     if (id === 'fayre') for (const i of items.filter((q) => q.name === 'carousel')) {
       const c = this.living(kit, 'carousel', i), mounts = (v) => { const list = []; v.part('turn').traverse((m) => { if (/^mount/.test(m.name)) list.push({ m, y: m.position.y }); }); return list; };
       this.show(o, c, (v) => { v.turn ??= v.part('turn'); v.mounts ??= mounts(v); v.turn.rotation.y = -this.life.carousel.angle; v.mounts.forEach((r, n) => { r.m.position.y = r.y + this.life.carousel.ride(n); }); }); // the rides face clockwise
     }
+  }
+
+  /** An owl on its perch: only its head and eyelids move. */
+  owl(o, kit, q) {
+    const c = this.living(kit, `owl-${q.kind}`, { x: q.x, y: q.y, z: q.z, fx: Math.sin(q.yaw), fz: Math.cos(q.yaw) });
+    this.show(o, c, (v) => { v.head ??= v.part('head'); v.lids ??= [v.part('lid-l'), v.part('lid-r')]; v.head.rotation.set(q.tilt * -0.8, q.head, 0, 'YXZ'); for (const l of v.lids) if (l) l.rotation.x = q.lids * 1.25; });
   }
 
   /** Put a living thing in the world; `pose(copy)` sets whichever copy is in sight. */
@@ -85,7 +92,7 @@ export class GroundsView {
     for (const [id, g] of Object.entries(GROUNDS)) { const d = Math.hypot(g.at[0] - eye.x, g.at[1] - eye.z); if (d < SOON) this.build(id); }
     for (const p of Object.values(this.places)) for (const c of p.still) { const d = Math.hypot(c.x - eye.x, c.z - eye.z), on = d < far + CELL && (d < CLOSE) !== c.far; if (c.o.visible !== on) { c.o.visible = on; this.moved = true; } }
     for (const a of this.alive) {
-      const d = Math.hypot(a.x - eye.x, a.z - eye.z), on = d < far + 10, near = a.near && (d < CLOSE || !a.light); if (a.near && a.near.o.visible !== (on && near)) { a.near.o.visible = on && near; this.moved = true; } if (a.light && a.light.o.visible !== (on && !near)) { a.light.o.visible = on && !near; this.moved = true; }
+      const d = Math.hypot(a.x - eye.x, a.z - eye.z), on = d < far + 10, near = a.near && (d < (a.close || CLOSE) || !a.light); if (a.near && a.near.o.visible !== (on && near)) { a.near.o.visible = on && near; this.moved = true; } if (a.light && a.light.o.visible !== (on && !near)) { a.light.o.visible = on && !near; this.moved = true; }
       if (on) a.pose(near ? a.near : a.light, dt, d);
     }
   }

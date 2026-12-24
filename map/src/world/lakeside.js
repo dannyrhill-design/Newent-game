@@ -134,7 +134,7 @@ export const gap = (x, z) => Math.sin(x * 0.11 + z * 0.05) < 0.72;
 export function underwood({ out, chunk, terrain, physics, clear, spacious, byLake, allowed }) {
   const { lake, trailLines } = terrain, r = rng(4177), flora = (out.flora = new Map());
   const put = (kind, x, z, s, o) => { const i = Math.floor(x / PATCH), j = Math.floor(z / PATCH), k = `${i},${j}`; let f = flora.get(k); if (!f) flora.set(k, (f = { i, j, plants: {} })); (f.plants[kind] ??= []).push([x, z, s, r() * 6.283, o]); };
-  const bush = (x, z, s) => { put('bush', x, z, s, r()); const y = terrain.height(x, z); physics.addBox({ x, z, hx: 0.36 * s, hz: 0.36 * s, y0: y - 1, y1: y + 1.7 * s, seeThrough: s < 1 }); (out.bushes ??= []).push({ x, z, trunk: 0.8 * s, r: 0.95 * s, y0: 0, y1: 2 * s }); };
+  const bush = (x, z, s) => { if (groundAt(x, z)) return; put('bush', x, z, s, r()); const y = terrain.height(x, z); physics.addBox({ x, z, hx: 0.36 * s, hz: 0.36 * s, y0: y - 1, y1: y + 1.7 * s, seeThrough: s < 1 }); (out.bushes ??= []).push({ x, z, trunk: 0.8 * s, r: 0.95 * s, y0: 0, y1: 2 * s }); };
 
   // --- a dark ring of evergreens round each hidden clearing, open only where the way comes in
   for (const f of out.finds) for (let a = 0, n = Math.round((f.r + 1.7) * 6.283 / 1.7); a < n; a++) {

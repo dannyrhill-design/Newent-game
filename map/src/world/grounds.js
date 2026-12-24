@@ -17,7 +17,7 @@ export const LINE = { x: -113, z0: 3, z1: 122, y0: -0.12, y1: 0.42, platform: { 
 export const railY = (z) => LINE.y0 + ((LINE.y1 - LINE.y0) * (z - LINE.z0)) / (LINE.z1 - LINE.z0);
 
 /** The places that have their models. The others keep out of the way until theirs are made. */
-export const OPEN = new Set(['fayre']);
+export const OPEN = new Set(['fayre', 'mews']);
 const ALL = {
   fayre: { name: 'The Onion Fayre', title: 'THE ONION FAYRE', at: [-30, -276], bounds: [[-5, -23], [-5, 14], [9, 27], [34, 27], [46, 17], [60, 9], [73, 4.5], [73, -9], [56, -13], [38, -24]].map(([s, o]) => MIDWAY.at(s, o)) },
   mews: { name: 'The Birds of Prey Centre', title: 'BIRDS OF PREY CENTRE', at: BANK.at(52, 12), bounds: [[4, 1.8], [4, 21], [24, 26], [54, 22.5], [100, 20], [106, 1.8]].map(([s, o]) => BANK.at(s, o)) },
@@ -39,7 +39,8 @@ const SIZES = {
   carousel: { hx: 5.1, hz: 5.1, h: 7.8, solid: 'round' }, 'helter-skelter': box(1.75, 1.75, 11), 'fayre-arch': { hx: 3.4, hz: 0.6, h: 4.6, solid: 'posts', posts: [[-2.85, 0], [2.85, 0]], post: 0.55 }, 'show-wagon': box(2.5, 1.1, 3.3), 'stall-onions': box(1.6, 1.05, 2.9), 'stall-hoopla': box(1.6, 1.05, 2.9), 'stall-teas': box(1.6, 1.05, 2.9), marquee: box(5, 3.5, 3.6),
   'ticket-booth': box(0.65, 0.65, 2.6), 'onion-giant': box(1, 1, 2.8), 'onion-heap': box(0.75, 0.55, 0.8, { low: true }), 'contest-table': box(1.3, 0.4, 0.78, { low: true }), 'fayre-bench': box(1.1, 0.16, 0.46, { low: true }), 'straw-bale': box(0.5, 0.25, 0.46, { low: true }), 'fayre-lamp': { hx: 0.1, hz: 0.1, h: 3.6, solid: 'box', thin: true }, bunting: thing(3, 0.05, 0.6), 'onion-string': thing(0.12, 0.12, 0.8),
   crates: box(0.5, 0.4, 0.8, { low: true }), trestle: box(0.95, 0.4, 0.75, { low: true }), bench: box(0.8, 0.28, 0.8, { low: true }),
-  mews: box(4.5, 1.5, 2.8), aviary: box(3, 2.5, 4, { thin: true }), 'aviary-small': box(1.5, 1.5, 2.8, { thin: true }), 'mews-sign': box(1.1, 0.12, 2.3, { thin: true }), 'perch-block': { ...box(0.2, 0.2, 1), thin: true }, 'perch-bow': thing(0.45, 0.15, 0.6), 'perch-stump': { ...box(0.28, 0.28, 0.8), low: true }, 'nest-box': thing(0.2, 0.2, 0.4),
+  'mews-hut': { hx: 3.2, hz: 2.25, h: 3.6, solid: 'walls', tall: 2.45, walls: [[-1.75, 1.95, 1.2, 0.07], [1.95, 1.95, 1, 0.07], [0, -1.95, 2.95, 0.07], [-2.95, 0, 0.07, 1.95], [2.95, 0, 0.07, 1.95], [1.7, 0.35, 0.28, 0.75]] }, 'aviary-row': box(4.6, 1.55, 2.8, { thin: true }), aviary: box(1.55, 1.55, 2.8, { thin: true }), 'arena-bench': box(2, 0.75, 1.1, { low: true }), 'mews-sign': box(1.1, 0.12, 2.3, { thin: true }),
+  'perch-block': { ...box(0.2, 0.2, 1), thin: true }, 'perch-bow': thing(0.45, 0.06, 0.6), 'perch-stump': { ...box(0.26, 0.26, 0.72), low: true }, roost: thing(0.1, 0.1, 1.5), 'nest-box': thing(0.2, 0.2, 0.4),
   pole: { ...box(0.08, 0.08, 2), thin: true }, shelter: box(2.7, 1.2, 2.9, { open: true }), nameboard: { ...box(1.6, 0.1, 2.4), thin: true }, 'halt-lamp': { ...box(0.1, 0.1, 3), thin: true }, 'halt-bench': box(0.9, 0.3, 0.9, { low: true }), signal: { ...box(0.18, 0.18, 6), thin: true }, churns: box(0.5, 0.3, 0.7, { low: true }), trolley: box(0.9, 0.5, 0.9, { low: true }), 'crossing-gate': { ...box(1.6, 0.08, 1.2), thin: true }, tunnel: { hx: 4.5, hz: 1.5, h: 6.5, solid: 'tunnel' }, 'buffer-stop': box(1.2, 0.5, 1.2),
 };
 
@@ -57,10 +58,11 @@ function layout() {
   }
   { // --- the birds of prey centre: a line of old cages above the lake path, and the flying ground they looked over
     const { at, right, on, left } = BANK, M = (n, s, o, f = right, q) => put('mews', n, at(s, o), f, q);
-    M('mews-sign', 9, 3.4); M('mews', 22, 13); M('aviary', 35, 12.5); M('aviary-small', 42.5, 10); M('aviary', 50, 13.5); M('mews', 88, 12); M('aviary-small', 97.5, 9.5); M('aviary-small', 14, 12.5);
-    M('bench', 62, 4.4, left); M('bench', 65.5, 4.4, left); M('bench', 69, 4.4, left); M('bench', 72.5, 4.4, left);
-    M('perch-block', 16.6, 6, right, { owl: 'barn' }); M('perch-bow', 28, 6.6, right, { owl: 'tawny' }); M('perch-stump', 44, 5.4, right, { owl: 'eagle' }); M('perch-block', 57.5, 11, right, { owl: 'barn' }); M('perch-stump', 66, 14.5, right, { owl: 'eagle' }); M('perch-bow', 71.5, 11.5, right, { owl: 'tawny' }); M('perch-block', 77.5, 9, right, { owl: 'barn' }); M('perch-stump', 94, 4.4, right, { owl: 'tawny' }); M('perch-block', 101, 6.4, on, { owl: 'barn' });
-    M('nest-box', 57.5, 17, right); M('crates', 29.4, 11, right); M('crates', 81, 13, right);
+    M('mews-sign', 9, 3.4); M('mews-hut', 22, 13.5); const cages = [M('aviary-row', 37, 12.8), M('aviary-row', 88, 12.4)], single = [M('aviary', 14, 12.5), M('aviary', 46.6, 11.4), M('aviary', 97.5, 9.8)]; M('arena-bench', 63.5, 4.6, left); M('arena-bench', 69.5, 4.6, left);
+    M('perch-block', 16.6, 6, right, { owl: 'barn' }); M('perch-bow', 28, 6.6, right, { owl: 'tawny' }); M('perch-stump', 44, 5.4, right, { owl: 'eagle' }); M('perch-block', 57.5, 11, right, { owl: 'snowy' }); M('perch-stump', 66, 14.5, right, { owl: 'grey' }); M('perch-bow', 71.5, 11.5, right, { owl: 'tawny' }); M('perch-block', 77.5, 9, right, { owl: 'barn' }); M('perch-stump', 94, 4.4, right, { owl: 'eagle' }); M('perch-block', 101, 6.4, on, { owl: 'snowy' });
+    // some never left their cages
+    const roost = (c, u, owl) => list.push({ ground: 'mews', name: 'roost', x: c.x + c.fz * u - c.fx * 0.23, z: c.z - c.fx * u - c.fz * 0.23, fx: c.fx, fz: c.fz, ...SIZES.roost, owl }); roost(cages[0], -3, 'barn'); roost(cages[0], 3, 'grey'); roost(cages[1], 0, 'tawny'); roost(cages[1], 3, 'snowy'); roost(single[1], 0, 'eagle');
+    M('nest-box', 57.5, 17, right); M('nest-box', 30.6, 9.8, on); M('nest-box', 81, 13, left);
   }
   { // --- the plots: each has the pole it was put up on
     const face = (p, q) => [q[0] - p[0], q[1] - p[1]];
@@ -78,7 +80,7 @@ function layout() {
 const ITEMS = layout().filter((i) => OPEN.has(i.ground));
 export const grounded = (name) => ITEMS.filter((i) => i.name === name);
 
-const LEVEL = { carousel: 6.2, mews: 4.4, aviary: 3.6, 'aviary-small': 2, 'show-wagon': 2.6, marquee: 5.2, 'stall-onions': 1.9, 'stall-hoopla': 1.9, 'stall-teas': 1.9 };
+const LEVEL = { carousel: 6.2, 'mews-hut': 3.4, 'aviary-row': 4.8, aviary: 2.1, 'show-wagon': 2.6, marquee: 5.2, 'stall-onions': 1.9, 'stall-hoopla': 1.9, 'stall-teas': 1.9 };
 /** Ground made level before anything else is worked out: { x, z, dx, dz, hx, hz, y0, y1, fade }, y rising along its x-axis. */
 export function levelled(survey) {
   const pads = ITEMS.filter((i) => LEVEL[i.name]).map((i) => { const y = survey(i.x, i.z); return { x: i.x, z: i.z, dx: i.fz, dz: -i.fx, hx: Math.max(i.hx, LEVEL[i.name] - 0.6), hz: Math.max(i.hz, Math.min(i.hz + 0.8, LEVEL[i.name])), y0: y, y1: y, fade: 1.6 }; });
@@ -101,6 +103,7 @@ export function planGrounds(terrain, physics) {
   for (const i of items) {
     i.y = i.from ? i.up + terrain.height(...i.from) * (1 - i.t) + terrain.height(...i.to) * i.t : i.on === 'platform' ? top : i.name === 'tunnel' ? railY(LINE.z0) : terrain.height(i.x, i.z); const see = { seeThrough: !!(i.thin || i.low) };
     if (i.solid === 'box') { if (i.open) { solid(i, 0, -i.hz + 0.1, i.hx, 0.1, i.h); for (const s of [-1, 1]) solid(i, s * (i.hx - 0.08), 0, 0.08, i.hz, i.h); } else solid(i, 0, 0, i.hx, i.hz, i.h, see); }
+    else if (i.solid === 'walls') for (const [u, v, hx, hz] of i.walls) solid(i, u, v, hx, hz, i.tall);
     else if (i.solid === 'posts') for (const [u, v] of i.posts) solid(i, u, v, i.post, i.post, i.h);
     else if (i.solid === 'round') for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 8, c = Math.cos(a), s = Math.sin(a), long = i.hx * 0.981, half = i.hx * 0.4; physics.addBox({ x: i.x, z: i.z, dx: c, dz: s, hx: long, hz: half, y0: i.y - 1, y1: i.y + 0.62, seeThrough: true }); physics.addBox({ x: i.x, z: i.z, dx: -s, dz: c, hx: long, hz: half, y0: i.y - 1, y1: i.y + 0.62, seeThrough: true }); }
     else if (i.solid === 'tunnel') { solid(i, 0, -0.6, i.hx, i.hz - 0.6, i.h); for (const s of [-1, 1]) solid(i, s * 3.4, 0, 1.1, i.hz, i.h); }
