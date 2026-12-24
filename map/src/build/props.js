@@ -106,10 +106,20 @@ function glb(doc) {
   return out.buffer;
 }
 
+/** Pictures that travel inside the model file. */
+const inside = (parser) => ({
+  name: 'pictures-inside',
+  async loadTexture(i) {
+    const { json } = parser, t = json.textures[i], im = json.images[t.source]; if (!im?.webp) return parser.loadTexture(i); const w = json.samplers?.[t.sampler] || {}, wrap = { 33071: THREE.ClampToEdgeWrapping, 33648: THREE.MirroredRepeatWrapping };
+    im.bitmap ??= createImageBitmap(new Blob([Uint8Array.from(atob(im.webp), (c) => c.charCodeAt(0))], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+    const out = new THREE.Texture(await im.bitmap); out.flipY = false; out.wrapS = wrap[w.wrapS] || THREE.RepeatWrapping; out.wrapT = wrap[w.wrapT] || THREE.RepeatWrapping; out.minFilter = THREE.LinearMipmapLinearFilter; out.needsUpdate = true; parser.associations.set(out, { textures: i }); return out;
+  },
+});
+
 /** Fetch and unpack one model: its scene and any movements. */
 export async function packed(dir, file) {
   const res = await fetch(dir + file); if (!res.ok) throw new Error(`${file}: ${res.status}`);
-  return new GLTFLoader().parseAsync(glb(await res.json()), dir);
+  return new GLTFLoader().register(inside).parseAsync(glb(await res.json()), dir);
 }
 
 export async function models(base, onStep) {
