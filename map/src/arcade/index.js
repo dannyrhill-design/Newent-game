@@ -1,10 +1,10 @@
 import { run, drawing } from './machine.js';
-import { Waiting } from './waiting.js';
 import { Moonskin } from './moonskin.js';
 import { Blades } from './blades.js';
+import { Coastline } from './coastline.js';
 
 /** The game in each pub's machine, by the pub's id. */
-const GAMES = { roadhouse: (s) => new Moonskin(s), tavern: (s) => new Blades(s), gastro: () => new Waiting('COASTLINE FEVER', '#5fe0d8') };
+const GAMES = { roadhouse: (s) => new Moonskin(s), tavern: (s) => new Blades(s), gastro: (s) => new Coastline(s) };
 export const TITLES = { roadhouse: 'Moonskin', tavern: 'Blades of May Hill', gastro: 'Coastline Fever' };
 
 /** Play the machine in a pub. onExit is called once, on Escape or close(). */
