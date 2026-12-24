@@ -42,6 +42,9 @@ function wings(g, p, s) {
   g.beginPath(); g.moveTo(0, -3); g.quadraticCurveTo(4, -8, 9.5, -5.5); g.quadraticCurveTo(8, -1.5, 8.5, 2.5); g.quadraticCurveTo(5, 0.5, 2.6, 3); g.lineTo(0, 7); g.lineTo(-2.6, 3); g.quadraticCurveTo(-5, 0.5, -8.5, 2.5); g.quadraticCurveTo(-8, -1.5, -9.5, -5.5); g.quadraticCurveTo(-4, -8, 0, -3); g.closePath(); g.stroke(); g.fill(); g.restore();
 }
 
+/** Something lying about to be picked up: a dot. */
+function dot(g, x, y, s, colour) { g.fillStyle = '#11161a'; g.beginPath(); g.arc(x, y, 3.6 * s, 0, 7); g.fill(); g.fillStyle = colour; g.beginPath(); g.arc(x, y, 2.5 * s, 0, 7); g.fill(); }
+
 export class MiniMap {
   /** `shapes`: building outlines `{pts, name}`; `places`: `{x, z, name}`; `street(x, z)`: the name of the street there. */
   constructor(el, data, shapes, places, street, trails = [], forest = []) {
@@ -52,8 +55,8 @@ export class MiniMap {
   /** Small in the corner, or the whole neighbourhood with names. */
   toggle() { this.big = !this.big; this.el.classList.toggle('big', this.big); this.el.setAttribute('aria-pressed', this.big); this.wait = 0; }
 
-  /** `beast`: { x, z } or null. `found`: the rooms you have been in, and `got`: the things you have collected, { x, z, name }. */
-  update(dt, x, z, yaw, beast = null, found = [], got = []) {
+  /** `beast`: { x, z } or null. `found`: the rooms you have been in, and `got`: the things you have collected, { x, z, name }. `dots`: what is lying about, [{ items: [{ x, z }], colour }]. */
+  update(dt, x, z, yaw, beast = null, found = [], got = [], dots = []) {
     if ((this.wait -= dt) > 0) return; this.wait = 0.05;
     const c = this.canvas, ratio = Math.min(2, devicePixelRatio || 1), px = Math.round(c.clientWidth * ratio); if (!px) return;
     if (c.width !== px) c.width = c.height = px;
@@ -62,6 +65,7 @@ export class MiniMap {
     g.drawImage(canvas, 0, 0, canvas.width, canvas.height, mid - X(mx) * k, mid - Z(mz) * k, canvas.width * k, canvas.height * k); g.globalAlpha = 1;
     const place = (list) => list.map((f) => this.spot(f, mx, mz, px / span, ratio, px)).filter((p) => this.big || !p.off), spots = place(found), gems = place(got);
     if (this.big) this.names(g, mx, mz, px / span, ratio, px, [{ x: me.x - 14 * ratio, y: me.y - 14 * ratio, w: 28 * ratio, h: 28 * ratio }, ...[...spots, ...gems].map((p) => ({ x: p.x - 9 * ratio, y: p.y - 11 * ratio, w: 18 * ratio, h: 22 * ratio }))]);
+    for (const { items, colour } of dots) for (const i of items) { const p = this.spot(i, mx, mz, px / span, ratio, px); if (!p.off) dot(g, p.x, p.y, ratio, colour); }
     for (const p of spots) door(g, p.x, p.y, ratio); for (const p of gems) gem(g, p.x, p.y, ratio); if (beast) { const p = this.spot(beast, mx, mz, px / span, ratio, px); wings(g, p, ratio); }
     g.translate(me.x, me.y); g.rotate(-yaw); g.scale(ratio, ratio); // north is up; the arrow turns with the player
     g.fillStyle = 'rgba(255, 214, 140, .2)'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 34, -Math.PI / 2 - 0.55, -Math.PI / 2 + 0.55); g.fill();

@@ -92,8 +92,8 @@ def paint(id, L):
     bz = Image.new('RGB', (512, 512), '#0a090e'); d = ImageDraw.Draw(bz); [d.rectangle((o, o, 511 - o, 511 - o), outline=L['trim'], width=2) for o in (10, 16)]; f = art.font('press-start-2p', 11); d.text((256, 490), 'ARROWS MOVE    Z  X  C  PLAY    ESC LEAVES', '#e8e4f0', f, anchor='mm')
     scr = Image.open(f"{art.HERE}/../../map/src/arcade/art/title-{dict(roadhouse='moonskin', tavern='blades', gastro='coastline')[id]}.webp").convert('RGB')
     return dict(side=side, marquee=mq, front=fr, deck=dk, bezel=bz, screen=scr, body=vin)
-def save(id, out):
-    m, L = machine(id); pics = paint(id, L); sc = trimesh.Scene(); [sc.graph.update(frame_to=q, frame_from=sc.graph.base_frame, matrix=np.eye(4)) for q in ('arcade', 'arcade-far')]; flat = dict(trim=(L['trim'], .35, 0), black=('#101014', .5, 0), metal=('#a8a8b0', .3, .9), glow=(L['glow'], .5, 0), knob0=(L['knobs'][0], .25, 0), knob1=(L['knobs'][1], .25, 0), white=('#f4f0e8', .3, 0)); tris = 0
+def save(id, out, kind='arcade', build=machine, paint=paint):
+    m, L = build(id); pics = paint(id, L); sc = trimesh.Scene(); [sc.graph.update(frame_to=q, frame_from=sc.graph.base_frame, matrix=np.eye(4)) for q in (kind, f'{kind}-far')]; flat = dict(trim=(L['trim'], .35, 0), black=('#101014', .5, 0), metal=('#a8a8b0', .3, .9), glow=(L['glow'], .5, 0), knob0=(L['knobs'][0], .25, 0), knob1=(L['knobs'][1], .25, 0), white=('#f4f0e8', .3, 0)); tris = 0
     for far in (False, True):
         for n, (v, f, uv, _) in m.g.items():
             if far and n in ('knob0', 'knob1', 'white', 'glow'): continue
@@ -102,7 +102,7 @@ def save(id, out):
                 im = pics[n]; im = im.resize((im.width // 4, im.height // 4), Image.LANCZOS) if far else im; k = dict(baseColorTexture=tex(im), metallicFactor=0., roughnessFactor=dict(screen=.15, side=.42, deck=.35, body=.7).get(n, .45))
                 if n in ('marquee', 'screen'): k.update(emissiveTexture=tex(im), emissiveFactor=[1., 1., 1.])
             else: c, r, me = flat[n]; k = dict(baseColorFactor=lin(c), roughnessFactor=r, metallicFactor=me); k.update(emissiveFactor=lin(c)[:3]) if n in ('glow', 'trim') else 0
-            mt = PBRMaterial(name=n, **k); q = trimesh.Trimesh(v, f, process=False, visual=TextureVisuals(uv=uv, material=mt)); _ = q.vertex_normals; nm = n + ('-far' if far else ''); sc.add_geometry(q, node_name=nm, geom_name=nm, parent_node_name=('arcade-far' if far else 'arcade')); tris += 0 if far else len(f)
-    b = trimesh.exchange.gltf.export_glb(sc, include_normals=True, extension_webp=True); p = f'{out}/arcade-{id}.glb'; open(p, 'wb').write(b); print(id, tris, 'triangles', round(len(b) / 1e6, 2), 'MB')
+            mt = PBRMaterial(name=n, **k); q = trimesh.Trimesh(v, f, process=False, visual=TextureVisuals(uv=uv, material=mt)); _ = q.vertex_normals; nm = n + ('-far' if far else ''); sc.add_geometry(q, node_name=nm, geom_name=nm, parent_node_name=(f'{kind}-far' if far else kind)); tris += 0 if far else len(f)
+    b = trimesh.exchange.gltf.export_glb(sc, include_normals=True, extension_webp=True); p = f'{out}/{kind}-{id}.glb'; open(p, 'wb').write(b); print(id, tris, 'triangles', round(len(b) / 1e6, 2), 'MB')
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else f'{art.HERE}/../model'; os.makedirs(out, exist_ok=True); [save(i, out) for i in LOOK]

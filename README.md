@@ -10,7 +10,8 @@ A haunted, abandoned Newent, Gloucestershire, to explore in a web browser, and t
 - [`statues/`](statues/): David, the Venus de Milo and the other finds hidden round the lake: the models and the Blender scripts that make them. David and the Venus are CC BY-SA 4.0; its [README](statues/README.md) has the credits.
 - [`people/`](people/): the regulars of the three pubs, 28 different figures. The Blender scripts that make them; its [README](people/README.md) says who is where and how to remake them.
 - [`areas/`](areas/): the abandoned Onion Fayre, the ruined birds of prey centre, the scarecrows and the ghost railway halt with its train: the models and the Blender scripts that make them. Its [README](areas/README.md) lists the names, sizes and moving parts.
-- [`arcade/`](arcade/): the three arcade machines in the pubs: the cabinets, and the scripts that draw their games' pictures. Its [README](arcade/README.md) says what each game is and where its code lives.
+- [`arcade/`](arcade/): the three arcade machines and three fruit machines in the pubs: the cabinets, and the scripts that draw their games' pictures. Its [README](arcade/README.md) says what each game is and where its code lives.
+- [`onions/`](onions/): the red onions that take life and the green ones that give it: the models and the Blender script that makes them. Its [README](onions/README.md) says how.
 
 ## Quick start
 

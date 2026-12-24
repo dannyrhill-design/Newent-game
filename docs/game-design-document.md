@@ -77,7 +77,10 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Generated music for 13 areas, pub bands, effects, tree whispers | Built |
 | Mini map that marks the rooms and finds you have found | Built |
 | Arcade machines | Built: one in each pub, each with a full game of its own |
-| Space bar actions | The system is built. It collects the finds and starts the arcade machines |
+| Game tokens | Built: thirty about the town, needed to play any machine |
+| Fruit machines and gold coins | Built: one machine in each pub. **Planned:** what a gold coin is for |
+| Life, onions and game over | Built |
+| Space bar actions | The system is built. It collects the finds and starts the machines |
 | Finding the Beast to switch the puzzles on, and going back to him for hints | **Planned** |
 | Puzzles, items, story steps, an ending | **Planned**, not designed yet |
 
@@ -112,7 +115,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 ## 4. Design aims
 
 1. **A real place, made strange.** Streets, building positions, ground heights and names are real. The haunting is laid over the top.
-2. **Uneasy, not cruel.** Things watch, follow and pass through the player, and none of them does harm. Threats are left out for now, by decision.
+2. **Uneasy, not cruel.** Things watch, follow and pass through the player, and most of them do no harm. Only red onions and scarecrows take life, and both can be walked round.
 3. **Funny as well as eerie.** The trees talk about cold custard. The monster is glad to see you.
 4. **Things happen when you are not looking.** Scarecrows, the figure in the mist, the reflection and the owls all depend on where the player looks.
 5. **Always something close by.** The map was cut down twice so that no walk goes through nothing.
@@ -148,7 +151,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 ### Screens
 
 - **Front page.** Title, **Go out** (it becomes **Go back out** when paused), **Start over**, **Collection** with how many have been found, settings, key list, sources and credits.
-- **In the game.** Only the round mini map with the name of the street, short notes at the bottom, and the space bar prompt when there is one.
+- **In the game.** Only the round mini map with the name of the street, the count of tokens and gold coins under it once there are any, short notes at the bottom, and the space bar prompt when there is one.
 - **Collection.** A picture, name and line for each find collected, and an empty frame for each one still hidden. The town waits while it is open. **C** or Escape closes it.
 - **Close-up.** The Beast's face, with a caption.
 - **Arcade.** A machine's screen fills the window until Escape.
@@ -166,7 +169,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 ### Mini map
 
-Round, see-through, north at the top, 230 m across. **M** opens a 720 m version with names. It shows the player as an arrow, the Beast as a small pair of green-yellow wings (with a pointer at the rim when he is further off), every building the player has been inside as a lit doorway, and every find collected as a small pale gem.
+Round, see-through, north at the top, 230 m across. **M** opens a 720 m version with names. It shows the player as an arrow, the Beast as a small pair of green-yellow wings (with a pointer at the rim when he is further off), every building the player has been inside as a lit doorway, every find collected as a small pale gem, and the game tokens lying about as small gold dots.
 
 ### What is remembered
 
@@ -177,9 +180,11 @@ Everything is kept in the player's own browser and nothing is sent anywhere.
 | `newent` | Settings |
 | `newent-found` | The rooms the player has been inside |
 | `newent-doings` | Things the player has, finds collected, and actions already done |
+| `newent-life` | How much life the player has, and which rules have been explained |
+| `newent-purse` | How many game tokens and gold coins the player has |
 | `newent-arcade-…` | The best scores on each arcade machine |
 
-**Start over** forgets the rooms, collection and actions, picks a new street and goes back to the globe. If anything would be lost it says what, and asks first. Settings and arcade scores are kept.
+**Start over** forgets the rooms, collection, actions, tokens and gold coins, picks a new street and goes back to the globe. If anything would be lost it says what, and asks first. Settings and arcade scores are kept.
 
 ## 6. The world
 
@@ -331,7 +336,7 @@ His model also has movements the map does not use yet: dropping to all fours, pr
 | Who | What they do | Rules |
 |---|---|---|
 | **The thing in the lake** | One arm, sometimes only the tip, now and then two or three together, comes up out of deep water, sways or slaps the surface, and sinks | Only while the player is within 42 m of the lake. First after 16 to 42 seconds, then every 45 to 150. Bubbles for 2.6 seconds first. Back under within 10 seconds |
-| **Scarecrows** | Come nearer while nobody can see them, and freeze in a new pose | Stop 1.75 m away. Never go more than 42 m from their pole. Go home when you leave |
+| **Scarecrows** | Come nearer while nobody can see them, and freeze in a new pose | Stop 1.75 m away. Never go more than 42 m from their pole. Go home when you leave. Take 1 life a second from a player within 4 m |
 | **Owls** | Turn their heads to keep watching you, blink and hoot | Heads turn up to 135 degrees |
 | **Crows** | Fly up when you come close and drift back later | |
 | **The ghost train** | Engine and coach, 40.6 m long, with passengers | A bell and singing rails 7.5 seconds ahead. Passes at 9.5 m/s and never stops. Goes straight through the player, who feels a chill. Back after 38 to 75 seconds if you stay |
@@ -383,6 +388,21 @@ actions.add({ id: 'marsh-gate', at, does: 'Open the gate', needs: 'boots', refus
 
 If two things are in reach, the one nearer the middle of the view wins. Walls block it.
 
+### Life and game over
+
+The player has life, shown as a bar at the top left. The most is 100, and that is what a new game starts with.
+
+| What | Life | How it works |
+|---|---|---|
+| **Red onion** | -10 | Walk into one and it bursts. 48 are out at once, only where there is room to walk round them |
+| **Green onion** | +10 | Walk into one. 26 are out at once. At full life it is left standing for later |
+| **Scarecrow** | -1 a second | Within 4 m of any scarecrow, however many there are. The edges of the picture redden and a heart beats |
+| **The Beast** | +50 | Given when his close-up ends |
+
+Onions lie along the streets, paths and haunted places, in new spots on every visit. One that is used up is replaced somewhere else after about a minute, never within 45 m of the player. None lies within 12 m of where the player starts. Nothing takes life indoors, or while the game is paused.
+
+At nothing the screen says **Game Over** and what did it. **Start again** does the same as Start over: rooms, finds, tokens and gold coins are forgotten, and the player begins somewhere new with 100 life. All the numbers are in `RULES` in `map/src/life.js`.
+
 ### Progress today
 
 - **Rooms found** are remembered and shown on the map: nine to find.
@@ -391,11 +411,10 @@ If two things are in reach, the one nearer the middle of the view wins. Walls bl
 
 ### How the puzzle game will begin (Planned)
 
-These rules are decided. The first two are not in the game yet. The other rule decided with them, that finds are collected, is [built](#eleven-hidden-finds).
+These rules are decided, and are not in the game yet. The other rule decided with them, that finds are collected, is [built](#eleven-hidden-finds).
 
 1. **Find the Beast.** The player must find him by the lake once. His "Solve the puzzles, save Newent!" is what switches the puzzles on.
 2. **Go back for hints.** After that he can be visited again whenever the player is stuck, and he gives hints.
-3. **No threats** for now. Nothing in the town harms the player or ends the game.
 
 This replaces the first idea, from the start of the project, of finding the Beast without being seen by him. The mini map already shows where he is. Whether it should do so before he has been found is not decided.
 
@@ -444,6 +463,20 @@ Moonskin and Blades of May Hill are fights with lives to lose. That is inside th
 | Leave | Escape | | | |
 
 How hard a game is can be changed at the top of its file: `FOES`, `HEROES` and `LEVELS` in `moonskin.js` and `blades.js`, and `STRETCH` and `LAND` in `coastline.js`. The [arcade README](../arcade/README.md) has the rest.
+
+### Game tokens
+
+Every machine in the pubs takes one token to start. Carrying on after losing an arcade game costs nothing. Thirty tokens hang just off the ground about the town: along roads and paths, on the open grounds and in the Shambles. They are brass, turn slowly and give a little light. Walking into one picks it up. Ninety seconds later another appears somewhere else, at least 45 m from the player. They are placed by rule, somewhere new on each visit, so they follow the map when it changes. Trying a machine without a token says where to find one.
+
+### Fruit machines and gold coins
+
+A fruit machine stands beside each arcade machine: **Midnight Reels** in the George, **Harvest Gold** in the Black Dog and **Lemon Twist** in the Red Lion. A token buys three spins. Between spins the arrow keys hold reels, and a losing go sometimes ends with one to three nudges. Three alike on the middle line wins a **gold coin**. It is chance, and good play wins a little over one go in three. The player can win more than one coin, and they are kept for later in the game. **Planned:** what they are for.
+
+| Button | Keys |
+|---|---|
+| Spin | Enter, Space, Z or J |
+| Hold or nudge the first, second or third reel | Left, Down or Right arrow |
+| Leave | Escape |
 
 ## 10. Look: light, weather and picture
 
@@ -630,6 +663,7 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 258 MB
 |---|---|---|---|---|
 | The Beast, 62 bones, 10 movements | `beast` | 60,619 | 10.6 MB | This project |
 | The Beast's talking face, 2 movements | `beast-face` | 86,642 | 12.4 MB with voice | This project |
+| Three red onions, two green | `onions` | 9,000 / 1,100 to 1,300 each | 7.8 MB | This project |
 | Tentacle, 30 bones, 5 movements | `tentacle` | 60,132 / 4,716 | 5.1 MB | This project |
 | 28 pub customers, 63 bones and 1 loop each | `people` | 31,914 to 60,312 / under 5,000 | 73.3 MB | This project, on MakeHuman bodies |
 | Onion Fayre | `places/fayre` | 318,495 in all | 23.9 MB | This project |
@@ -651,6 +685,7 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 258 MB
 | Fern | `fern_02` | 6,232 | 1.2 MB | Poly Haven |
 | Street lamp | `street_lamp_01` | 5,367 | 2.5 MB | Poly Haven |
 | Three arcade cabinets | `arcade` | 4,674 to 5,358 / 3,734 to 4,018 each | 2.0 MB | This project |
+| Three fruit machines | `fruit` | 2,716 / 2,512 each | 1.7 MB | This project |
 | Old tyre | `old_tyre` | 2,880 | 2.3 MB | Poly Haven |
 
 "In all" counts every object in the file, near and far versions together. Everything else you see, including houses, church, pub interiors, trees, faces, plants, boats, snow globe and reflection, is made by the game's own code as it runs and has no file.
@@ -673,11 +708,11 @@ Shop signs, inn signs, posters, paintings, neon, leaves and bark are painted in 
 | Asset | File | Size |
 |---|---|---|
 | Town survey: ground heights, roads, paths, brooks, lakes, 2,820 building outlines, street names | `data/world.json` | 1.25 MB |
-| Arcade pictures: characters, backgrounds, titles, lettering | `src/arcade/art/` | 1.7 MB |
+| Arcade and fruit machine pictures: characters, backgrounds, titles, reels, lettering | `src/arcade/art/` | 1.8 MB |
 | Collection pictures, one for each find | `finds/` | 0.6 MB |
 | Tree whispers | `sounds/whispers.json` | 1.0 MB |
 | The Beast's voice | `models/beast-face/voice.json` | 0.1 MB |
-| Title lettering (Eater, only the letters needed) | inside `src/style.css` | small |
+| Title and Game Over lettering (Eater, only the letters needed) | inside `src/style.css` | small |
 
 The survey covers a 2 km square with a height every 4 m. Only the part inside the glass is used.
 
@@ -737,7 +772,9 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Music | Moods add up and never jump; any two share a scale; every pub song is new |
 | Whispers and actions | Never more than two voices; actions are offered only in sight and in reach |
 | Collection | Every find can be reached and collected once, is remembered, and is forgotten by Start over |
-| Arcade | Every tune keeps time; machines work without sound |
+| Life | Each rule gives or takes the right amount, once; it never passes 100; the game ends once at nothing; it is remembered |
+| Arcade | Every tune keeps time; machines work without sound; a fruit machine pays about one go in three |
+| Tokens | They lie all over town on open ground, come back elsewhere out of sight, and are kept until Start over |
 | Privacy | Nothing can ask for a microphone or camera |
 
 Adding `?test` to the address gives developers a `window.newent` object for looking at the running game.
@@ -786,6 +823,8 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Finds can be collected. No threats for now |
 | | No licence: all rights reserved |
 | | Only pub music in pubs, a faster fade on leaving, quieter whispers |
+| | Machines need game tokens, found about the town. Fruit machines pay gold coins, for later in the game |
+| | Life: red onions take 10, green ones give 10, scarecrows take 1 a second, the Beast gives 50. Game over at nothing. This replaces having no threats |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
@@ -802,6 +841,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 ### Still to decide
 
 - What each collected find is for, and what having all eleven is worth.
+- What a gold coin buys, and how many are needed.
 - What happens if the player reaches a puzzle before finding the Beast.
 - Whether the mini map should show the Beast before he has been found.
 

@@ -32,14 +32,15 @@ export class Cabinet {
   go(mode) { this.mode = mode; this.t = 0; }
   /** The machine left to itself, for the screen in the pub. */
   demo(dt) { this.left = (this.left || 0) + dt; for (let n = 0; this.left >= STEP && n < 20; n++) { this.left -= STEP; this.update(STEP, this.hint, quiet); } }
-  start(s) { s.sfx('coin'); this.credits++; this.score = 0; this.asking = false; this.go('play'); this.begin(false); }
+  /** A token goes in, when the machine has a `slot` for them (see index.js). Going on after a game is lost costs nothing. */
+  start(s) { if (this.slot && !this.slot.pay()) { this.short = 1.6; s.sfx('ouch'); return; } s.sfx('coin'); this.credits++; this.score = 0; this.asking = false; this.go('play'); this.begin(false); }
   /** The player has no lives left. */
   lost() { this.go(this.auto ? 'best' : 'continue'); this.s.stop(); if (this.tunes.over) this.s.play(this.tunes.over); }
   won() { this.go(this.auto ? 'best' : 'end'); }
   tally() { this.s.play(this.tunes.name); if (this.best.fits(this.score)) { this.letters = new Initials(); this.go('name'); } else this.go('best'); }
   get auto() { return this.mode === 'demo'; }
   update(dt, pad, s) {
-    this.t += dt; const any = pad.hit.a || pad.hit.b || pad.hit.c || pad.hit.start; this.s = this.mode === 'demo' ? quiet : s;
+    this.t += dt; this.short = Math.max(0, (this.short || 0) - dt); const any = pad.hit.a || pad.hit.b || pad.hit.c || pad.hit.start; this.s = this.mode === 'demo' ? quiet : s;
     switch (this.mode) {
       case 'title': s.play(this.tunes.title); if (any && this.t > 0.3) this.start(s); else if (this.t > 11) { this.go('demo'); this.begin(true); } break;
       case 'demo': if (any) { this.start(s); break; } this.ghost ??= new Pad(); this.drive(this.ghost, this.bot(dt) || {}); this.step(dt, this.ghost, quiet); if (this.t > 24 && this.mode === 'demo') this.go('best'); break;
@@ -56,14 +57,19 @@ export class Cabinet {
     const blink = this.t % 1 < 0.62, c = this.colour;
     switch (this.mode) {
       case 'title': if (this.title.ready) g.drawImage(this.title, 0, 0); else { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); }
-        if (blink) text(g, 'PRESS ENTER', W / 2, 214, '#fff', { to: 0.5 }); this.help.forEach((l, i) => text(g, l, W / 2, 238 + i * 13, c, { to: 0.5 })); text(g, `BEST ${this.best.top}`, W / 2, 4, '#fff', { to: 0.5 }); break;
-      case 'demo': this.paint(g); if (blink) text(g, 'PRESS ENTER TO PLAY', W / 2, 150, '#fff', { to: 0.5 }); break;
+        this.ask(g, 214, blink, 'PRESS ENTER'); this.help.forEach((l, i) => text(g, l, W / 2, 238 + i * 13, c, { to: 0.5 })); text(g, `BEST ${this.best.top}`, W / 2, 4, '#fff', { to: 0.5 }); break;
+      case 'demo': this.paint(g); this.ask(g, 150, blink, 'PRESS ENTER TO PLAY'); break;
       case 'play': this.paint(g); break;
       case 'continue': { this.paint(g); g.fillStyle = 'rgba(0,0,12,.62)'; g.fillRect(0, 0, W, H); const n = Math.max(0, 9 - Math.floor(Math.max(0, this.t - 0.9))); text(g, 'CONTINUE?', W / 2, 78, c, { to: 0.5, k: 2 }); text(g, n, W / 2, 112, '#fff', { to: 0.5, k: 6 }); text(g, 'PRESS ENTER', W / 2, 184, blink ? '#fff' : '#99a', { to: 0.5 }); break; }
       case 'end': this.ending(g, this.t); if (this.t > 5 && blink) text(g, 'PRESS ENTER', W / 2, 270, '#fff', { to: 0.5 }); break;
       case 'name': this.back(g); text(g, 'A NAME FOR THE TABLE', W / 2, 46, c, { to: 0.5 }); text(g, this.score, W / 2, 70, '#fff', { to: 0.5, k: 2 }); this.letters.draw(g, 124, this.t, c); break;
       case 'best': this.back(g); text(g, 'BEST SCORES', W / 2, 44, '#fff', { to: 0.5, k: 2 }); this.best.draw(g, 88, c, this.mine); if (blink) text(g, 'PRESS ENTER', W / 2, 236, '#fff', { to: 0.5 }); break;
     }
+  }
+  /** What to press, and how many tokens there are to play with. */
+  ask(g, y, blink, says) {
+    const left = this.slot?.left(); if (left === 0) { if (this.short ? this.t % 0.2 < 0.12 : blink) text(g, 'NO TOKENS LEFT', W / 2, y, '#ff7a6a', { to: 0.5 }); return; }
+    if (blink) text(g, says, W / 2, y, '#fff', { to: 0.5 }); if (left) text(g, `TOKENS ${left}`, W - 6, 4, '#ffd84a', { to: 1 });
   }
   back(g) { if (this.title.ready) { g.drawImage(this.title, 0, 0); g.fillStyle = 'rgba(4,2,16,.84)'; g.fillRect(0, 0, W, H); } else { g.fillStyle = '#04020c'; g.fillRect(0, 0, W, H); } }
 }
