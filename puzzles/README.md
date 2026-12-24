@@ -25,6 +25,8 @@ Working files go in `puzzles/out/`, which is not kept in the repository.
 
 Run it again after changing a question. Words it says wrongly are put right in `READ` and `SOUND` at the top. `map/src/puzzles/lips.js` turns the times into the movements of her mouth.
 
+`voice/replies.py <folder>` makes what she does at an answer: three cheers with clapping and three cackles, in `replies.json`. It also needs `pyworld`. The cackles are built from her own "ha", one laugh at a time, and the claps from noise. `voice/timing.json` says when each clap and laugh comes. Her hands and shoulders move by the same file, so after changing it, remake her too.
+
 ## The fortune teller herself
 
 She is made with the pub customers' tools, in [`people/src/fortune.py`](../people/src/fortune.py). The tables, scale, capsules, crystal ball, cards and picture frame are made by the game's own code in `map/src/puzzles/`.

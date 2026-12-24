@@ -554,6 +554,7 @@ Each is played at a table in a curtained room with a zigzag floor. The view walk
 - There are 200 general knowledge questions. None comes round again until all have been asked, or the page is loaded again. Each names the page its answer was checked against, in `map/src/puzzles/questions.js`.
 - No piece of the picture starts in its place. A piece in its place loses its dark edge, and a small copy of the finished picture hangs beside the frame.
 - Madame Vesper asks each question aloud, in an English voice of about middle age. Her lips follow the sounds, her brows and head follow the stressed words, and the view leans in while she speaks. You can answer before she has finished. The question before leaving makes her wait.
+- At a right answer she claps her hands and cheers. At a wrong one she throws back her head, lifts her hands and cackles, her shoulders shaking with each laugh. There are three cheers and three cackles, used in turn. What she tells you about the answer stays as words on the screen, where the question was.
 - One candle is lit for each right answer to Madame Vesper, and one card is turned for each wrong one.
 
 ### Hooks for more puzzles (Planned)
@@ -670,7 +671,7 @@ Wind and distant howls, creaks, footsteps that change on stone, wood and snow, t
 Only four voices in the game are recordings, and all of them are synthetic speech made for it:
 
 - **The opening announcement.** A low, slow English voice with a whisper close behind it. The echo of a vast room swells up before each sentence and hangs on after it, and each sentence comes back three times, further off and duller.
-- **Madame Vesper.** Her two hundred questions, spoken by a mix of two English voices, slowed a little so that she sounds lower and older.
+- **Madame Vesper.** Her two hundred questions, spoken by a mix of two English voices, slowed a little so that she sounds lower and older. She also has three cheers, with clapping, and three cackles. The cackles are built from her own "ha" and the claps from noise; none is a recording of a person.
 - **The Beast.** Twelve lines: one to open the puzzles, two hints for each, and one of thanks, all reshaped into a big, happy, monstrous voice.
 - **The trees.** 23 recordings of 20 phrases. The echo of a large room swells up *before* each phrase and stops dead with the last word, like the Black Lodge in Twin Peaks. Whispers come from the tree itself, are quiet, carry about 18 m at most, are heard more often from behind, and are sometimes passed from tree to tree. At most two speak at once.
 
@@ -762,6 +763,7 @@ The game is about 14,300 lines across its source, tests and tools. The [map READ
 | Who sits where in the pubs | `CAST` and `SPOTS` in `src/world/regulars.js` |
 | The opening announcement | `LINES`, the voice and the echo at the top of `tools/make_opening.py`; how it plays is in `src/fx/opening.js` |
 | The fortune teller's questions | `src/puzzles/questions.js`, then record them with `puzzles/voice/speak.py` |
+| Her cheers, claps and cackles | `puzzles/voice/replies.py`. When each clap and laugh comes is in `timing.json` beside it; remake her with `people/src/fortune.py` after changing that |
 | How her mouth looks for each sound | `SHAPES` in `src/puzzles/lips.js` |
 | A table puzzle's attempts or time | `TRIES`, `SECONDS`, `WIN` and `LOSE` in `src/puzzles/`. To try one alone, `npm run dev` and open `/puzzle-lab.html?id=library` |
 | An area's music | `src/fx/score.js`; pub songs in `src/fx/songs.js` |
@@ -822,7 +824,7 @@ On all but Ultra the picture shrinks a little when the game drops under 42 frame
 
 ## 16. Asset register
 
-Everything below is in [`map/public/`](../map/public/). It comes to about 304 MB. The build squeezes that to about 241 MB in 410 files. The arcade games' pictures are the exception: they are in `map/src/arcade/art/`. Players download it in pieces as they get near things, not all at once.
+Everything below is in [`map/public/`](../map/public/). It comes to about 304 MB. The build squeezes that to about 241 MB in 411 files. The arcade games' pictures are the exception: they are in `map/src/arcade/art/`. Players download it in pieces as they get near things, not all at once.
 
 ### Models
 
@@ -855,7 +857,7 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 304 MB
 | Street lamp | `street_lamp_01` | 5,367 | 2.5 MB | Poly Haven |
 | Three arcade cabinets | `arcade` | 4,674 to 5,358 / 3,734 to 4,018 each | 2.0 MB | This project |
 | Three fruit machines | `arcade` | 2,716 / 2,512 each | 1.7 MB | This project |
-| Fortune teller, 4 movements | `puzzles` | 38,438 | 7.7 MB for the whole folder with her voice, 6.8 MB once built | This project, on a MakeHuman body |
+| Fortune teller, 4 movements | `puzzles` | 38,438 | 8.0 MB for the whole folder with her voice, 7.0 MB once built | This project, on a MakeHuman body |
 | Wolf, goat, cabbage, ferryman, face and boat | `puzzles` | up to 16,000 each | | This project |
 | Old tyre | `old_tyre` | 2,880 | 2.3 MB | Poly Haven |
 
@@ -884,6 +886,7 @@ Shop signs, inn signs, posters, paintings, neon, leaves and bark are painted in 
 | Tree whispers | `sounds/whispers.json` | 1.0 MB |
 | Opening announcement, with the time of each sentence | `sounds/opening.json` | 0.2 MB |
 | Madame Vesper's voice, 200 questions, and the times of every sound | `models/puzzles/voice/` | 4.2 MB |
+| Her three cheers with clapping, and three cackles | `models/puzzles/voice/replies.json` | 143 KB |
 | The Beast's voice, 12 lines | `models/beast-face/voice/` | 1.0 MB |
 | Title and Game Over lettering (Eater, only the letters needed) | inside `src/style.css` | small |
 
@@ -897,6 +900,7 @@ The survey covers a 2 km square with a height every 4 m. Only the part inside th
 | Beast | `beast/all.sh`, then `beast/src/export.py`; face with `beast/face.sh` | Sculpted by code; fur, claws, wings and skeleton included |
 | Opening announcement | `map/tools/make_opening.py` | Uses the same speech models as the tree whispers |
 | Madame Vesper's questions | `python3 puzzles/voice/speak.py <folder with the voice models>` | Must be run again for any question that is changed: she stays silent for words she has not recorded, and a test fails |
+| Her cheers, claps and cackles | `python3 puzzles/voice/replies.py <folder with the voice models>` | Her hands and shoulders move by the same `timing.json` |
 | The Beast's speeches | `beast/voice/speak.py`, then `map/tools/pack_speeches.py` | Also writes the captions |
 | The church puzzle's picture | `beast/src/puzzle_picture.py` | |
 | Tentacle | `tentacle/all.sh` | |
@@ -946,7 +950,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 131 automatic tests in about half a minute. All 131 passed on 24 December 2026.
+`npm test` in `map/` runs 132 automatic tests in about half a minute. All 132 passed on 24 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -980,7 +984,7 @@ Adding `?test` to the address gives developers a `window.newent` object for look
     npm test          # run the tests
     npm run build     # writes the finished site to dist/
 
-The result is a plain folder of files. It can go on any web server, in any sub-folder. The build also squeezes the models and ties the shops' pictures into one file. The private online copy may hold 256 MB and 512 files, and the site is now about 241 MB and 410 files, so anything large that is added needs room made for it.
+The result is a plain folder of files. It can go on any web server, in any sub-folder. The build also squeezes the models and ties the shops' pictures into one file. The private online copy may hold 256 MB and 512 files, and the site is now about 241 MB and 411 files, so anything large that is added needs room made for it.
 
 The plan is a small Proxmox container on a home network: Debian 12 or 13, one processor core, 256 MB of memory, 2 GB of disk and nginx. The steps are in [`map/deploy/README.md`](../map/deploy/README.md). They have not been tried on a real Proxmox server yet.
 
@@ -1024,6 +1028,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | A joystick on the screen for phones, and touch buttons for the arcade and fruit machines |
 | | A voice announces the quest during the opening flight |
 | | Madame Vesper asks her questions aloud, with a face that moves to the words |
+| | She claps and cheers at a right answer, and cackles at a wrong one |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 

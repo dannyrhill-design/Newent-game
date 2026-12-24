@@ -56,27 +56,30 @@ export default async function fortune(stage) {
   const voice = new Voice(stage.base, stage.ctx, stage.out), faces = [], view = stage.view, far = new THREE.Vector3(...view.at), near = new THREE.Vector3(0, 1.3, 0.62), aimFar = new THREE.Vector3(...view.to), aimNear = new THREE.Vector3(0, 0.935, -0.5); let skull = null, was = false, talk = 0, lean = 0, blinkAt = 1.4;
   body.traverse((o) => { if (o.morphTargetDictionary) faces.push(o); if (o.isBone && o.name === 'head') skull = o; });
   const keep = { faces: faces.map((f) => [...f.morphTargetInfluences]), skull: skull.quaternion.clone() }; // the pose the movements gave, without what speech adds: three.js only writes what has changed
-  const deal = () => { const d = draw(); d.line = voice.get(d.n, d.ask); return d; }; let coming = deal(); await coming.line;
+  const deal = () => { const d = draw(); d.line = voice.get(d.n, d.ask); return d; }; let coming = deal(); const replies = await voice.replies(); await coming.line;
   /** After the movements have been set for this frame: lips, brows, lids and nods while she speaks. */
   function speak(dt) {
     faces.forEach((f, i) => f.morphTargetInfluences.forEach((v, k) => { keep.faces[i][k] = v; })); keep.skull.copy(skull.quaternion); voice.update(dt); const { line, at } = voice, on = !!line; talk += ((on ? 1 : 0) - talk) * Math.min(1, dt * (on ? 14 : 8)); const now = stage.time; if (now > blinkAt + 0.3) blinkAt = now + 1.8 + 2.4 * Math.abs(Math.sin(now * 7.7));
-    const m = on ? mouth(line.sounds, at) : null, hit = on ? stress(line.beats, at) : 0, end = on ? ease(Math.min(1, Math.max(0, (at - line.length + 1.1) / 0.6))) : 0, lid = doing === act.ask ? Math.max(0, 1 - Math.abs(now - blinkAt - 0.1) / 0.1) : 0;
+    const m = on ? mouth(line.sounds, at) : null, asking = on && !!line.ask, hit = asking ? stress(line.beats, at) : 0, end = asking ? ease(Math.min(1, Math.max(0, (at - line.length + 1.1) / 0.6))) : 0, lid = doing === act.ask ? Math.max(0, 1 - Math.abs(now - blinkAt - 0.1) / 0.1) : 0;
     for (const f of faces) { const d = f.morphTargetDictionary, w = f.morphTargetInfluences, set = (n, v) => { if (d[n] !== undefined) w[d[n]] = v; }, get = (n) => w[d[n]] || 0; if (talk > 0.01) for (const n of PARTS) set(n, get(n) * (1 - talk) + (m ? m[n] : 0) * talk); set('browup', Math.min(1, get('browup') + 0.45 * hit + 0.55 * end)); set('worry', 0.3 * end); if (lid) set('blink', Math.max(get('blink'), Math.min(1, lid * 1.6))); }
-    if (on) { const k = stage.calm ? 0.4 : 1; skull.rotateX(k * (0.05 * hit - 0.05 * end)); skull.rotateZ(k * 0.05 * end); }
+    if (asking) { const k = stage.calm ? 0.4 : 1; skull.rotateX(k * (0.05 * hit - 0.05 * end)); skull.rotateZ(k * 0.05 * end); }
     if (was && !on && doing === act.ask) does('loop'); was = on;
-    const to = on && !stage.calm ? 1 : 0; if (stage.live && Math.abs(to - lean) > 0.001) { lean += (to - lean) * Math.min(1, dt * 1.8); view.at = far.clone().lerp(near, lean).toArray(); view.to = aimFar.clone().lerp(aimNear, lean).toArray(); stage.look(1); }
+    const to = on && !stage.calm ? (asking ? 1 : 0.35) : 0; // a little way back for an answer, to see her hands, the candles and the cards
+    if (stage.live && Math.abs(to - lean) > 0.001) { lean += (to - lean) * Math.min(1, dt * 1.8); view.at = far.clone().lerp(near, lean).toArray(); view.to = aimFar.clone().lerp(aimNear, lean).toArray(); stage.look(1); }
   }
 
-  let good = 0, bad = 0, q = null, open = false; const show = () => stage.tally([['Right', `${good} of ${WIN}`], ['Wrong', `${bad} of ${LOSE}`, bad === LOSE - 1]]); show();
+  let good = 0, bad = 0, q = null, open = false, asked = null; const show = () => stage.tally([['Right', `${good} of ${WIN}`], ['Wrong', `${bad} of ${LOSE}`, bad === LOSE - 1]]); show();
+  /** Her answer, in place of the question: over the picture it would hide her face. */
+  const reply = (name, words, tone) => { if (replies[name]) voice.say(replies[name]); if (words) { asked.textContent = words; asked.dataset.tone = tone; } };
   function next() {
     const mine = (q = coming); does('ask'); mine.line.then((line) => stage.later(0.45, () => { if (q === mine && open) { if (line) voice.say(line); else does('loop'); } }));
-    aim.setRGB(0.42, 0.3, 1); stage.say(''); const p = document.createElement('p'); p.className = 'asked'; p.textContent = q.ask; stage.desk.replaceChildren(p); q.buttons = q.answers.map((a, i) => stage.button(`${i + 1}. ${a}`, () => answer(i))); open = true; [392, 330, 440].forEach((f, i) => stage.note('bell', f, i * 0.12, 0.4, 0.08));
+    aim.setRGB(0.42, 0.3, 1); stage.say(''); asked = document.createElement('p'); asked.className = 'asked'; asked.setAttribute('role', 'status'); asked.textContent = q.ask; stage.desk.replaceChildren(asked); q.buttons = q.answers.map((a, i) => stage.button(`${i + 1}. ${a}`, () => answer(i))); open = true; [392, 330, 440].forEach((f, i) => stage.note('bell', f, i * 0.12, 0.4, 0.08));
   }
   function answer(i) {
     if (!open) return; open = false; voice.stop(); coming = deal(); const ok = i === q.right; q.buttons.forEach((b, k) => { b.disabled = true; if (k === q.right) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
-    if (ok) { const c = candles[good++]; does('right'); aim.setRGB(0.25, 1, 0.45); stage.sfx('gem', 0.6); stage.tween(0.5, (k) => { c.flame.visible = true; c.flame.scale.setScalar(ease(k)); }); stage.say(good === WIN ? '' : ['Yes. A candle for you.', 'You knew that one.', 'The mist agrees.', 'One more, and it is done.'][good - 1], 'good'); }
-    else { const c = cards[bad++]; does('wrong'); aim.setRGB(1, 0.12, 0.08); stage.sfx('thunder', 0.25); stage.tween(0.7, (k) => { const e = ease(k); c.rotation.z = Math.PI * (1 - e); c.position.y = TOP + 0.0015 + Math.sin(e * Math.PI) * 0.05; }); stage.say(bad === LOSE ? '' : `No. It was ${q.answers[q.right]}.`, 'bad'); }
-    show(); stage.later(ok ? 1.9 : 3, () => { if (good === WIN) { stage.desk.replaceChildren(); stage.finish('won', 'Five right. The cards are kind to you.'); } else if (bad === LOSE) { stage.desk.replaceChildren(); stage.finish('failed', `It was ${q.answers[q.right]}. Three wrong. The cards send you away.`); } else next(); });
+    if (ok) { const c = candles[good++]; does('right'); aim.setRGB(0.25, 1, 0.45); stage.sfx('gem', 0.6); stage.tween(0.5, (k) => { c.flame.visible = true; c.flame.scale.setScalar(ease(k)); }); reply(`right${(good - 1) % 3 + 1}`, ['Yes. A candle for you.', 'You knew that one.', 'The mist agrees.', 'One more, and it is done.', 'Five candles. You have them all.'][good - 1], 'good'); }
+    else { const c = cards[bad++]; does('wrong'); aim.setRGB(1, 0.12, 0.08); stage.sfx('thunder', 0.25); stage.tween(0.7, (k) => { const e = ease(k); c.rotation.z = Math.PI * (1 - e); c.position.y = TOP + 0.0015 + Math.sin(e * Math.PI) * 0.05; }); reply(`wrong${bad}`, `No. It was ${q.answers[q.right]}.`, 'bad'); }
+    show(); stage.later(ok ? 2.8 : 3.5, () => { if (good === WIN) { stage.desk.replaceChildren(); stage.finish('won', 'Five right. The cards are kind to you.'); } else if (bad === LOSE) { stage.desk.replaceChildren(); stage.finish('failed', `It was ${q.answers[q.right]}. Three wrong. The cards send you away.`); } else next(); });
   }
   return {
     answer, get question() { return q; }, get open() { return open; }, get score() { return [good, bad]; },
