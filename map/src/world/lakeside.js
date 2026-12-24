@@ -1,5 +1,6 @@
 import { groundAt } from './grounds.js';
 import { rng } from './rng.js';
+import { LAKE } from './arrange.js';
 import { noise } from './lake.js';
 
 /**
@@ -18,7 +19,7 @@ export const FINDS = [
   { id: 'bird-bath-1', name: 'Bird bath', about: 'The birds stopped coming.', r: 2.2, model: 'bath-classic', solid: { box: [0.6, 0.94, 0.6] } }, { id: 'bird-bath-2', name: 'Shell bird bath', about: 'A stone shell, with the sea nowhere near.', r: 2.2, model: 'bath-shell', solid: { box: [0.64, 0.86, 0.6] } }, { id: 'bird-bath-3', name: 'Staddle stone bird bath', about: 'It once kept rats out of a grain store.', r: 2.2, model: 'bath-staddle', solid: { box: [0.64, 0.73, 0.64] } },
 ];
 /** Where each is hidden, and where on a path the way to it begins. Take one out and the game finds it a new place. */
-const HIDDEN = { david: [68.3, -312.2, 48.4, -301.3], venus: [303.9, -373.8, 309, -395.4], 'pergola-1': [89.8, -207.5, 80.9, -226.4], 'pergola-2': [-57, -249.6, -39.2, -232.9], 'statue-1': [378.6, -280.8, 364.8, -285], 'statue-2': [199, -353.3, 200.7, -341.9], 'statue-3': [178.6, -252.1, 180.2, -264.3], 'statue-4': [271.4, -243, 272, -256.3], 'bird-bath-1': [13.1, -171.7, 0.4, -163.6], 'bird-bath-2': [-31.7, -313.3, -61, -309.7], 'bird-bath-3': [17.7, -258.9, 7.1, -256.1] };
+const HIDDEN = { david: [95.8, -314.6, 92.9, -299.9], venus: [222.5, -282.6, 219.7, -259.3], 'pergola-1': [-83.2, -214.2, -69.3, -200.4], 'pergola-2': [268.5, -198.2, 255.1, -186.7], 'statue-1': [92.8, -165.9, 114.3, -163], 'statue-2': [-76.1, -314.9, -66.9, -299.9], 'statue-3': [39.1, -211.9, 45.1, -203.6], 'statue-4': [158.6, -146.9, 172, -158], 'bird-bath-1': [-27.3, -231.3, -26.5, -243.3], 'bird-bath-2': [21.4, -290.2, 20.9, -282.6], 'bird-bath-3': [-137.3, -263.3, -121.5, -265.1] };
 export const PATCH = 32;
 
 /** Decide where everything built goes, before anything is planted. `clear(x, z, pad)` then says where to leave room. */
@@ -46,7 +47,7 @@ export function planLake({ out, chunk, terrain, physics, shore, byLake, spacious
   const good = (p) => { const t = trailLines.distance(p.x, p.z); if (t >= 3 && !(t < 3.01)) return false; return t > 0.9 && lake.ways(p.x, p.z) > 0.9 && !physics.blocked(p.x - p.nx, p.z - p.nz, 0.8); };
   const reach = (p) => { for (let d = 0.5; d < 9; d += 0.5) { const x = p.x - p.nx * d, z = p.z - p.nz * d; if (physics.blocked(x, z, 0.5)) return false; if (trailLines.distance(x, z) < 0) return d > 1.6; } return false; };
   void good; const usable = rim.filter(reach), by = (x, z) => usable.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a), usable[0]);
-  const landing = usable.length && deck(by(72, -227), 5, 3.2);
+  const landing = usable.length && deck(by(...LAKE.put(72, -227)), 5, 3.2);
   for (const p of usable) if (decks.length < 9 && decks.every((d) => Math.hypot(d.x - p.x, d.z - p.z) > 36)) deck(p, 1.9, 2.3);
 
   // --- the water's edge itself: solid, but for the decks
@@ -62,7 +63,7 @@ export function planLake({ out, chunk, terrain, physics, shore, byLake, spacious
     const f = at(13, 3); out.fountain = { ...f, y }; prop('fountain', f.x, f.z, { y }); keep.push({ ...f, r: 3 });
     const boat = at(2.4, 4.4); prop('boat', boat.x, boat.z, { y: y - 0.16, dx: landing.dz * 0.8 + landing.dx * 0.6, dz: -landing.dx * 0.8 + landing.dz * 0.6, sunk: true }); keep.push({ ...boat, r: 2.2 });
   }
-  prop('duck-house', 214, -296, { y, dx: 0.8, dz: 0.6 }); keep.push({ x: 214, z: -296, r: 3 });
+  { const [x, z] = LAKE.put(214, -296); prop('duck-house', x, z, { y, dx: 0.8, dz: 0.6 }); keep.push({ x, z, r: 3 }); }
 
   // --- the hidden clearings: well apart, off the paths, each with one winding way in
   const lanes = out.trails.flatMap((pts) => pts.slice(1).flatMap((b, i) => { const a = pts[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5)); return Array.from({ length: n }, (_, k) => [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); }));
@@ -99,14 +100,14 @@ export function planLake({ out, chunk, terrain, physics, shore, byLake, spacious
   const spot = (x0, z0, pad, far = 60, ok = () => true) => { for (let d = 0; d < far; d += 1.5) for (let a = 0; a < 6.28; a += 1.5 / Math.max(d, 1.5)) { const x = x0 + Math.cos(a) * d, z = z0 + Math.sin(a) * d; if (byLake(x, z) && spacious(x, z, pad) && trailLines.distance(x, z) > pad + 0.4 && !clear(x, z, pad + 0.5) && lake.signed(x, z) > pad + 1 && ok(x, z)) return { x, z }; } return null; };
   const toLake = (p) => { const c = rim.reduce((a, b) => (Math.hypot(b.x - p.x, b.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z) ? b : a)), l = Math.hypot(c.x - p.x, c.z - p.z) || 1; return [(c.x - p.x) / l, (c.z - p.z) / l]; };
   const flat = (R) => (x, z) => { const h = [0, 1.57, 3.14, 4.71].map((a) => terrain.height(x + Math.cos(a) * R, z + Math.sin(a) * R)); return Math.max(...h) - Math.min(...h) < 0.7; };
-  const st = spot(-8, -205, 4.1, 170, (x, z) => { const h = [0, 0.8, 1.57, 2.36, 3.14, 3.9, 4.71, 5.5].map((a) => terrain.height(x + Math.cos(a) * 4, z + Math.sin(a) * 4)); return Math.max(...h) - Math.min(...h) < 1.5 && [2.5, 4.4, 6].every((R) => [0, 0.52, 1.05, 1.57, 2.09, 2.62, 3.14, 3.67, 4.19, 4.71, 5.24, 5.76].every((a) => terrain.offWays(x + Math.cos(a) * R, z + Math.sin(a) * R, 1, 0.7))); });
+  const st = spot(...LAKE.put(-8, -205), 4.1, 170, (x, z) => { const h = [0, 0.8, 1.57, 2.36, 3.14, 3.9, 4.71, 5.5].map((a) => terrain.height(x + Math.cos(a) * 4, z + Math.sin(a) * 4)); return Math.max(...h) - Math.min(...h) < 1.5 && [2.5, 4.4, 6].every((R) => [0, 0.52, 1.05, 1.57, 2.09, 2.62, 3.14, 3.67, 4.19, 4.71, 5.24, 5.76].every((a) => terrain.offWays(x + Math.cos(a) * R, z + Math.sin(a) * R, 1, 0.7))); });
   if (st) { const [nx, nz] = toLake(st), q = { ...st, dx: -nz, dz: nx, y: Math.max(...[-3.6, 0, 3.6].flatMap((u) => [-2.4, 2.4].map((v) => terrain.height(st.x - nz * u - nx * v, st.z + nx * u - nz * v)))) + 0.22 }; out.stage = prop('stage', q.x, q.z, q); physics.addFloor({ ...q, hx: 3.9, hz: 2.6, y0: q.y }); solid(q, 0, -3.1, 5.4, 0.18, 1.05); for (const s of [-1, 1]) solid(q, s * 5.3, -1.7, 0.18, 1.5, 1.05); keep.push({ x: q.x, z: q.z, r: 6.4 }); }
-  for (const [x, z] of [[20, -190], [48, -196], [-30, -200], [86, -222], [-45, -240], [120, -258], [40, -262], [-20, -280], [150, -245], [230, -245]]) { const p = spot(x, z, 1.7, 26, flat(1.4)); if (!p) continue; const a = r() * 6.28, q = prop('picnic', p.x, p.z, { dx: Math.cos(a), dz: Math.sin(a) }); solid(q, 0, 0, 0.95, 0.8, 0.8); keep.push({ ...p, r: 1.9 }); }
+  for (const [x, z] of [[20, -190], [48, -196], [-30, -200], [86, -222], [-45, -240], [120, -258], [40, -262], [-20, -280], [150, -245], [230, -245]].map((p) => LAKE.put(...p))) { const p = spot(x, z, 1.7, 26, flat(1.4)); if (!p) continue; const a = r() * 6.28, q = prop('picnic', p.x, p.z, { dx: Math.cos(a), dz: Math.sin(a) }); solid(q, 0, 0, 0.95, 0.8, 0.8); keep.push({ ...p, r: 1.9 }); }
   const beside = (x, z, off) => { const [, p] = nearestLane(x, z); for (const [q0, q1] of [[p[0], p[1]]]) for (let a = 0; a < 6.28; a += 0.4) { const u = q0 + Math.cos(a) * off, v = q1 + Math.sin(a) * off; if (spacious(u, v, 0.4) && trailLines.distance(u, v) > 0.45 && !clear(u, v, 0.4) && lake.signed(u, v) > 0.9) return { x: u, z: v, dx: Math.sin(a), dz: -Math.cos(a) }; } return null; };
-  for (const [x, z, text] of [[24, -196, 'NEWENT LAKE'], [-28, -172, 'NEWENT LAKE'], [190, -262, 'DEEP WATER'], [130, -292, 'DEEP WATER'], [340, -268, 'NEWENT LAKE'], [60, -258, 'NO SWIMMING']]) { const p = beside(x, z, 2.7); if (!p) continue; const q = prop('lake-board', p.x, p.z, { ...p, text }); solid(q, 0, 0, 0.6, 0.08, 1.9); keep.push({ x: p.x, z: p.z, r: 0.9 }); }
+  for (const [x, z, text] of [[24, -196, 'NEWENT LAKE'], [-28, -172, 'NEWENT LAKE'], [190, -262, 'DEEP WATER'], [130, -292, 'DEEP WATER'], [340, -268, 'NEWENT LAKE'], [60, -258, 'NO SWIMMING']].map(([x, z, t]) => [...LAKE.put(x, z), t])) { const p = beside(x, z, 2.7); if (!p) continue; const q = prop('lake-board', p.x, p.z, { ...p, text }); solid(q, 0, 0, 0.6, 0.08, 1.9); keep.push({ x: p.x, z: p.z, r: 0.9 }); }
   for (const d of decks.slice(1)) { const p = d.shore, q = prop('lifebelt', p.x - p.nx * 0.9 + p.nz * (d.w / 2 + 0.5), p.z - p.nz * 0.9 - p.nx * (d.w / 2 + 0.5), { dx: p.nz, dz: -p.nx }); solid(q, 0, 0, 0.1, 0.1, 1.5); keep.push({ x: q.x, z: q.z, r: 0.7 }); }
   if (landing) for (const v of [-4.6, 5.2, 8.4]) { const p = at(-3.2, v), q = { ...p, dx: landing.dz, dz: -landing.dx }; if (!terrain.offWays(p.x, p.z, 2, 0.9) || physics.blocked(p.x, p.z, 0.7) || trailLines.distance(p.x, p.z) < 0.7) continue; prop('boat', p.x, p.z, { ...q, over: true }); solid(q, 0, 0, 1.5, 0.6, 0.7); keep.push({ ...p, r: 2 }); }
-  for (const [x, z] of [[30, -186], [38, -190], [-20, -165]]) { const p = spot(x, z, 1.5, 22, flat(1.4)); if (!p) continue; const q = prop('bed', p.x, p.z, { dx: 0.9, dz: 0.436 }); solid(q, 0, 0, 1.3, 0.75, 0.5); keep.push({ ...p, r: 1.3 }); }
+  for (const [x, z] of [[30, -186], [38, -190], [-20, -165]].map((p) => LAKE.put(...p))) { const p = spot(x, z, 1.5, 22, flat(1.4)); if (!p) continue; const q = prop('bed', p.x, p.z, { dx: 0.9, dz: 0.436 }); solid(q, 0, 0, 1.3, 0.75, 0.5); keep.push({ ...p, r: 1.3 }); }
   return { clear, rim, landing };
 }
 

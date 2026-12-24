@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MIDDLE as CENTRE, OUTLINE, past } from '../world/area.js';
 
-const S = 0.0118, TALL = 1.5; // how much smaller the model is than the town; its heights are drawn up a little
+const S = 0.0165, TALL = 1.5; // how much smaller the model is than the town; its heights are drawn up a little
 const GLASS = 5.2, MIDDLE = 2.0, FLOOR = Math.sqrt(GLASS * GLASS - MIDDLE * MIDDLE) - 0.02;
 const [CX, CZ] = CENTRE;
 export const HIGH = 55, BACK = 14; // metres above and behind the player where the view crosses from the model to the town

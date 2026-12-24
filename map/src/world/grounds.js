@@ -1,29 +1,37 @@
 import { rng } from './rng.js';
+import { LAKE, piece } from './arrange.js';
 
 /**
  * Four places that are the game's own, on ground that is really there: the abandoned Onion Fayre in the
- * field west of the lake, the ruined birds of prey centre on its north bank, scarecrows in the plots by
- * The Butts and The Crofts, and a railway halt beside Culver Street. Where everything in them stands is
+ * field north of the lake, the ruined birds of prey centre on its north bank, scarecrows in the plots at
+ * The Butts and The Crofts, and a railway halt off Culver Street. Where everything in them stands is
  * decided here; what it looks like is in build/grounds.js, and how it behaves in haunts.js.
  */
 const inside = (pts, x, z) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [ax, az] = pts[i], [bx, bz] = pts[j]; if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) c = !c; } return c; };
 
 /** A strip of ground laid out along a line: `at(s, o)` is s metres along it and o to its left. */
 function along([ax, az], [bx, bz]) { const l = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / l, dz = (bz - az) / l; return { dx, dz, at: (s, o = 0) => [ax + dx * s + dz * o, az + dz * s - dx * o], left: [dz, -dx], right: [-dz, dx], on: [dx, dz], back: [-dx, -dz] }; }
-const MIDWAY = along([-43, -300], [5, -235]), BANK = along([70, -285], [165, -335]);
+const MIDWAY = along([84, -345], [160, -335]), BANK = along(LAKE.put(70, -285), LAKE.put(165, -335));
 
-/** The railway: one track, straight, from the tunnel mouth to the glass. Heights are of the rails. */
-export const LINE = { x: -113.1, z0: 3, z1: 122, y0: -0.12, y1: 0.42, platform: { x: -110, z0: 30, z1: 54, h: 0.95, deep: 3 }, crossing: 77 };
+/**
+ * The railway: one track, straight, from the tunnel mouth under the hill to the glass. It is laid out in
+ * metres of its own, z along the track the way the train goes and x to its left; `put` and `turn` give
+ * places and directions in the town, and `take` the way back. Heights are of the rails.
+ */
+export const LINE = { x: 0, z0: 3, z1: 200, y0: 4.6, y1: 0.7, platform: { x: 3.1, z0: 82, z1: 106, h: 0.95, deep: 3 }, crossing: 187, ...piece([0, 0], [100, 62], Math.PI / 2) };
 export const railY = (z) => LINE.y0 + ((LINE.y1 - LINE.y0) * (z - LINE.z0)) / (LINE.z1 - LINE.z0);
+
+/** The two fields of scarecrows, moved in from the far end of Court Road: from where their plots are mapped to where they are here. */
+const BUTTS = piece([312, -137], [274, -150], 1.35), CROFTS = piece([381, -201], [196, 0], -0.35);
 
 /** The places that have their models. The others keep out of the way until theirs are made. */
 export const OPEN = new Set(['fayre', 'mews', 'butts', 'crofts', 'halt']);
 const ALL = {
-  fayre: { name: 'The Onion Fayre', title: 'THE ONION FAYRE', at: [-30, -276], bounds: [[-5, -23], [-5, 14], [9, 27], [34, 27], [46, 17], [60, 9], [73, 4.5], [73, -9], [56, -13], [38, -24]].map(([s, o]) => MIDWAY.at(s, o)) },
+  fayre: { name: 'The Onion Fayre', title: 'THE ONION FAYRE', at: MIDWAY.at(34, 4), bounds: [[-5, -23], [-5, 14], [9, 27], [34, 27], [46, 17], [60, 9], [73, 4.5], [73, -9], [56, -13], [38, -24]].map(([s, o]) => MIDWAY.at(s, o)) },
   mews: { name: 'The Birds of Prey Centre', title: 'BIRDS OF PREY CENTRE', at: BANK.at(52, 12), bounds: [[4, 1.8], [4, 21], [24, 26], [54, 22.5], [100, 20], [106, 1.8]].map(([s, o]) => BANK.at(s, o)) },
-  butts: { name: 'The Scarecrow Field', title: 'SCARECROW FIELD', at: [314, -133], bounds: [[284, -141], [296, -143.5], [312, -141], [339, -152], [341, -148], [323, -134], [288, -121.5]] },
-  crofts: { name: 'The Crofts', title: 'THE CROFTS', at: [384, -201], bounds: [[354, -210], [384, -227], [392, -207], [407, -206], [404, -189], [367, -176], [360, -196]] },
-  halt: { name: 'Culver Street Halt', title: 'CULVER STREET HALT', at: [-110, 42], bounds: [[-119.5, -13], [-105.5, -13], [-105.5, 26], [-100.5, 28], [-100.5, 62], [-104, 72], [-105, 118], [-119.5, 118]] },
+  butts: { name: 'The Scarecrow Field', title: 'SCARECROW FIELD', at: BUTTS.put(314, -133), bounds: [[284, -141], [296, -143.5], [312, -141], [339, -152], [341, -148], [323, -134], [288, -121.5]].map((p) => BUTTS.put(...p)) },
+  crofts: { name: 'The Crofts', title: 'THE CROFTS', at: CROFTS.put(384, -201), bounds: [[354, -210], [384, -227], [392, -207], [407, -206], [404, -189], [367, -176], [360, -196]].map((p) => CROFTS.put(...p)) },
+  halt: { name: 'Culver Street Halt', title: 'CULVER STREET HALT', at: LINE.put(5, 94), bounds: [[-6.4, -13], [6, -13], [6, 74], [12.6, 78], [12.6, 110], [6, 116], [6, 196], [-6.4, 196]].map((p) => LINE.put(...p)) },
 };
 export const GROUNDS = Object.fromEntries(Object.entries(ALL).filter(([k]) => OPEN.has(k)));
 /** Which of these places a spot is in, if any. */
@@ -66,18 +74,18 @@ function layout() {
   }
   { // --- the plots: each has the pole it was put up on
     const face = (p, q) => [q[0] - p[0], q[1] - p[1]];
-    for (const [g, p, q] of [['butts', [296, -137], [300, -147]], ['butts', [306, -132.5], [308, -145]], ['butts', [317, -138], [318, -148]], ['butts', [327, -143], [336, -152]], ['crofts', [370, -212], [360, -219]], ['crofts', [382, -214], [388, -228]], ['crofts', [381, -196], [372, -186]], ['crofts', [396, -197], [402, -186]]]) put(g, 'scarecrow-pole', p, face(p, q));
+    for (const [g, p, q] of [['butts', [296, -137], [300, -147]], ['butts', [306, -132.5], [308, -145]], ['butts', [317, -138], [318, -148]], ['butts', [327, -143], [336, -152]], ['crofts', [370, -212], [360, -219]], ['crofts', [382, -214], [388, -228]], ['crofts', [381, -196], [372, -186]], ['crofts', [396, -197], [402, -186]]]) { const at = g === 'butts' ? BUTTS : CROFTS; put(g, 'scarecrow-pole', at.put(...p), at.turn(...face(p, q))); }
     // two that have been put up, or have got to, where the streets are emptiest
-    for (const [p, q] of [[[245, -150.5], [240, -160]], [[256, -103], [250, -95]]]) put('butts', 'scarecrow-pole', p, face(p, q), { stray: true });
-    for (const [g, x, z, up] of [['butts', 301, -129, 0], ['butts', 302.2, -130.1, 0], ['butts', 322, -145, 0], ['butts', 312, -139, 0], ['butts', 296, -137.02, 2.1], ['crofts', 376, -204, 0], ['crofts', 377, -202.6, 0], ['crofts', 390, -203, 0], ['crofts', 366, -204, 0], ['crofts', 381, -196.02, 2.1]]) put(g, 'crow', [x, z], [r.range(-1, 1), r.range(-1, 1)], { lift: up });
+    for (const [p, q] of [[[132, 14], [122, 6]], [[-150, 38], [-142, 30]]]) put('butts', 'scarecrow-pole', p, face(p, q), { stray: true });
+    for (const [g, x, z, up] of [['butts', 301, -129, 0], ['butts', 302.2, -130.1, 0], ['butts', 322, -145, 0], ['butts', 312, -139, 0], ['butts', 296, -137.02, 2.1], ['crofts', 376, -204, 0], ['crofts', 377, -202.6, 0], ['crofts', 390, -203, 0], ['crofts', 366, -204, 0], ['crofts', 381, -196.02, 2.1]]) put(g, 'crow', (g === 'butts' ? BUTTS : CROFTS).put(x, z), [r.range(-1, 1), r.range(-1, 1)], { lift: up });
   }
   { // --- the halt: trains come out of a tunnel that has nothing behind it, and go on through the glass
-    const { x, platform: p } = LINE, H = (n, X, z, f, q) => put('halt', n, [X, z], f, q), W = [-1, 0], up = { on: 'platform' };
-    H('tunnel-mouth', x, LINE.z0 - 1.5, [0, 1]); for (let z = 109; z > -9; z -= 10) H('track', x, z, [0, 1], { on: 'line' });
+    const { x, platform: p } = LINE, H = (n, X, z, f, q) => put('halt', n, LINE.put(X, z), LINE.turn(...f), { along: z, ...q }), W = [-1, 0], up = { on: 'platform' };
+    H('tunnel-mouth', x, LINE.z0 - 1.5, [0, 1]); for (let z = LINE.z1 - 8; z > -9; z -= 10) H('track', x, z, [0, 1], { on: 'line' });
     // the platform: one row of decks along the track, and a second row behind it in the middle for the shelter
-    for (const z of [33, 39, 45, 51]) H('halt-platform', p.x, z, W, { on: 'deck', cut: z > 36 && z < 48 ? 0.98 : 0 }); for (const z of [39, 45]) H('halt-platform', p.x + 3, z, W, { on: 'deck' }); H('halt-ramp', p.x, p.z1 + 1.5, W, { on: 'deck' }); H('halt-ramp', p.x, p.z0 - 1.5, W, { on: 'deck', mirror: true });
-    H('halt-shelter', p.x + 3.05, 42, W, up); H('halt-sign', p.x + 1.15, 33.2, W, up); H('halt-lamp', p.x + 1.15, 30.9, W, { ...up, lit: true }); H('halt-lamp', p.x + 1.15, 53.2, W, { ...up, lit: true }); H('halt-bench', p.x + 1.05, 50.4, W, up); H('milk-churns', p.x + 3.4, 37.4, W, up); H('luggage-trolley', p.x + 3.4, 46.7, W, up);
-    H('halt-signal', x - 2.4, 62, [0, -1]); H('crossing-gate', x + 3.2, LINE.crossing - 4.2, [1, 0]); H('crossing-gate', x - 3.2, LINE.crossing + 5.6, [-1, 0]); for (const z of [16, 52, 98]) H('telegraph-pole', x - 3.9, z, [0, 1]);
+    for (const z of [p.z0 + 3, p.z0 + 9, p.z0 + 15, p.z0 + 21]) H('halt-platform', p.x, z, W, { on: 'deck', cut: z > p.z0 + 6 && z < p.z0 + 18 ? 0.98 : 0 }); for (const z of [p.z0 + 9, p.z0 + 15]) H('halt-platform', p.x + 3, z, W, { on: 'deck' }); H('halt-ramp', p.x, p.z1 + 1.5, W, { on: 'deck' }); H('halt-ramp', p.x, p.z0 - 1.5, W, { on: 'deck', mirror: true });
+    H('halt-shelter', p.x + 3.05, p.z0 + 12, W, up); H('halt-sign', p.x + 1.15, p.z0 + 3.2, W, up); H('halt-lamp', p.x + 1.15, p.z0 + 0.9, W, { ...up, lit: true }); H('halt-lamp', p.x + 1.15, p.z0 + 23.2, W, { ...up, lit: true }); H('halt-bench', p.x + 1.05, p.z0 + 20.4, W, up); H('milk-churns', p.x + 3.4, p.z0 + 7.4, W, up); H('luggage-trolley', p.x + 3.4, p.z0 + 16.7, W, up);
+    H('halt-signal', x - 2.4, 122, [0, -1]); H('crossing-gate', x + 3.4, LINE.crossing - 6, [1, 0]); H('crossing-gate', x - 3.4, LINE.crossing + 6, [-1, 0]); for (const z of [14, 48, 84, 130, 160]) H('telegraph-pole', x - 3.9, z, [0, 1]);
   }
   return list;
 }
@@ -88,8 +96,8 @@ const LEVEL = { carousel: 6.2, 'mews-hut': 3.4, 'aviary-row': 4.8, aviary: 2.1, 
 /** Ground made level before anything else is worked out: { x, z, dx, dz, hx, hz, y0, y1, fade }, y rising along its x-axis. */
 export function levelled(survey) {
   const pads = ITEMS.filter((i) => LEVEL[i.name]).map((i) => { const y = survey(i.x, i.z); return { x: i.x, z: i.z, dx: i.fz, dz: -i.fx, hx: Math.max(i.hx, LEVEL[i.name] - 0.6), hz: Math.max(i.hz, Math.min(i.hz + 0.8, LEVEL[i.name])), y0: y, y1: y, fade: 1.6 }; });
-  if (!OPEN.has('halt')) return pads; const L = LINE.z1 + 12 - LINE.z0 + 5; pads.push({ x: LINE.x, z: LINE.z0 - 5 + L / 2, dx: 0, dz: 1, hx: L / 2, hz: 2, y0: railY(LINE.z0 - 5) - 0.38, y1: railY(LINE.z1 + 12) - 0.38, fade: 3 });
-  const p = LINE.platform, m = (p.z0 + p.z1) / 2; pads.push({ x: p.x + 1.4, z: m, dx: 0, dz: 1, hx: (p.z1 - p.z0) / 2 + 3, hz: 3.4, y0: railY(m) - 0.38, y1: railY(m) - 0.38, fade: 3 }); return pads;
+  if (!OPEN.has('halt')) return pads; const L = LINE.z1 + 12 - LINE.z0 + 5; const flat = (x, z) => { const [X, Z] = LINE.put(x, z), [dx, dz] = LINE.turn(0, 1); return { x: X, z: Z, dx, dz }; }; pads.push({ ...flat(LINE.x, LINE.z0 - 5 + L / 2), hx: L / 2, hz: 2, y0: railY(LINE.z0 - 5) - 0.38, y1: railY(LINE.z1 + 12) - 0.38, fade: 3 });
+  const p = LINE.platform, m = (p.z0 + p.z1) / 2; pads.push({ ...flat(p.x + 1.4, m), hx: (p.z1 - p.z0) / 2 + 3, hz: 3.4, y0: railY(m) - 0.38, y1: railY(m) - 0.38, fade: 3 }); return pads;
 }
 
 /** Stand it all up: solids for the town, and each thing with its height. */
@@ -97,17 +105,17 @@ export function planGrounds(terrain, physics) {
   const p = LINE.platform, mid = (p.z0 + p.z1) / 2, top = railY(mid) - 0.38 + p.h, items = ITEMS.map((i) => ({ ...i }));
   const solid = (i, u, v, hx, hz, h, more = {}) => physics.addBox({ x: i.x + i.fz * u + i.fx * v, z: i.z - i.fx * u + i.fz * v, dx: i.fz, dz: -i.fx, hx, hz, y0: i.y - 1, y1: i.y + h, ...more });
   if (OPEN.has('halt')) {
-  // the platform: a deck with a slope at each end, and a wall along the edge of the track
-  terrain.decked = (x, z) => x > p.x - 1.7 && z > p.z0 - 3.3 && z < p.z1 + 3.3 && x < p.x + (Math.abs(z - mid) < 6.2 ? 4.7 : 1.7); // no grass comes up through the boards
-  const half = (p.z1 - p.z0) / 2, edge = (x, z, dx, dz, hx, y1) => physics.addBox({ x, z, dx, dz, hx, hz: 0.05, y0: top - 2, y1, seeThrough: true });
-  physics.addFloor({ x: p.x, z: mid, dx: 0, dz: 1, hx: half, hz: p.deep / 2, y0: top }); physics.addFloor({ x: p.x + 3, z: mid, dx: 0, dz: 1, hx: 6, hz: 1.5, y0: top });
-  for (const [z, a, b] of [[p.z0 - 1.6, terrain.height(p.x, p.z0 - 3.2), top], [p.z1 + 1.6, top, terrain.height(p.x, p.z1 + 3.2)]]) { physics.addFloor({ x: p.x, z, dx: 0, dz: 1, hx: 1.62, hz: p.deep / 2, y0: a, y1: b }); for (const s of [-1.44, 1.44]) edge(p.x + s, z, 0, 1, 1.5, s > 0 ? top + 1 : top - 0.45); }
-  edge(p.x - 1.44, mid, 0, 1, half, top - 0.02); for (const z of [33, 51]) edge(p.x + 1.42, z, 0, 1, 3, top + 1.1); edge(p.x + 4.42, mid, 0, 1, 6, top + 1.1); for (const z of [mid - 5.94, mid + 5.94]) edge(p.x + 3, z, 1, 0, 1.5, top + 0.2);
+  // the platform, in the railway's own metres: a deck with a slope at each end, and a wall along the edge of the track
+  const lay = ({ x, z, dx, dz, ...o }) => { const [X, Z] = LINE.put(x, z), [u, v] = LINE.turn(dx, dz); return { x: X, z: Z, dx: u, dz: v, ...o }; }, floor = (o) => physics.addFloor(lay(o)), ground = (x, z) => terrain.height(...LINE.put(x, z)), decked = (x, z) => x > p.x - 1.7 && z > p.z0 - 3.3 && z < p.z1 + 3.3 && x < p.x + (Math.abs(z - mid) < 6.2 ? 4.7 : 1.7); terrain.decked = (x, z) => decked(...LINE.take(x, z)); // no grass comes up through the boards
+  const half = (p.z1 - p.z0) / 2, edge = (x, z, dx, dz, hx, y1) => physics.addBox(lay({ x, z, dx, dz, hx, hz: 0.05, y0: top - 2, y1, seeThrough: true }));
+  floor({ x: p.x, z: mid, dx: 0, dz: 1, hx: half, hz: p.deep / 2, y0: top }); floor({ x: p.x + 3, z: mid, dx: 0, dz: 1, hx: 6, hz: 1.5, y0: top });
+  for (const [z, a, b] of [[p.z0 - 1.6, ground(p.x, p.z0 - 3.2), top], [p.z1 + 1.6, top, ground(p.x, p.z1 + 3.2)]]) { floor({ x: p.x, z, dx: 0, dz: 1, hx: 1.62, hz: p.deep / 2, y0: a, y1: b }); for (const s of [-1.44, 1.44]) edge(p.x + s, z, 0, 1, 1.5, s > 0 ? top + 1 : top - 0.45); }
+  edge(p.x - 1.44, mid, 0, 1, half, top - 0.02); for (const z of [p.z0 + 3, p.z0 + 21]) edge(p.x + 1.42, z, 0, 1, 3, top + 1.1); edge(p.x + 4.42, mid, 0, 1, 6, top + 1.1); for (const z of [mid - 5.94, mid + 5.94]) edge(p.x + 3, z, 1, 0, 1.5, top + 0.2);
   // boards and stones between the rails
-  { const a = LINE.z0 - 2, b = LINE.z1 + 6; physics.addFloor({ x: LINE.x, z: (a + b) / 2, dx: 0, dz: 1, hx: (b - a) / 2, hz: 1.45, y0: railY(a) - 0.12, y1: railY(b) - 0.12 }); }
+  { const a = LINE.z0 - 2, b = LINE.z1 + 6; floor({ x: LINE.x, z: (a + b) / 2, dx: 0, dz: 1, hx: (b - a) / 2, hz: 1.45, y0: railY(a) - 0.12, y1: railY(b) - 0.12 }); }
   }
   for (const i of items) {
-    i.y = i.from ? i.up + terrain.height(...i.from) * (1 - i.t) + terrain.height(...i.to) * i.t : i.on === 'platform' ? top : i.on === 'deck' ? top - p.h : i.on === 'line' ? railY(i.z) : i.name === 'tunnel-mouth' ? railY(LINE.z0) : terrain.height(i.x, i.z); const see = { seeThrough: !!(i.thin || i.low) };
+    i.y = i.from ? i.up + terrain.height(...i.from) * (1 - i.t) + terrain.height(...i.to) * i.t : i.on === 'platform' ? top : i.on === 'deck' ? top - p.h : i.on === 'line' ? railY(i.along) : i.name === 'tunnel-mouth' ? railY(LINE.z0) : terrain.height(i.x, i.z); const see = { seeThrough: !!(i.thin || i.low) };
     if (i.solid === 'box') { if (i.open) { solid(i, 0, -i.hz + 0.1, i.hx, 0.1, i.h); for (const s of [-1, 1]) solid(i, s * (i.hx - 0.08), 0, 0.08, i.hz, i.h); } else solid(i, 0, 0, i.hx, i.hz, i.h, see); }
     else if (i.solid === 'walls') for (const [u, v, hx, hz] of i.walls) solid(i, u, v, hx, hz, i.tall);
     else if (i.solid === 'posts') for (const [u, v] of i.posts) solid(i, u, v, i.post, i.post, i.h);
