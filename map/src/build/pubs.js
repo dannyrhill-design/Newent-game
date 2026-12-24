@@ -39,10 +39,10 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 /**
  * Heavy stage velvet hanging from y1 to the boards at y0, facing +z. No two folds are alike: they are pinched at the
  * top, wander and run together on the way down, and the hem lies on the floor. `tie` gathers it to one side
- * (-1 or 1) with a cord. The shader stirs it, more the further it is from the rail.
+ * (-1 or 1) with a cord. The shader stirs it, more the further it is from the rail. `fine` and `rows` are how many points to a fold and from rail to hem.
  */
-export function drape(b, x0, x1, y0, y1, z, tint, { fold = 0.36, deep = 0.17, seed = 1, tie = 0, tieAt = 1.75 } = {}) {
-  const wide = x1 - x0, n = Math.round((wide / fold) * 14), m = 30, edge = tie < 0 ? x0 : x1, hollow = [];
+export function drape(b, x0, x1, y0, y1, z, tint, { fold = 0.36, deep = 0.17, seed = 1, tie = 0, tieAt = 1.75, fine: cols = 14, rows: m = 30 } = {}) {
+  const wide = x1 - x0, n = Math.max(3, Math.round((wide / fold) * cols)), edge = tie < 0 ? x0 : x1, hollow = [];
   const rows = Array.from({ length: m + 1 }, (_, j) => {
     const v = j / m, y = y0 + (y1 - y0) * (v < 0.12 ? v * 0.55 : 0.066 + (v - 0.12) * 1.0614), h = y - y0, down = 1 - h / (y1 - y0), pinch = smooth(0.0, 0.16, down), lie = Math.exp(-h / 0.07), knot = tie ? Math.exp(-(((h - tieAt) / 0.33) ** 2)) : 0;
     const gather = tie ? 1 - 0.74 * (h > tieAt ? smooth(1, 0, (h - tieAt) / (y1 - y0 - tieAt)) ** 1.5 : 1 - 0.34 * smooth(0, tieAt, tieAt - h)) : 1;
