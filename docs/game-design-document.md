@@ -828,7 +828,7 @@ The game is about 15,000 lines across its source, tests and tools. The [map READ
 | **Build near the player, throw away behind** | A whole detailed town would not fit in memory or start quickly |
 | **Merge shapes by material** | A street becomes a few drawing calls instead of thousands |
 | **A few real lights shared among all lamps** | Hundreds of real lights would be far too slow |
-| **Rooms bigger than their buildings stand high above the town** | Pubs from 300 m up, shops from 420 m, puzzle lobbies the maze from 800 m, and the Red Room at 1,000 m. Up there nothing overlaps, no moonlight reaches them, and each can have its own light |
+| **Rooms bigger than their buildings stand high above the town** | Pubs from 300 m up, shops from 420 m, puzzle lobbies and the maze from 800 m, and the Red Room at 1,000 m. Up there nothing overlaps, no moonlight reaches them, and each can have its own light |
 | **Pub lamps worked out inside the materials** | Up to 28 lamps in a room without slowing the streets |
 | **Music and effects made by code** | It never repeats, blends by position, needs no licences and downloads nothing |
 | **Models packed as text (`.json`), with the shape data inside** | Some simple web hosts refuse model files. This works anywhere, at the cost of being about a third bigger |
