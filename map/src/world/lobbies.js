@@ -58,7 +58,7 @@ export class Halls {
   /** Go dark, do `then` (which may take its time), and come back. */
   go(player, then) { if (this.going) return; this.going = then; player.held = true; player.vel.set(0, 0, 0); }
 
-  toLobby(player, p, atTable = false) { const o = this.origin(p), yaw = atTable ? 0 : player.yaw - Math.atan2(this.ways[p.id].nx, this.ways[p.id].nz); this.at = p; this.maze = false; player.place(o.x, o.z - (atTable ? LOBBY.size / 2 - 1.75 : 1.25), yaw, atTable ? -0.32 : player.pitch, o.y + 1); this.onSwap?.(); }
+  toLobby(player, p, atTable = false) { const o = this.origin(p), yaw = atTable ? 0 : player.yaw - Math.atan2(this.ways[p.id].nx, this.ways[p.id].nz); this.at = p; this.maze = false; player.place(o.x, o.z - (atTable ? LOBBY.size / 2 - 1.75 : 1.25), yaw, atTable ? -0.27 : player.pitch, o.y + 1); this.onSwap?.(); }
   toMaze(player, p) { const o = this.origin(p, true), [x, z] = middle(...ENTRY); this.at = p; this.maze = true; player.place(o.x + x, o.z + z, 0, 0, o.y + 1); this.onSwap?.(); }
   /** Back through the curtain, still walking the way you were. */
   toTown(player) { const p = this.at, w = this.ways[p.id]; this.at = null; this.maze = false; const d = p.id === 'market' ? 0.7 : 0.95; player.place(w.x + w.nx * d, w.z + w.nz * d, player.yaw + Math.atan2(w.nx, w.nz), player.pitch, w.y + 0.2); this.onSwap?.(); }
