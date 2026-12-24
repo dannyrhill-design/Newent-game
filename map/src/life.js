@@ -4,11 +4,12 @@
  *   red onion        walk into one and it takes 10
  *   green onion      walk into one and it gives 10; at full life it is left standing for later
  *   scarecrow        takes 1 a second while you are near one, however many are near
+ *   bird of prey     takes 5 when one strikes you (called from main.js; how they dive is in world/raptors.js)
  *   the Beast        gives 50 when you meet him (called from main.js)
  *
  * At nothing the game is over. Kept in the browser between visits. No drawing code in here.
  */
-export const RULES = { most: 100, red: -10, green: 10, beast: 50, scarecrow: -1, near: 4, touch: 0.5 }; // `near` and `touch` in metres; scarecrows creep up to 1.75
+export const RULES = { most: 100, red: -10, green: 10, beast: 50, scarecrow: -1, raptor: -5, near: 4, touch: 0.5 }; // `near` and `touch` in metres; scarecrows creep up to 1.75
 const KEY = 'newent-life';
 const kept = { read() { try { const o = JSON.parse(localStorage.getItem(KEY)); return { life: o?.life, told: o?.told || [] }; } catch { return { told: [] }; } }, write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* private browsing */ } } };
 

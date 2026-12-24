@@ -68,6 +68,8 @@ function layout() {
     const { at, right, on, left } = BANK, M = (n, s, o, f = right, q) => put('mews', n, at(s, o), f, q);
     M('mews-sign', 9, 3.4); M('mews-hut', 22, 13.5); const cages = [M('aviary-row', 37, 12.8), M('aviary-row', 88, 12.4)], single = [M('aviary', 14, 12.5), M('aviary', 46.6, 11.4), M('aviary', 97.5, 9.8)]; M('arena-bench', 63.5, 4.6, left); M('arena-bench', 69.5, 4.6, left);
     M('perch-block', 16.6, 6, right, { owl: 'barn' }); M('perch-bow', 28, 6.6, right, { owl: 'tawny' }); M('perch-stump', 44, 5.4, right, { owl: 'eagle' }); M('perch-block', 57.5, 11, right, { owl: 'snowy' }); M('perch-stump', 66, 14.5, right, { owl: 'grey' }); M('perch-bow', 71.5, 11.5, right, { owl: 'tawny' }); M('perch-block', 77.5, 9, right, { owl: 'barn' }); M('perch-stump', 94, 4.4, right, { owl: 'eagle' }); M('perch-block', 101, 6.4, on, { owl: 'snowy' });
+    // posts along the flying ground, where the birds of world/raptors.js come down
+    M('perch-stump', 10.5, 8.6, right, { raptor: 'goshawk' }); M('perch-block', 36, 7.4, right, { raptor: 'peregrine' }); M('perch-block', 51, 8.2, right, { raptor: 'kestrel' }); M('perch-stump', 85, 6.2, right, { raptor: 'eagle' });
     // some never left their cages
     const roost = (c, u, owl) => list.push({ ground: 'mews', name: 'roost', x: c.x + c.fz * u - c.fx * 0.23, z: c.z - c.fx * u - c.fz * 0.23, fx: c.fx, fz: c.fz, ...SIZES.roost, owl }); roost(cages[0], -3, 'barn'); roost(cages[0], 3, 'grey'); roost(cages[1], 0, 'tawny'); roost(cages[1], 3, 'snowy'); roost(single[1], 0, 'eagle');
     M('nest-box', 57.5, 17, right); M('nest-box', 30.6, 9.8, on); M('nest-box', 81, 13, left);
