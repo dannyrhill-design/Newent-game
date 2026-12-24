@@ -47,7 +47,7 @@ function wings(g, p, s) {
 function dot(g, x, y, s, colour) { g.fillStyle = '#11161a'; g.beginPath(); g.arc(x, y, 3.6 * s, 0, 7); g.fill(); g.fillStyle = colour; g.beginPath(); g.arc(x, y, 2.5 * s, 0, 7); g.fill(); }
 
 /** A puzzle solved: its flower. */
-const drawn = {}; const bloom = (g, x, y, s, kind) => { const i = (drawn[kind] ??= Object.assign(new Image(), { src: flowerURL(kind) })); if (!i.complete || !i.naturalWidth) return; const r = 10 * s; g.save(); g.shadowColor = 'rgba(0, 0, 0, .95)'; g.shadowBlur = 5 * s; g.drawImage(i, x - r, y - r, r * 2, r * 2); g.restore(); };
+const drawn = {}, picture = (kind) => (drawn[kind] ??= Object.assign(new Image(), { src: flowerURL(kind) })), bloom = (g, x, y, s, kind) => { const i = picture(kind); if (!i.complete || !i.naturalWidth) return; const r = 10 * s; g.save(); g.shadowColor = 'rgba(0, 0, 0, .95)'; g.shadowBlur = 5 * s; g.drawImage(i, x - r, y - r, r * 2, r * 2); g.restore(); };
 
 export class MiniMap {
   /** `shapes`: building outlines `{pts, name}`; `places`: `{x, z, name}`; `street(x, z)`: the name of the street there. */

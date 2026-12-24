@@ -11,9 +11,16 @@ import { drape, turned } from './pubs.js';
  * puzzle's colour: curtains on every side, a door out, a door to the puzzle, and a square Victorian table
  * with a vase of dead flowers. `revive` brings them to life. x runs across, z = 0 is the wall with the way out and -z goes in.
  */
-Object.assign(TILE, { chevron: 1, cloth: 1, china: 1 });
+Object.assign(TILE, { chevron: 1, plaque: 1, cloth: 1, china: 1 });
 const MAHOGANY = [0.17, 0.045, 0.022], EBONY = [0.05, 0.026, 0.018], BRASS = [0.86, 0.6, 0.26], VASE = 0.22, WHITE = [1, 1, 1], WARM = [1, 0.72, 0.42];
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/** What the two doors say, in gold on black. */
+const PLATES = ['Leave the lobby', 'Enter the puzzle'];
+function plaques() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 320; const g = c.getContext('2d'); g.fillStyle = '#0b0908'; g.fillRect(0, 0, 1024, 320); g.fillStyle = '#e8c06a'; g.font = '104px Georgia, "Times New Roman", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; PLATES.forEach((t, i) => g.fillText(t, 512, 246 - i * 160, 960));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
 
 /** Cream and near black, in zigzags. */
 function chevrons() {
@@ -25,12 +32,12 @@ function chevrons() {
 const paving = (b, x0, x1, z0, z1) => { const u = (x) => x / 0.95, v = (z) => -z / 0.62; b.quad('chevron', [x0, 0, z1], [x1, 0, z1], [x1, 0, z0], [x0, 0, z0], [[u(x0), v(z1)], [u(x1), v(z1)], [u(x1), v(z0)], [u(x0), v(z0)]]); };
 
 /** A dark panelled door in the middle of the wall being drawn, with its name on a brass plate. */
-function door(b, signs, name) {
+function door(b, name) {
   const w = LOBBY.door, h = 2.24, z = 0.05;
   b.box('oak', 0, h / 2, z - 0.03, w, h, 0.06, null, EBONY); for (const e of [-1, 1]) { b.box('oak', e * (w / 2 + 0.05), h / 2, z + 0.03, 0.14, h + 0.06, 0.16, null, MAHOGANY); for (const [y, tall] of [[0.46, 0.62], [1.72, 0.78]]) { b.box('oak', e * w * 0.235, y, z + 0.006, w * 0.37, tall, 0.012, null, MAHOGANY); b.box('oak', e * w * 0.235, y, z + 0.016, w * 0.31, tall - 0.08, 0.016, null, [0.22, 0.06, 0.03]); } }
   b.box('oak', 0, h + 0.07, z + 0.05, w + 0.32, 0.16, 0.2, null, MAHOGANY); b.box('oak', 0, h + 0.17, z + 0.06, w + 0.42, 0.05, 0.25, null, MAHOGANY); b.box('brass', 0, 0.11, z + 0.004, w - 0.08, 0.16, 0.012, null, [0.6, 0.42, 0.18]);
   b.frame(b.m.clone().multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(w * 0.42, 1.02, z))); turned(b, 'brass', 0, 0, 0, [[0.034, 0], [0.034, 0.008], [0.013, 0.012], [0.013, 0.04], [0.03, 0.055], [0.034, 0.075], [0.022, 0.095], [0.001, 0.098]], 18, BRASS);
-  return (local) => { b.frame(local); const s = signs.get(name), high = 0.125, wide = (high * s.w) / s.h, y = 1.2; b.box('brass', 0, y, z + 0.012, wide + 0.07, high + 0.05, 0.014, null, [0.5, 0.34, 0.14]); b.box('paint', 0, y, z + 0.016, wide + 0.04, high + 0.02, 0.014, null, [0.012, 0.009, 0.008]); b.quad('sign', [-wide / 2, y - high / 2, z + 0.026], [wide / 2, y - high / 2, z + 0.026], [wide / 2, y + high / 2, z + 0.026], [-wide / 2, y + high / 2, z + 0.026], s.uv, [1.5, 1.5, 1.5]); };
+  return (local) => { b.frame(local); const high = 0.125, wide = 0.8, y = 1.2, v = PLATES.indexOf(name) / 2; b.box('brass', 0, y, z + 0.012, wide + 0.07, high + 0.05, 0.014, null, [0.5, 0.34, 0.14]); b.box('paint', 0, y, z + 0.016, wide + 0.04, high + 0.02, 0.014, null, [0.012, 0.009, 0.008]); b.quad('plaque', [-wide / 2, y - high / 2, z + 0.026], [wide / 2, y - high / 2, z + 0.026], [wide / 2, y + high / 2, z + 0.026], [-wide / 2, y + high / 2, z + 0.026], [[0, v], [1, v], [1, v + 0.5], [0, v + 0.5]], WHITE); };
 }
 
 /** Square, mahogany, on four turned legs, with brass feet. */
@@ -57,23 +64,23 @@ const MOTES = { vertexShader: /* glsl */`attribute vec4 seed; uniform float uTim
 const LENGTH = 8.5; // seconds from dead to alive, and a moment to look
 
 export class HallsView {
-  /** `mats`: the pubs' materials. `signs`: must hold both doors' names. */
-  constructor(halls, mats, signs, light) {
+  /** `mats`: the pubs' materials. `light`: their PubLight. */
+  constructor(halls, mats, light) {
     this.halls = halls; this.light = light; this.posies = {}; this.playing = null; this.done = null; this.zoom = 0; this.time = 0;
     const cloth = (this.cloth = mats.drape.clone()); cloth.onBeforeCompile = mats.drape.onBeforeCompile; cloth.customProgramCacheKey = mats.drape.customProgramCacheKey;
-    const std = (o) => lit(new THREE.MeshStandardMaterial({ vertexColors: true, ...o })), own = { ...mats, drape: cloth, cloth: (this.band = std({ roughness: 0.2 })), china: std({ roughness: 0.13, side: THREE.DoubleSide }), chevron: std({ map: chevrons(), roughness: 0.32 }) }; this.petals = lit(petalMaterial());
-    this.group = new THREE.Group(); this.lobby = this.drawLobby(own, signs); this.maze = this.drawMaze(own); this.group.add(this.lobby, this.maze); this.lobby.visible = this.maze.visible = false;
+    const std = (o) => lit(new THREE.MeshStandardMaterial({ vertexColors: true, ...o })), own = { ...mats, drape: cloth, cloth: (this.band = std({ roughness: 0.2 })), china: std({ roughness: 0.13, side: THREE.DoubleSide }), plaque: std({ map: plaques(), roughness: 0.45 }), chevron: std({ map: chevrons(), roughness: 0.32 }) }; this.petals = lit(petalMaterial());
+    this.group = new THREE.Group(); this.lobby = this.drawLobby(own); this.maze = this.drawMaze(own); this.group.add(this.lobby, this.maze); this.lobby.visible = this.maze.visible = false;
     const n = 340, g = new THREE.BufferGeometry(), seed = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) seed[i] = Math.random(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('seed', new THREE.BufferAttribute(seed, 4));
     this.motes = new THREE.Points(g, new THREE.ShaderMaterial({ ...MOTES, uniforms: { uTime: { value: 0 }, uRise: { value: 0 }, uBurst: { value: 0 }, uSize: { value: 1000 }, uTint: { value: new THREE.Color() } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); this.motes.frustumCulled = false; this.motes.position.set(0, TABLE.h + VASE + 0.05, -LOBBY.size / 2); this.motes.renderOrder = 3; this.lobby.add(this.motes);
     this.group.traverse((o) => { o.layers.set(ROOM_LAYER); if (/^(neon|void)$/.test(o.name)) o.castShadow = false; });
   }
 
-  drawLobby(mats, signs) {
+  drawLobby(mats) {
     const b = new Batch(), S = LOBBY.size, h = S / 2, H = LOBBY.h, w = LOBBY.door / 2 + 0.06, hang = { fold: 0.33, deep: 0.13 };
     paving(b, -h, h, -S, 0); b.quad('void', [-h, H, -S], [h, H, -S], [h, H, 0], [-h, H, 0]);
     [[0, 0, -1, 0, 'Leave the lobby'], [0, -S, 1, 0, 'Enter the puzzle'], [h, -h, 0, 1], [-h, -h, 0, -1]].forEach(([x, z, dx, dz, name], i) => {
       const local = frameAt(x, 0, z, dx, dz); b.frame(local); b.quad('void', [-h, 0, 0], [h, 0, 0], [h, H, 0], [-h, H, 0]);
-      if (name) { for (const e of [-1, 1]) drape(b, e < 0 ? -h : w, e < 0 ? -w : h, 0, H, 0.22, WHITE, { ...hang, seed: i * 3 + e }); drape(b, -w - 0.12, w + 0.12, 2.42, H, 0.24, WHITE, { ...hang, seed: i + 7, rows: 16 }); door(b, signs, name)(local); } else drape(b, -h, h, 0, H, 0.22, WHITE, { ...hang, seed: i * 5 + 1 });
+      if (name) { for (const e of [-1, 1]) drape(b, e < 0 ? -h : w, e < 0 ? -w : h, 0, H, 0.22, WHITE, { ...hang, seed: i * 3 + e }); drape(b, -w - 0.12, w + 0.12, 2.42, H, 0.24, WHITE, { ...hang, seed: i + 7, rows: 16 }); door(b, name)(local); } else drape(b, -h, h, 0, H, 0.22, WHITE, { ...hang, seed: i * 5 + 1 });
     });
     b.frame(new THREE.Matrix4()); table(b, 0, -h); vase(b, 0, TABLE.h, -h); for (const e of [-1, 1]) torch(b, e * (h - 0.75), -S + 0.75); return b.build(mats);
   }
