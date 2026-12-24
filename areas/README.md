@@ -1,0 +1,35 @@
+# Models for the new areas
+
+Four haunted places, made for the map in `map/`. The shapes are written as Python; Blender (headless, as the `bpy` package) thins the detailed carvings, bakes their carving and paint into pictures, and drapes the marquee and the scarecrows' clothes with its cloth simulation. `./all.sh` remakes everything.
+
+| File in `model/` | Holds |
+|---|---|
+| `fayre.glb` | The abandoned Onion Fayre: carousel, arch, giant onion, three stalls, fallen marquee, helter-skelter, showman's wagon and small things |
+| `mews.glb` | The ruined birds of prey centre: five owls, perches, aviaries, a hut to walk into, benches, sign |
+| `halt.glb` | Culver Street Halt: platform, shelter, sign, lamp, bench, signal, track, tunnel mouth, crossing gate |
+| `train.glb` | The ghost train: `ghost-engine` and `ghost-coach` |
+| `scarecrows.glb` | Five scarecrows, their empty pole and a crow |
+
+Metres, y up, fronts facing +Z, standing on y = 0 (track, tunnel and train: rail top at y = 0). Every object is a named node with a lighter copy called `<name>-far`; `extras.solid` gives a simple shape to bump into. Textures are WebP, so Three.js reads the files as they are. A child name that repeats in a file (`head`, `axle-1`) is renamed by Three.js, which keeps the true name in `userData.name`.
+
+## Moving parts
+
+- **Carousel**: child `turn` about Y; the mounts on their poles are its children.
+- **Owls**: `head` about Y, up to 135 degrees each way. `lid-l` and `lid-r` under it about X, 0 open to 1.2 shut. Material `eyes` glows. Perch tops: block 1.00, bow 0.60, stump 0.72, aviaries 1.50.
+- **Engine**, running towards +Z: `axle-1` to `axle-3` turn about X by a = distance / 0.705. The rods stay level: `rod-l` at y = 0.705 + 0.305 cos a, z = 0.305 sin a; `rod-r` at y = 0.705 - 0.305 sin a, z = 0.305 cos a.
+- **Coach**: `bogie-1`, `bogie-2`, each with two axles, wheel radius 0.50. Show `ghosts-a` or `ghosts-b`: the same passengers, looking elsewhere. 12.6 m behind the engine, centre to centre.
+- **Signal**: `arm` about Z, 0.8 drops it. **Crossing gate**: `gate` about Y.
+- **Scarecrows**: `scarecrow-1` to `-5` each hold a `-near` and a `-far` mesh on one skeleton. Bones and clips end in the figure's number: `head-1`, and the held poses `cross-1`, `stand-1`, `reach-1`, `stoop-1`, `peer-1`. In `cross` the toes hang 10 cm up, to go in front of `scarecrow-pole` (bar at 1.52).
+- **Crow**: clips `loop` (perched, looking about) and `fly` (one wingbeat, 0.56 s).
+
+## Scripts in `src/`
+
+`lib.py` shapes, shade and the game file; `surfaces.py` textures; `sculpt.py` carving and baking; `fayre.py` and `rides.py`; `mews.py` and `owls.py`; `halt.py`; `scarecrows.py` with `heads.py`, `clothes.py` and `crow.py`. They also use `statues/src/kit.py` and `tentacle/src/sdf.py`. A script given names makes only those: `python fayre.py carousel`.
+
+## Real and invented
+
+The timetable's last train, 13 July 1959, is the true closing date of Newent's railway, and the tunnel's 1885 is the year the line opened. The halt, the birds of prey centre as drawn here, the fair's names and all the signs are invented.
+
+## Credits
+
+Brick, concrete and slate from Poly Haven (CC0). Lettering: Rye, Sancreek, Smokum, Cabin and IM Fell English (SIL Open Font Licence). Everything else was made for this project.
