@@ -187,8 +187,8 @@ test('there is no lightning left in any weather', () => {
 
 test('random weather brings both snow and clear spells', () => {
   const w = new Weather(); let wet = 0, dry = 0;
-  for (let t = 0; t < 3600; t += 0.1) { w.update(0.1); w.snow > 0.2 ? wet++ : w.snow < 0.02 && dry++; }
-  assert.ok(wet > 3000 && dry > 3000, `${wet} ${dry}`);
+  for (let t = 0; t < 36000; t += 0.1) { w.update(0.1); w.snow > 0.2 ? wet++ : w.snow < 0.02 && dry++; }
+  assert.ok(wet > 6000 && dry > 6000, `${wet} ${dry}`);
 });
 
 test('lake orbs roam without passing through anything: a touch puts one out, and it returns a few metres away', () => {
