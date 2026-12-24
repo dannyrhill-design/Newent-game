@@ -6,7 +6,7 @@ import { Whisperers, lips, speaking } from '../world/whisperers.js';
  * The phrases are synthetic speech, made ready by tools/make_whispers.py. Each voice sits at its own
  * tree, and keeps coming from there as you turn and walk.
  */
-const LOUD = 1.3;
+const LOUD = 0.7;
 
 export class Whispers {
   /** `out` is where the sound goes, `phrases` what `loadPhrases` returned or a promise of it. */
