@@ -46,20 +46,20 @@ def red(seed):
     # skin: dry and papery outside, torn away in places down to the shining layer under it
     tear = nz(.9, 5) + .35 * nz(.25, 6); bare = smooth(tear, .16, .19) * belly; lip = np.exp(-((tear - .165) / .028) ** 2) * belly; d += -.0022 * bare + .0030 * lip
     dry = np.array([.115, .018, .030]); under = np.array([.200, .010, .058]); c = mix(smooth(nz(.6, 7), -.3, .5), np.broadcast_to(dry, A.shape + (3,)), (.23, .060, .050)); c = mix(smooth(lines, .55, .05) * .65, c, (.045, .006, .014)); c = c * (1 + .55 * fine)[..., None]; c = mix(smooth(nz(.35, 8), .15, .6) * .5, c, (.34, .135, .085)); c = mix(bare, c, under * (1 + 1.3 * smooth(vein, 0, .5) + .5 * fine)[..., None]); c = mix(lip * .7, c, (.36, .17, .11))
-    rough = .52 - .30 * bare + .12 * lip
+    rough = .62 - .20 * bare + .12 * lip
     # splits, from the shoulder down, their edges curled back
     n = 3 + seed % 2; glow = np.zeros(A.shape + (3,)); base = q.uniform(0, TAU)
     for i in range(n):
         lo, hi = q.uniform(.16, .5), q.uniform(1.35, 1.66); mid = base + i * TAU / n + q.uniform(-.3, .3); w = q.uniform(.010, .021) * np.clip(np.sin(np.pi * np.clip((z - lo) / (hi - lo), 0, 1)), 0, 1) ** .7
         path = mid + .13 * np.sin(z * 4.3 + i * 2 + seed) + .05 * np.sin(z * 13 + i) + .012 * np.sin(z * 47 + i * 3); e = np.abs(wrap(A - path)) * p[:, :1]; jag = .0035 * nz(.12, 20 + i); inside = smooth(e + jag, w + .0012, w * .55) * (w > .002); curl = np.exp(-((e + jag - w - .003) / .0042) ** 2) * smooth(w, .002, .008)
         depth = .030 * np.sqrt(np.clip(1 - (e / np.maximum(w, 1e-4)) ** 2, 0, 1)) * smooth(w, .001, .012); rings = .5 + .5 * np.sin(depth * 900); d += .0062 * curl - depth * inside
-        c = mix(curl * .75, c, (.30, .13, .10)); c = mix(inside, c, mix(rings, np.broadcast_to([.42, .02, .06], A.shape + (3,)), (.75, .30, .34))); rough = rough * (1 - inside) + .25 * inside
+        c = mix(curl * .75, c, (.30, .13, .10)); c = mix(inside, c, mix(rings, np.broadcast_to([.42, .02, .06], A.shape + (3,)), (.75, .30, .34))); rough = rough * (1 - inside) + .55 * inside
         hot = np.clip(depth / .030, 0, 1) * inside; glow += (hot ** 1.3)[..., None] * [1., .045, .035] + (hot ** 4)[..., None] * [.0, .28, .06] + (np.exp(-np.maximum(e - w, 0) / .010) * smooth(w, .002, .012) * (1 - inside) * .09)[..., None] * [1., .03, .05]
     # the neck dries into straw, twisted and bent over
     d += neck * .0030 * np.sin(turn * 9 + z * 9) + neck * .002 * nz(.2, 9); c = mix(neck * .85, c, mix(smooth(vein, -.3, .4), np.broadcast_to([.20, .10, .06], A.shape + (3,)), (.42, .27, .15))); rough = np.maximum(rough, neck * .85)
     c = mix(smooth(z, .16, .0) + 0 * A, c, (.10, .065, .045)); c = mix(smooth(nz(.5, 11) - z * .55, -.05, .35) * .75, c, (.035, .026, .019)); c = c * (.86 + .28 * smooth(nz(.1, 12), -.5, .5))[..., None]
     rr = np.maximum(r + d, .0008); P = np.stack([np.cos(A) * rr, np.sin(A) * rr, p[:, 1:2] + 0 * A - .3 * d * smooth(z, .4, 0.)], -1); bend = q.uniform(0, TAU); k = (np.clip(z - 1.75, 0, None) ** 1.7 * R * .75); P[..., 0] += k * np.cos(bend); P[..., 1] += k * np.sin(bend); P[..., 2] -= k * .55
-    P[-1] = P[-1].mean(0) + (P[-1] - P[-1].mean(0)) * .5; B.sheet(P, np.clip(c, 0, 1), np.clip(glow, 0, 1), np.clip(rough, .1, 1))
+    P[-1] = P[-1].mean(0) + (P[-1] - P[-1].mean(0)) * .5; B.sheet(P, np.clip(c, 0, 1), np.clip(glow, 0, 1), np.clip(rough, .4, 1))
     for i in range(46): # dead roots
         t = np.linspace(0, 1, 26); w = q.uniform(0, TAU); s = q.uniform(.015, .036); l = q.uniform(.05, .13); u = w + .8 * t * q.normal(); path = np.stack([np.cos(u) * (s + l * t), np.sin(u) * (s + l * t), .010 + .012 * np.sin(t * 5 + i) * t - .016 * t], 1); T, _ = tube(path, .0021 * (1 - .75 * t), 7); B.sheet(T, np.array([.27, .19, .12]) * q.uniform(.5, 1.1), 0., .9)
     # it leans, so that no two stand alike
@@ -99,7 +99,13 @@ def make(name):
     for suffix, (tris, size) in (('', NEAR), ('-far', FAR)):
         kit.fresh(); hi = kit.mesh('high', v, f); mat, glowing = paint(hi, c, g, r); a, b = kit.thin(v, f, tris); vm, idx, uv, use = kit.unwrap(a, b, size); lo = kit.mesh('low', a, vm[idx], uv, idx.ravel()); pics = kit.bake(hi, lo, size, mat, .006); glowing(); light = only(hi, lo, size, mat)
         orm = np.stack([pics['AO'][..., 0], pics['ROUGHNESS'][..., 0], np.zeros((size, size), np.uint8)], -1); G = kit.Glb(); G.d['asset']['generator'] = 'Newent onions'
-        m = G.material('onion', pics['DIFFUSE'], pics['NORMAL'], orm, emissiveTexture=G.tex(light), emissiveFactor=[1., 1., 1.]); P, n, u, t, i = kit.corners(lo); G.mesh(name, [(P, n, u, None if suffix else t, None, i, m)], dict(tall=round(tall, 3))); G.save(f'{kit.OUT}/{name}{suffix}.glb')
+        m = G.material('onion', pics['DIFFUSE'], pics['NORMAL'], orm, emissiveTexture=G.tex(light), emissiveFactor=[1., 1., 1.]); P, n, u, t, i = kit.corners(lo); n, t = sound(P, n, t); G.mesh(name, [(P, n, u, None if suffix else t, None, i, m)], dict(tall=round(tall, 3))); G.save(f'{kit.OUT}/{name}{suffix}.glb')
+
+
+def sound(P, n, t):
+    """Thinning can leave a sliver whose points face nowhere, which the game would draw as a glaring white spot: they face outwards instead."""
+    bad = np.linalg.norm(n, axis=1) < .5; out = P - P.mean(0); n = np.where(bad[:, None], out / np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-6), n); d = t[:, :3]; flat = (np.linalg.norm(d, axis=1) < .5) | bad
+    side = np.cross(n, [0, 0, 1.]) + [1e-3, 0, 0]; side /= np.linalg.norm(side, axis=1, keepdims=True); return n, np.c_[np.where(flat[:, None], side, d), np.where(t[:, 3] < 0, -1., 1.)]
 
 
 def only(hi, lo, size, mat):
