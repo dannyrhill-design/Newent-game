@@ -27,6 +27,9 @@ import { Actions } from './actions.js';
 import { Collection, called as spoken } from './collection.js';
 import { TITLES, attract, openArcade } from './arcade/index.js';
 import { Machines } from './build/machines.js';
+import { scatter, Pickups } from './world/pickups.js';
+import { Life, RULES } from './life.js';
+import { OnionsView } from './build/onions.js';
 import { Patrons } from './build/patrons.js';
 import { CAST } from './world/regulars.js';
 import { shambles, SHAMBLES_SIGNS } from './build/shambles.js';
@@ -245,12 +248,25 @@ async function start() {
   const playGame = (id) => { player.held = true; player.keys.clear(); player.vel.set(0, 0, 0); actions.look(null); sound.game(true); const host = ui.arcade(true); game = {}; if (document.pointerLockElement) document.exitPointerLock(); try { game = openArcade(id, { host, ctx: sound.ctx, out: sound.cabinet, onExit: leaveGame }); } catch (e) { console.error(e); leaveGame(); ui.note('This machine is out of order.'); } };
   for (const m of Object.values(machines.all)) actions.add({ id: `arcade-${m.id}`, at: m.screen, size: 0.55, reach: 1.7, when: () => doors.inside?.id === m.id && !!m.far, does: `Play ${TITLES[m.id]}`, run: () => playGame(m.id) });
 
+  // life: onions lie about the town, red ones take it and green ones give it, and scarecrows drink it (the numbers are in life.js)
+  const spots = scatter({ terrain, town, physics }), taken = new Set(), clearing = spots.filter((s) => s.room >= 1.5); // red ones only where there is room to walk round them
+  const onions = { red: new Pickups({ spots: clearing, count: 48, back: 60, away: 45, taken }), green: new Pickups({ spots, count: 26, back: 75, away: 45, taken }) }, life = new Life(), onionView = new OnionsView(onions, BASE, { renderer, scene, camera, anisotropy: aniso }); let sinceBeat = 1, drinking = false;
+  const LESSON = { red: `Red onions hurt. Each one takes ${-RULES.red} life.`, green: `Green onions give you ${RULES.green} life.`, scarecrow: 'The scarecrow is drinking your life. Get away from it.' }, ENDS = { red: 'A red onion took the last of your life.', scarecrow: 'A scarecrow drank the last of your life.' };
+  const freshOnions = (pos) => { for (const k of Object.values(onions)) k.clear(pos, 12); }; freshOnions(HOME); ui.life(life.shown);
+  life.onTake = (o, kind) => { onionView.burst(o, kind); kind === 'red' ? sound.sting() : sound.heal(); if (life.first(kind)) ui.note(LESSON[kind]); };
+  life.onChange = (n, by) => ui.life(n, by); life.onOver = (cause) => { ui.drain((drinking = false)); sound.over(); ui.over(ENDS[cause] || 'Your life has run out.'); };
+  /** One moment of it, while you are out and about. */
+  const live = (dt) => {
+    if (!room && fade < 0.3) life.update(dt, player.pos, crows.list, onions); const now = !room && life.drained && !life.over; if (now !== drinking) { ui.drain((drinking = now)); sinceBeat = 1; if (now && life.first('scarecrow')) ui.note(LESSON.scarecrow); }
+    if (drinking && (sinceBeat += dt) >= 1) { sinceBeat = 0; sound.heartbeat(); } for (const k of Object.values(onions)) k.update(dt, player.pos);
+  };
+
   const flick = (t, s) => { const a = Math.sin(t * 7.1 + s) * Math.sin(t * 3.3 + s * 2) + Math.sin(t * 23.7 + s * 3) * 0.35; const cut = Math.sin(t * 0.37 + s) * Math.sin(t * 0.91 + s * 1.7); return cut > 0.62 ? (a > 0.3 ? 0.5 : 0.04) : 0.86 + a * 0.1; };
   const lampGlow = new THREE.Color(0xffb878), lampCol = new THREE.Color(1, 0.62, 0.30), uL = flurry.u.uLamp.value, uC = flurry.u.uLampCol.value;
 
   // walking up to the Beast: he fills the screen, says his piece, and is somewhere else by the lake when it clears
   const portrait = new CloseUp(), VOICE = `${BASE}models/beast-face/voice.json`, WORDS = [[3.9, ''], [2.23, 'Solve the puzzles, save Newent!'], [0.75, 'Solve the puzzles'], [0, '']];
-  const meeting = new Meeting({ length: 5, clock: () => sound.said(), speak: (t) => { sound.say(VOICE, t).catch((e) => console.warn('No voice:', e)); }, hush: () => sound.hush(), moved: () => { ui.meeting(false); beast.slipAway(camera.position); orbs.scatter(); player.held = false; sound.music?.duck?.(false); ui.note('He has slipped away. He will be somewhere else by the lake.'); } });
+  const meeting = new Meeting({ length: 5, clock: () => sound.said(), speak: (t) => { sound.say(VOICE, t).catch((e) => console.warn('No voice:', e)); }, hush: () => sound.hush(), moved: () => { ui.meeting(false); beast.slipAway(camera.position); orbs.scatter(); player.held = false; sound.music?.duck?.(false); const more = Math.round(life.add(RULES.beast, 'beast')); if (more) sound.heal(true); ui.note(`${more ? `The Beast gave you ${more} life. ` : ''}He has slipped away. He will be somewhere else by the lake.`); } });
 
   // before the first step outside: the whole town in its snow globe, then down through the glass to the street
   /** One moment in the four places. */
@@ -302,6 +318,7 @@ async function start() {
       if (pub === taverns.tavern && (crackle -= dt) < 0) { crackle = 0.04 + Math.random() ** 3 * 0.5; const f = pub.lamps.find((l) => l.reach === 17); sound.crackle(Math.hypot(f.x - camera.position.x, f.z - camera.position.z)); }
     }
     actions.look(playing && player.enabled && !player.held && fade < 0.3 ? { x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: player.yaw, pitch: player.pitch } : null);
+    if (playing && player.enabled && !player.held) live(dt); if (!pub) onionView.update(dt, camera.position, calm);
     if (playing && !pub) watcher.update(dt, camera, wx.moon);
     const wd = watcher.roamer.visible ? watcher.roamer.position.distanceTo(camera.position) : 99, dread = Math.max(Math.max(0, 1 - (wd - 9) / 9) * 0.6, pub ? 0 : train.chill); post.final.uniforms.uDread.value += (dread - post.final.uniforms.uDread.value) * Math.min(1, dt * 1.5);
     post.final.uniforms.uFade.value = Math.max(fade, meeting.fade, doors.veil); sound.update(dt, { snow: wx.snow, covered: covered(), time: T, church: toChurch(), moods: mood });
@@ -329,7 +346,7 @@ async function start() {
   /** Forget everything found and begin again from a new place, back at the snow globe. */
   const startOver = async () => {
     await pause('Turning it over'); if (title?.on) title.dispose(); playing = false; arriving = 1; found.clear(); keepFound(found); actions.forget(); tally(); room = null; doors.reset(); swap(null); meeting.reset(); ui.meeting(false); sound.music?.duck?.(false); ui.caption(''); ui.note(''); player.held = false;
-    beast.slipAway(camera.position); orbs.scatter(); Object.assign(HOME, pickStart(begins, physics, terrain, Math.random, player.pos)); player.place(HOME.x, HOME.z, HOME.yaw, 0.04);
+    beast.slipAway(camera.position); orbs.scatter(); Object.assign(HOME, pickStart(begins, physics, terrain, Math.random, player.pos)); player.place(HOME.x, HOME.z, HOME.yaw, 0.04); life.reset(); ui.drain((drinking = false)); for (const k of Object.values(onions)) k.reset(); freshOnions(HOME);
     await pause('Letting it rot'); repaint(HOME.x, HOME.z); stream.update(HOME.x, HOME.z); for (let k = 0; stream.work(60) && k < 400; k++) await new Promise((q) => setTimeout(q)); cull(HOME.x, HOME.z); recentre(HOME.x, HOME.z);
     await pause('Shaking the snow'); await openGlobe(); ui.ready();
   };
@@ -338,7 +355,7 @@ async function start() {
   ui.ready(); const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e)).then(() => Promise.all([portrait.load(BASE, renderer).then(() => { meeting.length = portrait.length; }), sound.record(VOICE)])).catch((e) => console.warn('The Beast has lost his tongue:', e));
   const finds = new Finds(town.finds, BASE, { renderer, scene, camera, anisotropy: aniso }); seek = finds;
   const stirring = arms.load(BASE, renderer, scene, camera).catch((e) => console.warn('Nothing stirs in the lake:', e));
-  if (params.has('test')) window.newent = { startOver, actions, collection, showCollection, machines, playGame, get game() { return game; }, patrons, carousel, owls, crows, birds, train, grounds, haunting, mouths, taverns, doors, swap, globe, found, rooms, finds, town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, lake, deep, arms, patches, cull, recentre, post, built, orbs, wisps, fires, beast, him, waking, stirring, meeting, portrait, sound, HOME, get title() { return title; }, get arriving() { return arriving; }, QUALITY, level, play: () => { arrive(1); }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
+  if (params.has('test')) window.newent = { life, onions, onionView, startOver, actions, collection, showCollection, machines, playGame, get game() { return game; }, patrons, carousel, owls, crows, birds, train, grounds, haunting, mouths, taverns, doors, swap, globe, found, rooms, finds, town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, lake, deep, arms, patches, cull, recentre, post, built, orbs, wisps, fires, beast, him, waking, stirring, meeting, portrait, sound, HOME, get title() { return title; }, get arriving() { return arriving; }, QUALITY, level, play: () => { arrive(1); }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
   else renderer.setAnimationLoop(frame);
 }
 

@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Life, RULES } from '../src/life.js';
+import { Pickups } from '../src/world/pickups.js';
+
+const shelf = (o = { told: [] }) => { const s = { o, read: () => s.o, write: (v) => (s.o = v) }; return s; };
+const pile = (x) => new Pickups({ spots: [{ x, y: 0, z: 0, room: 3 }], count: 1, back: 1e9 }), out = { x: 50, y: 0, z: 0 }, none = [];
+const patch = () => ({ red: pile(10), green: pile(20) }), at = (x) => ({ x, y: 0, z: 0.2 });
+
+test('walking into a red onion takes 10 once, and a green one gives 10', () => {
+  const l = new Life(shelf()), o = patch(), seen = []; l.onChange = (n, by, why) => seen.push([n, by, why]); assert.equal(l.shown, 100);
+  l.update(0.02, at(10), none, o); l.update(0.02, at(10), none, o); assert.equal(l.shown, 90); assert.equal(o.red.items.length, 0);
+  l.update(0.02, at(20), none, o); assert.equal(l.shown, 100); assert.equal(o.green.items.length, 0); assert.deepEqual(seen, [[90, -10, 'red'], [100, 10, 'green']]);
+});
+
+test('at full life a green onion is left for later, and life never goes over 100', () => {
+  const l = new Life(shelf()), o = patch(); l.update(0.02, at(20), none, o); assert.equal(o.green.items.length, 1); l.add(-5); l.update(0.02, at(20), none, o); assert.equal(l.now, 100); assert.equal(l.add(RULES.beast), 0); l.add(-70); assert.equal(l.add(RULES.beast), 50); assert.equal(l.shown, 80);
+});
+
+test('scarecrows take one a second between them, only while you are near', () => {
+  const l = new Life(shelf()), two = [{ x: 0, z: 0 }, { x: 1, z: 0 }]; for (let i = 0; i < 300; i++) l.update(1 / 60, { x: 0, y: 0, z: 1.75 }, two); assert.equal(l.shown, 95); assert.ok(l.drained);
+  for (let i = 0; i < 300; i++) l.update(1 / 60, { x: 0, y: 0, z: RULES.near + 0.5 }, two); assert.equal(l.shown, 95); assert.ok(!l.drained);
+});
+
+test('at nothing the game is over, once, and nothing more happens until a new one', () => {
+  const s = shelf(), l = new Life(s); let ends = []; l.onOver = (why) => ends.push(why); l.add(-99.5); assert.equal(l.shown, 1); for (let i = 0; i < 90; i++) l.update(1 / 60, at(0), [{ x: 0, z: 0 }]); assert.deepEqual(ends, ['scarecrow']); assert.equal(l.shown, 0); assert.equal(l.add(50), 0);
+  assert.equal(new Life(s).shown, 100); l.reset(); assert.equal(l.shown, 100); assert.ok(!l.over);
+});
+
+test('life is remembered between visits, and each lesson is given once', () => {
+  const s = shelf(), l = new Life(s); l.add(-30); assert.ok(l.first('red')); assert.ok(!l.first('red')); const again = new Life(s); assert.equal(again.shown, 70); assert.ok(!again.first('red'));
+});
