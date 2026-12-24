@@ -181,6 +181,8 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Picture quality | Low, Medium, High, Ultra | Medium, or Low on touch screens |
 | Volume, Music | Sliders | 80% and 70% |
 | Look speed, Brightness | Sliders | 1 |
+| Reverse looking around (touch screens only) | On or off. On, the view turns against the drag | Off |
+| Joystick on the right (touch screens only) | On or off. On, the joystick and buttons change sides, in town and on the pub machines | Off |
 
 ### Mini map
 
@@ -1026,6 +1028,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Birds of prey at the centre: 32 of them, and a dive that strikes takes 5 life |
 | | Five main puzzles specified. Four are played at tables: river crossing, twelve capsules, trivia, and a swapped picture (first 90 seconds, then 2 minutes 30) |
 | | A joystick on the screen for phones, and touch buttons for the arcade and fruit machines |
+| | Menu options to reverse the touch controls: the way a drag turns the view, and the side the joystick is on |
 | | A voice announces the quest during the opening flight |
 | | Madame Vesper asks her questions aloud, with a face that moves to the words |
 | | She claps and cheers at a right answer, and cackles at a wrong one |

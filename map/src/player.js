@@ -8,7 +8,7 @@ export class Player {
   constructor(camera, physics, dom) {
     this.camera = camera; this.physics = physics; this.dom = dom;
     this.pos = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.yaw = 0; this.pitch = 0;
-    this.keys = new Set(); this.stick = new Stick(document.body); this.walked = 0; this.eye = 0; this.enabled = false; this.held = false; /* stood still while something else has the screen */ this.sensitivity = 1; this.onStep = null;
+    this.keys = new Set(); this.stick = new Stick(document.body); this.walked = 0; this.eye = 0; this.enabled = false; this.held = false; /* stood still while something else has the screen */ this.sensitivity = 1; this.flip = false; this.swap = false; /* touch: turn against the drag; joystick on the right */ this.onStep = null;
     this.touch = matchMedia('(pointer: coarse)').matches;
     addEventListener('keydown', (e) => { if (e.target.closest?.('input,select')) return; this.keys.add(e.code); if (this.enabled && /^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
     addEventListener('keyup', (e) => this.keys.delete(e.code)); addEventListener('blur', () => this.keys.clear());
@@ -23,9 +23,9 @@ export class Player {
     const lift = (id) => { eyes.delete(id); if (id === thumb) { thumb = null; stick.release(); } };
     this.dom.addEventListener('pointerdown', (e) => {
       if (e.pointerType !== 'touch') return;
-      if (thumb === null && e.clientX < innerWidth * 0.45 && e.clientY > innerHeight * 0.4) { thumb = e.pointerId; stick.press(e.clientX, e.clientY); } else eyes.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (thumb === null && (this.swap ? innerWidth - e.clientX : e.clientX) < innerWidth * 0.45 && e.clientY > innerHeight * 0.4) { thumb = e.pointerId; stick.press(e.clientX, e.clientY); } else eyes.set(e.pointerId, { x: e.clientX, y: e.clientY });
     });
-    addEventListener('pointermove', (e) => { if (e.pointerId === thumb) return stick.move(e.clientX, e.clientY); const t = eyes.get(e.pointerId); if (!t) return; this.look((e.clientX - t.x) * 0.0052, (e.clientY - t.y) * 0.0052); t.x = e.clientX; t.y = e.clientY; });
+    addEventListener('pointermove', (e) => { if (e.pointerId === thumb) return stick.move(e.clientX, e.clientY); const t = eyes.get(e.pointerId); if (!t) return; const k = this.flip ? -0.0052 : 0.0052; this.look((e.clientX - t.x) * k, (e.clientY - t.y) * k); t.x = e.clientX; t.y = e.clientY; });
     for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => lift(e.pointerId));
     addEventListener('blur', () => { eyes.clear(); lift(thumb); }); this.dom.addEventListener('contextmenu', (e) => { if (this.touch) e.preventDefault(); });
   }
