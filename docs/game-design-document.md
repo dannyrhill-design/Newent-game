@@ -5,7 +5,7 @@
 | **Game** | Welcome To Newent (package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration in a web browser, growing into a puzzle game |
 | **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `02a2fef`) |
-| **Status** | The world is built and can be explored. Five puzzles are the game: the frame round them and the first, a maze, are built, the other four are in progress, and there is no ending yet |
+| **Status** | The world is built and can be explored. Five puzzles are the game: all five are built, and there is no ending yet |
 
 This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
 
@@ -84,7 +84,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Space bar actions | The system is built. It collects the finds and starts the machines |
 | Finding the Beast to open the puzzles, and going back to him for hints | Built |
 | Five curtained lobbies with flowers that come back to life, and the curtain maze | Built |
-| The four puzzles played at a table: library, health centre, Circle Club, church | **In progress** |
+| The four puzzles played at a table: library, health centre, Circle Club, church | Built |
 | An ending when all five are solved | **Planned**, not designed yet. The game knows when it happens |
 
 ## 3. A visit to Newent, as it plays today
@@ -449,10 +449,12 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 | Where | Finding the curtain | Colour | Flowers | Puzzle | State |
 |---|---|---|---|---|---|
 | **The Market House** | Up the steps and through the door | Blue | Sunflowers | The curtain maze | Built |
-| **Newent Library** | Past the bookcases, on the end wall | Green | Carnations of many colours | A river crossing, 5 attempts | **In progress** |
-| **Holts Health Centre** | In the last treatment room | Purple | Roses | Twelve pills and a balance, 5 attempts | **In progress** |
-| **The Circle Club** | On the back wall, behind the stools | Yellow | Tulips of many colours | A fortune teller's trivia | **In progress** |
-| **St Mary's Church** | Behind the altar, under the great window | Gold | Daffodils | A picture cut into 100 squares, 2 minutes 30 seconds | **In progress** |
+| **Newent Library** | Past the bookcases, on the end wall | Green | Carnations of many colours | A river crossing, 5 attempts | Built |
+| **Holts Health Centre** | In the last treatment room | Purple | Roses | Twelve pills and a balance, 5 attempts | Built |
+| **The Circle Club** | On the back wall, behind the stools | Yellow | Tulips of many colours | A fortune teller's trivia | Built |
+| **St Mary's Church** | Behind the altar, under the great window | Gold | Daffodils | A picture cut into 100 squares, 2 minutes 30 seconds | Built |
+
+![The purple lobby, the curtain maze, and flowers coming to life](pictures/lobbies-and-maze.jpg)
 
 **The curtain maze.** Lanes 2 m wide between blue curtains, in the manner of the hedge maze at Hampton Court: a choice of left or right at once, lanes running round one another, blind ends on both sides, and a loop that brings the careless back to where they were. It is a drawing of our own, not a copy of the real plan. Living sunflowers stand in the middle, about 94 m from the start by the shortest way. The player has 4 minutes. The clock turns red for the last 30 seconds, with a heartbeat for the last 10.
 
@@ -463,6 +465,27 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 **Start over and Game Over** forget which puzzles are solved and shut the doors again.
 
 **The ending.** `quest.onAll` in `map/src/quest.js` is called once, when the fifth puzzle is solved. Nothing uses it yet.
+
+### The four table puzzles
+
+![The river crossing, the mislabelled antidote, the fortune teller and the broken picture](pictures/table-puzzles.jpg)
+
+Each is played at a table in a curtained room with a zigzag floor. The view walks up to the table, the game begins, and it ends with a win or a failure. The town is not drawn meanwhile.
+
+| | Library | Holts Health Centre | Circle Club | St Mary's |
+|---|---|---|---|---|
+| **Puzzle** | The river crossing | The mislabelled antidote | The fortune teller | The broken picture |
+| **Curtains** | Green | Purple | Yellow | Gold |
+| **What you do** | Row a wolf, a goat and a cabbage over, one at a time. The wolf eats the goat and the goat eats the cabbage if left alone | Find which of twelve capsules is too heavy or too light, and which way, with three weighings on a balance | Answer Madame Vesper's questions, five answers to each | Swap a hundred pieces, two at a time, to put back a picture of the Beast holding flowers |
+| **You win with** | All three across | The right capsule and the right way | Five right | Every piece in place |
+| **You fail with** | Five attempts used | Five attempts used | Three wrong | 2 minutes 30 seconds gone |
+| **Controls** | Click a passenger, then row | Drag, or click a capsule and then a pan. The numbers below keep notes | Click, or keys 1 to 5 | Click two pieces |
+
+- The river can be crossed in seven trips. The odd capsule can always be found in three weighings. Both are tested.
+- A wrong answer about the capsules is told truthfully, and the next attempt has a fresh dozen.
+- There are 200 general knowledge questions. None comes round again until all have been asked, or the page is loaded again. Each names the page its answer was checked against, in `map/src/puzzles/questions.js`.
+- No piece of the picture starts in its place. A piece in its place loses its dark edge, and a small copy of the finished picture hangs beside the frame.
+- One candle is lit for each right answer to Madame Vesper, and one card is turned for each wrong one.
 
 ### Hooks for more puzzles (Planned)
 
@@ -624,6 +647,7 @@ Metres, with x to the east, z to the south and y up. The origin is the Market Ho
 | `map/src/world/` | Data and behaviour, with no drawing: ground, streets, collision, the lake, the Beast, orbs, scarecrows, and which part of town has which music |
 | `map/src/build/` | Turns that into shapes: houses, church, pubs, plants, street clutter |
 | `map/src/fx/` | Materials, sky, snow, water, mist, light, music and sound |
+| `map/src/puzzles/` | The four table puzzles. `index.js` opens one; the `-rules.js` files hold the rules, with no drawing |
 | `map/src/arcade/` | The arcade machines' games, with their pictures in `art/` |
 | `map/src/main.js` | Joins everything together and runs each frame |
 | `map/public/` | Models, textures, town data, voices, credits |
@@ -652,6 +676,8 @@ The game is about 10,700 lines across its source, tests and tools. The [map READ
 | When the tentacle comes | `src/world/deep.js` |
 | Which haunted places are open | `OPEN` in `src/world/grounds.js` |
 | Who sits where in the pubs | `CAST` and `SPOTS` in `src/world/regulars.js` |
+| The fortune teller's questions | `src/puzzles/questions.js` |
+| A table puzzle's attempts or time | `TRIES`, `SECONDS`, `WIN` and `LOSE` in `src/puzzles/`. To try one alone, `npm run dev` and open `/puzzle-lab.html?id=library` |
 | An area's music | `src/fx/score.js`; pub songs in `src/fx/songs.js` |
 | Picture quality levels | `QUALITY` in `src/main.js` |
 | Walking speed | `SPEED` in `src/player.js` |
@@ -736,6 +762,8 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 258 MB
 | Street lamp | `street_lamp_01` | 5,367 | 2.5 MB | Poly Haven |
 | Three arcade cabinets | `arcade` | 4,674 to 5,358 / 3,734 to 4,018 each | 2.0 MB | This project |
 | Three fruit machines | `fruit` | 2,716 / 2,512 each | 1.7 MB | This project |
+| Fortune teller, 4 movements | `puzzles` | 1 figure | 3.4 MB for the whole folder, 2.5 MB once built | This project, on a MakeHuman body |
+| Wolf, goat, cabbage, ferryman, face and boat | `puzzles` | up to 16,000 each | | This project |
 | Old tyre | `old_tyre` | 2,880 | 2.3 MB | Poly Haven |
 
 "In all" counts every object in the file, near and far versions together. Everything else you see, including houses, church, pub interiors, trees, faces, plants, boats, snow globe and reflection, is made by the game's own code as it runs and has no file.
@@ -776,6 +804,8 @@ The survey covers a 2 km square with a height every 4 m. Only the part inside th
 | Finds | Scripts in `statues/src/` | The original scans must be downloaded first |
 | Pub customers | `people/get-data.sh`, then `people/all.sh` | About two minutes for all 28 |
 | Haunted places | `areas/all.sh` | Uses Blender's cloth simulation. Not yet run from a clean start |
+| River crossing figures | `python3 figures.py` in `puzzles/src/` | Carved from solid shapes in code |
+| Fortune teller | `python3 fortune.py` in `people/src/` | |
 | Arcade cabinets and pictures | `arcade/all.sh` | Figures are shaped and posed in 3D, then photographed small to make the flat pictures |
 | Tree whispers | `map/tools/make_whispers.py` | Speech is reversed, given a room's echo, and reversed back |
 
@@ -799,8 +829,9 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Scan the World | David and Venus de Milo | **CC BY-SA 4.0. Credit needed, and our versions carry the same licence** |
 | Three D Scans | Nymph | No copyright |
 | Poly Haven | Textures and models | CC0 |
-| MakeHuman and its community | Bodies, some clothes and hair, for the pub customers and arcade characters | CC0 |
+| MakeHuman and its community | Bodies, some clothes and hair, for the pub customers, arcade characters and fortune teller | CC0 |
 | Eater, Rye, Sancreek, Smokum, Cabin, IM Fell English, Press Start 2P, Metal Mania, Uncial Antiqua, Yellowtail | Lettering | SIL Open Font Licence |
+| Wikipedia | Checking the answers to the fortune teller's questions | Facts only; no text is copied |
 | Three.js | Drawing | MIT |
 | Kokoro-82M | Voices | Apache 2.0 |
 
@@ -811,7 +842,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 115 automatic tests in about half a minute. All 115 passed on 24 December 2026.
+`npm test` in `map/` runs 124 automatic tests in about half a minute. All 124 passed on 24 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -826,6 +857,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Arcade | Every tune keeps time; machines work without sound; a fruit machine pays about one go in three |
 | Puzzles | The whole maze can be walked and no curtain walked through; every lobby can be entered and left; shut until the Beast has spoken; won, failed and quit each lead where they should; hints are only for puzzles still to do |
 | Tokens | They lie all over town on open ground, come back elsewhere out of sight, and are kept until Start over |
+| Table puzzles | Each can be solved; the scale tells the truth; 200 different questions with five different answers each; no piece starts in place |
 | Privacy | Nothing can ask for a microphone or camera |
 
 Adding `?test` to the address gives developers a `window.newent` object for looking at the running game.
@@ -879,6 +911,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Twelve shops in the Shambles made explorable |
 | | Five puzzles, each behind a curtained lobby with dead flowers that revive. The Beast opens them, and hints at the ones left. Failing or quitting sends the player to a random street |
 | | Birds of prey at the centre: 32 of them, and a dive that strikes takes 5 life |
+| | Five main puzzles specified. Four are played at tables: river crossing, twelve capsules, trivia, and a swapped picture (first 90 seconds, then 2 minutes 30) |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
@@ -886,9 +919,8 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 
 ### Planned
 
-1. **The four table puzzles**, being made.
-2. **An ending** when all five puzzles are solved, and what "saving Newent" means.
-3. **Give the collection a purpose.**
+1. **An ending** when all five puzzles are solved, and what "saving Newent" means.
+2. **Give the collection a purpose.**
 
 ### Still to decide
 
