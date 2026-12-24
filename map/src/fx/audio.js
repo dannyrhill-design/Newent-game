@@ -14,7 +14,7 @@ export class Sound {
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not every browser has it */ } // this page only ever plays sound: tell the system it never listens
     const c = (this.ctx = new (window.AudioContext || window.webkitAudioContext)());
     this.out = c.createGain(); this.out.gain.value = this.volume;
-    const comp = c.createDynamicsCompressor(); this.out.connect(comp).connect(c.destination);
+    const comp = c.createDynamicsCompressor(); this.out.connect(comp).connect(c.destination); this.cabinet = c.createGain(); this.cabinet.gain.value = this.volume; this.cabinet.connect(comp); // the arcade machines' own way out
     const n = c.sampleRate * 4; this.white = c.createBuffer(2, n, c.sampleRate); this.brown = c.createBuffer(2, n, c.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const w = this.white.getChannelData(ch), b = this.brown.getChannelData(ch); let l = 0; for (let i = 0; i < n; i++) { w[i] = Math.random() * 2 - 1; l = (l + 0.02 * w[i]) / 1.02; b[i] = l * 3.5; } }
     this.wind = this.loop(this.brown, 'bandpass', 380, 0.7); this.howl = this.loop(this.white, 'bandpass', 620, 14);
@@ -25,7 +25,10 @@ export class Sound {
     this.nextBell = 18; this.nextCreak = 9;
   }
 
-  setVolume(v, music = this.musicVolume) { this.volume = v; this.musicVolume = music; if (!this.out) return; this.out.gain.setTargetAtTime(v, this.ctx.currentTime, 0.1); this.music.setVolume(v * music); }
+  setVolume(v, music = this.musicVolume) { this.volume = v; this.musicVolume = music; if (!this.out) return; const k = this.playing ? 0.08 : 1, t = this.ctx.currentTime; this.out.gain.setTargetAtTime(v * k, t, 0.1); this.cabinet.gain.setTargetAtTime(v, t, 0.1); this.music.setVolume(v * music * k); }
+
+  /** Turn everything else right down while an arcade game is being played. */
+  game(on) { this.playing = on; this.setVolume(this.volume, this.musicVolume); }
 
   loop(buffer, type, freq, q) {
     const c = this.ctx, s = c.createBufferSource(); s.buffer = buffer; s.loop = true; const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(f).connect(g).connect(this.out); s.start(0, Math.random() * 3); return { f, g };

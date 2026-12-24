@@ -24,11 +24,13 @@
     <label>Look speed<input type="range" name="sensitivity" min="0.3" max="2.5" step="0.1"></label>
     <label>Brightness<input type="range" name="brightness" min="0.6" max="2.2" step="0.1"></label>
   </fieldset>
-  <p class="keys mouse"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>M</kbd> bigger map <kbd>Esc</kbd> stop</p>
-  <p class="keys touch">Left thumb walks, right thumb looks.</p>
+  <p class="keys mouse"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>Space</kbd> do what it says <kbd>M</kbd> bigger map <kbd>Esc</kbd> stop</p>
+  <p class="keys touch">Left thumb walks, right thumb looks. Tap what you can do.</p>
   <footer><span id="fps"></span><a href="./credits.html">Sources and credits</a></footer>
 </form>
 <p id="note" role="status"></p>
+<button id="act" type="button" hidden><kbd>Space</kbd><span></span></button>
+<div id="arcade" hidden></div>
 <p id="caption" aria-live="assertive"></p>
 <button id="map" type="button" aria-label="Map. Press to make it bigger or smaller" aria-pressed="false"><canvas></canvas><span></span></button>
 <nav><button id="pause" type="button">Stop</button></nav>

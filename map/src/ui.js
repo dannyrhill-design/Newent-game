@@ -25,6 +25,7 @@ export function bindUI() {
     fail: (m) => { body.dataset.state = 'failed'; $('#status').textContent = m; },
     note: (t) => { const n = $('#note'); n.textContent = t; n.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), 4200); },
     caption: (t) => { if ($('#caption').textContent !== t) $('#caption').textContent = t; }, meeting: (on) => body.classList.toggle('meeting', on),
+    act: (t) => { const b = $('#act'); b.hidden = !t; if (t) b.lastElementChild.textContent = t; }, onAct: (f) => { $('#act').onclick = (e) => { e.currentTarget.blur(); f(); }; }, arcade: (on) => { $('#arcade').hidden = !on; return $('#arcade'); },
     fps: (f, k) => { $('#fps').textContent = `${Math.round(f)} fps, ${Math.round(k * 100)}% size`; },
   };
 }
