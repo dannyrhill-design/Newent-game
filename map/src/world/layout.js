@@ -1,3 +1,4 @@
+import { past } from './area.js';
 import { along, beside } from './streets.js';
 
 /**
@@ -131,7 +132,7 @@ export const WALLS = [
   { pts: [[-166, -218], [-178, -211]], h: 1.8 },
   { pts: [[-136, -222], [-126, -227]], h: 1.8, gap: 0.5 },
   { pts: [[-17.8, 6.9], [-24.5, 5.5]], h: 2.2 },
-];
+].filter((w) => w.pts.every(([x, z]) => past(x, z) < -1));
 
 /** Front left corner, direction and size of a mapped outline, given its middle and the way it faces. */
 const outline = (cx, cz, nx, nz, w, depth) => { const l = Math.hypot(nx, nz), n = [nx / l, nz / l], dx = n[1], dz = -n[0]; return { x: cx + (n[0] * depth - dx * w) / 2, z: cz + (n[1] * depth - dz * w) / 2, dx, dz, w, depth }; };
@@ -160,7 +161,7 @@ export const LAMPS = [
     ['high', 20, -1, 'steady'], ['high', 41, 1, 'flicker'], ['high', 64, -1, 'dead'], ['high', 88, 1, 'steady'], ['high', 112, -1, 'flicker'], ['high', 137, 1, 'dead'], ['high', 160, -1, 'steady'], ['high', 186, 1, 'flicker'],
   ].map(([street, s, side, glow]) => { const [x, z] = beside(street, s, side, 4.1); return { x, z, glow }; }),
   { x: 82.4, z: -99.5, glow: 'flicker' },
-];
+].filter((l) => past(l.x, l.z) < -1.5);
 
 export const TREES = [
   [25, 1, 1.15], [33, 9, 0.9], [38, -4, 1.2], [29, -5, 0.8], [2, 33, 1], [22, 34, 1.2], [-9, 27, 1.1], [-22, 16, 1], [-7, -35, 1], [-27, -46, 1.2],
@@ -170,14 +171,14 @@ export const TREES = [
   [208, -104, 1.2], [231, -90, 1.1], [222, -132, 1.2], [238, -122, 1.2], [166, -133, 1.1], [196, -78, 1.2],
   [-52, -60, 1.1], [-70, -84, 1.2], [-62, -104, 1.3], [-66, -8, 0], [-100, -10, 1.2], [-128, -48, 1.2], [-98, -40, 1], [-130, -118, 1.3], [-120, -124, 1.1],
   [-156, -166, 1.2], [-92, -190, 1.3], [-104, -206, 1.2], [-122, -232, 1.3], [-160, -196, 1.1], [-176, -224, 1.2], [-150, -282, 1.3], [-166, -300, 1.2], [-212, -300, 1.2], [-196, -334, 1.3], [-222, -326, 1.2], [-184, -330, 1.2],
-].filter((t) => t[2]);
+].filter((t) => t[2] && past(t[0], t[1]) < -1);
 
 /** Yews and cypresses, dark all winter: x, z, height, width. */
 export const EVERGREENS = [
   [185.2, -91.3, 13, 4.6], // the pine in the Black Dog's garden
   [96.6, -73.8, 7.5, 3.4], [86.4, -77.5, 7, 3.2], [74, -104, 9, 4.6], [94.5, -94, 5.5, 2.2], [81.6, -98.6, 4.5, 1.7], [110, -92, 10, 5], [130, -112, 15, 4.6], [122, -128, 9, 5], [66, -146, 14, 4.4], [98, -152, 10, 5.4], [134, -140, 13, 4],
   [48, -100, 12, 4], [-88, -150, 9, 4.5], [-134, -140, 13, 4.2], [-90, -158, 12, 4], [-140, -270, 13, 4.4], [-216, -312, 14, 4.6],
-];
+].filter((t) => past(t[0], t[1]) < -2);
 
 /** St Mary's: `x, z` is the south-west corner of the nave and (dx,dz) runs east along it. From the mapped outline. */
 export const CHURCH = { x: 76.1, z: -111.4, dx: 0.985, dz: -0.172 };
@@ -194,4 +195,4 @@ export const CARS = [
     const [x, z] = beside(street, s, side, 1.9), p = along(street, s);
     return { x, z, a: Math.atan2(p.dx, p.dz) + (i % 3 - 1) * 0.07 };
   }),
-];
+].filter((c) => past(c.x, c.z) < -4);

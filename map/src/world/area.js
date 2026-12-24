@@ -1,15 +1,30 @@
 /**
- * How much of Newent is in the game: the centre and the whole of the lake, as the owner
- * marked it out on the big map. The survey behind it covers the whole town, so
- * widening this rectangle (metres, x east and z south of the Market House) brings more back.
+ * How much of Newent is in the game: the centre, the forest, the whole of the lake and the places round
+ * it. The survey behind it covers the whole town, so moving these corners out (metres, x east and z south
+ * of the Market House, clockwise seen from above) brings more back. The corners are rounded off.
  */
-export const AREA = { x0: -272, x1: 432, z0: -430, z1: 194, round: 45 };
+const CORNERS = [[-92, -350], [55, -362], [185, -392], [300, -412], [402, -402], [422, -300], [446, -285], [440, -190], [365, -112], [285, -56], [200, -40], [122, 8], [60, 46], [-22, 50], [-60, 114], [-166, 114], [-168, 0], [-182, -70], [-182, -190], [-120, -250]];
+
+/** The outline itself: each corner cut twice, so that no part of the glass has a sharp edge. */
+export const OUTLINE = [0, 1, 2].reduce((pts) => pts.flatMap(([x, z], i) => { const [u, v] = pts[(i + 1) % pts.length]; return [[x * 0.75 + u * 0.25, z * 0.75 + v * 0.25], [x * 0.25 + u * 0.75, z * 0.25 + v * 0.75]]; }), CORNERS);
+
+const span = (k, f) => f(...OUTLINE.map((p) => p[k]));
+/** The rectangle round it, and its middle. */
+export const AREA = { x0: span(0, Math.min), x1: span(0, Math.max), z0: span(1, Math.min), z1: span(1, Math.max) };
+export const MIDDLE = [(AREA.x0 + AREA.x1) / 2, (AREA.z0 + AREA.z1) / 2];
+
+/** The nearest place on the outline: how far, and whether (x, z) is inside. */
+function nearest(x, z) {
+  let best = Infinity, u = 0, v = 0, inside = false;
+  for (let i = 0, j = OUTLINE.length - 1; i < OUTLINE.length; j = i++) {
+    const [ax, az] = OUTLINE[j], [bx, bz] = OUTLINE[i], dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))), px = ax + dx * t, pz = az + dz * t, d = (x - px) ** 2 + (z - pz) ** 2;
+    if (d < best) { best = d; u = px; v = pz; } if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside;
+  }
+  return { d: Math.sqrt(best), u, v, inside };
+}
 
 /** Metres past the edge of the area. Negative inside it. */
-export function past(x, z) {
-  const { x0, x1, z0, z1, round } = AREA, u = Math.abs(x - (x0 + x1) / 2) - (x1 - x0) / 2 + round, v = Math.abs(z - (z0 + z1) / 2) - (z1 - z0) / 2 + round;
-  return Math.min(Math.max(u, v), 0) + Math.hypot(Math.max(u, 0), Math.max(v, 0)) - round;
-}
+export function past(x, z) { const n = nearest(x, z); return n.inside ? -n.d : n.d; }
 
 /** The way back in from the nearest edge, as a unit vector. */
 export function inward(x, z) { const e = 0.05, a = past(x + e, z) - past(x - e, z), b = past(x, z + e) - past(x, z - e), l = Math.hypot(a, b) || 1; return [-a / l, -b / l]; }

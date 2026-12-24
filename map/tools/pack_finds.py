@@ -1,4 +1,4 @@
-"""Pack the lakeside finds: each .glb becomes one .json (geometry inside) and its pictures.
+"""Pack models (the lakeside finds, the people in the pubs, the four haunted places): each .glb becomes one .json (geometry inside) and its pictures.
 
 Usage: python3 tools/pack_finds.py folder-of-glb public/models/finds [name ...]
 
@@ -21,6 +21,7 @@ for file in sorted(src.glob('*.glb')):
         packed += b'\0' * (-len(packed) % 4); moved[i] = len(kept); kept.append({**v, 'byteOffset': len(packed)}); start = v.get('byteOffset', 0); packed += data[start:start + v['byteLength']]
     packed += b'\0' * (-len(packed) % 4)
     for a in doc['accessors']:
-        if 'bufferView' in a: a['bufferView'] = moved[a['bufferView']]
+        for part in (a, *(a['sparse'][k] for k in ('indices', 'values') if 'sparse' in a)):
+            if 'bufferView' in part: part['bufferView'] = moved[part['bufferView']]
     doc['bufferViews'] = kept; doc['buffers'] = [{'byteLength': len(packed), 'uri': 'data:application/octet-stream;base64,' + base64.b64encode(packed).decode()}]
     (out / f'{name}.json').write_text(json.dumps(doc, separators=(',', ':'))); print(name, (out / f'{name}.json').stat().st_size // 1024, 'KB')

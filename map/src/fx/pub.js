@@ -8,7 +8,8 @@ import * as THREE from 'three';
 export const ROOM_LAYER = 5, MOST = 28;
 const u = { pkPos: { value: Array.from({ length: MOST }, () => new THREE.Vector4()) }, pkCol: { value: Array.from({ length: MOST }, () => new THREE.Vector3()) }, pkDir: { value: Array.from({ length: MOST }, () => new THREE.Vector4(0, -1, 0, -2)) }, pkFill: { value: new THREE.Vector3() }, pkN: { value: 0 } };
 
-function lit(material, extra = {}) {
+/** A copy of a material, lit by the lamps of the pub it is in. */
+export function lit(material, extra = {}) {
   const m = material.clone(); Object.assign(m, extra); m.shadowSide = THREE.DoubleSide;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);

@@ -5,6 +5,7 @@
 import { Lake } from './lake.js';
 import { trim, past } from './area.js';
 import { clearPlot } from './shambles.js';
+import { clearGrounds, levelled } from './grounds.js';
 
 const HALF_WIDTH = { secondary: 3.1, tertiary: 3.0, residential: 2.6, unclassified: 2.3, service: 1.8 };
 const KERBED = new Set(['secondary', 'tertiary', 'residential', 'unclassified']);
@@ -42,11 +43,12 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 
 export class Terrain {
   constructor(survey) {
-    const data = (this.data = clearPlot(trim(survey)));
+    const data = (this.data = clearGrounds(clearPlot(trim(survey))));
     this.half = data.size / 2;
     [this.cx, this.cz] = data.center;
     this.heights = Float32Array.from(unpack(data.heights, Int16Array), (v) => v / 100);
     this.edge = Float32Array.from({ length: data.n ** 2 }, (_, k) => Math.min(60, past(this.cx - this.half + (k % data.n) * data.step, this.cz - this.half + Math.floor(k / data.n) * data.step)));
+    this.levels = levelled((x, z) => this.survey(x, z));
     this.roads = data.roads
       .filter((r) => HALF_WIDTH[r.cls])
       .map((r) => ({ ...r, hw: HALF_WIDTH[r.cls], kerbed: KERBED.has(r.cls) }));
@@ -63,6 +65,7 @@ export class Terrain {
   /** Ground heights before any stream is cut into them. */
   bank(x, z) {
     let y = this.survey(x, z); if (this.lake) y = this.lake.shape(x, z, y);
+    for (const b of this.levels) { const rx = x - b.x, rz = z - b.z, u = rx * b.dx + rz * b.dz, out = Math.hypot(Math.max(0, Math.abs(u) - b.hx), Math.max(0, Math.abs(-rx * b.dz + rz * b.dx) - b.hz)); if (out < b.fade) { const to = b.y0 + (b.y1 - b.y0) * Math.min(1, Math.max(0, (u / b.hx + 1) / 2)); y = to + (y - to) * smooth(0, b.fade, out); } }
     for (const b of this.sunk) { const rx = x - b.x, rz = z - b.z; if (y > b.y && Math.abs(rx * b.dx + rz * b.dz) < b.hx && Math.abs(-rx * b.dz + rz * b.dx) < b.hz) y = b.y; }
     return y;
   }

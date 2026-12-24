@@ -16,6 +16,8 @@ export const FINDS = [
   { id: 'statue-1', name: 'Veiled figure', r: 4, model: 'statue-veiled', solid: { box: [2.1, 2.29, 2.1] }, light: [0.8, 0.62, 1.35] }, { id: 'statue-2', name: 'Nymph', r: 2.8, model: 'statue-nymph', solid: { box: [0.92, 1.92, 0.92] }, light: [-0.7, 0.5, 0.9] }, { id: 'statue-3', name: 'Stone cat', r: 2.8, model: 'statue-cat', solid: { box: [0.44, 0.82, 0.44] } }, { id: 'statue-4', name: 'Gnome with a lantern', r: 2.8, model: 'statue-gnome', solid: { box: [0.24, 0.6, 0.24] }, light: [-0.1, 0.25, 0.05], glow: 0.3 },
   { id: 'bird-bath-1', name: 'Bird bath', r: 2.2, model: 'bath-classic', solid: { box: [0.6, 0.94, 0.6] } }, { id: 'bird-bath-2', name: 'Shell bird bath', r: 2.2, model: 'bath-shell', solid: { box: [0.64, 0.86, 0.6] } }, { id: 'bird-bath-3', name: 'Staddle stone bird bath', r: 2.2, model: 'bath-staddle', solid: { box: [0.64, 0.73, 0.64] } },
 ];
+/** Where each is hidden, and where on a path the way to it begins. Take one out and the game finds it a new place. */
+const HIDDEN = { david: [68.3, -312.2, 48.4, -301.3], venus: [303.9, -373.8, 309, -395.4], 'pergola-1': [89.8, -207.5, 80.9, -226.4], 'pergola-2': [-57, -249.6, -39.2, -232.9], 'statue-1': [378.6, -280.8, 364.8, -285], 'statue-2': [199, -353.3, 200.7, -341.9], 'statue-3': [178.6, -252.1, 180.2, -264.3], 'statue-4': [271.4, -243, 272, -256.3], 'bird-bath-1': [13.1, -171.7, 0.4, -163.6], 'bird-bath-2': [-31.7, -313.3, -61, -309.7], 'bird-bath-3': [17.7, -258.9, 7.1, -256.1] };
 export const PATCH = 32;
 
 /** Decide where everything built goes, before anything is planted. `clear(x, z, pad)` then says where to leave room. */
@@ -74,8 +76,8 @@ export function planLake({ out, chunk, terrain, physics, shore, byLake, spacious
   };
   out.finds = [];
   for (const kind of FINDS) {
-    let best = null;
-    for (let tries = 0, ok = 0; tries < 900 && ok < 26; tries++) {
+    let best = null; const known = HIDDEN[kind.id]; if (known) { const f = { x: known[0], z: known[1] }, way = spacious(f.x, f.z, kind.r * 0.7) && wayIn(f, [known[2], known[3]]); if (way) best = { ...kind, ...f, way, score: 0 }; }
+    for (let tries = 0, ok = best ? 26 : 0; tries < 900 && ok < 26; tries++) {
       const f = { x: r.range(lake.x0 - 90, lake.x1 + 20), z: r.range(lake.z0 - 40, lake.z1 + 75) };
       if (!byLake(f.x, f.z) || lake.signed(f.x, f.z) < kind.r + 3 || clear(f.x, f.z, kind.r + 3) || !spacious(f.x, f.z, kind.r)) continue;
       let lo = Infinity, hi = -Infinity; for (let a = 0; a < 6.28; a += 0.8) { const h = terrain.height(f.x + Math.cos(a) * kind.r * 0.7, f.z + Math.sin(a) * kind.r * 0.7); lo = Math.min(lo, h); hi = Math.max(hi, h); } if (hi - lo > (kind.level ?? 0.75)) continue;

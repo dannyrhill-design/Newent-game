@@ -6,6 +6,7 @@ import { noise } from './lake.js';
 import { dressStreets } from './street.js';
 import { planLake, bankTrees, underwood, gap } from './lakeside.js';
 import { plantForest, inForest } from './forest.js';
+import { groundAt, planGrounds } from './grounds.js';
 import { TREES, EVERGREENS, LAMPS, CARS, CHURCHYARD, VENUES } from './layout.js';
 
 /**
@@ -108,7 +109,8 @@ export function town(data, terrain, physics) {
   const inArea = (x, z, re) => areas.find((a) => re.test(a.cls) && x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1 && inPoly(a.pts, x, z));
   const lakeLines = new Lines(data.lakes.map((l) => ({ pts: [...l.pts, l.pts[0]] })), 14), ponds = data.lakes.map(({ pts }) => { const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]); return { pts, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; }), inLake = (x, z) => ponds.some((l) => x > l.x0 && x < l.x1 && z > l.z0 && z < l.z1 && inPoly(l.pts, x, z));
   const wet = (x, z, pad) => lakeLines.distance(x, z) < pad || terrain.streamLines.distance(x, z) < Math.min(pad, 3.5) || inLake(x, z);
-  const open = (x, z, pad) => !terrain.paved?.(x, z) && !physics.blocked(x, z, pad) && !wet(x, z, 2);
+  out.grounds = planGrounds(terrain, physics);
+  const open = (x, z, pad) => !terrain.paved?.(x, z) && !groundAt(x, z) && !physics.blocked(x, z, pad) && !wet(x, z, 2);
   const free = [];
   // the lake and its park: paths there are laid with gravel between boards
   const lake = data.lakes.reduce((a, b) => (b.pts.length > a.pts.length ? b : a)), shore = new Lines([{ pts: [...lake.pts, lake.pts[0]] }], 48), park = areas.find((a) => a.cls === 'park' && lake.pts.some(([x, z]) => inPoly(a.pts, x + 6, z) || inPoly(a.pts, x, z - 6)));

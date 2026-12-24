@@ -1,16 +1,12 @@
 import * as THREE from 'three';
-import { AREA, past, inward } from '../world/area.js';
+import { AREA, MIDDLE, OUTLINE, past, inward } from '../world/area.js';
 import { MOON_DIR } from './sky.js';
 import { Figure, GLASS } from './figure.js';
 
 const TOP = 250, NEAR = 26, ROWS = [-3, 0, 0.6, 1.3, 2.2, 3.5, 5, 8, 12, 18, 26, 38, 54, 74, 98, 124, 150, 175, 198, 218, 234, 245, 249.5, 250];
 
 /** The outline of the area, about every `step` metres. */
-function rim(step) {
-  const { x0, x1, z0, z1, round: r } = AREA, pts = [], line = (ax, az, bx, bz) => { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / step); for (let i = 0; i < n; i++) pts.push([ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n]); };
-  const corner = (cx, cz, a) => { const n = Math.ceil((r * Math.PI) / 2 / step); for (let i = 0; i < n; i++) { const t = a + ((i / n) * Math.PI) / 2; pts.push([cx + Math.cos(t) * r, cz + Math.sin(t) * r]); } };
-  line(x0 + r, z0, x1 - r, z0); corner(x1 - r, z0 + r, -Math.PI / 2); line(x1, z0 + r, x1, z1 - r); corner(x1 - r, z1 - r, 0); line(x1 - r, z1, x0 + r, z1); corner(x0 + r, z1 - r, Math.PI / 2); line(x0, z1 - r, x0, z0 + r); corner(x0 + r, z0 + r, Math.PI); return pts;
-}
+function rim(step) { return OUTLINE.flatMap(([ax, az], i) => { const [bx, bz] = OUTLINE[(i + 1) % OUTLINE.length], n = Math.ceil(Math.hypot(bx - ax, bz - az) / step); return Array.from({ length: n }, (_, k) => [ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]); }); }
 
 /**
  * The town stands inside a snow globe. This is the glass: a wall you can walk up to,
@@ -19,7 +15,7 @@ function rim(step) {
 export class Globe {
   /** `size`: pixels across the reflection; 0 shows only the figure, small. */
   constructor(terrain, size) {
-    const pts = rim(3), n = pts.length, pos = [], normal = [], tall = [], index = [], cx = (AREA.x0 + AREA.x1) / 2, cz = (AREA.z0 + AREA.z1) / 2, hx = (AREA.x1 - AREA.x0) / 2, hz = (AREA.z1 - AREA.z0) / 2;
+    const pts = rim(3), n = pts.length, pos = [], normal = [], tall = [], index = [], [cx, cz] = MIDDLE, hx = (AREA.x1 - AREA.x0) / 2, hz = (AREA.z1 - AREA.z0) / 2;
     const at = ([x, z], g, h) => { const s = Math.min(1, Math.max(0, h / TOP)), k = Math.sqrt(1 - s * s), a = Math.atan2((z - cz) / hz, (x - cx) / hx), ox = Math.cos(a) * hx, oz = Math.sin(a) * hz; return [cx + (x - cx + (ox - x + cx) * s) * k, g * (1 - s) + h, cz + (z - cz + (oz - z + cz) * s) * k]; };
     const ground = pts.map(([x, z]) => terrain.height(x, z)); ground.forEach((_, i) => { let s = 0; for (let k = -2; k <= 2; k++) s += ground[(i + k + n) % n]; tall[i] = s / 5; }); const base = tall.slice(); tall.length = 0;
     for (const h of ROWS) for (let i = 0; i <= n; i++) { const p = pts[i % n], g = base[i % n], v = at(p, g, h), e = at(p, g, h + 0.5), q = pts[(i + 1) % n], w = pts[(i + n - 1) % n], t = new THREE.Vector3(q[0] - w[0], 0, q[1] - w[1]), up = h > 249 ? new THREE.Vector3(cx - v[0], 0, cz - v[2]).add(new THREE.Vector3(0, 1e-4, 0)) : new THREE.Vector3(e[0] - v[0], e[1] - v[1], e[2] - v[2]); pos.push(...v); normal.push(...t.cross(up).normalize().multiplyScalar(1).toArray()); tall.push(h); }
@@ -60,7 +56,7 @@ export class Globe {
         float smear = smoothstep(.52, .8, fbm(vec2(along * .5 + vP.y * .35, vP.y * .12))) * .10, breath = uBreath.w * exp(-dot(vP - uBreath.xyz, vP - uBreath.xyz) * 7.) * (.75 + .25 * f2);
         col = mix(col, cold * 1.15, clamp(frost * .62 + feather * .35 + smear + breath * .55, 0., .9)); col = mix(col, cold * (1.5 + .5 * f2), bank);
         // the long curved highlights that tell you it is a globe
-        float az = atan(vP.z - ${((AREA.z0 + AREA.z1) / 2).toFixed(1)}, vP.x - ${((AREA.x0 + AREA.x1) / 2).toFixed(1)}), hi = vH / ${TOP}.; float arc = smoothstep(.05, .0, abs(hi - .52 - .05 * sin(az * 2.))) * smoothstep(.62, .25, abs(az + 2.1)) + .7 * smoothstep(.018, 0., abs(hi - .66)) * smoothstep(.4, .15, abs(az + 2.2)) + .5 * smoothstep(.03, 0., abs(hi - .4)) * smoothstep(.3, .1, abs(az - .9));
+        float az = atan(vP.z - ${MIDDLE[1].toFixed(1)}, vP.x - ${MIDDLE[0].toFixed(1)}), hi = vH / ${TOP}.; float arc = smoothstep(.05, .0, abs(hi - .52 - .05 * sin(az * 2.))) * smoothstep(.62, .25, abs(az + 2.1)) + .7 * smoothstep(.018, 0., abs(hi - .66)) * smoothstep(.4, .15, abs(az + 2.2)) + .5 * smoothstep(.03, 0., abs(hi - .4)) * smoothstep(.3, .1, abs(az - .9));
         float gl = pow(max(dot(normalize(vec3(r.x, r.y * .16, r.z)), normalize(vec3(uMoonDir.x, .06, uMoonDir.z))), 0.), 900.) * smoothstep(-.02, .5, r.y); col += vec3(.62, .74, 1.) * gl * .05 * uMoon; // the moon, drawn out down the curve of the wall
         vec3 shine = vec3(.60, .74, 1.) * (arc * .020 * (.4 + .6 * uMoon) + fres * .010);
         float a = mix(1., .06 + .5 * fres, smoothstep(7., 46., vH)); a = max(a, .0); gl_FragColor = vec4(mix(col, col * .5 + shine / max(a, .06), smoothstep(7., 46., vH)), a);

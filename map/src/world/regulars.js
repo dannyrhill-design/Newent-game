@@ -23,3 +23,8 @@ export const SPOTS = {
     { id: 'middle-1', kind: 'seat', x: 0.84, z: -8.2, y: 0, seat: 0.45, face: OUT }, { id: 'middle-2', kind: 'seat', x: 0.84, z: -6.6, y: 0, seat: 0.45, face: IN }, { id: 'burner', kind: 'seat', x: -8.5, z: -2, y: 0, seat: 0.45, face: 0.4 }, { id: 'floor', kind: 'stand', x: -2.6, z: -4.6, y: 0, face: 2.4 },
   ],
 };
+
+/** Who is in tonight: the places that have somebody in them, one model each in public/models/people. */
+export const CAST = {
+  tavern: ['hearth-1', 'hearth-2', 'long-1', 'long-2', 'settle', 'keeper', 'front-1', 'side-2', 'fireside'],
+};

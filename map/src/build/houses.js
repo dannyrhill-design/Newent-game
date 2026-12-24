@@ -2,6 +2,7 @@ import { glazed } from './furnish.js';
 import { georgeFront } from './inns.js';
 import { fittings } from './street.js';
 import { rng } from '../world/rng.js';
+import { past } from '../world/area.js';
 import { TERRACES } from '../world/layout.js';
 import { beside } from '../world/streets.js';
 import { frameAt } from './batch.js';
@@ -27,10 +28,12 @@ export function plots(terrain) {
       let y = Infinity;
       for (const u of [0.05, 0.5, 0.95]) y = Math.min(y, terrain.height(x + dx * w * u + nx * 0.4, z + dz * w * u + nz * 0.4));
       const dist = Math.hypot(x + (dx * w) / 2, z + (dz * w) / 2);
-      out.push({ ...p, w, x, y, z, dx, dz, depth: t.depth, seed: ++id * 7919, first: i === 0, last: i === t.plots.length - 1, dist, terrace: t.id });
+      const seed = ++id * 7919; if ([[0, 0], [w, 0], [0, t.depth], [w, t.depth]].some(([u, v]) => past(x + dx * u + dz * v, z + dz * u - dx * v) > -1)) { at += p.w; return; } // none that the glass would cut through
+      out.push({ ...p, w, x, y, z, dx, dz, depth: t.depth, seed, first: i === 0, last: i === t.plots.length - 1, dist, terrace: t.id });
       at += p.w;
     });
   }
+  out.forEach((p, i) => { p.first = out[i - 1]?.terrace !== p.terrace; p.last = out[i + 1]?.terrace !== p.terrace; });
   return out;
 }
 
