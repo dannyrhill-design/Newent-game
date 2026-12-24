@@ -7,7 +7,7 @@ import { GROUNDS } from './grounds.js';
  * The edges are wide and soft, so walking from one part to the next takes the
  * music with it gradually.
  */
-export const MOOD_NAMES = ['square', 'church', 'lake', 'homes', 'railway', 'fields', 'fayre', 'birds', 'scarecrows', 'club', 'george', 'blackdog', 'redlion'];
+export const MOOD_NAMES = ['square', 'church', 'lake', 'homes', 'railway', 'fields', 'fayre', 'birds', 'scarecrows', 'club', 'redroom', 'george', 'blackdog', 'redlion'];
 
 /** Places with a mood of their own: x, z, metres of it at full strength, and metres to where it is gone. */
 export const PLACES = [['fayre', 'fayre', 22, 75], ['birds', 'mews', 18, 60], ['scarecrows', 'butts', 20, 70], ['scarecrows', 'crofts', 20, 70], ['railway', 'halt', 20, 50]].filter(([, g]) => GROUNDS[g]).map(([mood, g, full, none]) => [mood, ...GROUNDS[g].at, full, none]);
