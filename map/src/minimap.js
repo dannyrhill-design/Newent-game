@@ -29,6 +29,12 @@ function door(g, x, y, s) {
   g.beginPath(); g.moveTo(-5, 7); g.lineTo(-5, -3); g.arc(0, -3, 5, Math.PI, 0); g.lineTo(5, 7); g.closePath(); g.stroke(); g.fill(); g.shadowBlur = 0; g.fillStyle = '#3a2a12'; g.beginPath(); g.moveTo(-2.6, 7); g.lineTo(-2.6, -2.5); g.arc(0, -2.5, 2.6, Math.PI, 0); g.lineTo(2.6, 7); g.closePath(); g.fill(); g.restore();
 }
 
+/** Something you have collected: a small pale stone. */
+function gem(g, x, y, s) {
+  g.save(); g.translate(x, y); g.scale(s, s); g.shadowColor = 'rgba(150, 215, 255, .95)'; g.shadowBlur = 7 * s; g.fillStyle = '#bfe6ff'; g.strokeStyle = '#11161a'; g.lineWidth = 2.4; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(0, -7); g.lineTo(5.2, 0); g.lineTo(0, 7); g.lineTo(-5.2, 0); g.closePath(); g.stroke(); g.fill(); g.shadowBlur = 0; g.fillStyle = '#6fa9cc'; g.beginPath(); g.moveTo(0, -7); g.lineTo(5.2, 0); g.lineTo(0, 7); g.closePath(); g.fill(); g.restore();
+}
+
 /** The Beast: a small pair of wings, with a pointer when he is off the edge of the map. */
 function wings(g, p, s) {
   g.save(); g.translate(p.x, p.y); g.scale(s, s); if (p.off) { g.save(); g.rotate(p.turn); g.fillStyle = '#c9f27a'; g.beginPath(); g.moveTo(13, 0); g.lineTo(8.5, -4); g.lineTo(8.5, 4); g.closePath(); g.fill(); g.restore(); }
@@ -46,17 +52,17 @@ export class MiniMap {
   /** Small in the corner, or the whole neighbourhood with names. */
   toggle() { this.big = !this.big; this.el.classList.toggle('big', this.big); this.el.setAttribute('aria-pressed', this.big); this.wait = 0; }
 
-  /** `beast`: { x, z } or null. `found`: the rooms you have been in, { x, z, name }. */
-  update(dt, x, z, yaw, beast = null, found = []) {
+  /** `beast`: { x, z } or null. `found`: the rooms you have been in, and `got`: the things you have collected, { x, z, name }. */
+  update(dt, x, z, yaw, beast = null, found = [], got = []) {
     if ((this.wait -= dt) > 0) return; this.wait = 0.05;
     const c = this.canvas, ratio = Math.min(2, devicePixelRatio || 1), px = Math.round(c.clientWidth * ratio); if (!px) return;
     if (c.width !== px) c.width = c.height = px;
     const g = c.getContext('2d'), { canvas, X, Z } = this.town, span = this.big ? 720 : SPAN, k = px / (span * SCALE), mid = px / 2;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, px, px); g.globalAlpha = this.big ? 0.8 : 0.72; // the town shows through; the arrow and names stay solid
     g.drawImage(canvas, 0, 0, canvas.width, canvas.height, mid - X(x) * k, mid - Z(z) * k, canvas.width * k, canvas.height * k); g.globalAlpha = 1;
-    const spots = found.map((f) => this.spot(f, x, z, px / span, ratio, px)).filter((p) => this.big || !p.off);
-    if (this.big) this.names(g, x, z, px / span, ratio, px, spots.map((p) => ({ x: p.x - 9 * ratio, y: p.y - 11 * ratio, w: 18 * ratio, h: 22 * ratio })));
-    for (const p of spots) door(g, p.x, p.y, ratio); if (beast) { const p = this.spot(beast, x, z, px / span, ratio, px); wings(g, p, ratio); }
+    const place = (list) => list.map((f) => this.spot(f, x, z, px / span, ratio, px)).filter((p) => this.big || !p.off), spots = place(found), gems = place(got);
+    if (this.big) this.names(g, x, z, px / span, ratio, px, [...spots, ...gems].map((p) => ({ x: p.x - 9 * ratio, y: p.y - 11 * ratio, w: 18 * ratio, h: 22 * ratio })));
+    for (const p of spots) door(g, p.x, p.y, ratio); for (const p of gems) gem(g, p.x, p.y, ratio); if (beast) { const p = this.spot(beast, x, z, px / span, ratio, px); wings(g, p, ratio); }
     g.translate(mid, mid); g.rotate(-yaw); g.scale(ratio, ratio); // north is up; the arrow turns with the player
     g.fillStyle = 'rgba(255, 214, 140, .2)'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 34, -Math.PI / 2 - 0.55, -Math.PI / 2 + 0.55); g.fill();
     g.beginPath(); g.moveTo(0, -9); g.lineTo(6.5, 7); g.lineTo(0, 3.6); g.lineTo(-6.5, 7); g.closePath(); g.lineWidth = 2.5; g.strokeStyle = '#11161a'; g.stroke(); g.fillStyle = '#ff7a4d'; g.fill();

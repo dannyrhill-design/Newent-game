@@ -12,12 +12,23 @@ export function bindUI() {
   const pause = () => { if (body.dataset.state !== 'playing') return; body.dataset.state = 'paused'; $('#enter').textContent = 'Go back out'; cb.leave?.(); $('#enter').focus(); };
   form.onsubmit = (e) => { e.preventDefault(); enter(); };
   form.oninput = (e) => { const f = form.elements; s = { quality: f.quality.value, weather: f.weather.value, calm: f.calm.checked, volume: +f.volume.value, music: +f.music.value, sensitivity: +f.sensitivity.value, brightness: +f.brightness.value }; try { localStorage.setItem('newent', JSON.stringify(s)); } catch { /* private browsing */ } e.target.name === 'quality' ? cb.quality?.(s.quality) : cb.settings?.(s); };
-  // starting over forgets the places found, so when there are any it asks first
+  // starting over forgets the places found and the things collected, so when there are any it asks first
   const again = $('#again'), calmDown = () => { again.classList.remove('sure'); again.textContent = 'Start over'; $('#lose').textContent = ''; };
-  again.onclick = () => { const n = cb.progress?.() || 0; if (n && !again.classList.contains('sure')) { again.classList.add('sure'); again.textContent = 'Yes, start over'; $('#lose').textContent = `This forgets the ${n === 1 ? 'one place' : `${n} places`} you have found and puts you somewhere new. Your settings stay.`; return; } calmDown(); body.dataset.state = 'loading'; $('#enter').disabled = true; $('#enter').textContent = 'Go out'; cb.again?.(); };
+  again.onclick = () => { const { places = 0, finds = 0 } = cb.progress?.() || {}, lost = [places && (places === 1 ? 'the one place you have found' : `the ${places} places you have found`), finds && (finds === 1 ? 'the one thing you have collected' : `the ${finds} things you have collected`)].filter(Boolean); if (lost.length && !again.classList.contains('sure')) { again.classList.add('sure'); again.textContent = 'Yes, start over'; $('#lose').textContent = `This forgets ${lost.join(' and ')}, and puts you somewhere new. Your settings stay.`; return; } calmDown(); body.dataset.state = 'loading'; $('#enter').disabled = true; $('#enter').textContent = 'Go out'; cb.again?.(); };
   $('#enter').addEventListener('click', calmDown);
   addEventListener('keydown', (e) => { if (e.code === 'Escape' || e.code === 'KeyP') pause(); });
   $('#pause').onclick = pause;
+  // the collection: a picture of each thing found, and a gap for each one still out there
+  const shelf = $('#collection'); let shut = null, from = null;
+  const closeShelf = () => { if (!shut) return; const f = shut; shut = null; shelf.hidden = true; from?.focus?.(); from = null; f(); };
+  const openShelf = (finds, has, pictures, onClose) => {
+    if (shut) return; shut = onClose; from = body.dataset.state === 'playing' ? null : document.activeElement; const n = finds.filter((f) => has(f.id)).length;
+    shelf.querySelector('p').textContent = n === finds.length ? `All ${n} found.` : `${n} of ${finds.length} found. ${n ? 'The rest are' : 'They are'} hidden round the lake.`;
+    shelf.querySelector('ul').replaceChildren(...finds.map((f) => { const li = document.createElement('li'), put = (tag, o) => li.append(Object.assign(document.createElement(tag), o)); if (has(f.id)) { put('img', { src: `${pictures}${f.id}.webp`, alt: '' }); put('b', { textContent: f.name }); put('small', { textContent: f.about }); } else { li.className = 'gap'; put('i', {}); put('b', { textContent: 'Not found yet' }); } return li; }));
+    shelf.hidden = false; shelf.scrollTop = 0; shelf.querySelector('button').focus({ preventScroll: true });
+  };
+  shelf.querySelector('button').onclick = closeShelf; for (const b of document.querySelectorAll('.finds')) b.onclick = () => cb.collection?.();
+  addEventListener('keydown', (e) => { if (!shut) return; e.stopPropagation(); if (e.code === 'Tab') { e.preventDefault(); shelf.querySelector('button').focus(); } if (/^(Escape|KeyC)$/.test(e.code) && !e.repeat) { e.preventDefault(); closeShelf(); } }, true); // nothing typed here reaches the town
   return {
     settings: s, on: (c) => (cb = c), pause,
     progress: (k, label) => { $('#bar').style.transform = `scaleX(${Math.min(1, k)})`; if (label) $('#status').textContent = label; },
@@ -25,6 +36,7 @@ export function bindUI() {
     fail: (m) => { body.dataset.state = 'failed'; $('#status').textContent = m; },
     note: (t) => { const n = $('#note'); n.textContent = t; n.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), 4200); },
     caption: (t) => { if ($('#caption').textContent !== t) $('#caption').textContent = t; }, meeting: (on) => body.classList.toggle('meeting', on),
+    collection: openShelf, collected: (n, of) => { for (const b of document.querySelectorAll('.finds')) b.textContent = `Collection, ${n} of ${of}`; },
     act: (t) => { const b = $('#act'); b.hidden = !t; if (t) b.lastElementChild.textContent = t; }, onAct: (f) => { $('#act').onclick = (e) => { e.currentTarget.blur(); f(); }; }, arcade: (on) => { $('#arcade').hidden = !on; return $('#arcade'); },
     fps: (f, k) => { $('#fps').textContent = `${Math.round(f)} fps, ${Math.round(k * 100)}% size`; },
   };

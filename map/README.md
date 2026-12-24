@@ -25,7 +25,8 @@ A walkable, abandoned Newent at night: the centre round the Market House and St 
 - `src/actions.js`: look at something, press the space bar, and it happens. Every action is one `actions.add({ id, at, does, run })` in `main.js`, and can also need, give or take things, and be done only once. The comment at the top lists it all. What the player has and has done is kept in the browser.
 - `src/world/machines.js`, `src/build/machines.js`: the arcade machine in each pub. `src/arcade/` holds the games: `openArcade` plays one over the whole page until Escape, and `attract` draws the machine's screen.
 - `tools/pack_finds.py`: packs `.glb` models for the game. `--whole` keeps the pictures inside the model file, as for people and places.
-- `src/ui.js`: the front page. "Start over" forgets the places found and calls `startOver` in `main.js`.
+- `src/collection.js`: the hidden finds the player has collected by pressing space on them (press C to look). A rule can need one with `needs: 'find-david'`. Names and lines are in `FINDS` in `src/world/lakeside.js`, pictures in `public/finds/`.
+- `src/ui.js`: the front page and the collection screen. "Start over" forgets the places found and the things collected and calls `startOver` in `main.js`.
 - `src/found.js`: remembers, in the browser, which rooms the player has found, for the mini map.
 - `src/world/start.js`: picks a different street to begin on each visit.
 - `src/build/interiors.js`: the insides of the Circle Club and St Mary's. Rooms are filed with `physics.addRoom`, and `physics.roomAt` says which one you are in, ready for the puzzles.
