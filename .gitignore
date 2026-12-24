@@ -14,3 +14,6 @@ people/work/
 people/out/
 # New area working files, remade by areas/all.sh
 areas/work/
+
+# Arcade working files, remade by arcade/all.sh
+arcade/work/

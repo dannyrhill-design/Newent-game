@@ -1,0 +1,20 @@
+<!doctype html><script type="importmap">{"imports":{"three":"/map/node_modules/three/build/three.module.js","three/addons/":"/map/node_modules/three/examples/jsm/"}}</script><script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setClearColor(0, 0); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping;
+const scene = new THREE.Scene(), stage = new THREE.Group(), cam = new THREE.OrthographicCamera(), load = new GLTFLoader(), kept = {}; scene.add(stage);
+const sun = new THREE.DirectionalLight(0xffffff, 3), rim = new THREE.DirectionalLight(0xffffff, 1.6), fill = new THREE.HemisphereLight(0xffffff, 0x555566, 1.3); scene.add(sun, rim, fill, sun.target, rim.target); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = 0.02;
+const get = async (u, j) => { if (kept[u]) return kept[u]; const g = await load.loadAsync(u), root = g.scene, k = { root, mix: new THREE.AnimationMixer(root) }; root.traverse((o) => { if (o.name === "arcade-far") o.visible = false; }); if (g.animations[0]) k.mix.clipAction(g.animations[0]).play();
+  root.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; if (o.geometry.attributes.color) { o.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: j.rough ?? 0.75, side: THREE.DoubleSide }); if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); } } }); return (kept[u] = k); };
+/** j: { px: dots per metre, w, h: size in metres, foot: metres below the ground line, yaw, pitch, light: {...}, parts: [{ file, on, at }] }; f: { file, t, yaw, pitch } */
+window.shoot = async (j, f) => {
+  for (const c of [...stage.children]) stage.remove(c); const m = await get(f.file ?? j.file, j); stage.add(m.root); if (f.t !== undefined) m.mix.setTime(f.t);
+  for (const q of j.parts ?? []) { const h = await get(q.file, j); let on = null; m.root.traverse((o) => { if (o.name === q.on) on = o; }); on.add(h.root); h.root.position.set(...q.at); if (q.scale) h.root.scale.setScalar(q.scale); }
+  if (m.file !== (f.file ?? j.file) && Object.keys(kept).length > 60) for (const k in kept) delete kept[k];
+  stage.rotation.y = ((f.yaw ?? j.yaw ?? -22) * Math.PI) / 180; stage.updateMatrixWorld(true);
+  const L = { sun: [-3, 4, 2.2], sunColour: 0xfff2dc, sunPower: 3, rim: [2.5, 2.5, -4], rimColour: 0x8fb4ff, rimPower: 2.4, sky: 0xc8d0ff, ground: 0x5a4a58, fill: 1.1, ...j.light }; sun.position.set(...L.sun).multiplyScalar(3); sun.color.set(L.sunColour); sun.intensity = L.sunPower; rim.position.set(...L.rim); rim.color.set(L.rimColour); rim.intensity = L.rimPower; fill.color.set(L.sky); fill.groundColor.set(L.ground); fill.intensity = L.fill;
+  const R = Math.max(j.w, j.h); Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 0.1, far: 60 }); sun.shadow.camera.updateProjectionMatrix();
+  const W = Math.round(j.w * j.px), H = Math.round(j.h * j.px), p = ((f.pitch ?? j.pitch ?? 9) * Math.PI) / 180, mid = j.h / 2 - (j.foot ?? 0.3); r.setSize(W, H, false); Object.assign(cam, { left: -j.w / 2, right: j.w / 2, top: j.h / 2, bottom: -j.h / 2, near: 0.1, far: 100 }); cam.updateProjectionMatrix();
+  // from the person's right-hand side, so that they face to the right
+  cam.position.set(-30 * Math.cos(p), 30 * Math.sin(p), 0); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); cam.position.addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), mid); r.render(scene, cam); return r.domElement.toDataURL('image/png');
+};
+</script>
