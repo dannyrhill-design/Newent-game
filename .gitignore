@@ -12,3 +12,5 @@ statues/work/
 # People working files and models, remade by people/get-data.sh and people/all.sh
 people/work/
 people/out/
+# New area working files, remade by areas/all.sh
+areas/work/
