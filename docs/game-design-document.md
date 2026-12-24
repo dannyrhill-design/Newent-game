@@ -106,9 +106,9 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 **The lake.** The trees give way to reeds and black water. Pale lights drift along the banks and green and orange ones over the lake. They go out with a chime if they touch anything, and come back somewhere else. The Beast is out for a walk, with a few of the lights dancing round him. He stops, turns and waves. Go right up to him and the mist closes in, his face fills the screen, and he speaks; then he has gone, and is somewhere else by the lake. Narrow paths lead off to clearings in the evergreens where a candle burns in front of a statue of David, or a ruined temple, or a stone cat. Press the space bar and it joins your collection. If you stay by the water, sooner or later it begins to bubble.
 
-**The edges.** In a field west of the lake a rotting carousel turns by itself to a broken organ. On the north bank fourteen owls turn their heads to keep watching you. Among the houses to the east there are scarecrows on poles, and when you look back one of the poles is empty. On the west side a bell rings on an abandoned platform, the rails begin to sing, and a pale train goes through without stopping.
+**The edges.** In a field north of the lake a rotting carousel turns by itself to a broken organ. On the north bank fourteen owls turn their heads to keep watching you. Among the houses to the east there are scarecrows on poles, and when you look back one of the poles is empty. On the west side a bell rings on an abandoned platform, the rails begin to sing, and a pale train goes through without stopping.
 
-**The glass.** Keep walking in any direction and the mist thins to a wall of curved glass. There is a knock as you touch it. "Glass. The whole town is under it." Someone in a coat and hat is reflected there. At first the reflection moves as you do.
+**The glass.** The world is a circle, 510 m across, with the Market House south-west of its middle. Keep walking in any direction and the mist thins to a wall of curved glass. There is a knock as you touch it. "Glass. The whole town is under it." Someone in a coat and hat is reflected there. At first the reflection moves as you do.
 
 **And then?** You can try to find all nine rooms and collect all eleven finds, but nothing asks you to, and nothing is won or lost. The rooms, the collection and the blank plaques under the statues are waiting for the puzzles.
 
@@ -169,7 +169,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 ### Mini map
 
-Round, see-through, north at the top, 230 m across. **M** opens a 720 m version with names. It shows the player as an arrow, the Beast as a small pair of green-yellow wings (with a pointer at the rim when he is further off), every building the player has been inside as a lit doorway, every find collected as a small pale gem, and the game tokens lying about as small gold dots.
+Round, see-through, north at the top, 230 m across. **M** opens the whole round town with names. It shows the player as an arrow, the Beast as a small pair of green-yellow wings (with a pointer at the rim when he is further off), every building the player has been inside as a lit doorway, every find collected as a small pale gem, and the game tokens lying about as small gold dots.
 
 ### What is remembered
 
@@ -217,7 +217,7 @@ Everything is kept in the player's own browser and nothing is sent anywhere.
 ### The town
 
 - **The centre**, on Church Street, Broad Street, High Street and Culver Street, is laid out by hand: 99 building fronts, each with its own storeys, walls, roof, windows, doors, colours and sign.
-- **The rest**, 223 more buildings, is worked out from mapped outlines. A set of "looks" (tile-hung, buff brick, council, red brick, modern, boarded) is chosen street by street, and known buildings have their own settings.
+- **The rest**, about 130 more buildings, is worked out from mapped outlines. A set of "looks" (tile-hung, buff brick, council, red brick, modern, boarded) is chosen street by street, and known buildings have their own settings.
 - **Abandonment** covers all of it: boarded and smashed windows, ivy, torn roofs, burnt-out houses, an odd light left on, overgrown gardens, telegraph wires, bin bags, prams, dead hanging baskets, 26 cars and 76 street lamps that burn, flicker or are dead.
 
 ### Nine buildings to go into
@@ -238,7 +238,7 @@ Each is meant to become a puzzle room.
 
 ### The three pubs
 
-Each is bigger inside than out, with its own light and music that ignore the night outside. You step through the real door in the street, the picture dips to black for about a quarter of a second, and you are in.
+Each is bigger inside than out, with its own light and music that ignore the night outside. Every place you can enter has a door made for what is behind it (forged oak for the Black Dog, buttoned red leather for the George, a bookcase for the library), which opens as you come near. You step through the real door in the street, the picture dips to black for about a quarter of a second, and you are in.
 
 | | The George Hotel | The Black Dog | The Red Lion |
 |---|---|---|---|
@@ -293,7 +293,7 @@ Each has its own clearing ringed with evergreens and one winding path to it. Sev
 
 ### Four haunted places
 
-**The Onion Fayre**, in the field west of the lake. An arch, stalls, a fallen marquee, a helter-skelter, a showman's wagon, a giant onion, and a carousel that turns by itself, sometimes stops, and sometimes runs backwards.
+**The Onion Fayre**, in the field north of the lake. An arch, stalls, a fallen marquee, a helter-skelter, a showman's wagon, a giant onion, and a carousel that turns by itself, sometimes stops, and sometimes runs backwards.
 
 ![The Onion Fayre](pictures/onion-fayre.jpg)
 

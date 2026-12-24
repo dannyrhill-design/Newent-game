@@ -40,7 +40,8 @@ A walkable, abandoned Newent at night: the centre round the Market House and St 
 - `src/world/whisperers.js`, `src/fx/whispers.js`: the whispering trees. The first picks which tree speaks and when. The second plays the voices, which `tools/make_whispers.py` makes; what they say is at the top of that file.
 - `src/minimap.js`: the map in the corner (press M for the bigger one).
 - `src/stream.js`: builds the town in patches around the player and throws distant ones away.
-- `src/world/area.js`: how much of the town is in the game. The survey covers all of it, so widening `AREA` brings more back.
+- `src/world/arrange.js`: the map is a circle, the round glass of the snow globe (`CIRCLE`: middle and radius). The survey is cut up here and put back together so that everything fits: the lake is lifted out with its banks and turned, streets that led nowhere are left out, paths are laid across the joins (`JOINS`). `piece(from, to, turn)` moves any piece of ground. `src/world/area.js` says how far a place is from the glass.
+- `src/build/doors.js`: the street doors of the nine places you can enter, one style each in `STYLES`. A builder hangs one with `b.door(kind, x, y, z, w, h)`. They stand shut and open by themselves as you come near.
 - `src/world/lake.js`, `src/world/lakeside.js`: the shape of the lake, and what stands and grows round it. `FINDS` lists the hidden statues, bird baths and pergolas by id, with their clearings and solid parts; `src/build/finds.js` fetches and shows them (each is a group named after its id). `tools/pack_finds.py` prepares their models.
 - `src/world/deep.js`: when and where a tentacle comes up; `src/fx/tentacle.js` draws it. `src/fx/water.js`: the lake's surface and reflections.
 - `src/world/street.js`: overgrown gardens and scrub, telegraph poles, things left against walls; `src/build/street.js` draws them, and the pipes, aerials and lamps on the houses.
