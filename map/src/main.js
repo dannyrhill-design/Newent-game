@@ -31,6 +31,7 @@ import { Purse } from './purse.js';
 import { Pickups, scatter } from './world/pickups.js';
 import { Tokens } from './build/tokens.js';
 import { Machines } from './build/machines.js';
+import { Raptors } from './world/raptors.js';
 import { Life, RULES } from './life.js';
 import { OnionsView } from './build/onions.js';
 import { Patrons } from './build/patrons.js';
@@ -210,14 +211,14 @@ async function start() {
   for (const f of town.finds) if (f.light && f.model) { const [u, v, w] = f.light; fires.push({ x: f.x + f.dz * u + f.dx * w, y: f.y + v, z: f.z - f.dx * u + f.dz * w, power: f.glow || 1.5 }); }
   for (const f of town.faces) if (f.lit) fires.push({ x: f.x + Math.sin(f.yaw) * 1.9 * f.s, y: f.y + 0.8, z: f.z + Math.cos(f.yaw) * 1.9 * f.s, power: 1.7, tint: [0.35, 1, 0.55] }); const groans = new Groans(town.faces, sound), mouths = town.faces.map((f) => ({ x: f.x + Math.sin(f.yaw) * 0.6 * f.s, y: f.y + 1.45 * f.s, z: f.z + Math.cos(f.yaw) * 0.6 * f.s, tree: f }));
   // the four haunted places: what moves in them, and the lamps still burning there
-  const plan = town.grounds, carousel = GROUNDS.fayre && new Carousel(plan.of('carousel')[0]), owls = new Owls(plan.items, terrain), crows = new Scarecrows(plan.items, terrain, physics), birds = new Crows(plan.items), train = new GhostTrain(1 + Math.floor(Math.random() * 1e6)), haunting = new Haunting(sound);
+  const plan = town.grounds, carousel = GROUNDS.fayre && new Carousel(plan.of('carousel')[0]), owls = new Owls(plan.items, terrain), crows = new Scarecrows(plan.items, terrain, physics), birds = new Crows(plan.items), train = new GhostTrain(1 + Math.floor(Math.random() * 1e6)), raptors = new Raptors(plan.items, terrain, physics, 1 + Math.floor(Math.random() * 1e6)), haunting = new Haunting(sound);
   for (const i of plan.items) if (/^(stall|marquee)/.test(i.name)) fires.push({ x: i.x + i.fx * (i.name === 'marquee' ? 0 : 0.35), y: i.y + 2.05, z: i.z + i.fz * (i.name === 'marquee' ? 0 : 0.35), power: 1.5, tint: [1, 0.6, 0.27] });
   for (const i of plan.items) if (i.name === 'fayre-arch') fires.push({ x: i.x + i.fx * 1.8, y: i.y + 3.1, z: i.z + i.fz * 1.8, power: 2.6, tint: [1, 0.62, 0.3] });
   for (const i of plan.items) if (i.lit) fires.push({ x: i.x + i.fx * 0.3, y: i.y + i.h - 0.35, z: i.z + i.fz * 0.3, power: i.ground === 'halt' ? 2.4 : 2, tint: i.ground === 'halt' ? [0.75, 0.9, 1] : [1, 0.55, 0.22] });
   for (const i of plan.items) if (i.name === 'scarecrow-pole') { const { x, z } = CANDLE(i); fires.push({ x: x + i.fx * 0.25, y: terrain.height(x, z) + 0.62, z: z + i.fz * 0.25, power: 1.5, tint: [1, 0.56, 0.22] }); }
   if (carousel) for (let k = 0; k < 4; k++) fires.push({ x: carousel.item.x + 3.9 * Math.cos(k * 1.571 + 0.4), y: carousel.item.y + 3.7, z: carousel.item.z + 3.9 * Math.sin(k * 1.571 + 0.4), power: 3.4, tint: [1, 0.55, 0.22] }); const headlamp = { x: 0, y: -50, z: 9999, power: 5, tint: [0.62, 0.86, 1] }, cab = { x: 0, y: -50, z: 9999, power: 3, tint: [0.4, 1, 0.75] }; fires.push(headlamp, cab);
   owls.onCall = (o) => haunting.hoot(o); crows.onRustle = (o, d) => haunting.rustle(o, d); crows.onNotice = (o, d) => haunting.notice(o, d); train.onDue = () => haunting.due(); train.onRun = () => haunting.whistle(); train.onBeat = (z) => haunting.chuff(z); train.onThrough = () => haunting.through();
-  grounds.life = { carousel, owls, crows, birds, train }; birds.onCaw = (c) => haunting.caw(c);
+  grounds.life = { carousel, owls, crows, birds, train, raptors }; birds.onCaw = (c) => haunting.caw(c);
   let seek = null; for (const f of fires) Object.assign(f, { colour: new THREE.Color(...(f.tint || [1, 0.62, 0.3])), seed: (f.x * 7.3 + f.z * 3.1) % 50, reach: 13, weight: 1, base: f.power });
   const moods = new Moods(data); let mood = {}, sinceMood = 1;
   let room = null, mist = 1; const found = new Set(foundBefore()), rooms = [...new Map(physics.rooms.slice().reverse().map((r) => [r.name, { name: r.name, x: r.x, z: r.z }])).values()]; // the rooms you have been in, this visit or an earlier one
@@ -265,10 +266,12 @@ async function start() {
   // life: onions lie about the town, red ones take it and green ones give it, and scarecrows drink it (the numbers are in life.js)
   const clearing = spots.filter((s) => s.room >= 1.5); // red ones only where there is room to walk round them
   const onions = { red: new Pickups({ spots: clearing, count: 48, back: 60, away: 45, taken }), green: new Pickups({ spots, count: 26, back: 75, away: 45, taken }) }, life = new Life(), onionView = new OnionsView(onions, BASE, { renderer, scene, camera, anisotropy: aniso }); let sinceBeat = 1, drinking = false;
-  const LESSON = { red: `Red onions hurt. Each one takes ${-RULES.red} life.`, green: `Green onions give you ${RULES.green} life.`, scarecrow: 'The scarecrow is drinking your life. Get away from it.' }, ENDS = { red: 'A red onion took the last of your life.', scarecrow: 'A scarecrow drank the last of your life.' };
+  const LESSON = { red: `Red onions hurt. Each one takes ${-RULES.red} life.`, green: `Green onions give you ${RULES.green} life.`, scarecrow: 'The scarecrow is drinking your life. Get away from it.', raptor: `That cry means a dive. Dodge it, or it takes ${-RULES.raptor} life.` }, ENDS = { red: 'A red onion took the last of your life.', scarecrow: 'A scarecrow drank the last of your life.', raptor: 'A bird of prey took the last of your life.' };
   const freshOnions = (pos) => { for (const k of Object.values(onions)) k.clear(pos, 12); }; freshOnions(HOME); ui.life(life.shown);
   life.onTake = (o, kind) => { onionView.burst(o, kind); kind === 'red' ? sound.sting() : sound.heal(); if (life.first(kind)) ui.note(LESSON[kind]); };
   life.onChange = (n, by) => ui.life(n, by); life.onOver = (cause) => { ui.drain((drinking = false)); sound.over(); ui.over(ENDS[cause] || 'Your life has run out.'); };
+  raptors.onCry = (q, dive) => { haunting.cry(q, dive); if (dive && life.first('raptor')) ui.note(LESSON.raptor); }; raptors.onMiss = (q) => haunting.swoop(q, false);
+  raptors.onStrike = (q) => { haunting.swoop(q, true); raptors.shed?.(q); sound.sting(); life.add(RULES.raptor, 'raptor'); };
   /** One moment of it, while you are out and about. */
   const live = (dt) => {
     if (!room && fade < 0.3) life.update(dt, player.pos, crows.list, onions); const now = !room && life.drained && !life.over; if (now !== drinking) { ui.drain((drinking = now)); sinceBeat = 1; if (now && life.first('scarecrow')) ui.note(LESSON.scarecrow); }
@@ -286,7 +289,7 @@ async function start() {
   // before the first step outside: the whole town in its snow globe, then down through the glass to the street
   /** One moment in the four places. */
   const haunt = (dt) => {
-    const at = camera.position; if (carousel) { carousel.update(dt); sound.organ(carousel.item, Math.abs(carousel.speed) / 0.46); } owls.update(dt, at); crows.update(dt, { x: at.x, y: at.y, z: at.z, yaw: player.yaw, half: Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect) }); crows.push(player.pos); birds.update(dt, at); if (GROUNDS.halt) { train.update(dt, at); haunting.rumble(train); } grounds.update(dt, at, Q.far); if (grounds.moved) { grounds.moved = false; moon.shadow.needsUpdate = true; }
+    const at = camera.position; if (carousel) { carousel.update(dt); sound.organ(carousel.item, Math.abs(carousel.speed) / 0.46); } owls.update(dt, at); crows.update(dt, { x: at.x, y: at.y, z: at.z, yaw: player.yaw, half: Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect) }); crows.push(player.pos); birds.update(dt, at); raptors.update(dt, raptors.seen && player.enabled && !player.held && !life.over && fade < 0.3 ? player.pos : null); if (GROUNDS.halt) { train.update(dt, at); haunting.rumble(train); } grounds.update(dt, at, Q.far); if (grounds.moved) { grounds.moved = false; moon.shadow.needsUpdate = true; }
     for (const [f, back, up] of [[headlamp, -1.2, 1.9], [cab, 7.4, 2.1]]) { const z = train.at - back; Object.assign(f, train.running && z > LINE.z0 && z < LINE.z1 + 3 ? { x: LINE.put(LINE.x, z)[0], z: LINE.put(LINE.x, z)[1], y: train.y(z) + up } : { y: -50, z: 9999 }); }
   };
   const NOBODY = []; let title = null, arriving = 1; const DOWN = 3;
@@ -364,7 +367,7 @@ async function start() {
   /** Forget everything found and begin again from a new place, back at the snow globe. */
   const startOver = async () => {
     await pause('Turning it over'); if (title?.on) title.dispose(); playing = false; arriving = 1; found.clear(); keepFound(found); actions.forget(); tally(); purse.forget(); tokens.reset(); room = null; doors.reset(); swap(null); meeting.reset(); ui.meeting(false); sound.music?.duck?.(false); ui.caption(''); ui.note(''); player.held = false;
-    beast.slipAway(camera.position); orbs.scatter(); Object.assign(HOME, pickStart(begins, physics, terrain, Math.random, player.pos)); player.place(HOME.x, HOME.z, HOME.yaw, 0.04); life.reset(); ui.drain((drinking = false)); for (const k of Object.values(onions)) k.reset(); freshOnions(HOME);
+    beast.slipAway(camera.position); orbs.scatter(); Object.assign(HOME, pickStart(begins, physics, terrain, Math.random, player.pos)); player.place(HOME.x, HOME.z, HOME.yaw, 0.04); life.reset(); raptors.reset(); ui.drain((drinking = false)); for (const k of Object.values(onions)) k.reset(); freshOnions(HOME);
     await pause('Letting it rot'); repaint(HOME.x, HOME.z); stream.update(HOME.x, HOME.z); for (let k = 0; stream.work(60) && k < 400; k++) await new Promise((q) => setTimeout(q)); cull(HOME.x, HOME.z); recentre(HOME.x, HOME.z);
     await pause('Shaking the snow'); await openGlobe(); ui.ready();
   };
@@ -373,7 +376,7 @@ async function start() {
   ui.ready(); const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e)).then(() => Promise.all([portrait.load(BASE, renderer).then(() => { meeting.length = portrait.length; }), sound.record(VOICE)])).catch((e) => console.warn('The Beast has lost his tongue:', e));
   const finds = new Finds(town.finds, BASE, { renderer, scene, camera, anisotropy: aniso }); seek = finds;
   const stirring = arms.load(BASE, renderer, scene, camera).catch((e) => console.warn('Nothing stirs in the lake:', e));
-  if (params.has('test')) window.newent = { gates, life, onions, onionView, startOver, actions, collection, showCollection, machines, playGame, purse, tokens, brass, get game() { return game; }, patrons, carousel, owls, crows, birds, train, grounds, haunting, mouths, taverns, shops, fronts, doors, swap, globe, found, rooms, finds, town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, lake, deep, arms, patches, cull, recentre, post, built, orbs, wisps, fires, beast, him, waking, stirring, meeting, portrait, sound, HOME, get title() { return title; }, get arriving() { return arriving; }, QUALITY, level, play: () => { arrive(1); }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
+  if (params.has('test')) window.newent = { gates, life, onions, onionView, startOver, actions, collection, showCollection, machines, playGame, purse, tokens, brass, get game() { return game; }, patrons, carousel, owls, crows, birds, train, raptors, grounds, haunting, mouths, taverns, shops, fronts, doors, swap, globe, found, rooms, finds, town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, lake, deep, arms, patches, cull, recentre, post, built, orbs, wisps, fires, beast, him, waking, stirring, meeting, portrait, sound, HOME, get title() { return title; }, get arriving() { return arriving; }, QUALITY, level, play: () => { arrive(1); }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
   else renderer.setAnimationLoop(frame);
 }
 

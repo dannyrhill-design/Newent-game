@@ -116,7 +116,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 ## 4. Design aims
 
 1. **A real place, made strange.** Streets, building positions, ground heights and names are real. The haunting is laid over the top.
-2. **Uneasy, not cruel.** Things watch, follow and pass through the player, and most of them do no harm. Only red onions and scarecrows take life, and both can be walked round.
+2. **Uneasy, not cruel.** Things watch, follow and pass through the player, and most of them do no harm. Only red onions, scarecrows and diving birds of prey take life. The first two can be walked round, and a dive can be dodged.
 3. **Funny as well as eerie.** The trees talk about cold custard. The monster is glad to see you.
 4. **Things happen when you are not looking.** Scarecrows, the figure in the mist, the reflection and the owls all depend on where the player looks.
 5. **Always something close by.** The map was cut down twice so that no walk goes through nothing.
@@ -321,7 +321,7 @@ Each has its own clearing ringed with evergreens and one winding path to it. Sev
 
 ![The Onion Fayre](pictures/onion-fayre.jpg)
 
-**The Birds of Prey Centre**, ruined, on the north bank. Fourteen owls of five kinds (barn, tawny, eagle, snowy and grey), nine on perches and five in cages.
+**The Birds of Prey Centre**, ruined, on the north bank. Fourteen owls of five kinds (barn, tawny, eagle, snowy and grey), nine on perches and five in cages. Above and around them are 32 birds of prey of six kinds (kestrel, peregrine, goshawk, buzzard, red kite and golden eagle), some sitting on the roofs, benches and posts and some circling. Now and then one dives at the player.
 
 ![An owl at the Birds of Prey Centre](pictures/owls.jpg)
 
@@ -361,6 +361,7 @@ His model also has movements the map does not use yet: dropping to all fours, pr
 |---|---|---|
 | **The thing in the lake** | One arm, sometimes only the tip, now and then two or three together, comes up out of deep water, sways or slaps the surface, and sinks | Only while the player is within 42 m of the lake. First after 16 to 42 seconds, then every 45 to 150. Bubbles for 2.6 seconds first. Back under within 10 seconds |
 | **Scarecrows** | Come nearer while nobody can see them, and freeze in a new pose | Stop 1.75 m away. Never go more than 42 m from their pole. Go home when you leave. Take 1 life a second from a player within 4 m |
+| **Birds of prey** | Sit, circle, change places, call, and one at a time dive at the player | The first dive comes 5 to 9 seconds after arriving, then one every 7 to 14 seconds. A cry gives at least 1.6 seconds' warning. For the last 0.6 seconds the bird no longer follows, so stepping aside dodges it. No dives inside the hut or away from the centre |
 | **Owls** | Turn their heads to keep watching you, blink and hoot | Heads turn up to 135 degrees |
 | **Crows** | Fly up when you come close and drift back later | |
 | **The ghost train** | Engine and coach, 40.6 m long, with passengers | A bell and singing rails 7.5 seconds ahead. Passes at 9.5 m/s and never stops. Goes straight through the player, who feels a chill. Back after 38 to 75 seconds if you stay |
@@ -420,6 +421,7 @@ The player has life, shown as a bar at the top left. The most is 100, and that i
 |---|---|---|
 | **Red onion** | -10 | Walk into one and it bursts. 48 are out at once, only where there is room to walk round them |
 | **Green onion** | +10 | Walk into one. 26 are out at once. At full life it is left standing for later |
+| **Bird of prey** | -5 | When a diving bird strikes. Loose feathers, a thump of wings and a red flash |
 | **Scarecrow** | -1 a second | Within 4 m of any scarecrow, however many there are. The edges of the picture redden and a heart beats |
 | **The Beast** | +50 | Given when his close-up ends |
 
@@ -693,6 +695,7 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 258 MB
 | 28 pub customers, 63 bones and 1 loop each | `people` | 31,914 to 60,312 / under 5,000 | 73.3 MB | This project, on MakeHuman bodies |
 | Onion Fayre | `places/fayre` | 318,495 in all | 23.9 MB | This project |
 | Birds of Prey Centre | `places/mews` | 122,506 in all | 15.5 MB | This project |
+| Birds of prey, six kinds | `places/raptors` | 9,400 each near, about 630 to 870 far | 5.0 MB | This project |
 | Scarecrows and crow | `places/scarecrows` | 228,265 in all | 18.4 MB | This project |
 | Ghost train | `places/train` | 100,334 in all | 7.0 MB | This project |
 | Culver Street Halt | `places/halt` | 55,795 in all | 6.0 MB | This project |
@@ -851,6 +854,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Machines need game tokens, found about the town. Fruit machines pay gold coins, for later in the game |
 | | Life: red onions take 10, green ones give 10, scarecrows take 1 a second, the Beast gives 50. Game over at nothing. This replaces having no threats |
 | | Twelve shops in the Shambles made explorable |
+| | Birds of prey at the centre: 32 of them, and a dive that strikes takes 5 life |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
