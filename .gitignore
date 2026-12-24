@@ -9,3 +9,6 @@ beast/out/
 tentacle/work/
 tentacle/out/
 statues/work/
+# People working files and models, remade by people/get-data.sh and people/all.sh
+people/work/
+people/out/

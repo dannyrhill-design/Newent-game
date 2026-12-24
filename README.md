@@ -7,6 +7,7 @@ A haunted, abandoned Newent, Gloucestershire, to explore in a web browser, and t
 - [`beast/`](beast/): the Beast of Newent. Python that builds the model in Blender, a viewer page, and the finished game file in `beast/model/`. Its [README](beast/README.md) lists the movements and speeds. He strolls round the lake in the map: `map/tools/pack_beast.py` brings in a new model.
 - [`tentacle/`](tentacle/): the lake monster's tentacle. Python that builds the model in Blender, and the game files in `tentacle/model/`. Its [README](tentacle/README.md) lists the movements.
 - [`statues/`](statues/): David, the Venus de Milo and the other finds hidden round the lake: the models and the Blender scripts that make them. David and the Venus are CC BY-SA 4.0; its [README](statues/README.md) has the credits.
+- [`people/`](people/): the regulars of the three pubs, 28 different figures. The Blender scripts that make them; its [README](people/README.md) says who is where and how to remake them.
 
 ## Quick start
 
