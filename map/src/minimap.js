@@ -46,6 +46,14 @@ function wings(g, p, s) {
 /** Something lying about to be picked up: a dot. */
 function dot(g, x, y, s, colour) { g.fillStyle = '#11161a'; g.beginPath(); g.arc(x, y, 3.6 * s, 0, 7); g.fill(); g.fillStyle = colour; g.beginPath(); g.arc(x, y, 2.5 * s, 0, 7); g.fill(); }
 
+/** The bell on the jetty. While it is calling, rings spread from it; off the edge of the map it has a pointer. */
+function bell(g, p, s, pulse) {
+  g.save(); g.translate(p.x, p.y); g.scale(s, s); const t = (performance.now() / 1800) % 1; if (pulse) for (const k of [t, (t + 0.5) % 1]) { g.strokeStyle = `rgba(255, 214, 110, ${0.9 * (1 - k)})`; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 8 + 11 * k, 0, 7); g.stroke(); }
+  if (p.off) { g.save(); g.rotate(p.turn); g.fillStyle = '#ffd66e'; g.beginPath(); g.moveTo(14.5, 0); g.lineTo(10, -4); g.lineTo(10, 4); g.closePath(); g.fill(); g.restore(); }
+  g.shadowColor = 'rgba(255, 200, 80, .95)'; g.shadowBlur = 8 * s; g.fillStyle = '#ffd24a'; g.strokeStyle = '#11161a'; g.lineWidth = 2.6; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(-8, 5); g.quadraticCurveTo(-5, 2, -5, -3); g.quadraticCurveTo(-4.6, -8, 0, -8.6); g.quadraticCurveTo(4.6, -8, 5, -3); g.quadraticCurveTo(5, 2, 8, 5); g.closePath(); g.stroke(); g.fill(); g.shadowBlur = 0; g.beginPath(); g.arc(0, 7.2, 2.3, 0, 7); g.stroke(); g.fill(); g.restore();
+}
+
 /** A puzzle solved: its flower. */
 const drawn = {}, picture = (kind) => (drawn[kind] ??= Object.assign(new Image(), { src: flowerURL(kind) })), bloom = (g, x, y, s, kind) => { const i = picture(kind); if (!i.complete || !i.naturalWidth) return; const r = 10 * s; g.save(); g.shadowColor = 'rgba(0, 0, 0, .95)'; g.shadowBlur = 5 * s; g.drawImage(i, x - r, y - r, r * 2, r * 2); g.restore(); };
 
@@ -59,7 +67,7 @@ export class MiniMap {
   /** Small in the corner, or the whole neighbourhood with names. */
   toggle() { this.big = !this.big; this.el.classList.toggle('big', this.big); this.el.setAttribute('aria-pressed', this.big); this.wait = 0; }
 
-  /** `beast`: { x, z } or null. `found`: the rooms you have been in, and `got`: the things you have collected, { x, z, name }. `dots`: what is lying about, [{ items: [{ x, z }], colour, big }]; the big ones show at the rim when they are off the map. `blooms`: the puzzles solved, { x, z, flower }; they take the place of the doorway there. */
+  /** `beast`: { x, z } or null. `found`: the rooms you have been in, and `got`: the things you have collected, { x, z, name }. `dots`: what is lying about, [{ items: [{ x, z }], colour, big, bell, pulse }]; the big ones show at the rim when they are off the map. `blooms`: the puzzles solved, { x, z, flower }; they take the place of the doorway there. */
   update(dt, x, z, yaw, beast = null, found = [], got = [], dots = [], blooms = []) {
     if ((this.wait -= dt) > 0) return; this.wait = 0.05;
     const c = this.canvas, ratio = Math.min(2, devicePixelRatio || 1), px = Math.round(c.clientWidth * ratio); if (!px) return;
@@ -69,8 +77,8 @@ export class MiniMap {
     g.drawImage(canvas, 0, 0, canvas.width, canvas.height, mid - X(mx) * k, mid - Z(mz) * k, canvas.width * k, canvas.height * k); g.globalAlpha = 1;
     const place = (list) => list.map((f) => this.spot(f, mx, mz, px / span, ratio, px)).filter((p) => this.big || !p.off), solved = blooms.map((f) => ({ ...this.spot(f, mx, mz, px / span, ratio, px), flower: f.flower })).filter((p) => this.big || !p.off), spots = place(found.filter((f) => !blooms.some((b) => b.place === f.name))), gems = place(got);
     if (this.big) this.names(g, mx, mz, px / span, ratio, px, [{ x: me.x - 14 * ratio, y: me.y - 14 * ratio, w: 28 * ratio, h: 28 * ratio }, ...[...spots, ...gems, ...solved].map((p) => ({ x: p.x - 9 * ratio, y: p.y - 11 * ratio, w: 18 * ratio, h: 22 * ratio }))]);
-    for (const { items, colour, big } of dots) for (const i of items) { const p = this.spot(i, mx, mz, px / span, ratio, px); if (!p.off || big) dot(g, p.x, p.y, ratio * (big ? 1.5 : 1), colour); }
-    for (const p of spots) door(g, p.x, p.y, ratio); for (const p of gems) gem(g, p.x, p.y, ratio); for (const p of solved) bloom(g, p.x, p.y, ratio, p.flower); if (beast) { const p = this.spot(beast, mx, mz, px / span, ratio, px); wings(g, p, ratio); }
+    for (const { items, colour, big, bell: rings } of dots) if (!rings) for (const i of items) { const p = this.spot(i, mx, mz, px / span, ratio, px); if (!p.off || big) dot(g, p.x, p.y, ratio * (big ? 1.5 : 1), colour); }
+    for (const p of spots) door(g, p.x, p.y, ratio); for (const p of gems) gem(g, p.x, p.y, ratio); for (const p of solved) bloom(g, p.x, p.y, ratio, p.flower); if (beast) { const p = this.spot(beast, mx, mz, px / span, ratio, px); wings(g, p, ratio); } for (const d of dots) if (d.bell) for (const i of d.items) bell(g, this.spot(i, mx, mz, px / span, ratio, px), ratio, d.pulse);
     g.translate(me.x, me.y); g.rotate(-yaw); g.scale(ratio, ratio); // north is up; the arrow turns with the player
     g.fillStyle = 'rgba(255, 214, 140, .2)'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 34, -Math.PI / 2 - 0.55, -Math.PI / 2 + 0.55); g.fill();
     g.beginPath(); g.moveTo(0, -9); g.lineTo(6.5, 7); g.lineTo(0, 3.6); g.lineTo(-6.5, 7); g.closePath(); g.lineWidth = 2.5; g.strokeStyle = '#11161a'; g.stroke(); g.fillStyle = '#ff7a4d'; g.fill();

@@ -3,6 +3,7 @@ import { packed } from './props.js';
 import { mirrored } from '../fx/water.js';
 import { weatherise } from '../fx/materials.js';
 import { DOOR, FERRY, RISE } from '../world/ending.js';
+import { Beacon } from '../fx/beacon.js';
 
 /**
  * What the ending looks like out on the lake: the door, the bell, the ferry and the Beast's pole (models/ending, made by
@@ -21,7 +22,7 @@ export function poleAt(f) {
 
 export class EndingView {
   constructor(ending, water, drops, sounds) {
-    Object.assign(this, { ending, water, drops, sounds }); this.group = new THREE.Group(); this.group.name = 'ending'; this.group.visible = false; this.sail = 0; this.sinceRing = 0; this.sinceShade = 0; this.push = 0; const light = (tint, power) => ({ x: 0, y: -50, z: 9999, power, base: power, tint });
+    Object.assign(this, { ending, water, drops, sounds }); this.group = new THREE.Group(); this.group.name = 'ending'; this.group.visible = false; this.beacon = new Beacon(); this.group.add(this.beacon.group); this.shine = 0; this.sail = 0; this.sinceRing = 0; this.sinceShade = 0; this.push = 0; const light = (tint, power) => ({ x: 0, y: -50, z: 9999, power, base: power, tint });
     /** For the town's list of lights: the red behind the door, the lamp at the bow, and a little gold by the bell; and enough of the lamp's light on his face. */
     this.fires = { door: light([1, 0.09, 0.06], 7), lamp: { ...light([1, 0.66, 0.32], 1.7), mist: 0.35 }, bell: { ...light([1, 0.74, 0.36], 1.5), mist: 0.4 }, him: { ...light([1, 0.7, 0.4], 0.9), mist: 0 } };
   }
@@ -34,12 +35,12 @@ export class EndingView {
     this.door = pair('lake-door'); this.bell = pair('ferry-bell'); this.ferry = pair('ferry'); this.ferry.far.removeFromParent(); this.pole = get('ferry-pole'); this.group.add(this.pole); // three.js gives twins in one file a number, so the parts are looked for inside each
     this.left = this.named(this.door, 'leaf-l'); this.right = this.named(this.door, 'leaf-r'); this.swing = this.named(this.bell, 'bell'); this.tongue = this.named(this.bell, 'clapper'); this.lantern = this.named(this.ferry, 'lantern')[0];
     this.door.o.position.set(at.door.x, 0, at.door.z); this.door.o.rotation.y = at.door.yaw; this.door.o.scale.setScalar(DOOR.size); this.bell.o.position.set(at.bell.x, at.bell.y, at.bell.z); this.bell.o.rotation.y = at.bell.yaw;
-    mirrored(this.group); this.group.visible = true; await renderer.compileAsync(this.group, camera, scene); this.ready = true;
+    mirrored(this.group); this.beacon.group.position.set(at.bell.x + Math.sin(at.bell.yaw) * 0.55, at.bell.y, at.bell.z + Math.cos(at.bell.yaw) * 0.55); this.group.visible = true; await renderer.compileAsync(this.group, camera, scene); this.ready = true;
   }
   named(pair, name) { const out = []; pair.o.traverse((o) => { if (new RegExp(`^${name}(_\\d+)?$`).test(o.name) && !o.name.includes('ferry')) out.push(o); }); return out.filter((o) => !out.includes(o.parent)); }
 
   /** `him`: the Beast's view (fx/beast.js), whose hands the pole follows. Returns true when the moon's shadows should be drawn again. */
-  update(dt, eye, him, calm) {
+  update(dt, eye, him, calm, height = 720) {
     if (!this.ready) return false; const e = this.ending, { door, bell } = e.at, T = e.time, y = e.lake.y, fires = this.fires, hide = (f) => Object.assign(f, { y: -50, z: 9999 }); let shade = false;
     const away = Math.hypot(eye.x - door.x, eye.z - door.z), up = e.lift > 0; this.group.visible = up || !!e.boat;
     this.door.o.visible = up; if (up) {
@@ -50,9 +51,9 @@ export class EndingView {
     } else hide(fires.door);
     if (this.wasUp !== e.up || this.wasOpen !== e.ajar) { this.wasUp = e.up; this.wasOpen = e.ajar; shade = true; } if (e.state === 'rising' && (this.sinceShade += dt) > 0.7) { this.sinceShade = 0; shade = true; }
     this.bell.o.visible = e.show > 0; if (e.show > 0) {
-      const near = Math.hypot(eye.x - bell.x, eye.z - bell.z) < FAR.bell; this.bell.near.visible = near; this.bell.far.visible = !near; this.bell.o.position.y = bell.y - 2.75 * (1 - e.show); const r = e.rung, k = Math.exp(-r / 2.6), s = 0.62 * k * Math.sin(r * 5.2) + 0.02 * Math.sin(T * 0.9), c = -0.5 * k * Math.sin(r * 5.2 - 0.9); this.swing.forEach((o) => { o.rotation.x = s; }); this.tongue.forEach((o) => { o.rotation.x = c; });
-      Object.assign(fires.bell, { x: bell.x + Math.sin(bell.yaw) * 0.6, y: bell.y + 2.3 * e.show, z: bell.z + Math.cos(bell.yaw) * 0.6 }); fires.bell.base = 1.3 * e.show + 5 * Math.exp(-(((e.show - 0.8) / 0.25) ** 2)) * (e.state === 'rising' ? 1 : 0) + 2 * k;
-    } else hide(fires.bell);
+      const near = Math.hypot(eye.x - bell.x, eye.z - bell.z) < FAR.bell; this.bell.near.visible = near; this.bell.far.visible = !near; this.bell.o.position.y = bell.y - 2.75 * (1 - e.show); const own = e.rung < e.tolled + 0.01, r = own ? e.rung : e.tolled, k = Math.exp(-r / 2.6) * (own ? 1 : 0.6), s = 0.62 * k * Math.sin(r * 5.2) + 0.02 * Math.sin(T * 0.9), c = -0.5 * k * Math.sin(r * 5.2 - 0.9); this.swing.forEach((o) => { o.rotation.x = s; }); this.tongue.forEach((o) => { o.rotation.x = c; });
+      Object.assign(fires.bell, { x: bell.x + Math.sin(bell.yaw) * 0.6, y: bell.y + 2.3 * e.show, z: bell.z + Math.cos(bell.yaw) * 0.6 }); this.shine += ((e.calling ? 1 : 0) * e.show - this.shine) * Math.min(1, dt * 1.2); this.beacon.update(T, this.shine, calm ? 0 : k, Math.hypot(eye.x - bell.x, eye.z - bell.z), height); fires.bell.base = (1.3 + 2.2 * this.shine) * e.show + 5 * Math.exp(-(((e.show - 0.8) / 0.25) ** 2)) * (e.state === 'rising' ? 1 : 0) + 2 * k;
+    } else { hide(fires.bell); this.shine = 0; this.beacon.update(T, 0, 0, 0, height); }
     const b = e.boat; this.ferry.o.visible = this.pole.visible = !!b; if (!b) { hide(fires.lamp); hide(fires.him); this.sail = 0; return shade; }
     this.ferry.o.position.set(b.x, b.y, b.z); this.ferry.o.rotation.set(0, b.yaw, b.roll, 'YXZ'); const sway = 0.05 * Math.sin(T * 1.7) + 0.03 * Math.sin(T * 2.9); if (this.lantern) this.lantern.rotation.set(sway * (b.moving ? 1 : 0.4), 0, sway * 0.7); const l = e.seat(0.6, 3.33, 1.4); Object.assign(fires.lamp, { x: l.x, y: l.y, z: l.z }); const f = e.seat(0.35, -0.7, 1.9); Object.assign(fires.him, { x: f.x, y: f.y, z: f.z });
     this.hold(dt, him, b); if (b.speed > 0.25 && (this.sinceRing += dt * b.speed) > 1.1) { this.sinceRing = 0; const s = e.seat(0, -FERRY.bow, 0); this.water.ring(s.x, s.z, 0.1 + 0.05 * b.speed); } return shade;
