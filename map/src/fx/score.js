@@ -1,3 +1,5 @@
+import { Band, SONGS } from './songs.js';
+
 /**
  * The composer. It writes the music as you walk and never repeats itself.
  *
@@ -9,6 +11,8 @@
  *
  * Every chord uses only the notes of F major, and each mood leans on a different one of
  * them. That is why any two moods can sound together while they blend.
+ *
+ * The pubs are the exception: they have bands with a beat, in songs.js.
  *
  * No sound is made here. `advance` returns the notes that are due, and music.js plays them.
  */
@@ -114,6 +118,7 @@ export class Score {
   constructor(random = Math.random) {
     this.random = random; this.time = null;
     this.parts = Object.entries(SCORE).map(([mood, m]) => ({ mood, m, chord: Math.floor(random() * m.chords.length), change: 0, awake: false, waiting: [], loops: m.loops.map((l) => ({ l, next: 0 })) }));
+    this.bands = Object.keys(SONGS).map((mood) => new Band(mood, random));
   }
 
   between([a, b]) { return a + this.random() * (b - a); }
@@ -146,6 +151,7 @@ export class Score {
       if (!awake) p.waiting.length = 0;
       else if (p.waiting.length) { const later = []; for (const n of p.waiting) if (n.at >= until) later.push(n); else if (n.at >= start - 0.001) notes.push(n); p.waiting = later; }
     }
+    for (const b of this.bands) notes.push(...b.advance(start, until, (shares[b.mood] || 0) > HEARD));
     return notes.sort((a, b) => a.at - b.at);
   }
 }

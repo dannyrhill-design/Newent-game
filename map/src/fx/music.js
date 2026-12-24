@@ -17,6 +17,8 @@ const DUCKED = 0.25;    // how much of the music is left while someone is speaki
 const CHANNELS = {
   square: { level: 0.76, hall: 0.55, echo: 0.22 }, church: { level: 0.85, hall: 1, echo: 0.1 }, lake: { level: 0.8, hall: 0.8, echo: 0.5 },
   homes: { level: 0.63, hall: 0.6, echo: 0.6 }, railway: { level: 0.85, hall: 0.9, echo: 0.3 }, fields: { level: 0.82, hall: 0.9, echo: 0.2 }, club: { level: 1, hall: 0.5, echo: 0.2 },
+  // the pubs keep a beat, so they get a small room in place of the long echoes
+  george: { level: 0.66, hall: 0.1, echo: 0, room: 0.6 }, blackdog: { level: 1, hall: 0.02, echo: 0, room: 0.3 }, redlion: { level: 1.1, hall: 0.02, echo: 0, room: 0.2 },
 };
 
 const hertz = (midi) => 440 * 2 ** ((midi - 69) / 12);
@@ -31,6 +33,7 @@ export class Music {
     this.master.gain.setTargetAtTime(volume ** 1.5, ctx.currentTime, 2.5);
 
     this.hall = ctx.createConvolver(); this.hall.buffer = this.space(7.5, 2.4); const hallCut = this.filter('highpass', 110); hallCut.connect(this.hall).connect(this.speech);
+    this.room = ctx.createConvolver(); this.room.buffer = this.space(1.7, 1.6); const roomCut = this.filter('highpass', 160); roomCut.connect(this.room).connect(this.speech);
     this.echo = gain(1); const tape = ctx.createDelay(8), again = gain(0.52), worn = this.filter('lowpass', 1500), thin = this.filter('highpass', 180), heard = gain(0.6); tape.delayTime.value = 5.7;
     this.echo.connect(tape).connect(worn).connect(thin); thin.connect(again).connect(tape); thin.connect(heard).connect(this.speech); thin.connect(hallCut);
 
@@ -42,12 +45,16 @@ export class Music {
 
     this.channels = {};
     for (const [name, c] of Object.entries(CHANNELS)) {
-      const input = gain(c.level), fade = gain(0), hall = gain(c.hall), echo = gain(c.echo); input.connect(fade); fade.connect(this.speech); fade.connect(hall).connect(hallCut); fade.connect(echo).connect(this.echo);
+      const input = gain(c.level), fade = gain(0), hall = gain(c.hall), echo = gain(c.echo); input.connect(fade); fade.connect(this.speech); fade.connect(hall).connect(hallCut); fade.connect(echo).connect(this.echo); if (c.room) { const g = gain(c.room); fade.connect(g).connect(roomCut); }
       this.channels[name] = { input, fade };
     }
     // under the surface: two delays that keep stretching and shrinking, so the lake's notes sway as if heard through water
     this.water = gain(1); this.water.connect(this.channels.lake.input);
     for (const [late, deep, rate, side] of [[0.021, 0.0045, 0.31, -0.8], [0.034, 0.006, 0.23, 0.8]]) { const d = ctx.createDelay(0.1), g = gain(0.55), p = ctx.createStereoPanner(); d.delayTime.value = late; this.wobble(rate, deep).connect(d.delayTime); p.pan.value = side; this.water.connect(d).connect(g).connect(p).connect(this.channels.lake.input); }
+    // the George: a guitar amplifier that shivers, and a singer's throat
+    this.amp = gain(0.72); const shiver = ctx.createOscillator(), depth = gain(0.26); shiver.frequency.value = 5.2; shiver.connect(depth).connect(this.amp.gain); shiver.start(); this.amp.connect(this.filter('lowpass', 2600)).connect(this.channels.george.input);
+    this.throat = gain(1); for (const [f, q, v] of [[520, 3, 1], [1080, 5, 0.6], [2750, 6, 0.22]]) { const b = this.filter('bandpass', f, q), g = gain(v); this.throat.connect(b).connect(g).connect(this.channels.george.input); }
+    this.kept = new Map();
     // the choir's mouth: three resonances that turn a buzz into an "ooh"
     this.mouth = gain(1); for (const [f, q, v] of [[380, 4, 1], [820, 7, 0.42], [2500, 9, 0.07]]) { const b = this.filter('bandpass', f, q), g = gain(v); this.mouth.connect(b).connect(g).connect(this.channels.church.input); }
   }
@@ -86,7 +93,7 @@ export class Music {
   }
 
   play({ mood, voice, midi, at, len, vel, pan }) {
-    const c = this.ctx, t = Math.max(at, c.currentTime + 0.01), p = c.createStereoPanner(); p.pan.value = pan; p.connect(voice === 'choir' ? this.mouth : mood === 'lake' && voice !== 'lapping' ? this.water : this.channels[mood].input);
+    const c = this.ctx, t = Math.max(at, c.currentTime + 0.01), p = c.createStereoPanner(); p.pan.value = pan; p.connect(voice === 'choir' ? this.mouth : voice === 'twang' ? this.amp : voice === 'croon' ? this.throat : mood === 'lake' && voice !== 'lapping' ? this.water : this.channels[mood].input);
     this[voice](hertz(midi), t, len, vel, p);
   }
 
@@ -141,6 +148,72 @@ export class Music {
     s.connect(low).connect(wave).connect(all); s.connect(high).connect(wash).connect(all); s.start(t, this.random() * 4); s.stop(t + len);
     for (let at = t + len * 0.15; at < t + len * 0.8; at += 0.12 + this.random() ** 2 * 1.6) { const n = f * 2 * [1, 1.5, 2, 3][Math.floor(this.random() * 4)] * (0.97 + this.random() * 0.06), g = this.struck(at, 0.003, 0.09 + this.random() * 0.12, 0.05 * (0.3 + this.random() * 0.7)), o = this.tone('sine', n, at, at + 0.35, g); g.connect(all); o.frequency.setValueAtTime(n * 0.75, at); o.frequency.exponentialRampToValueAtTime(n * 1.15, at + 0.07); }
   }
+
+  /**
+   * A plucked string, worked out the way a real one behaves (Karplus and Strong's method): a burst of noise going
+   * round a loop as long as the string, losing its edge each time. Kept, so each note is only worked out once.
+   */
+  string(f, seconds, bright, hold) {
+    const c = this.ctx, key = `${Math.round(f * 10)} ${seconds} ${bright}`; if (this.kept.has(key)) return this.kept.get(key);
+    const rate = c.sampleRate, n = Math.round(seconds * rate), b = c.createBuffer(1, n, rate), d = b.getChannelData(0), period = rate / f - 0.5, len = Math.floor(period), frac = period - len, loss = 0.001 ** (1 / (hold * f)), line = new Float32Array(len + 1); let l = 0, peak = 0;
+    for (let i = 0; i <= len; i++) { l += (this.random() * 2 - 1 - l) * bright; line[i] = l; }
+    const pluck = Math.max(1, Math.round(len * 0.18)), was = line.slice(); for (let i = 0; i <= len; i++) line[i] = was[i] - was[(i + pluck) % (len + 1)]; // plucked near one end
+    let mean = 0; for (const v of line) mean += v / line.length; for (let i = 0; i <= len; i++) line[i] -= mean;
+    let old = 0; for (let i = 0; i < n; i++) { const j = i % (len + 1), k = (j + 1) % (len + 1), out = line[j], read = out * frac + line[k] * (1 - frac); d[i] = out; line[j] = (read + old) * 0.5 * loss; old = read; peak = Math.max(peak, Math.abs(out)); }
+    for (let i = 0; i < n; i++) d[i] *= Math.min(1, (n - i) / (0.2 * rate)) / peak;
+    this.kept.set(key, b); return b;
+  }
+
+  pluck(f, t, len, peak, out, seconds, bright, hold, cut) {
+    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(), lid = this.filter('lowpass', cut); s.buffer = this.string(f, seconds, bright, hold); g.gain.value = peak; g.gain.setValueAtTime(peak, t); g.gain.setTargetAtTime(0, t + len, 0.12); s.connect(lid).connect(g).connect(out); s.start(t); s.stop(t + Math.min(seconds, len + 0.8));
+  }
+
+  lute(f, t, len, vel, out) { this.pluck(f, t, len, vel * 0.5, out, 2.2, 0.45, 4.5, 1400 + vel * 3600); this.pluck(f * 1.0025, t + 0.006, len, vel * 0.26, out, 2.2, 0.45, 4, 3200); }
+
+  nylon(f, t, len, vel, out) { this.pluck(f, t, len, vel * 0.6, out, 2.2, 0.28, 5.5, 900 + vel * 2400); }
+
+  twang(f, t, len, vel, out) { this.pluck(f, t, len, vel * 0.8, out, 4, 0.3, 11, 2600); this.pluck(f * 1.003, t, len, vel * 0.4, out, 4, 0.3, 11, 2200); }
+
+  upright(f, t, len, vel, out) { this.pluck(f, t, len, vel * 0.7, out, 2.2, 0.2, 4.5, 700); const g = this.struck(t, 0.012, len * 1.5, vel * 0.2); g.connect(out); this.tone('sine', f, t, t + len * 2, g); }
+
+  bass(f, t, len, vel, out) { const g = this.swelled(t, len + 0.12, vel * 0.17, 0.05, 0.25), lid = this.filter('lowpass', 360); lid.connect(g).connect(out); this.tone('triangle', f, t, t + len + 0.12, lid, -3); this.tone('sawtooth', f, t, t + len + 0.12, lid, 4); }
+
+  strings(f, t, len, vel, out) { const g = this.swelled(t, len, vel * 0.13, 0.22, 0.25), lid = this.filter('lowpass', 1900); lid.connect(g).connect(out); for (const d of [-10, 0, 11]) this.tone('sawtooth', f, t, t + len, lid, d, this.vibrato); }
+
+  /** A soft, breathy singer, close to the microphone, sliding up into each note. */
+  croon(f, t, len, vel, out) {
+    const end = len + 0.25, rise = Math.min(0.3, 0.16 / end), g = this.swelled(t, end, vel * 0.3, rise, Math.min(0.6, 0.4 / end)); g.connect(out);
+    for (const d of [-6, 6]) { const o = this.tone('sawtooth', f, t, t + end, g, d, this.vibrato); o.frequency.setValueAtTime(f * 0.965, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.14); }
+    const s = this.ctx.createBufferSource(), a = this.ctx.createGain(); s.buffer = this.breath; a.gain.value = 0.3; s.connect(a).connect(g); s.start(t, this.random() * 2, end);
+  }
+
+  /** A wooden recorder: nearly a pure note, with a puff of breath at the front. */
+  pipe(f, t, len, vel, out) {
+    const end = len + 0.06, g = this.swelled(t, end, vel * 0.15, Math.min(0.3, 0.045 / end), Math.min(0.5, 0.08 / end)); g.connect(out);
+    for (const [k, v] of [[1, 1], [2, 0.09], [3, 0.13], [5, 0.02]]) { const a = this.ctx.createGain(); a.gain.value = v; a.connect(g); const o = this.tone('sine', f * k, t, t + end, a, 0, len > 0.5 ? this.vibrato : this.waver); o.frequency.setValueAtTime(f * k * 0.985, t); o.frequency.exponentialRampToValueAtTime(f * k, t + 0.05); }
+    this.puff(t, 'bandpass', f * 2, 2, 0.07, vel * 0.09, out);
+  }
+
+  drone(f, t, len, vel, out) { const g = this.swelled(t, len, vel * 0.1, 0.08, 0.08), lid = this.filter('lowpass', 1300); lid.connect(g).connect(out); this.tone('sawtooth', f, t, t + len, lid, -4); this.tone(this.waves.reed, f, t, t + len, lid, 4); }
+
+  /** A short burst of filtered noise, which is most of what a drum is. */
+  puff(t, type, f, q, len, peak, out) { const s = this.ctx.createBufferSource(), b = this.filter(type, f, q), g = this.struck(t, 0.002, len * 1.6, peak); s.buffer = this.breath; s.connect(b).connect(g).connect(out); s.start(t, this.random() * 3, len * 3); }
+
+  thump(t, from, to, len, peak, out) { const g = this.struck(t, 0.003, len, peak); g.connect(out); const o = this.tone('sine', to, t, t + len * 1.8, g); o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + 0.06); }
+
+  kick(f, t, len, vel, out) { this.thump(t, 130, 52, 0.5, vel * 0.55, out); this.puff(t, 'lowpass', 900, 0.5, 0.02, vel * 0.1, out); }
+
+  snare(f, t, len, vel, out) { this.thump(t, 230, 175, 0.2, vel * 0.14, out); this.puff(t, 'bandpass', 1900, 0.5, 0.2, vel * 0.6, out); }
+
+  ride(f, t, len, vel, out) { this.puff(t, 'highpass', 6500, 0.5, 0.09, vel * 0.22, out); }
+
+  tabor(f, t, len, vel, out) { this.thump(t, 150, 96, 0.35, vel * 0.42, out); this.puff(t, 'bandpass', 700, 0.8, 0.05, vel * 0.2, out); this.puff(t + 0.004, 'highpass', 2600, 0.5, 0.05, vel * 0.03, out); }
+
+  jingle(f, t, len, vel, out) { this.puff(t, 'bandpass', 7200, 3, 0.12, vel * 0.4, out); }
+
+  rim(f, t, len, vel, out) { this.thump(t, 900, 780, 0.06, vel * 0.1, out); this.puff(t, 'bandpass', 2300, 1.5, 0.04, vel * 0.7, out); }
+
+  brush(f, t, len, vel, out) { this.puff(t, 'bandpass', 4800, 0.6, 0.08, vel * 0.4, out); }
 
   metal(f, t, len, vel, out) { for (const [k, v, d] of [[1, 0.18, 1], [1.503, 0.07, 0.8], [2.42, 0.055, 0.6], [3.87, 0.03, 0.4], [5.31, 0.012, 0.25]]) { const g = this.struck(t, 0.05, len * d, v * vel); g.connect(out); this.tone('sine', f * k, t, t + len * d * 1.6, g, (this.random() - 0.5) * 10); } }
 

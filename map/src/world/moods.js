@@ -6,10 +6,10 @@ import { STREETS } from './streets.js';
  * The edges are wide and soft, so walking from one part to the next takes the
  * music with it gradually.
  */
-export const MOOD_NAMES = ['square', 'church', 'lake', 'homes', 'railway', 'fields', 'club'];
+export const MOOD_NAMES = ['square', 'church', 'lake', 'homes', 'railway', 'fields', 'club', 'george', 'blackdog', 'redlion'];
 
 /** Rooms set the mood by themselves. A room that isn't listed keeps the mood of the street outside. */
-export const ROOM_MOODS = { "St Mary's Church": 'church', 'The Circle Club': 'club', 'The Market House': 'square', 'Chamber 22': 'club', 'Newent Library': 'church', 'The Black Dog': 'club', 'The Red Lion': 'club', 'The George Hotel': 'club', 'Holts Health Centre': 'church' };
+export const ROOM_MOODS = { "St Mary's Church": 'church', 'The Circle Club': 'club', 'The Market House': 'square', 'Chamber 22': 'club', 'Newent Library': 'church', 'The Black Dog': 'blackdog', 'The Red Lion': 'redlion', 'The George Hotel': 'george', 'Holts Health Centre': 'church' };
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const near = (full, none, d) => 1 - smooth(full, none, d);
