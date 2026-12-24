@@ -18,6 +18,9 @@ export class Meeting {
 
   begin() { this.stage = 'in'; this.t = 0; this.met++; }
 
+  /** Drop it, whatever stage it is at. */
+  reset() { if (this.talking) this.hush(); this.talking = false; this.stage = ''; this.t = this.fade = 0; }
+
   /** `dt`: real seconds. While `paused`, everything holds and he stops talking; he picks up where he left off. */
   update(dt, paused = false) {
     if (!this.on) return; if (paused) { if (this.talking) { this.talking = false; this.hush(); } return; }

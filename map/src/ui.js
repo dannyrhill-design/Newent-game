@@ -12,6 +12,10 @@ export function bindUI() {
   const pause = () => { if (body.dataset.state !== 'playing') return; body.dataset.state = 'paused'; $('#enter').textContent = 'Go back out'; cb.leave?.(); $('#enter').focus(); };
   form.onsubmit = (e) => { e.preventDefault(); enter(); };
   form.oninput = (e) => { const f = form.elements; s = { quality: f.quality.value, weather: f.weather.value, calm: f.calm.checked, volume: +f.volume.value, music: +f.music.value, sensitivity: +f.sensitivity.value, brightness: +f.brightness.value }; try { localStorage.setItem('newent', JSON.stringify(s)); } catch { /* private browsing */ } e.target.name === 'quality' ? cb.quality?.(s.quality) : cb.settings?.(s); };
+  // starting over forgets the places found, so when there are any it asks first
+  const again = $('#again'), calmDown = () => { again.classList.remove('sure'); again.textContent = 'Start over'; $('#lose').textContent = ''; };
+  again.onclick = () => { const n = cb.progress?.() || 0; if (n && !again.classList.contains('sure')) { again.classList.add('sure'); again.textContent = 'Yes, start over'; $('#lose').textContent = `This forgets the ${n === 1 ? 'one place' : `${n} places`} you have found and puts you somewhere new. Your settings stay.`; return; } calmDown(); body.dataset.state = 'loading'; $('#enter').disabled = true; $('#enter').textContent = 'Go out'; cb.again?.(); };
+  $('#enter').addEventListener('click', calmDown);
   addEventListener('keydown', (e) => { if (e.code === 'Escape' || e.code === 'KeyP') pause(); });
   $('#pause').onclick = pause;
   return {

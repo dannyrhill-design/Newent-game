@@ -5,6 +5,7 @@ import { NAMES } from './names.js';
 import { noise } from './lake.js';
 import { dressStreets } from './street.js';
 import { planLake, bankTrees, underwood, gap } from './lakeside.js';
+import { plantForest, inForest } from './forest.js';
 import { TREES, EVERGREENS, LAMPS, CARS, CHURCHYARD, VENUES } from './layout.js';
 
 /**
@@ -107,13 +108,13 @@ export function town(data, terrain, physics) {
   const inArea = (x, z, re) => areas.find((a) => re.test(a.cls) && x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1 && inPoly(a.pts, x, z));
   const lakeLines = new Lines(data.lakes.map((l) => ({ pts: [...l.pts, l.pts[0]] })), 14), ponds = data.lakes.map(({ pts }) => { const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]); return { pts, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; }), inLake = (x, z) => ponds.some((l) => x > l.x0 && x < l.x1 && z > l.z0 && z < l.z1 && inPoly(l.pts, x, z));
   const wet = (x, z, pad) => lakeLines.distance(x, z) < pad || terrain.streamLines.distance(x, z) < Math.min(pad, 3.5) || inLake(x, z);
-  const open = (x, z, pad) => !physics.blocked(x, z, pad) && !wet(x, z, 2);
+  const open = (x, z, pad) => !terrain.paved?.(x, z) && !physics.blocked(x, z, pad) && !wet(x, z, 2);
   const free = [];
   // the lake and its park: paths there are laid with gravel between boards
   const lake = data.lakes.reduce((a, b) => (b.pts.length > a.pts.length ? b : a)), shore = new Lines([{ pts: [...lake.pts, lake.pts[0]] }], 48), park = areas.find((a) => a.cls === 'park' && lake.pts.some(([x, z]) => inPoly(a.pts, x + 6, z) || inPoly(a.pts, x, z - 6)));
   const inPark = (x, z) => park && x > park.x0 && x < park.x1 && z > park.z0 && z < park.z1 && inPoly(park.pts, x, z), byLake = (x, z) => shore.distance(x, z) < 44 || inPark(x, z);
   for (const pts of data.paths) { let run = null; for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]]; if (byLake((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) { if (!run) out.trails.push((run = [a])); run.push(b); } else run = null; } }
-  out.byLake = byLake; out.stroll = (x, z) => shore.distance(x, z) < 20; terrain.trailLines = new Lines(out.trails.map((pts) => ({ pts, hw: 1 })), 7);
+  out.inForest = inForest; out.byLake = byLake; out.stroll = (x, z) => shore.distance(x, z) < 20; terrain.trailLines = new Lines(out.trails.map((pts) => ({ pts, hw: 1 })), 7);
   // the churchyard and square are laid out by hand
   const byHand = (x, z) => inPoly(CHURCHYARD.bounds, x, z) || Math.hypot(x, z) < 24;
 
@@ -296,6 +297,10 @@ export function town(data, terrain, physics) {
     if (a > p || !(here || d < 20 || inArea(x, z, /^(park|grass|farmland)$/)) || inArea(x, z, /^playground$/) || terrain.trailLines.distance(x, z) < 0.75 || crowded(x, z, 2.5) || !spacious(x, z, 1) || clear(x, z, 0.8)) continue;
     note(x, z); b < 0.17 ? dark([x, z, copse.range(1.3, 2.6), copse.range(1.5, 2.6)]) : b < 0.3 ? dark([x, z, copse.range(6, 13), copse.range(3, 4.8)]) : plant(x, z, copse.range(0.75, 1.5));
   }
+  // the living forest, between the churchyard and the lake
+  { const away = (x, z) => Math.min(terrain.pathLines.distance(x, z), terrain.trailLines.distance(x, z));
+    out.faces = plantForest({ terrain, physics, note, crowded, plant, dark, away, ways: [...data.paths, ...CHURCHYARD.paths], room: (x, z, pad) => spacious(x, z, pad) && !clear(x, z, pad) && !inArea(x, z, /^playground$/) && fronts.every((l) => l.distance(x, z) > pad) && terrain.lake.signed(x, z) > pad + 1.5 });
+    let n = 0; for (const f of out.faces) if (f.awake && ++n % 2) f.lit = true; }
   bankTrees(site);
   for (const c of chunks.values()) { // nothing leans over a lake path so far that you can't get by
     c.trees = c.trees.filter(([x, z, s]) => terrain.trailLines.distance(x, z) > 0.3 + 0.24 * s); c.evergreens = c.evergreens.filter(([x, z, , w]) => terrain.trailLines.distance(x, z) > w * 0.42);

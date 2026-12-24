@@ -39,11 +39,11 @@ export class Physics {
   roomAt(x, y, z) { return this.rooms.find((b) => y > b.y0 && y < b.y1 && within(b, x, z, 0)); }
 
   /** Is the point inside something solid (or within `pad` metres of it)? */
-  blocked(x, z, pad = 0) { return this.rooms.some((b) => !b.over && within(b, x, z, pad)) || this.near(x, z).boxes.some((b) => { const rx = x - b.x, rz = z - b.z; return Math.abs(rx * b.dx + rz * b.dz) < b.hx + pad && Math.abs(-rx * b.dz + rz * b.dx) < b.hz + pad; }); }
+  blocked(x, z, pad = 0) { return this.rooms.some((b) => !b.over && !b.pocket && within(b, x, z, pad)) || this.near(x, z).boxes.some((b) => { if (b.pocket) return false; const rx = x - b.x, rz = z - b.z; return Math.abs(rx * b.dx + rz * b.dz) < b.hx + pad && Math.abs(-rx * b.dz + rz * b.dx) < b.hz + pad; }); }
 
   /** Solid box. (dx,dz) is its unit x-axis; hx/hz half sizes; y0..y1 vertical span. */
-  addBox({ x, z, dx = 1, dz = 0, hx, hz, y0, y1, seeThrough = false }) {
-    const b = { x, z, dx, dz, hx, hz, y0, y1, seeThrough, r: Math.hypot(hx, hz) }; this.boxes.push(b); this.file('boxes', b); return b;
+  addBox({ x, z, dx = 1, dz = 0, hx, hz, y0, y1, seeThrough = false, pocket = false }) {
+    const b = { pocket, x, z, dx, dz, hx, hz, y0, y1, seeThrough, r: Math.hypot(hx, hz) }; this.boxes.push(b); this.file('boxes', b); return b;
   }
 
   /** Take a solid box away again. */
@@ -53,14 +53,15 @@ export class Physics {
   }
 
   /** Walkable rectangle whose height runs from y0 to y1 along its x-axis. */
-  addFloor({ x, z, dx = 1, dz = 0, hx, hz, y0, y1 = y0 }) {
-    const f = { x, z, dx, dz, hx, hz, y0, y1 }; this.floors.push(f); this.file('floors', f);
+  addFloor({ x, z, dx = 1, dz = 0, hx, hz, y0, y1 = y0, pocket = false }) {
+    const f = { pocket, x, z, dx, dz, hx, hz, y0, y1 }; this.floors.push(f); this.file('floors', f);
   }
 
   /** Highest surface you could stand on at (x,z) without climbing more than `step`. */
   ground(x, z, y = Infinity, step = 0.45) {
     let best = this.terrain.height(x, z);
     for (const f of this.near(x, z).floors) {
+      if (f.pocket && y === Infinity) continue; // rooms that stand apart from the town
       const rx = x - f.x, rz = z - f.z;
       const u = rx * f.dx + rz * f.dz, v = -rx * f.dz + rz * f.dx;
       if (Math.abs(u) > f.hx || Math.abs(v) > f.hz) continue;

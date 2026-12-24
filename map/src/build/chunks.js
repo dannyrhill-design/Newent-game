@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { inForest } from '../world/forest.js';
 import { CHUNK } from '../world/town.js';
 import { Batch } from './batch.js';
 import { building, barrier, column, prop } from './estate.js';
@@ -23,8 +24,12 @@ export function fillStream(stream, { town, terrain, mats, signs, plates, gltf, f
   for (let x0 = cx - half; x0 < cx + half - 4; x0 += ROUGH) for (let z0 = cz - half; z0 < cz + half - 4; z0 += ROUGH) stream.add({ x: x0 + ROUGH / 2, z: z0 + ROUGH / 2, radius: 91, reach: far + 30, make: function* () { return [yield* coarseTile(terrain, mats.ground, x0, z0, ROUGH, 4)]; } });
 
   // trees in three tiers: whole ones close by, plainer ones beyond, then pictures of them
-  const groves = new Map(); for (const c of town.chunks.values()) for (const t of c.trees) { const i = Math.floor(t[0] / TILE), j = Math.floor(t[1] / TILE), k = `${i},${j}`; groves.has(k) ? groves.get(k).trees.push(t) : groves.set(k, { x: (i + 0.5) * TILE, z: (j + 0.5) * TILE, trees: [t] }); }
-  for (const { x, z, trees } of groves.values()) for (const [tier, from, reach] of [[0, undefined, 2 + 8 * plants], [1, 2 + 8 * plants, 18 + 22 * plants], [2, 18 + 22 * plants, far]]) stream.add({ x, z, radius: 22, from, reach, make: function* () { return kits.trees(trees, tier).map(mirrored); } });
+  const groves = new Map(); for (const c of town.chunks.values()) for (const t of c.trees) { const thick = inForest(t[0], t[1]), size = thick ? TILE / 2 : TILE, i = Math.floor(t[0] / size), j = Math.floor(t[1] / size), k = `${i},${j},${size}`; groves.has(k) ? groves.get(k).trees.push(t) : groves.set(k, { x: (i + 0.5) * size, z: (j + 0.5) * size, thick, trees: [t] }); } // smaller patches in the forest, where there are so many
+  for (const { x, z, trees, thick } of groves.values()) for (const [tier, from, reach] of thick ? [[0, undefined, 1 + 5 * plants], [1, 1 + 5 * plants, 14 + 14 * plants], [2, 14 + 14 * plants, far]] : [[0, undefined, 2 + 8 * plants], [1, 2 + 8 * plants, 18 + 22 * plants], [2, 18 + 22 * plants, far]]) stream.add({ x, z, radius: thick ? 11 : 22, from, reach, make: function* () { return kits.trees(trees, tier).map(mirrored); } });
+
+  // trees with faces, in smaller patches because the near ones are so detailed
+  const S = 16, stands = new Map(); for (const t of town.faces) { t.ground = (x, z) => terrain.height(x, z); const i = Math.floor(t.x / S), j = Math.floor(t.z / S), k = `${i},${j}`; stands.has(k) ? stands.get(k).trees.push(t) : stands.set(k, { x: (i + 0.5) * S, z: (j + 0.5) * S, trees: [t] }); }
+  for (const { x, z, trees } of stands.values()) for (const [tier, from, reach] of [[0, undefined, 3 + 4 * plants], [1, 3 + 4 * plants, 24], [2, 24, far]]) stream.add({ x, z, radius: 11, from, reach, make: function* () { return kits.living(trees, tier).map(mirrored); } });
 
   for (const p of town.flora.values()) for (const tall of [true, false]) stream.add({ x: (p.i + 0.5) * TILE, z: (p.j + 0.5) * TILE, radius: 22, reach: tall ? 34 + 26 * plants : 6 + 14 * plants, make: function* () { const out = yield* kits.flora(p, tall); return tall ? out.map(mirrored) : out; } });
 

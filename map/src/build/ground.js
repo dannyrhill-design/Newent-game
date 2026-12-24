@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { rng } from '../world/rng.js';
 import { KERB_HEIGHT } from '../world/terrain.js';
 import { CHURCHYARD } from '../world/layout.js';
+import { XS, ZS, GATE, toWorld } from '../world/shambles.js';
 
 const MASK = 2048;
 export const MASK_SPAN = 560;
@@ -30,6 +31,7 @@ function paint(g, k, x0, z0, terrain, town) {
   g.fillStyle = '#0f0'; g.beginPath();
   [[-14.6, -8.5], [-6, -9.5], [2.2, -7], [6.8, 1.5], [9.5, 6], [6.6, 17.6], [-11.1, 8], [-15.8, 7.5]].forEach(([x, z], i) => (i ? g.lineTo(x, z) : g.moveTo(x, z)));
   g.closePath(); g.fill();
+  for (const [a, c, d, e] of [[XS[0] - 0.4, XS[11] + 0.4, ZS[9] - 0.8, ZS[0] + 0.3], [GATE.x0, GATE.x1, GATE.z0, GATE.z1]]) { g.beginPath(); [[a, d], [c, d], [c, e], [a, e]].forEach(([x, z], i) => { const p = toWorld(x, z); i ? g.lineTo(...p) : g.moveTo(...p); }); g.closePath(); g.fill(); } // cobbles through the Shambles
   for (const r of terrain.roads) line(r, r.hw * 2, r.name === 'Market Square' ? '#0f0' : '#f00');
 }
 

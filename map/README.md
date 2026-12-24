@@ -17,6 +17,10 @@ A walkable, abandoned Newent at night: the centre round the Market House and St 
 - `src/meeting.js`: what happens when you walk up to the Beast; `src/fx/closeup.js` draws his face.
 - `src/fx/title.js`: the view before the game begins, the whole town as a model in a snow globe, and the flight down through the glass to the street.
 - `src/fx/globe.js`, `src/fx/figure.js`: the glass wall at the edge of the town, and the warping reflection of the player in it. `physics.js` keeps everyone inside.
+- `src/world/shambles.js`, `src/build/shambles.js`: the maze of lanes between Church Street and Court Lane.
+- `src/world/forest.js`, `src/build/forest.js`: the living forest between the church and the lake, where the trees with faces stand and how they look. `gape` says how far a mouth is open.
+- `src/world/pockets.js`, `src/build/pubs.js`, `src/fx/pub.js`: the three pubs, bigger inside than out. Their rooms stand 300 metres and more above the town; `Doors` carries the player in and out, and `fx/pub.js` lights them on their own layer. `src/world/regulars.js` lists the places where people can sit or stand.
+- `src/ui.js`: the front page. "Start over" forgets the places found and calls `startOver` in `main.js`.
 - `src/found.js`: remembers, in the browser, which rooms the player has found, for the mini map.
 - `src/world/start.js`: picks a different street to begin on each visit.
 - `src/build/interiors.js`: the insides of the Circle Club and St Mary's. Rooms are filed with `physics.addRoom`, and `physics.roomAt` says which one you are in, ready for the puzzles.

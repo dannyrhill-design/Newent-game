@@ -19,10 +19,11 @@ import { Weather } from '../src/fx/weather.js';
 import { Deep, CLIPS } from '../src/world/deep.js';
 import { Player } from '../src/player.js';
 import { AREA, past } from '../src/world/area.js';
+import { planShambles } from '../src/world/shambles.js';
 
 const terrain = new Terrain(JSON.parse(fs.readFileSync(new URL('../public/data/world.json', import.meta.url))));
 const physics = new Physics(terrain), houses = plots(terrain);
-houses.forEach((p) => houseSolids(p, terrain, physics));
+houses.forEach((p) => houseSolids(p, terrain, physics)); planShambles(terrain, physics);
 const signs = { get: () => ({ w: 400, h: 64, uv: undefined }) }; VENUES.forEach((v) => venue(new Batch(), v, terrain, physics, signs)); const george = houses.find((h) => h.enter === 'george'); houseRoom(new Batch(), george, terrain, physics, signs);
 const mh = marketHouse(new Batch(), terrain, physics);
 const stMary = church(new Batch(), terrain, physics); churchyard(new Batch(), terrain, physics); boundaryWalls(new Batch(), terrain, physics);

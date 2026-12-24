@@ -5,13 +5,14 @@ const SCALE = 1.5, SPAN = 230; // drawing pixels per metre; metres across the sm
 const ROAD = { secondary: 8, tertiary: 7, residential: 6, unclassified: 5.5, service: 3.5 };
 
 /** Everything that keeps still, drawn once. */
-function drawTown(data, shapes, trails) {
+function drawTown(data, shapes, trails, forest) {
   const [cx, cz] = data.center, S = SCALE, half = data.size / 2, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = data.size * S;
   const X = (x) => (x - cx + half) * S, Z = (z) => (z - cz + half) * S;
   const trace = (pts, close) => { g.beginPath(); pts.forEach(([x, z], i) => (i ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z)))); if (close) g.closePath(); };
   // only the part of town that is in the game
   g.beginPath(); g.roundRect(X(AREA.x0), Z(AREA.z0), (AREA.x1 - AREA.x0) * S, (AREA.z1 - AREA.z0) * S, AREA.round * S); g.save(); g.clip(); g.fillStyle = 'rgba(16, 22, 24, .3)'; g.fillRect(0, 0, c.width, c.height); g.lineJoin = g.lineCap = 'round';
   for (const a of data.areas) { if (a.cls === 'farmland' || a.cls === 'industrial') continue; trace(a.pts, true); g.fillStyle = /cemetery|grave/.test(a.cls) ? 'rgba(70, 82, 72, .3)' : 'rgba(62, 88, 66, .3)'; g.fill(); }
+  if (forest.length) { trace(forest, true); g.fillStyle = 'rgba(26, 58, 34, .75)'; g.fill(); g.save(); g.clip(); g.fillStyle = 'rgba(70, 110, 66, .55)'; for (let i = 0; i < 2600; i++) { const a = (i * 0.61803) % 1, b = (i * 0.75488) % 1; g.beginPath(); g.arc(X(-30 + a * 212), Z(-264 + b * 119), 1.6 * S, 0, 7); g.fill(); } g.restore(); }
   g.strokeStyle = '#31506a'; g.lineWidth = 1.6 * S; for (const s of data.streams) { trace(s); g.stroke(); }
   g.fillStyle = '#31506a'; for (const l of data.lakes) { trace(l.pts, true); g.fill(); }
   g.setLineDash([3, 4]); g.strokeStyle = '#6b6a60'; g.lineWidth = 1.2 * S; for (const p of data.paths) { trace(p); g.stroke(); } g.setLineDash([]);
@@ -37,8 +38,8 @@ function wings(g, p, s) {
 
 export class MiniMap {
   /** `shapes`: building outlines `{pts, name}`; `places`: `{x, z, name}`; `street(x, z)`: the name of the street there. */
-  constructor(el, data, shapes, places, street, trails = []) {
-    this.el = el; this.canvas = el.querySelector('canvas'); this.label = el.querySelector('span'); this.town = drawTown(data, shapes, trails);
+  constructor(el, data, shapes, places, street, trails = [], forest = []) {
+    this.el = el; this.canvas = el.querySelector('canvas'); this.label = el.querySelector('span'); this.town = drawTown(data, shapes, trails, forest);
     this.places = places; this.street = street; this.big = false; this.wait = 0; this.name = null;
   }
 

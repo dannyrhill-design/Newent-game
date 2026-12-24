@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Newent After Dark</title>
+<title>Welcome To Newent</title>
 <meta name="claude:search" content="A first-person 3D walk around the middle of Newent and its lake at night, abandoned and haunted: the Market House, St Mary's, the old streets, and the woods round the water with things hidden in them. Walk with the keyboard and mouse or by touch, climb into the upper hall, and set the weather. Moonlight, drifting mist, gas lamps and light snow; a spooky walking simulator.">
 <meta name="description" content="Walk around the town of Newent at night, abandoned and haunted.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%2310151c'/><circle cx='9' cy='7' r='4' fill='%23e8dfc6'/></svg>">
@@ -12,8 +12,8 @@
 <body data-state="loading">
 <canvas aria-label="Newent at night"></canvas>
 <form id="menu">
-  <header><h1>Newent</h1><p>The town and its lake, some time after everyone left.</p></header>
-  <button id="enter" disabled>Go out</button>
+  <header><h1 aria-label="Welcome To Newent"><span>Welcome To</span><span>Newent</span></h1><p>The town and its lake, some time after everyone left.</p></header>
+  <div class="go"><button id="enter" disabled>Go out</button><button id="again" type="button">Start over</button><small id="lose" role="status"></small></div>
   <div id="load"><span id="status" role="status">Finding the way</span><i><b id="bar"></b></i></div>
   <label class="check"><input type="checkbox" name="calm"><span>Steady lights<small>Street lamps stop flickering. Turn this on if flickering lights affect you.</small></span></label>
   <fieldset>

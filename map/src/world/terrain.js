@@ -4,6 +4,7 @@
  */
 import { Lake } from './lake.js';
 import { trim, past } from './area.js';
+import { clearPlot } from './shambles.js';
 
 const HALF_WIDTH = { secondary: 3.1, tertiary: 3.0, residential: 2.6, unclassified: 2.3, service: 1.8 };
 const KERBED = new Set(['secondary', 'tertiary', 'residential', 'unclassified']);
@@ -41,7 +42,7 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 
 export class Terrain {
   constructor(survey) {
-    const data = (this.data = trim(survey));
+    const data = (this.data = clearPlot(trim(survey)));
     this.half = data.size / 2;
     [this.cx, this.cz] = data.center;
     this.heights = Float32Array.from(unpack(data.heights, Int16Array), (v) => v / 100);

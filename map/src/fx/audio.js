@@ -70,6 +70,18 @@ export class Sound {
     gone: (a) => { if (!this.ctx) return; const { k, pan } = this.from(a.x, a.z); this.burst(this.brown, 'lowpass', 600, 80, 1.3 * k, 1.8, pan, 0.2); for (let i = 0; i < 10; i++) { const f = 90 + Math.random() * 180; this.slide('sine', f, f * 1.9, 0.14 * k, 0.1, pan, 0.4 + Math.random() * 2, 0.01); } },
   };
 
+  /** One snap from the tavern fire, `d` metres off, and now and then the low roar of it. */
+  crackle(d) { if (!this.ctx) return; const v = 1 / (1 + (d / 5) ** 2); this.burst(this.white, 'bandpass', 1300 + Math.random() * 3200, 700, (0.05 + 0.22 * Math.random() ** 4) * v, 0.02 + Math.random() * 0.05, Math.random() * 0.6 - 0.3, 0.001); if (Math.random() < 0.3) this.burst(this.brown, 'lowpass', 260, 120, 0.38 * v, 1.3, 0, 0.5); }
+
+  /** A tree opening its mouth: old wood straining, and a voice somewhere inside it. */
+  groan(f, d) {
+    if (!this.ctx) return; const { k, pan } = this.from(f.x, f.z), c = this.ctx, t = c.currentTime, v = k * (1 - d / 26) * 0.5, base = 42 + f.phase * 38, dur = 2.8 + f.phase * 1.2; if (v < 0.01) return;
+    const out = c.createGain(), p = c.createStereoPanner(); p.pan.value = pan; out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(v, t + 0.55); out.gain.setValueAtTime(v, t + dur * 0.5); out.gain.exponentialRampToValueAtTime(0.0001, t + dur); out.connect(p).connect(this.out);
+    const lfo = c.createOscillator(), deep = c.createGain(); lfo.frequency.value = 19 + f.phase * 9; deep.gain.value = base * 0.13; lfo.connect(deep); lfo.start(t); lfo.stop(t + dur);
+    for (const [ff, q, g] of [[340 + f.face * 45, 5, 1], [780 + f.face * 60, 8, 0.45], [2100, 6, 0.09]]) { const b = c.createBiquadFilter(), a = c.createGain(); b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(ff * 0.6, t); b.frequency.linearRampToValueAtTime(ff * 1.25, t + dur * 0.35); b.frequency.linearRampToValueAtTime(ff * 0.55, t + dur); a.gain.value = g; b.connect(a).connect(out); for (const m of [1, 1.51]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(base * m * 0.8, t); o.frequency.linearRampToValueAtTime(base * m * 1.2, t + dur * 0.3); o.frequency.linearRampToValueAtTime(base * m * 0.62, t + dur); deep.connect(o.frequency); o.connect(b); o.start(t); o.stop(t + dur); } }
+    for (let i = 0; i < 7; i++) this.burst(this.white, 'bandpass', 900 + Math.random() * 1400, 500, 0.12 * v, 0.05, pan, 0.002, Math.random() * 0.9); // splitting bark
+  }
+
   /** St Mary's strikes. Louder the nearer you are, from the side it stands on. */
   bell({ near = 0.3, pan = 0.5 } = {}) {
     const c = this.ctx, t = c.currentTime, f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 650 + near * 1500; const p = c.createStereoPanner(); p.pan.value = pan; f.connect(p).connect(this.out);
