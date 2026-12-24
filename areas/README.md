@@ -6,6 +6,7 @@ Four haunted places, made for the map in `map/`. The shapes are written as Pytho
 |---|---|
 | `fayre.glb` | The abandoned Onion Fayre: carousel, arch, giant onion, three stalls, fallen marquee, helter-skelter, showman's wagon and small things |
 | `mews.glb` | The ruined birds of prey centre: five owls, perches, aviaries, a hut to walk into, benches, sign |
+| `raptors.glb` | Six birds of prey, to sit or fly: kestrel, peregrine, goshawk, buzzard, red kite, golden eagle |
 | `halt.glb` | Culver Street Halt: platform, shelter, sign, lamp, bench, signal, track, tunnel mouth, crossing gate |
 | `train.glb` | The ghost train: `ghost-engine` and `ghost-coach` |
 | `scarecrows.glb` | Five scarecrows, their empty pole and a crow |
@@ -16,6 +17,7 @@ Metres, y up, fronts facing +Z, standing on y = 0 (track, tunnel and train: rail
 
 - **Carousel**: child `turn` about Y; the mounts on their poles are its children.
 - **Owls**: `head` about Y, up to 135 degrees each way. `lid-l` and `lid-r` under it about X, 0 open to 1.2 shut. Material `eyes` glows. Perch tops: block 1.00, bow 0.60, stump 0.72, aviaries 1.50.
+- **Birds of prey**, `raptor-<kind>`: drawn flying level with the middle of the body at 0. `body` holds `head`, `tail`, `folded` (shown when sitting) and `wing-l`, `wing-r`, each with a `tip-`; `legs` hang beside it. To seat one, tip `body` back 57 degrees, lift it 0.22 of the bird's length, turn `head` forward again, hide the wings and show `folded`. `-air` and `-sat` are the light copies for far off. Life size; the map draws them a quarter larger.
 - **Engine**, running towards +Z: `axle-1` to `axle-3` turn about X by a = distance / 0.705. The rods stay level: `rod-l` at y = 0.705 + 0.305 cos a, z = 0.305 sin a; `rod-r` at y = 0.705 - 0.305 sin a, z = 0.305 cos a.
 - **Coach**: `bogie-1`, `bogie-2`, each with two axles, wheel radius 0.50. Show `ghosts-a` or `ghosts-b`: the same passengers, looking elsewhere. 12.6 m behind the engine, centre to centre.
 - **Signal**: `arm` about Z, 0.8 drops it. **Crossing gate**: `gate` about Y.
@@ -24,7 +26,7 @@ Metres, y up, fronts facing +Z, standing on y = 0 (track, tunnel and train: rail
 
 ## Scripts in `src/`
 
-`lib.py` shapes, shade and the game file; `surfaces.py` textures; `sculpt.py` carving and baking; `fayre.py` and `rides.py`; `mews.py` and `owls.py`; `halt.py`; `scarecrows.py` with `heads.py`, `clothes.py` and `crow.py`. They also use `statues/src/kit.py` and `tentacle/src/sdf.py`. A script given names makes only those: `python fayre.py carousel`.
+`lib.py` shapes, shade and the game file; `surfaces.py` textures; `sculpt.py` carving and baking; `fayre.py` and `rides.py`; `mews.py` and `owls.py`; `raptors.py`; `halt.py`; `scarecrows.py` with `heads.py`, `clothes.py` and `crow.py`. They also use `statues/src/kit.py` and `tentacle/src/sdf.py`. A script given names makes only those: `python fayre.py carousel`.
 
 ## Real and invented
 

@@ -68,6 +68,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Snow globe opening, front page, settings, pause, Start over | Built |
 | Nine buildings to go into | Built, as furnished rooms waiting for puzzles |
 | The Shambles maze and the Living Forest | Built |
+| Twelve shops in the Shambles to go into | Built, each with one space bar action. They are ready for puzzles |
 | Three pubs, bigger inside than out, with 28 customers | Built |
 | Onion Fayre, Birds of Prey Centre, scarecrow fields, ghost railway halt | Built |
 | The Beast: strolling, waving, close-up with speech | Built |
@@ -98,7 +99,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 **The pubs.** The door of the George looks ordinary. Beyond it is a roadhouse with log walls and red velvet, a singer in blue satin, a dreamlike band, and a man in a cream suit whose smile goes on too long. The Black Dog is a tavern of about 1500, with rushes on the floor, orcs and hobbits at the trestles, and a fire you could park a car in. The Red Lion is a fashionable gastropub where someone is photographing their burger. All three are far larger than the buildings they are in, and each has an arcade machine glowing in a corner. Press the space bar in front of it and you are playing.
 
-**The Shambles.** Behind Church Street is a knot of lanes with houses so tilted that they almost touch overhead. The signs offer a coffin maker, a bone setter, a bird stuffer. It is easy to get lost.
+**The Shambles.** Behind Church Street is a knot of lanes with houses so tilted that they almost touch overhead. The signs offer a coffin maker, a bone setter, a bird stuffer. Twelve of the shops are open: push the door and you are among glass eyes that follow you, or candles by the hundred, or black gowns that have turned round since you last looked. It is easy to get lost.
 
 **The forest.** Between the church and the lake the trees have faces. Their eyes open and follow you. As you pass, mouths open, old wood groans, and voices that seem to have been played backwards whisper "Titmouse", "Smell my socks", "The soup is watching".
 
@@ -115,7 +116,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 ## 4. Design aims
 
 1. **A real place, made strange.** Streets, building positions, ground heights and names are real. The haunting is laid over the top.
-2. **Uneasy, not cruel.** Things watch, follow and pass through the player, and most of them do no harm. Only red onions and scarecrows take life, and both can be walked round.
+2. **Uneasy, not cruel.** Things watch, follow and pass through the player, and most of them do no harm. Only red onions, scarecrows and diving birds of prey take life. The first two can be walked round, and a dive can be dodged.
 3. **Funny as well as eerie.** The trees talk about cold custard. The monster is glad to see you.
 4. **Things happen when you are not looking.** Scarecrows, the figure in the mist, the reflection and the owls all depend on where the player looks.
 5. **Always something close by.** The map was cut down twice so that no walk goes through nothing.
@@ -255,9 +256,32 @@ Each is bigger inside than out, with its own light and music that ignore the nig
 
 ### The Shambles
 
-It stands where the real one does, between Church Street and Court Lane. No public photograph of the real lanes could be found, so this is an invented maze after the Shambles in York: 31 leaning houses, lanes about two metres wide, four rooms bridging overhead and twelve lanterns. There are three ways in, from Church Street through a timbered passage, from the west, and from Court Lane. Some signs carry the names of real units there; the rest are invented trades such as TALLOW CHANDLER, MOURNING WEAR and GLASS EYES. A small mission chapel and a dead glasshouse are hidden in it.
+It stands where the real one does, between Church Street and Court Lane. No public photograph of the real lanes could be found, so this is an invented maze after the Shambles in York: 31 leaning houses, lanes about two metres wide, four rooms bridging overhead and twelve lanterns. There are three ways in, from Church Street through a timbered passage, from the west, and from Court Lane. Some signs carry the names of real units there; the rest are invented trades. Every sign belongs to a shop you can enter; the other houses are shut or boarded up. A small mission chapel and a dead glasshouse are hidden in it.
 
 ![The Shambles](pictures/shambles.jpg)
+
+#### The twelve shops
+
+Each has a street door that shows its trade, a room a little bigger than its house, and one thing to do with the space bar.
+
+| Shop | Inside | Space bar |
+|---|---|---|
+| Toadstools Bookshop | walls of books, toadstools growing out of them, a toadstool lamp | Read the open book |
+| The Clock Mender | dozens of clocks, a case of watches, a great clockwork turning on the back wall | Listen to the watches |
+| The Butcher | white tiles, carcasses on rails, a pig's head on the counter | Look the pig in the eye |
+| The Apothecary | hundreds of bottles, a jar of leeches, a crocodile under the ceiling | Tap on the leech jar |
+| The Coffin Maker | coffins on end, and one on trestles whose lid lifts | Lift the lid |
+| Glass Eyes | two hundred eyes that follow you, and one very large one | Stare back |
+| The Museum of Board Games | a floor that is a chessboard, with pieces as tall as you, and a spirit board | Put a finger on the planchette |
+| The Bird Stuffer | owls and crows under glass domes | Tap on the glass |
+| The Tallow Chandler | walls of lit candles and a vat of tallow | Dip a wick in the vat |
+| Mourning Wear | black gowns with nobody in them, which turn to face you when you look away | Lift the veil |
+| Crafts and Gifts | snow globes, puppets, and a great globe with a town in it | Shake the snow globe |
+| The Cordwainer | shelves of boots, a wall of lasts, and one boot for a giant | Try on the boots |
+
+![The shops' doors](pictures/shambles-shop-doors.jpg)
+
+![Inside the shops](pictures/shambles-shops.jpg)
 
 ### The Living Forest
 
@@ -297,7 +321,7 @@ Each has its own clearing ringed with evergreens and one winding path to it. Sev
 
 ![The Onion Fayre](pictures/onion-fayre.jpg)
 
-**The Birds of Prey Centre**, ruined, on the north bank. Fourteen owls of five kinds (barn, tawny, eagle, snowy and grey), nine on perches and five in cages.
+**The Birds of Prey Centre**, ruined, on the north bank. Fourteen owls of five kinds (barn, tawny, eagle, snowy and grey), nine on perches and five in cages. Above and around them are 32 birds of prey of six kinds (kestrel, peregrine, goshawk, buzzard, red kite and golden eagle), some sitting on the roofs, benches and posts and some circling. Now and then one dives at the player.
 
 ![An owl at the Birds of Prey Centre](pictures/owls.jpg)
 
@@ -337,6 +361,7 @@ His model also has movements the map does not use yet: dropping to all fours, pr
 |---|---|---|
 | **The thing in the lake** | One arm, sometimes only the tip, now and then two or three together, comes up out of deep water, sways or slaps the surface, and sinks | Only while the player is within 42 m of the lake. First after 16 to 42 seconds, then every 45 to 150. Bubbles for 2.6 seconds first. Back under within 10 seconds |
 | **Scarecrows** | Come nearer while nobody can see them, and freeze in a new pose | Stop 1.75 m away. Never go more than 42 m from their pole. Go home when you leave. Take 1 life a second from a player within 4 m |
+| **Birds of prey** | Sit, circle, change places, call, and one at a time dive at the player | The first dive comes 5 to 9 seconds after arriving, then one every 7 to 14 seconds. A cry gives at least 1.6 seconds' warning. For the last 0.6 seconds the bird no longer follows, so stepping aside dodges it. No dives inside the hut or away from the centre |
 | **Owls** | Turn their heads to keep watching you, blink and hoot | Heads turn up to 135 degrees |
 | **Crows** | Fly up when you come close and drift back later | |
 | **The ghost train** | Engine and coach, 40.6 m long, with passengers | A bell and singing rails 7.5 seconds ahead. Passes at 9.5 m/s and never stops. Goes straight through the player, who feels a chill. Back after 38 to 75 seconds if you stay |
@@ -396,6 +421,7 @@ The player has life, shown as a bar at the top left. The most is 100, and that i
 |---|---|---|
 | **Red onion** | -10 | Walk into one and it bursts. 48 are out at once, only where there is room to walk round them |
 | **Green onion** | +10 | Walk into one. 26 are out at once. At full life it is left standing for later |
+| **Bird of prey** | -5 | When a diving bird strikes. Loose feathers, a thump of wings and a red flash |
 | **Scarecrow** | -1 a second | Within 4 m of any scarecrow, however many there are. The edges of the picture redden and a heart beats |
 | **The Beast** | +50 | Given when his close-up ends |
 
@@ -663,11 +689,13 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 258 MB
 |---|---|---|---|---|
 | The Beast, 62 bones, 10 movements | `beast` | 60,619 | 10.6 MB | This project |
 | The Beast's talking face, 2 movements | `beast-face` | 86,642 | 12.4 MB with voice | This project |
+| The twelve shops of the Shambles, their doors and windows | `shops` | 33,000 to 186,000 a shop | 18.7 MB, 11 MB once built | This project |
 | Three red onions, two green | `onions` | 9,000 / 1,100 to 1,300 each | 7.8 MB | This project |
 | Tentacle, 30 bones, 5 movements | `tentacle` | 60,132 / 4,716 | 5.1 MB | This project |
 | 28 pub customers, 63 bones and 1 loop each | `people` | 31,914 to 60,312 / under 5,000 | 73.3 MB | This project, on MakeHuman bodies |
 | Onion Fayre | `places/fayre` | 318,495 in all | 23.9 MB | This project |
 | Birds of Prey Centre | `places/mews` | 122,506 in all | 15.5 MB | This project |
+| Birds of prey, six kinds | `places/raptors` | 9,400 each near, about 630 to 870 far | 5.0 MB | This project |
 | Scarecrows and crow | `places/scarecrows` | 228,265 in all | 18.4 MB | This project |
 | Ghost train | `places/train` | 100,334 in all | 7.0 MB | This project |
 | Culver Street Halt | `places/halt` | 55,795 in all | 6.0 MB | This project |
@@ -825,6 +853,8 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Only pub music in pubs, a faster fade on leaving, quieter whispers |
 | | Machines need game tokens, found about the town. Fruit machines pay gold coins, for later in the game |
 | | Life: red onions take 10, green ones give 10, scarecrows take 1 a second, the Beast gives 50. Game over at nothing. This replaces having no threats |
+| | Twelve shops in the Shambles made explorable |
+| | Birds of prey at the centre: 32 of them, and a dive that strikes takes 5 life |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 

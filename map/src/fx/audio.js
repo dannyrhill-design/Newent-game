@@ -62,6 +62,9 @@ export class Sound {
     else { this.burst(this.white, 'bandpass', 1500 + Math.random() * 700, 600, 0.085 * k, 0.09, p); this.burst(this.brown, 'lowpass', 260, 80, 0.4 * k, 0.1, p); }
   }
 
+  /** A clock: the tick, or its lower answer. */
+  tick(tock, delay = 0) { this.burst(this.white, 'bandpass', tock ? 1900 : 2600, tock ? 1500 : 2100, 0.16, 0.035, 0.25, 0.002, delay); this.burst(this.brown, 'lowpass', 500, 160, 0.12, 0.05, 0.25, 0.002, delay); }
+
   creak(peak = 0.028, pan = Math.random() * 1.6 - 0.8) {
     const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter(), p = c.createStereoPanner(); o.type = 'sawtooth'; f.type = 'bandpass'; f.frequency.value = 760; f.Q.value = 7; p.pan.value = pan;
     const d = 0.5 + Math.random() * 0.9, b = 48 + Math.random() * 40; o.frequency.setValueAtTime(b, t); o.frequency.linearRampToValueAtTime(b * (1.3 + Math.random()), t + d * 0.6); o.frequency.linearRampToValueAtTime(b * 0.8, t + d);

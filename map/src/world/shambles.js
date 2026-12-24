@@ -1,4 +1,5 @@
 import { rng } from './rng.js';
+import { openShops, solidsOf } from './shops.js';
 
 /**
  * The Shambles, off Church Street. Where it lies, its way in from Church Street and its
@@ -71,8 +72,8 @@ export function houses() {
 
 /** Register the maze with the town: solid houses, the gatehouse, and lanes kept clear. Returns what the builder needs. */
 export function planShambles(terrain, physics) {
-  const list = houses(), at = (x, z) => terrain.height(...toWorld(x, z)), solid = (R, y0, y1) => { const [x, z] = toWorld((R.x0 + R.x1) / 2, (R.z0 + R.z1) / 2); physics.addBox({ x, z, dx: PLOT.dx, dz: PLOT.dz, hx: (R.x1 - R.x0) / 2, hz: (R.z1 - R.z0) / 2, y0, y1 }); };
-  for (const h of list) { const { x0, x1, z0, z1 } = h.R; h.y = Math.max(at(x0, z0), at(x1, z0), at(x0, z1), at(x1, z1)); solid(h.R, h.y - 3, h.y + 2.3 * h.storeys); }
+  const list = openShops(houses()), at = (x, z) => terrain.height(...toWorld(x, z)), solid = (R, y0, y1) => { const [x, z] = toWorld((R.x0 + R.x1) / 2, (R.z0 + R.z1) / 2); physics.addBox({ x, z, dx: PLOT.dx, dz: PLOT.dz, hx: (R.x1 - R.x0) / 2, hz: (R.z1 - R.z0) / 2, y0, y1 }); };
+  for (const h of list) { const { x0, x1, z0, z1 } = h.R; h.y = Math.max(at(x0, z0), at(x1, z0), at(x0, z1), at(x1, z1)); for (const R of solidsOf(h)) solid(R, h.y - 3, h.y + 2.3 * h.storeys); }
   const g = { ...GATE, y: Math.max(at(GATE.in0, GATE.z1), at(GATE.in0, GATE.z0)) };
   solid({ x0: g.x0, x1: g.in0, z0: g.z0, z1: g.z1 }, g.y - 3, g.y + 8); solid({ x0: g.in1, x1: g.x1, z0: g.z0, z1: g.z1 }, g.y - 3, g.y + 8);
   const lanterns = LIT.map(([c, r], i) => { const s = i % 2 ? 1 : -1, x = s > 0 ? XS[2 * c + 2] : XS[2 * c + 1], z = ZS[2 * r + 2]; return { x: x - s * 0.42, z: z + 0.42, sx: s, sz: -1, y: at(x - s * 0.4, z + 0.4) }; });

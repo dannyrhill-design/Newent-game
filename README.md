@@ -12,6 +12,7 @@ A haunted, abandoned Newent, Gloucestershire, to explore in a web browser, and t
 - [`areas/`](areas/): the abandoned Onion Fayre, the ruined birds of prey centre, the scarecrows and the ghost railway halt with its train: the models and the Blender scripts that make them. Its [README](areas/README.md) lists the names, sizes and moving parts.
 - [`arcade/`](arcade/): the three arcade machines and three fruit machines in the pubs: the cabinets, and the scripts that draw their games' pictures. Its [README](arcade/README.md) says what each game is and where its code lives.
 - [`onions/`](onions/): the red onions that take life and the green ones that give it: the models and the Blender script that makes them. Its [README](onions/README.md) says how.
+- [`shops/`](shops/): the twelve shops of the Shambles, inside and out: the Blender scripts that make them. Its [README](shops/README.md) lists them and says how to remake them.
 
 ## Quick start
 

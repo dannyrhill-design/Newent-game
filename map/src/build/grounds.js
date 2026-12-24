@@ -6,6 +6,7 @@ import { weatherise } from '../fx/materials.js';
 import { mirrored } from '../fx/water.js';
 import { LINE, GROUNDS } from '../world/grounds.js';
 import { CANDLE, TRAIN } from '../world/haunts.js';
+import { drawRaptors } from './raptors.js';
 
 const CLOSE = 24, SOON = 150, CELL = 22; // metres: when the full copies are shown, when a place is fetched, and how big a piece of it is drawn at once
 const FILE = { fayre: 'fayre', mews: 'mews', butts: 'scarecrows', crofts: 'scarecrows', halt: 'halt' };
@@ -23,7 +24,7 @@ function tidy(g, i) {
 /**
  * Draws the four places of world/grounds.js from their Blender models. Each model file holds
  * every object of one place, by name, with a light copy called `<name>-far`. Nothing is fetched
- * until somebody comes near. `life`: { carousel, owls, crows, train } from world/haunts.js.
+ * until somebody comes near. `life`: { carousel, owls, crows, train } from world/haunts.js, and { raptors } from world/raptors.js.
  */
 export class GroundsView {
   constructor(plan, life, base, { renderer, scene, camera, terrain, anisotropy = 4 }) { this.terrain = terrain;
@@ -36,7 +37,7 @@ export class GroundsView {
   file(name) {
     return (this.files[name] ??= packed(this.dir, `${name}.json`).then(({ scene: body, animations }) => {
       body.updateMatrixWorld(true); const kit = { animations, of: new Map() };
-      body.traverse((o) => { if (o.name) kit.of.set(o.name, o); if (!o.isMesh) return; for (const m of [o.material].flat()) name === 'train' ? this.haunted(m) : this.weather(m, name === 'scarecrows' ? 0.11 : 0); }); return kit;
+      body.traverse((o) => { if (o.name) kit.of.set(o.name, o); if (!o.isMesh) return; for (const m of [o.material].flat()) if (name !== 'raptors') name === 'train' ? this.haunted(m) : this.weather(m, name === 'scarecrows' ? 0.11 : 0); }); return kit;
     }));
   }
 
@@ -98,7 +99,7 @@ export class GroundsView {
   async populate(id, kit, items, o) {
     if (id === 'halt') { for (const i of items.filter((q) => q.name === 'halt-signal')) this.show(o, this.living(kit, 'halt-signal', i), (v) => { (v.arm ??= v.part('arm')).rotation.z = 0.8 * this.life.train.arm; }); this.engine = this.couple(await this.file('train'), o); }
     if (FILE[id] === 'scarecrows') { for (const i of items) if (i.name === 'scarecrow-pole') this.candle(i, o); for (const q of this.life.crows.list) if (q.field === id) this.scarecrow(kit, q, o); for (const c of this.life.birds.list) if (c.item.ground === id) this.crow(kit, c, o); }
-    if (id === 'mews') for (const q of this.life.owls.list) this.owl(o, kit, q);
+    if (id === 'mews') { for (const q of this.life.owls.list) this.owl(o, kit, q); if (this.life.raptors) await this.file('raptors').then((k) => { this.walkers.push(drawRaptors(k, this.life.raptors, o, this.anisotropy)); }).catch((e) => console.warn('The birds of prey have flown:', e)); }
     if (id === 'fayre') for (const i of items.filter((q) => q.name === 'carousel')) {
       const c = this.living(kit, 'carousel', i), mounts = (v) => { const list = []; v.part('turn').traverse((m) => { if (/^mount/.test(m.name)) list.push({ m, y: m.position.y }); }); return list; };
       this.show(o, c, (v) => { v.turn ??= v.part('turn'); v.mounts ??= mounts(v); v.turn.rotation.y = -this.life.carousel.angle; v.mounts.forEach((r, n) => { r.m.position.y = r.y + this.life.carousel.ride(n); }); }); // the rides face clockwise

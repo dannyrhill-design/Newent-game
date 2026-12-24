@@ -22,9 +22,11 @@ const WALK = 0.26, WAKE = 0.5; // seconds to fade out, and back in
 
 /** Watches the doors and carries you through them. `veil` is how dark the screen is, 0 to 1. */
 export class Doors {
-  constructor(doors, terrain) {
-    this.list = POCKETS.map((p) => { const o = doors[p.id]; return { ...p, out: o, y: p.up, x: o.x, z: o.z }; });
+  /** `places`: the rooms behind the doors, as in POCKETS; `doors`: where each one's door is in the street. */
+  constructor(doors, terrain, places = POCKETS) {
+    this.list = places.map((p) => { const o = doors[p.id]; return { ...p, out: o, y: p.up, x: o.x, z: o.z }; });
     this.terrain = terrain; this.inside = null; this.veil = 0; this.going = null; this.onSwap = null;
+    this.ready = () => true; // can you step into this room? false: hold on a moment; null: its door will not open
   }
 
   /** Back in the street, with nothing going on. */
@@ -40,6 +42,8 @@ export class Doors {
   update(dt, player) {
     if (this.going) {
       this.veil = Math.min(1, this.veil + dt / WALK); if (this.veil < 1) return;
+      const open = this.inside ? true : this.ready(this.going); if (open === false) return;
+      if (open === null) { const { out } = this.going; this.going = null; player.held = false; player.place(out.x + out.nx * 0.75, out.z + out.nz * 0.75, player.yaw, player.pitch); return; }
       const q = this.going, { out } = q, inward = Math.atan2(out.nx, out.nz); this.going = null; player.held = false;
       if (this.inside) { this.inside = null; player.place(out.x + out.nx * 0.75, out.z + out.nz * 0.75, player.yaw + inward, player.pitch); } // back into the street, still walking the way you were
       else { this.inside = q; player.place(q.x + q.door.x, q.z - 1.3, player.yaw - inward, player.pitch, q.y + 1); }
