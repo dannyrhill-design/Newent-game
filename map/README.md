@@ -5,7 +5,7 @@ A walkable, abandoned Newent at night: the centre round the Market House and St 
     npm install
     npm run dev      # work on it
     npm test         # movement, placement and weather checks
-    npm run build    # writes dist/
+    npm run build    # writes dist/ and squeezes the model files (see vite.config.js); the online copy may hold 256 MB in all
 
 - `src/world/`: town data, ground heights, collisions, line of sight. No graphics code, so game logic can use it alone.
 - `src/build/`: turns that data into buildings, streets and plants.
