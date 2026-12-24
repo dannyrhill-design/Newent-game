@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Whisperers, HEARING } from '../src/world/whisperers.js';
+import { rng } from '../src/world/rng.js';
+
+const grove = Array.from({ length: 60 }, (_, i) => ({ x: (i % 10) * 5 - 22, y: 1.8, z: Math.floor(i / 10) * 5 - 12 }));
+function listen(ear, yaw, trees, seconds = 300, seed = 1) { const w = new Whisperers(rng(seed)), out = []; for (let t = 0; t < seconds; t += 0.05) { const s = w.update(0.05, ear, yaw, trees, 14); if (s) { out.push({ ...s, t }); w.lasts(1.6); } } return out; }
+
+test('trees near you whisper often, one at a time each, and never all at once', () => {
+  const said = listen({ x: 0, z: 0 }, 0, grove); assert.ok(said.length > 50 && said.length < 220, `${said.length} in five minutes`);
+  for (const s of said) { assert.ok(Math.hypot(s.tree.x, s.tree.z) <= HEARING); assert.ok(s.near >= 0 && s.near <= 1); assert.ok(!said.some((o) => o !== s && o.tree === s.tree && o.t >= s.t && o.t < s.t + 1.5)); assert.ok(said.filter((o) => o.t <= s.t && o.t > s.t - 1.5).length <= 4); }
+  assert.ok(new Set(said.map((s) => s.tree)).size > 15); assert.ok(new Set(said.map((s) => s.phrase)).size > 8);
+});
+
+test('the wood is silent once you have left it, and with no trees', () => {
+  assert.equal(listen({ x: 200, z: 0 }, 0, grove).length, 0); assert.equal(listen({ x: 0, z: 0 }, 0, []).length, 0);
+});
+
+test('more whispers come from behind you, and some are passed from tree to tree', () => {
+  const ring = Array.from({ length: 24 }, (_, i) => ({ x: Math.cos(i * 0.2618 + 0.1) * 8, y: 2, z: Math.sin(i * 0.2618 + 0.1) * 8 })), said = listen({ x: 0, z: 0 }, 0, ring, 1500);
+  const behind = said.filter((s) => s.tree.z > 0).length; assert.ok(behind > said.length * 0.52, `${behind} of ${said.length}`); // facing yaw 0 looks along -z
+  assert.ok(said.some((s, i) => i && said[i - 1].phrase === s.phrase && s.t - said[i - 1].t < 1.1 && s.tree !== said[i - 1].tree));
+});
