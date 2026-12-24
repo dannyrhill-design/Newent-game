@@ -1,0 +1,786 @@
+# Welcome To Newent: game design document
+
+| | |
+|---|---|
+| **Game** | Welcome To Newent (package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
+| **Kind** | First-person exploration in a web browser, growing into a puzzle game |
+| **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `d9688ca`) |
+| **Status** | The world is built and can be explored. The puzzles, rules and ending are not made yet |
+
+This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
+
+The pictures are from the game itself, taken on 23 and 24 December 2026.
+
+![The front page: the town in a snow globe](pictures/snow-globe-opening.jpg)
+
+## Contents
+
+1. [The game in brief](#1-the-game-in-brief)
+2. [What is built and what is not](#2-what-is-built-and-what-is-not)
+3. [A visit to Newent, as it plays today](#3-a-visit-to-newent-as-it-plays-today)
+4. [Design aims](#4-design-aims)
+5. [Player, controls and screens](#5-player-controls-and-screens)
+6. [The world](#6-the-world)
+7. [Characters and creatures](#7-characters-and-creatures)
+8. [Doing things: actions, finds and progress](#8-doing-things-actions-finds-and-progress)
+9. [The arcade machines](#9-the-arcade-machines)
+10. [Look: light, weather and picture](#10-look-light-weather-and-picture)
+11. [Music and sound](#11-music-and-sound)
+12. [Technology](#12-technology)
+13. [How the code is organised](#13-how-the-code-is-organised)
+14. [Coding decisions and why they were made](#14-coding-decisions-and-why-they-were-made)
+15. [Speed and picture quality](#15-speed-and-picture-quality)
+16. [Asset register](#16-asset-register)
+17. [How the assets are made](#17-how-the-assets-are-made)
+18. [Sources, licences and credits](#18-sources-licences-and-credits)
+19. [Testing](#19-testing)
+20. [Building and hosting](#20-building-and-hosting)
+21. [History of design decisions](#21-history-of-design-decisions)
+22. [Known gaps, risks and planned work](#22-known-gaps-risks-and-planned-work)
+23. [Keeping this document up to date](#23-keeping-this-document-up-to-date)
+
+---
+
+## 1. The game in brief
+
+Newent is a real market town in Gloucestershire. In the game it is night, it is snowing, and everyone has gone. You walk its real streets, go into its buildings, and find that not everything has left: trees with faces whisper nonsense, scarecrows come closer when you look away, a train passes through a station that never existed, and something very large lives in the lake.
+
+**The story's secret is that the whole town is inside a snow globe.** The game opens on the globe, and anyone who walks far enough meets the glass.
+
+The one friendly face belongs to the **Beast of Newent**, a seven-foot, winged, pig-headed creature who strolls round the lake and waves. Walk up to him and he tells you what the game will be about: *"Solve the puzzles, save Newent!"*
+
+| | |
+|---|---|
+| **View** | First person |
+| **Players** | One |
+| **Runs on** | A desktop web browser with WebGL 2. There are touch controls for phones and tablets |
+| **Mood** | Haunted, beautiful and slightly absurd. Uneasy, never cruel: nothing in the game can hurt the player |
+| **Length** | Open-ended. There is no end to reach yet |
+| **Size of the world** | About 22 hectares of town, woods and lake, roughly 625 by 520 metres at its widest |
+
+The names of streets, shops and public buildings are real. The ruin is not: nothing in the game shows the real condition of any building or business in Newent.
+
+## 2. What is built and what is not
+
+| Part | State |
+|---|---|
+| Town centre, side streets, forest, lake, glass wall | Built |
+| Snow globe opening, front page, settings, pause, Start over | Built |
+| Nine buildings to go into | Built, as furnished rooms waiting for puzzles |
+| The Shambles maze and the Living Forest | Built |
+| Three pubs, bigger inside than out, with 28 customers | Built |
+| Onion Fayre, Birds of Prey Centre, scarecrow fields, ghost railway halt | Built |
+| The Beast: strolling, waving, close-up with speech | Built |
+| Lake orbs, tentacle, eleven hidden finds | Built. Finds are not yet counted or used |
+| Snow, mist, moonlight, reflections | Built |
+| Generated music for 13 areas, pub bands, effects, tree whispers | Built |
+| Mini map that marks the rooms you have found | Built |
+| Space bar actions | The system is built. The only actions set up are for the arcade machines |
+| Arcade machines | **In progress.** The frame is built. The three games are "COMING SOON" screens, and the cabinets are not in the game |
+| Puzzles, items, story steps, an ending | **Planned**, not designed yet |
+| Finding the Beast without being seen by him | **Planned** at the start of the project. He has since become friendly, so whether it still belongs is an [open question](#22-known-gaps-risks-and-planned-work) |
+
+## 3. A visit to Newent, as it plays today
+
+**The globe.** The front page shows a snow globe on a wooden stand in a dark room, with NEWENT on a brass plate and snow falling inside. Look closely and the model under the glass is the whole game world. The title, "Welcome To Newent", is in thorny letters, and under it: "The town and its lake, some time after everyone left." You press **Go out**, and the view drops through the glass and down into a street. It is a different street every time.
+
+**The streets.** You stand on snow-covered tarmac under a dim moon. Terraces of brick, plaster and timber lean over you with real shop names above boarded or broken windows. Ivy climbs the walls, roofs have holes in them, a street lamp flickers, a telephone box glows. Your boots creak in the snow, wind moves over the roofs, and a felt piano plays a few slow notes that never quite repeat. Now and then, for a few seconds, somebody seems to be standing at the upper window of the Market House.
+
+![The Market House](pictures/market-house.jpg)
+
+**The Market House and the church.** The old Market House stands on its oak posts. Wooden steps lead up to a council chamber lit by one candle. At St Mary's you go in through the tower to a long dark nave with moonlight falling through the south windows, and the bell strikes when it feels like it. Each time you enter somewhere new the screen says its name and "It's on your map now", and a small lit door appears on the mini map.
+
+![St Mary's Church](pictures/st-marys.jpg)
+
+**The pubs.** The door of the George looks ordinary. Beyond it is a roadhouse with log walls and red velvet, a singer in blue satin, a dreamlike band, and a man in a cream suit whose smile goes on too long. The Black Dog is a tavern of about 1500, with rushes on the floor, orcs and hobbits at the trestles, and a fire you could park a car in. The Red Lion is a fashionable gastropub where someone is photographing their burger. All three are far larger than the buildings they are in.
+
+**The Shambles.** Behind Church Street is a knot of lanes with houses so tilted that they almost touch overhead. The signs offer a coffin maker, a bone setter, a bird stuffer. It is easy to get lost.
+
+**The forest.** Between the church and the lake the trees have faces. Their eyes open and follow you. As you pass, mouths open, old wood groans, and voices that seem to have been played backwards whisper "Titmouse", "Smell my socks", "The soup is watching".
+
+![The Living Forest](pictures/living-forest.jpg)
+
+**The lake.** The trees give way to reeds and black water. Pale lights drift along the banks and green and orange ones over the lake. They go out with a chime if they touch anything, and come back somewhere else. The Beast is out for a walk, with a few of the lights dancing round him. He stops, turns and waves. Go right up to him and the mist closes in, his face fills the screen, and he speaks; then he has gone, and is somewhere else by the lake. Narrow paths lead off to clearings in the evergreens where a candle burns in front of a statue of David, or a ruined temple, or a stone cat. If you stay by the water, sooner or later it begins to bubble.
+
+**The edges.** In a field west of the lake a rotting carousel turns by itself to a broken organ. On the north bank fourteen owls turn their heads to keep watching you. Among the houses to the east there are scarecrows on poles, and when you look back one of the poles is empty. On the west side a bell rings on an abandoned platform, the rails begin to sing, and a pale train goes through without stopping.
+
+**The glass.** Keep walking in any direction and the mist thins to a wall of curved glass. There is a knock as you touch it. "Glass. The whole town is under it." Someone in a coat and hat is reflected there. At first the reflection moves as you do.
+
+**And then?** For now, nothing asks anything of you and nothing is won or lost. The rooms, the clearings, the blank plaques under the statues and the space bar are all waiting for the puzzles.
+
+## 4. Design aims
+
+1. **A real place, made strange.** Streets, building positions, ground heights and names are real. The haunting is laid over the top.
+2. **Uneasy, not cruel.** Things watch, follow and pass through the player, and none of them does harm.
+3. **Funny as well as eerie.** The trees talk about cold custard. The monster is glad to see you.
+4. **Things happen when you are not looking.** Scarecrows, the figure in the mist, the reflection and the owls all depend on where the player looks.
+5. **Always something close by.** The map was cut down twice so that no walk goes through nothing.
+6. **Never the same twice.** The start, the weather, the music, the orbs, the Beast's walk and the tentacle all vary, but the town itself is exactly the same on every visit so that people can learn it.
+7. **As realistic as the browser allows.** Photo-scanned surfaces, real light and shadow, and models detailed enough to look at closely.
+8. **Comfortable to play.** Flicker can be turned off, the Beast's line is captioned, and the flight into the globe becomes a plain fade for people whose computer asks for less motion.
+
+## 5. Player, controls and screens
+
+### The player
+
+| | |
+|---|---|
+| Speed | One speed, 5.6 metres a second. There is no run, jump, crouch or torch |
+| Eye height | 1.66 m, with a very slight bob at each step |
+| Body | An upright cylinder of 0.3 m radius and 1.75 m height. It steps up kerbs and stairs by itself |
+| View | 68 degrees tall, or 82 on an upright phone screen |
+| Health, items, score | None. The action system can already remember things you have |
+
+### Controls
+
+| Keys | Does |
+|---|---|
+| **W A S D** or the arrow keys | Walk |
+| **Mouse** | Look. If the browser won't hold the mouse, hold the button and drag |
+| **Space** | Do what the screen says, when you are looking at something you can use |
+| **M** | Bigger map |
+| **Esc** or **P** | Pause |
+| **Space** or **Enter** during the opening flight | Skip it |
+| Touch: **left thumb** / **right thumb** / **tap** | Walk / look / use |
+
+### Screens
+
+- **Front page.** Title, **Go out** (it becomes **Go back out** when paused), **Start over**, settings, key list, sources and credits.
+- **In the game.** Only the round mini map with the name of the street, short notes at the bottom, and the space bar prompt when there is one.
+- **Close-up.** The Beast's face, with a caption.
+- **Arcade.** A machine's screen fills the window until Escape.
+- **Credits.** A page of its own, [`credits.html`](../map/public/credits.html).
+
+### Settings
+
+| Setting | Choices | At first |
+|---|---|---|
+| Steady lights | On or off. Stops lamps flickering | Off, or on if the computer asks for reduced motion |
+| Weather | Comes and goes, Clear, Light snow | Comes and goes |
+| Picture quality | Low, Medium, High, Ultra | Medium, or Low on touch screens |
+| Volume, Music | Sliders | 80% and 70% |
+| Look speed, Brightness | Sliders | 1 |
+
+### Mini map
+
+Round, see-through, north at the top, 230 m across. **M** opens a 720 m version with names. It shows the player as an arrow, the Beast as a small pair of green-yellow wings (with a pointer at the rim when he is further off), and every building the player has been inside as a lit doorway.
+
+### What is remembered
+
+Everything is kept in the player's own browser and nothing is sent anywhere.
+
+| Stored as | Holds |
+|---|---|
+| `newent` | Settings |
+| `newent-found` | The rooms the player has been inside |
+| `newent-doings` | Things the player has, and actions already done |
+
+**Start over** forgets the rooms and actions, picks a new street and goes back to the globe. If any places have been found it asks first. Settings are kept.
+
+## 6. The world
+
+![Map of the game](pictures/map.svg)
+
+*Drawn from the game's own data. North is at the top.* © OpenStreetMap contributors and Microsoft building footprints through Overture Maps (ODbL). Contains OS data © Crown copyright and database right 2026.
+
+| | Place | | Place |
+|---|---|---|---|
+| 1 | The Market House | 10 | Holts Health Centre |
+| 2 | St Mary's Church | 11 | The Living Forest |
+| 3 | The George Hotel | 12 | Newent Lake |
+| 4 | The Black Dog | 13 | The Onion Fayre |
+| 5 | The Red Lion | 14 | The Birds of Prey Centre |
+| 6 | The Shambles | 15 | Scarecrows at The Butts |
+| 7 | Chamber 22 | 16 | Scarecrows at The Crofts |
+| 8 | Newent Library | 17 | Culver Street Halt |
+| 9 | The Circle Club | | |
+
+### What is real
+
+| Real | A best guess or an invention |
+|---|---|
+| Streets, paths, brooks, lake outline and ground heights | Where each shop front starts and stops |
+| Where buildings stand and how big they are | The look of nearly every house outside the centre |
+| Street, shop and public building names | Gardens, fences, trees, cars and lamps |
+| Fronts in the centre, redrawn from about a hundred public photographs | All of the decay |
+| Listed buildings, following their listing descriptions | The Shambles maze, the pub interiors, the haunted places |
+
+### The town
+
+- **The centre**, on Church Street, Broad Street, High Street and Culver Street, is laid out by hand: 99 building fronts, each with its own storeys, walls, roof, windows, doors, colours and sign.
+- **The rest**, 223 more buildings, is worked out from mapped outlines. A set of "looks" (tile-hung, buff brick, council, red brick, modern, boarded) is chosen street by street, and known buildings have their own settings.
+- **Abandonment** covers all of it: boarded and smashed windows, ivy, torn roofs, burnt-out houses, an odd light left on, overgrown gardens, telegraph wires, bin bags, prams, dead hanging baskets, 26 cars and 76 street lamps that burn, flicker or are dead.
+
+### Nine buildings to go into
+
+Each is meant to become a puzzle room.
+
+| Room | Inside |
+|---|---|
+| **The Market House** | Open below on oak posts. Steps to a council chamber with tables in a horseshoe, red chairs, history boards and one candle |
+| **St Mary's Church** | Tower porch, nave, gallery, chancel and south chapel, with pews, organ, pulpit, font, stands of candles, the tomb of a knight and lady, and the foot of a Saxon cross |
+| **The Circle Club** | A bar, the last nine pins of a skittle alley, and seven stools in a ring round a candle, with an eighth place left empty |
+| **Chamber 22** | The former United Reformed Church of 1846, now a near-black hall with a stage, a green bar lit with bulbs, and a dead mirror ball |
+| **Newent Library** | A reading room with bookcases, one of them fallen, a counter with a date stamp, a children's corner, dead computers and one book left open |
+| **Holts Health Centre** | Waiting room, reception, consulting rooms, a wheelchair left where it stopped, and chairs set out for a talk nobody gave |
+| **The George Hotel** | See below |
+| **The Black Dog** | See below |
+| **The Red Lion** | See below |
+
+### The three pubs
+
+Each is bigger inside than out, with its own light and music that ignore the night outside. You step through the real door in the street, the picture dips to black for about a quarter of a second, and you are in.
+
+| | The George Hotel | The Black Dog | The Red Lion |
+|---|---|---|---|
+| **Idea** | A dream-like roadhouse, after Twin Peaks: The Return | A tavern of about 1500 | A present-day gastropub |
+| **Room** | 26 × 21 m, 6.6 m high | 21 × 16 m, 6.2 m high | 25 × 15 m, 3.7 m high |
+| **Inside** | Log walls, red velvet stage and curtain, booths, jukebox, neon reading THE GEORGE BAR | Heavy timber, rushes, trestle tables, casks, candle wheels, hams, a five-metre fireplace | Oak, marble, brass and copper, open kitchen, wine wall, wood burner, laid tables |
+| **Lamps** | 27 | 11, most of them firelight | 26 |
+| **Music** | Slow dream pop with a singer | Dances and slow lute pieces | A lounge trio |
+| **Customers** | 10 | 9 | 9 |
+
+![The George](pictures/george.jpg)
+![The Black Dog](pictures/black-dog.jpg)
+![The Red Lion](pictures/red-lion.jpg)
+
+### The Shambles
+
+It stands where the real one does, between Church Street and Court Lane. No public photograph of the real lanes could be found, so this is an invented maze after the Shambles in York: 31 leaning houses, lanes about two metres wide, four rooms bridging overhead and twelve lanterns. There are three ways in, from Church Street through a timbered passage, from the west, and from Court Lane. Some signs carry the names of real units there; the rest are invented trades such as TALLOW CHANDLER, MOURNING WEAR and GLASS EYES. A small mission chapel and a dead glasshouse are hidden in it.
+
+![The Shambles](pictures/shambles.jpg)
+
+### The Living Forest
+
+Between the church and the lake, following the mapped paths. 83 of its trees have faces and 45 of those move. There are five kinds of face: a scowler, a wailer, a grinner, an old one and a howler. Eyes open and follow the player, mouths open and shut over 7.5 seconds when the player is within 5 to 17 metres, and when a tree whispers its lips move with the words.
+
+### Newent Lake
+
+The mapped outline and paths, with a wandering water's edge, mud, small beaches, reeds, lilies, leaning alders, willows and tall dark conifers. There is a timber landing, fishing decks, a fountain, a stage with a balustrade, rowing boats (one sunk), picnic tables, notice boards and lifebelts. The player cannot wade in. Of the 157 **orbs**, 85 are pale and keep to the banks, 36 are green and 36 orange over the water.
+
+![Finds round the lake](pictures/lake-and-finds.jpg)
+
+### Eleven hidden finds
+
+Each has its own clearing ringed with evergreens and one winding path to it. Several are lit by a candle. Those on plinths have a blank panel, meant for an inscription or a clue.
+
+| Find | Id in the code |
+|---|---|
+| David, full size (5.17 m) on a plinth | `david` |
+| Venus de Milo, full size (2.04 m) on a plinth | `venus` |
+| Timber pergola | `pergola-1` |
+| Stone temple, ruined | `pergola-2` |
+| Veiled figure | `statue-1` |
+| Nymph | `statue-2` |
+| Stone cat | `statue-3` |
+| Gnome with a lantern | `statue-4` |
+| Bird bath | `bird-bath-1` |
+| Shell bird bath | `bird-bath-2` |
+| Staddle stone bird bath | `bird-bath-3` |
+
+### Four haunted places
+
+**The Onion Fayre**, in the field west of the lake. An arch, stalls, a fallen marquee, a helter-skelter, a showman's wagon, a giant onion, and a carousel that turns by itself, sometimes stops, and sometimes runs backwards.
+
+![The Onion Fayre](pictures/onion-fayre.jpg)
+
+**The Birds of Prey Centre**, ruined, on the north bank. Fourteen owls of five kinds (barn, tawny, eagle, snowy and grey), nine on perches and five in cages.
+
+![An owl at the Birds of Prey Centre](pictures/owls.jpg)
+
+**The scarecrow fields.** Four at The Butts, four at The Crofts and two strays elsewhere in the streets, each with a candle lantern at the foot of its pole, and crows that fly up.
+
+![A scarecrow that has moved](pictures/scarecrow.jpg)
+
+**Culver Street Halt.** A platform, shelter, signal, tunnel mouth and level crossing on the line of the old railway. The timetable's last train, 13 July 1959, is the true date Newent's railway closed, and 1885 on the tunnel is the year it opened. The halt itself is invented.
+
+![The ghost train](pictures/ghost-train.jpg)
+
+### The glass
+
+The edge of the world is a wall of glass that curves over into a dome. It gives back a faint, wavering reflection of the streets and of the player as a figure in a coat and hat. For the first few seconds the figure is nearly right. Then it slides through six ways of being wrong: stretched, rippling, melting, big-headed, wrung like a cloth, and two of you.
+
+## 7. Characters and creatures
+
+### The Beast of Newent
+
+![The Beast, close up](pictures/beast-close-up.jpg)
+
+Seven feet tall and heavily muscled, with matted, oily, black-brown fur, a head like a slaughtered pig's with human eyes, clawed hands and feet, and moth-like wings that open and close gently.
+
+| Behaviour | Detail |
+|---|---|
+| Walks | The lake paths on two feet, at 1.07 m/s, choosing a way at each fork |
+| Rests | Every 22 to 50 seconds he stops and looks about |
+| Notices you | Within 17 m and in plain sight. He turns and waves; once you have met he may wave as he walks. His eyes follow you |
+| Company | Up to three orbs at a time circle him for 11 to 20 seconds each, then drift off so others can have a turn |
+| Speaks | Within 2.7 m: mist, then his face for 5 seconds saying "Solve the puzzles, save Newent!", then he is somewhere else by the lake |
+
+His model also has movements the map does not use yet: dropping to all fours, prowling, charging and screaming.
+
+### The creatures and presences
+
+| Who | What they do | Rules |
+|---|---|---|
+| **The thing in the lake** | One arm, sometimes only the tip, now and then two or three together, comes up out of deep water, sways or slaps the surface, and sinks | Only while the player is within 42 m of the lake. First after 16 to 42 seconds, then every 45 to 150. Bubbles for 2.6 seconds first. Back under within 10 seconds |
+| **Scarecrows** | Come nearer while nobody can see them, and freeze in a new pose | Stop 1.75 m away. Never go more than 42 m from their pole. Go home when you leave |
+| **Owls** | Turn their heads to keep watching you, blink and hoot | Heads turn up to 135 degrees |
+| **Crows** | Fly up when you come close and drift back later | |
+| **The ghost train** | Engine and coach, 40.6 m long, with passengers | A bell and singing rails 7.5 seconds ahead. Passes at 9.5 m/s and never stops. Goes straight through the player, who feels a chill. Back after 38 to 75 seconds if you stay |
+| **The figure at the window** | Stands at the Market House window for a few seconds when the moon is out | Gone if you come within 6 m |
+| **The figure in the mist** | Stands 15 to 28 m away. After you have seen it and looked away, it is gone, and turns up elsewhere | Vanishes with a whisper if you come within 9 m |
+| **Orbs** | Hover, amble and dart like fireflies | Go out on touching anything, and return 2.5 to 6 m away within about two seconds |
+
+### The pubs' customers
+
+Twenty-eight figures, each with its own model and its own looping movement. They glance up at a player who comes within about 3.4 m, except for the hobbit who is asleep.
+
+| The George Hotel | The Black Dog | The Red Lion |
+|---|---|---|
+| Singer in midnight-blue satin | Huge orc in feathers with a tankard | Tattooed bartender with a cocktail shaker |
+| Silver-haired guitarist | Hobbit with a long clay pipe | Craft beer fan with a red beard |
+| Keyboard player in dark red | Dwarf in mail telling a story | Man with a bun, scrolling his phone |
+| Drummer in dark glasses | Orc woman with dreadlocks | A couple: one tells the story |
+| Man in a cream suit, smiling too long | Old hobbit nodding off | and the other laughs over her wine |
+| Lady on a telephone whose cord is cut | Bald landlord polishing a tankard | Freelancer with laptop and headphones |
+| Bandaged man drinking milk by straw | Hobbit lass raising her mug | Someone photographing a burger |
+| Man in green who weeps, then laughs | Hooded stranger | Someone eating a salad |
+| Woman dancing slowly by herself | Minstrel with a lute | Waiter with a tray |
+| Very tall barman, listening | | |
+
+They are original characters and not likenesses of real people or film characters.
+
+## 8. Doing things: actions, finds and progress
+
+### The action system
+
+The player looks at something near enough to touch, the screen shows **Space** and what it will do, and pressing it does it. The puzzles and story are meant to be built out of these. Each is one entry in the code:
+
+```js
+actions.add({ id: 'boots', at: { x, y, z }, does: 'Put on the boots', gives: 'boots', once: true, says: 'They fit.' });
+actions.add({ id: 'marsh-gate', at, does: 'Open the gate', needs: 'boots', refuses: 'Not in these shoes.', run: () => gate.open() });
+```
+
+(Both are examples from the code's own notes. Neither is in the game.)
+
+| Field | Meaning |
+|---|---|
+| `at`, `size`, `reach` | Where the thing is, how big it is (0.4 m), and how near you must be to its edge (1.9 m) |
+| `does` | The words beside the key |
+| `when` | A test that must pass before it is offered |
+| `needs`, `refuses` | What you must have first, and what is said if you don't |
+| `gives`, `takes` | What you gain or lose |
+| `says`, `run` | A line to show, and the work to do |
+| `once` | It can only be done one time |
+
+If two things are in reach, the one nearer the middle of the view wins. Walls block it.
+
+### Progress today
+
+- **Rooms found** are remembered and shown on the map: nine to find.
+- **Finds** can be visited but are not counted.
+- **Items and actions** can be remembered, but no item exists yet.
+
+### Hooks waiting for the puzzles (Planned)
+
+| Hook | What it makes possible |
+|---|---|
+| Nine rooms, each known by name to the code | A puzzle that knows which room you are in |
+| Eleven finds with ids and blank plaques | Collecting, inscriptions, clues |
+| The empty eighth place in the Circle Club | A place to fill |
+| Scarecrow poles, signal, carousel, organ, church bell | Things to set right |
+| The Beast's close-up | A character who can give goals and hints |
+| Tree whispers | Clues in the nonsense ("Follow the goose", "The daffodils know") |
+| The snow globe | An ending |
+
+These are possibilities the world allows. None has been decided.
+
+## 9. The arcade machines
+
+**In progress.** One machine is to stand in a corner of each pub. Looking at it and pressing the space bar opens its game over the whole screen; Escape goes back to the pub. They are original games in the style of arcade classics, not copies of them.
+
+| Pub | Game | Style |
+|---|---|---|
+| The George | **Moonskin** | Side-scrolling fighter in which you change into a boar, an owl and a stag |
+| The Black Dog | **Blades of May Hill** | Fantasy sword-fighting with a choice of three heroes |
+| The Red Lion | **Coastline Fever** | Driving down a coast road that forks |
+
+**Built:** each machine's place, the space bar action, opening and closing, a shared screen of 384 × 288 dots with picture-tube lines, a clock that always runs at 60 steps a second so that the games play alike on every computer, and the keys below. While a game is open the town stops being drawn and its sound drops to 8%.
+
+**Not built:** the three games (each shows its title and "COMING SOON"), their sound, and the cabinet models. A machine only appears, and its action is only offered, once its model exists, so players do not meet any of this yet.
+
+| Machine button | Keys |
+|---|---|
+| Move | Arrow keys or W A S D |
+| A | Z, J or Space |
+| B | X or K |
+| C | C or L |
+| Start | Enter |
+| Leave | Escape |
+
+## 10. Look: light, weather and picture
+
+- **Palette.** Cold blue moonlight and grey mist against small warm lights: lamps, candles, windows. Green and orange belong to the lake. The pubs break the rule on purpose.
+- **Moon.** One light that casts real shadows, dimmed by drifting cloud.
+- **Lamps.** Every lamp, candle and orb is known to the game, but only the nearest few (3 to 12, depending on quality) are real lights at any moment. Each fades before it gives up its turn, so nothing blinks off.
+- **Mist.** Real volume, not a flat fade. It pools in low ground, drifts, glows round lamps and shows shafts of moonlight between buildings.
+- **Snow.** Small flakes sway and tumble, and stop at roofs so that none fall indoors. Snow lies on the ground, roofs and ledges, deepens while it falls and slowly thins.
+- **Weather.** On "Comes and goes", snowy spells of 60 to 150 seconds alternate with clear ones of 25 to 70, at random. There is no rain, lightning or thunder; both were tried and taken out.
+- **Water.** The lake reflects the real scene, with ripples, scum, floating leaves and a shallow edge.
+- **Finish.** Film-like tone, glow round bright things, slightly drained colour, dark corners and fine grain. A "dread" effect drains colour further for moments that should feel wrong, such as the train passing through you or the figure in the mist standing close.
+- **Type.** The title is lettered in Eater, a horror face. Everything else is a plain book serif in bone white on near-black.
+
+## 11. Music and sound
+
+### Music
+
+The music is composed as you walk, in the manner Brian Eno described for "Music for Airports": a few single notes and short phrases, each going round on a loop of its own length, so they keep meeting in new ways and never repeat. Each area has its own mood. As you walk from one to another they fade across each other over a few seconds, and since every street mood uses only the notes of F major, any two sound right together.
+
+| Mood | Where | Sound |
+|---|---|---|
+| Square | Centre, Market House | Felt piano |
+| Church | St Mary's, library, health centre | Wordless choir and organ |
+| Lake | Lake and forest | Lapping water, drops, ripples, glass, deep slow notes |
+| Homes | Residential streets | Soft pads and reed tunes |
+| Railway | Culver Street side | Hum, struck and bowed metal |
+| Fields | Open ground | Drones and air |
+| Fayre | Onion Fayre | Musical box |
+| Birds | Birds of Prey Centre | Hollow pipes and air |
+| Scarecrows | The Butts and The Crofts | Dry lute, bowed wire |
+| Club | Circle Club, Chamber 22 | Worn electric piano |
+| George | The George | Dream pop, 60 to 70 beats a minute |
+| Black Dog | The Black Dog | Dances at 100 to 116 beats a minute, and slow lute at 72 to 84 |
+| Red Lion | The Red Lion | Lounge trio, 86 to 98 beats a minute |
+
+The three pub bands write a new song each time, with verses and choruses, and start when you walk in. The music sinks while the Beast speaks.
+
+### Effects
+
+Wind and distant howls, creaks, footsteps that change on stone, wood and snow, the church bell every 70 to 160 seconds, chiming orbs, knuckles on glass, groaning trees, the tavern fire, owls, crows, straw rustling behind you, the train and its bell, the carousel's broken waltz, and everything the thing in the lake does.
+
+### Voices
+
+Only two sounds in the game are recordings, and both are synthetic speech made for it:
+
+- **The Beast.** One line, reshaped into a big, happy, monstrous voice.
+- **The trees.** 23 recordings of 20 phrases. The echo of a large room swells up *before* each phrase and stops dead with the last word, like the Black Lodge in Twin Peaks. Whispers come from the tree itself, carry about 18 m, are heard more often from behind, and are sometimes passed from tree to tree. At most two speak at once.
+
+| Heard most | The rest |
+|---|---|
+| Titmouse · Chaka Khan · Smell my socks (each in two voices) | Come closer · We see you · Save Newent · Look behind you · This way · Hush now · Cold custard · My elbow is singing · Who buttered the moon? · Onions · Mind the badger · The daffodils know · The soup is watching · Wet trousers · Follow the goose · Pickled eggs · Not today |
+
+## 12. Technology
+
+| Part | Choice |
+|---|---|
+| Drawing | [Three.js](https://threejs.org) 0.188, on WebGL 2 |
+| Language | Plain JavaScript modules. No framework and no TypeScript |
+| Build tool | Vite 8.4 |
+| Sound | The browser's own Web Audio, with no sound library |
+| Physics | Written for the game |
+| Saving | The browser's local storage |
+| Server | None needed beyond something that hands out files |
+| Tests | Node's built-in test runner |
+| Models | Blender 5.3, run from Python scripts, with no hand modelling |
+| Town data | Python with numpy, Pillow and shapely |
+| Voices | Kokoro-82M speech, reshaped in Python |
+
+Three.js is the only thing the finished game depends on.
+
+### How a frame is drawn
+
+1. The lake's mirror image and the glass wall's reflection, each at most every other frame and only when near.
+2. The town, with brightness kept at full range (high dynamic range) and edges smoothed.
+3. Mist, marched through at half size using the depth of the picture, 3D noise and the moon's view of the streets, then blended back without halos round edges.
+4. Glow round bright things.
+5. The finish: tone, colour, corners, grain and any fade.
+
+### How the town gets on screen
+
+The map file is read, ground and streets are shaped, and buildings are planned. Nothing distant is built. The town is divided into patches, and a queue builds those near the player in slices of about 3.5 milliseconds a frame, so walking never waits for a street. Patches are thrown away 55 m after they go out of range. Trees come in three versions: whole, plainer, and flat pictures. Large models are fetched only when the player is close.
+
+### Collision and sight
+
+Solid things are boxes, ramps and floors filed in 8 m squares, so only a handful are checked at a time. The same data answers "can this be seen from here?", which the Beast, scarecrows, space bar and mist figure all rely on.
+
+### Coordinates
+
+Metres, with x to the east, z to the south and y up. The origin is the Market House (51.9303, −2.4049).
+
+## 13. How the code is organised
+
+| Folder | Holds |
+|---|---|
+| [`map/`](../map/) | The game |
+| `map/src/world/` | Data and behaviour, with no drawing: ground, streets, collision, the lake, the Beast, orbs, scarecrows, and which part of town has which music |
+| `map/src/build/` | Turns that into shapes: houses, church, pubs, plants, street clutter |
+| `map/src/fx/` | Materials, sky, snow, water, mist, light, music and sound |
+| `map/src/arcade/` | The arcade machines' games |
+| `map/src/main.js` | Joins everything together and runs each frame |
+| `map/public/` | Models, textures, town data, voices, credits |
+| `map/tests/` | Automatic tests |
+| `map/tools/` | Scripts that prepare data, models and voices |
+| `map/map-extracts/` | The open map data the town is made from |
+| `map/deploy/` | Hosting on a Proxmox server |
+| [`beast/`](../beast/), [`tentacle/`](../tentacle/), [`statues/`](../statues/), [`people/`](../people/), [`areas/`](../areas/) | The Blender scripts for each family of models |
+
+The game is about 9,600 lines across its source, tests and tools. The [map README](../map/README.md) explains each file.
+
+### Where to change things
+
+| To change | Look in |
+|---|---|
+| How much of Newent is in the game | `CORNERS` in `src/world/area.js` |
+| A shop front in the centre | `TERRACES` in `src/world/layout.js` |
+| How a street of houses looks | `LOOKS`, `STREET_LOOK` and `KNOWN` in `src/world/town.js` |
+| Something the space bar does | `actions.add` in `src/main.js`; how it works is in `src/actions.js` |
+| The hidden finds | `FINDS` and `HIDDEN` in `src/world/lakeside.js` |
+| The Beast's walk | `src/world/beast.js` |
+| What the trees say | the top of `tools/make_whispers.py` |
+| When the tentacle comes | `src/world/deep.js` |
+| Which haunted places are open | `OPEN` in `src/world/grounds.js` |
+| Who sits where in the pubs | `CAST` and `SPOTS` in `src/world/regulars.js` |
+| An area's music | `src/fx/score.js`; pub songs in `src/fx/songs.js` |
+| Picture quality levels | `QUALITY` in `src/main.js` |
+| Walking speed | `SPEED` in `src/player.js` |
+
+## 14. Coding decisions and why they were made
+
+| Decision | Why |
+|---|---|
+| **A browser game in Three.js, not Unreal** | Anyone can open a link. Unreal's web export was still experimental in December 2026, without its best detail system and with a 4 GB memory limit |
+| **World rules kept apart from drawing** | The Beast, scarecrows, train and collisions can be tested in seconds without a screen, and puzzles can use them directly |
+| **The town is generated by code, not modelled** | Over 300 buildings with different fronts from a small data file. Any street can be changed by editing a line |
+| **A repeatable random generator** | The same seed always makes the same town, so players can learn it and tests can rely on it |
+| **Build near the player, throw away behind** | A whole detailed town would not fit in memory or start quickly |
+| **Merge shapes by material** | A street becomes a few drawing calls instead of thousands |
+| **A few real lights shared among all lamps** | Hundreds of real lights would be far too slow |
+| **Pub rooms stand 300 m or more above the town** | The rooms are bigger than their buildings. Up there nothing overlaps, no moonlight reaches them, and each can have its own light |
+| **Pub lamps worked out inside the materials** | Up to 28 lamps in a room without slowing the streets |
+| **Music and effects made by code** | It never repeats, blends by position, needs no licences and downloads nothing |
+| **Models packed as text (`.json`), with the shape data inside** | Some simple web hosts refuse model files. This works anywhere, at the cost of being about a third bigger |
+| **No model compression library** | Three.js reads the files as they are, with nothing extra to load |
+| **Models made by scripts** | Every model can be remade or adjusted, and the changes show in the repository |
+| **The tentacle, people, finds and places have near and far versions** | Close-up detail where it matters, and a tenth or so of the triangles where it doesn't |
+| **The Beast's lips follow the sound's clock** | Mouth and voice can never drift apart |
+| **Paths always win** | Walls, trees, fences and statues are all checked against the paths, after early versions blocked some |
+| **One walking speed and no torch** | Simpler, and the lights already in the world matter more |
+| **The edge of the map is part of the story** | A glass wall explains why you can't go on, where an invisible one wouldn't |
+| **Progress stays in the browser** | No accounts, no server and no personal data |
+| **No microphone or camera, ever** | The server settings refuse both, and a test checks that nothing asks |
+
+## 15. Speed and picture quality
+
+| | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| Picture size, at most | 0.75× | 1× | 1.5× | 2×, and never under 1.5× |
+| Edge smoothing (samples) | none | 2 | 4 | 8 |
+| Mist steps | 14 | 22 | 32 | 48 |
+| Moon shadow map | 2048 | 4096 | 4096 | 8192 |
+| Snowflakes | 5,000 | 12,000 | 20,000 | 36,000 |
+| Plants | 50% | 80% | 100% | 140% |
+| Real lamps at once | 3 | 5 | 6 | 12 |
+| Town drawn to | 125 m | 170 m | 210 m | 240 m |
+| Lake / glass reflection | none | 896 / 768 | 1280 / 1152 | 2048 / 2048 |
+
+On all but Ultra the picture shrinks a little when the game drops under 42 frames a second and grows back above 57. Ultra never does, and suggests High if it falls below 24. Adding `?q=low`, `medium`, `high` or `ultra` to the address forces a level.
+
+**What it costs.** Figures noted while the areas were being built: an ordinary street view was 1.1 to 1.6 million triangles in 650 to 900 drawing calls. The heaviest views, in the forest, Church Street and the Market Square, reach about 2.2 to 2.5 million triangles and up to 1,800 calls.
+
+**What is not known.** These were counted in a test browser without a graphics card. The first scene ran smoothly on the owner's computer, but the current game's speed has not been measured on real machines, and Ultra has not been tried on a strong card.
+
+## 16. Asset register
+
+Everything below is in [`map/public/`](../map/public/). It comes to about 255 MB. Players download it in pieces as they get near things, not all at once.
+
+### Models
+
+| Asset | Folder in `models/` | Triangles, near / far | Size | Made by |
+|---|---|---|---|---|
+| The Beast, 62 bones, 10 movements | `beast` | 60,619 | 10.6 MB | This project |
+| The Beast's talking face, 2 movements | `beast-face` | 86,642 | 12.4 MB with voice | This project |
+| Tentacle, 30 bones, 5 movements | `tentacle` | 60,132 / 4,716 | 5.1 MB | This project |
+| 28 pub customers, 63 bones and 1 loop each | `people` | 31,914 to 60,312 / under 5,000 | 73.3 MB | This project, on MakeHuman bodies |
+| Onion Fayre | `places/fayre` | 318,495 in all | 23.9 MB | This project |
+| Birds of Prey Centre | `places/mews` | 122,506 in all | 15.5 MB | This project |
+| Scarecrows and crow | `places/scarecrows` | 228,265 in all | 18.4 MB | This project |
+| Ghost train | `places/train` | 100,334 in all | 7.0 MB | This project |
+| Culver Street Halt | `places/halt` | 55,795 in all | 6.0 MB | This project |
+| David | `finds` | 110,000 / 10,998 | 59.5 MB for all eleven finds | Scan the World, adapted |
+| Venus de Milo | `finds` | 80,000 / 8,000 | | Scan the World, adapted |
+| Timber pergola | `finds` | 30,784 / 4,600 | | This project |
+| Stone temple | `finds` | 30,536 / 3,519 | | This project |
+| Veiled figure | `finds` | 25,655 / 2,585 | | Poly Haven, adapted |
+| Gnome with a lantern | `finds` | 23,086 / 2,308 | | Poly Haven, adapted |
+| Nymph | `finds` | 22,838 / 2,300 | | Three D Scans, adapted |
+| Three bird baths | `finds` | about 16,090 / 1,640 each | | This project |
+| Stone cat | `finds` | 13,750 / 1,395 | | Poly Haven, adapted |
+| Fallen branches | `dry_branches_medium_01` | 16,803 | 3.4 MB | Poly Haven |
+| Covered car | `covered_car` | 6,296 | 2.5 MB | Poly Haven |
+| Fern | `fern_02` | 6,232 | 1.2 MB | Poly Haven |
+| Street lamp | `street_lamp_01` | 5,367 | 2.5 MB | Poly Haven |
+| Old tyre | `old_tyre` | 2,880 | 2.3 MB | Poly Haven |
+
+"In all" counts every object in the file, near and far versions together. Everything else you see, including houses, church, pub interiors, trees, faces, plants, boats, snow globe and reflection, is made by the game's own code as it runs and has no file.
+
+### Textures
+
+Thirteen photo-scanned surfaces from Poly Haven in `tex/`, 9.4 MB. Each has a colour, a normal and a shading picture in WebP.
+
+| Used for | Names |
+|---|---|
+| Ground | `asphalt_02`, `concrete_pavement`, `floor_pattern_02`, `forest_leaves_03` |
+| Walls | `red_bricks_04`, `whitewashed_brick`, `stone_brick_wall_001`, `beige_wall_002`, `concrete_wall_006` |
+| Timber | `medieval_wood`, `old_planks_02` |
+| Roofs | `clay_roof_tiles_03`, `grey_roof_01` |
+
+Shop signs, inn signs, posters, paintings, neon, leaves and bark are painted in code.
+
+### Data, voices and lettering
+
+| Asset | File | Size |
+|---|---|---|
+| Town survey: ground heights, roads, paths, brooks, lakes, 2,820 building outlines, street names | `data/world.json` | 1.25 MB |
+| Tree whispers | `sounds/whispers.json` | 1.0 MB |
+| The Beast's voice | `models/beast-face/voice.json` | 0.1 MB |
+| Title lettering (Eater, only the letters needed) | inside `src/style.css` | small |
+
+The survey covers a 2 km square with a height every 4 m. Only the part inside the glass is used.
+
+## 17. How the assets are made
+
+| Asset | Remade by | Notes |
+|---|---|---|
+| Town data | `python tools/build_data.py map-extracts public/data/world.json`, from `map/` | Reads the extracts and terrain tiles in the repository |
+| Beast | `beast/all.sh`, then `beast/src/export.py`; face with `beast/face.sh` | Sculpted by code; fur, claws, wings and skeleton included |
+| Tentacle | `tentacle/all.sh` | |
+| Finds | Scripts in `statues/src/` | The original scans must be downloaded first |
+| Pub customers | `people/get-data.sh`, then `people/all.sh` | About two minutes for all 28 |
+| Haunted places | `areas/all.sh` | Uses Blender's cloth simulation. Not yet run from a clean start |
+| Tree whispers | `map/tools/make_whispers.py` | Speech is reversed, given a room's echo, and reversed back |
+
+Finished models are packed for the game with `map/tools/pack_beast.py` and `map/tools/pack_finds.py`. For the creatures, statues and haunted places, a very detailed shape is made first, its fine detail is baked into pictures, and those are put on a lighter shape.
+
+**Not in the repository** because of their size or terms: full Blender files, original statue scans, preview films, and business listings containing contact details.
+
+## 18. Sources, licences and credits
+
+The full list, with every photograph used for reference, is in [`credits.html`](../map/public/credits.html) and is linked from the front page. It must stay there.
+
+| Source | Used for | Terms |
+|---|---|---|
+| OpenStreetMap and Microsoft footprints, through Overture Maps | Buildings, streets, names | Open Database Licence. Credit needed |
+| Ordnance Survey OpenMap Local | Missing buildings and streets | Open Government Licence v3.0. Credit needed |
+| Environment Agency lidar, through Terrain Tiles | Ground heights | Open Government Licence v3.0. Credit needed |
+| Overture places | Public building names | CDLA-Permissive-2.0 |
+| Council shop survey 2025, conservation appraisal, listing entries | Shop names, how buildings look | Reference |
+| Geograph photographs | How fronts and the lake look | CC BY-SA 2.0. Looked at only; no photograph is in the game |
+| Pub, hotel and venue web pages | Rooms | Looked at only |
+| Scan the World | David and Venus de Milo | **CC BY-SA 4.0. Credit needed, and our versions carry the same licence** |
+| Three D Scans | Nymph | No copyright |
+| Poly Haven | Textures and models | CC0 |
+| MakeHuman and its community | Bodies, some clothes and hair | CC0 |
+| Eater, Rye, Sancreek, Smokum, Cabin, IM Fell English | Lettering | SIL Open Font Licence |
+| Three.js | Drawing | MIT |
+| Kokoro-82M | Voices | Apache 2.0 |
+
+- **Google Street View and Google's 3D tiles are not used.** Their terms don't allow building from them.
+- **Names.** The George's neon does not use the Roadhouse's name. The arcade games are originals with their own titles.
+- **Open item.** The repository is public but has no licence file, so nobody has been told what they may do with the code. That is for the owner to decide.
+
+## 19. Testing
+
+`npm test` in `map/` runs 65 automatic tests in about half a minute. All 65 passed on 24 December 2026.
+
+| Covers | Examples |
+|---|---|
+| Walking | Every street can be reached; walls hold; every room can be entered and left; nobody can wade into the lake or leave through the glass |
+| Placing | Nothing stands in a road or on a path; every find can be reached; the Shambles can be walked through |
+| Behaviour | The Beast waves and speaks once; scarecrows never move in view; owls never turn too far; the train never stops; the tentacle is gone in ten seconds |
+| Weather | Snow and clear spells both come; no lightning remains |
+| Music | Moods add up and never jump; any two share a scale; every pub song is new |
+| Whispers and actions | Never more than two voices; actions are offered only in sight and in reach |
+| Privacy | Nothing can ask for a microphone or camera |
+
+Adding `?test` to the address gives developers a `window.newent` object for looking at the running game.
+
+**Not covered by tests:** how things look, how things sound, and how fast the game runs. These need a person. Most of the sound has been checked only by its numbers.
+
+## 20. Building and hosting
+
+    cd map
+    npm install
+    npm run dev       # work on it
+    npm test          # run the tests
+    npm run build     # writes the finished site to dist/
+
+The result is a plain folder of files. It can go on any web server, in any sub-folder.
+
+The plan is a small Proxmox container on a home network: Debian 12 or 13, one processor core, 256 MB of memory, 2 GB of disk and nginx. The steps are in [`map/deploy/README.md`](../map/deploy/README.md). They have not been tried on a real Proxmox server yet.
+
+## 21. History of design decisions
+
+| When | Decision |
+|---|---|
+| **22 December 2026** | A walkable Newent in the browser from public data: realistic, abandoned, haunted. Gaps may be filled with haunted-looking assets |
+| | Market House scene first, then the centre, then the whole town |
+| | The Beast designed. Later made more muscular, furry and oily |
+| | A later phase planned: find the hidden Beast without being seen |
+| **23 December** | All code kept in GitHub |
+| | Lake orbs. See-through mini map. First rooms to enter |
+| | The Beast becomes friendly: strolls, waves, has orbs for company |
+| | His close-up and line, "Solve the puzzles, save Newent!" |
+| | Random starting street. Rain replaced by snow |
+| | Generated ambient music that changes by area |
+| | Library and Chamber 22 opened. Walls cleared off paths |
+| | Lake rebuilt with dense planting and hidden finds. Lightning removed |
+| | Map made smaller and more detailed. One speed, no torch |
+| | The tentacle, later limited to ten seconds |
+| | The town is inside a snow globe |
+| | Ultra quality. Fronts redrawn from photographs. Pubs and surgery opened |
+| **24 December** | The Shambles, the Living Forest, and pubs bigger inside than out |
+| | Pub music and 28 customers |
+| | "Welcome To Newent" title and Start over |
+| | Tree whispers made backwards and stranger |
+| | Onion Fayre, Birds of Prey Centre, scarecrows and ghost halt. The Foley Road and Onslow Road estates taken out so that places sit closer together |
+| | Space bar actions, and arcade machines with original games |
+
+**Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
+
+## 22. Known gaps, risks and planned work
+
+### Planned
+
+1. **Finish the arcade games** and put the three cabinets in the pubs. In progress.
+2. **Design the puzzles**: what they are, how they connect, and what "saving Newent" means.
+3. **Fill the nine rooms** with those puzzles, using space bar actions.
+4. **Give the finds a purpose**, and show them once found.
+5. **An ending**, probably involving the globe.
+
+### Questions for the owner
+
+- Does the original idea of finding the Beast without being seen still belong, now that he is friendly?
+- Should anything in the game ever be a threat?
+- Should finds be collected, or only seen?
+- What licence, if any, should the code have?
+
+### Gaps and risks
+
+| Gap | Effect |
+|---|---|
+| Speed on real computers is not known for the current game | Heavy views may stutter on ordinary laptops |
+| Sound is mostly unheard by its makers | Levels and balance may need work |
+| About 255 MB of files | Slow over a poor connection |
+| Progress is kept in one browser | Clearing the browser's data loses it |
+| No photographs were found of the health centre, the insides of the club and library, or the Shambles lanes | Those are invented |
+| The Shambles and forest are easy to get lost in | Intended, but puzzles there will need landmarks |
+| Real business names appear in a ruined town | The credits say the ruin is invented. That note should stay |
+
+## 23. Keeping this document up to date
+
+Change this document in the same pull request as the game whenever a place, character, control, setting, asset or rule changes. In particular:
+
+- the version and commit at the top,
+- the table in [section 2](#2-what-is-built-and-what-is-not),
+- the [asset register](#16-asset-register) when a model, texture or sound is added,
+- the [history](#21-history-of-design-decisions) when something is decided or dropped.
