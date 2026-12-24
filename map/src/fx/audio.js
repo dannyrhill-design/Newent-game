@@ -27,10 +27,10 @@ export class Sound {
     this.nextBell = 18; this.nextCreak = 9;
   }
 
-  setVolume(v, music = this.musicVolume) { this.volume = v; this.musicVolume = music; if (!this.out) return; const k = this.playing ? 0.08 : 1, t = this.ctx.currentTime; this.main.gain.setTargetAtTime(v * k, t, 0.1); this.cabinet.gain.setTargetAtTime(v, t, 0.1); this.music.setVolume(v * music * k); }
+  setVolume(v, music = this.musicVolume) { this.volume = v; this.musicVolume = music; if (!this.out) return; const k = this.playing ? this.left : 1, t = this.ctx.currentTime; this.main.gain.setTargetAtTime(v * k, t, 0.1); this.cabinet.gain.setTargetAtTime(v, t, 0.1); this.music.setVolume(v * music * k); }
 
-  /** Turn everything else right down while an arcade game is being played. */
-  game(on) { this.playing = on; this.setVolume(this.volume, this.musicVolume); }
+  /** Turn everything else down to `left` while an arcade game is being played. */
+  game(on, left = 0.08) { this.playing = on; this.left = left; this.setVolume(this.volume, this.musicVolume); }
 
   loop(buffer, type, freq, q) {
     const c = this.ctx, s = c.createBufferSource(); s.buffer = buffer; s.loop = true; const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(f).connect(g).connect(this.out); s.start(0, Math.random() * 3); return { f, g };

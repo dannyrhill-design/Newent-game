@@ -5,7 +5,7 @@
 | **Game** | Welcome To Newent (package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration in a web browser, growing into a puzzle game |
 | **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `1bb5007`) |
-| **Status** | The world is built and can be explored. Five puzzles are the game: all five are built, and solving them opens a door in the lake to the Red Room. The very last scene, inside the light there, is still to come |
+| **Status** | The world is built and can be explored. Five puzzles are the game: all five are built, and solving them opens a door in the lake to the Red Room, and to the last scene of the game |
 
 This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
 
@@ -55,7 +55,7 @@ The one friendly face belongs to the **Beast of Newent**, a seven-foot, winged, 
 | **Players** | One |
 | **Runs on** | A desktop web browser with WebGL 2. There are touch controls for phones and tablets |
 | **Mood** | Haunted, beautiful and slightly absurd. Uneasy, but never cruel: a few things take life, and all of them can be avoided |
-| **Goal** | Find the Beast, solve five puzzles, win a gold coin, and let the Beast ferry you to the door in the lake |
+| **Goal** | Find the Beast, solve five puzzles, win a gold coin, let the Beast ferry you to the door in the lake, and step into the light |
 | **Size of the world** | A circle 510 metres across: about 20 hectares of town, woods and lake |
 
 The names of streets, shops and public buildings are real. The ruin is not: nothing in the game shows the real condition of any building or business in Newent.
@@ -82,14 +82,14 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Mini map that marks the rooms and finds you have found | Built |
 | Arcade machines | Built: one in each pub, each with a full game of its own |
 | Game tokens | Built: thirty about the town, needed to play any machine |
-| Fruit machines and gold coins | Built: one machine in each pub. **Planned:** what a gold coin is for |
+| Fruit machines and gold coins | Built: one machine in each pub. A gold coin is the fare to the door in the lake |
 | Life, onions and game over | Built |
 | Space bar actions | The system is built. It collects the finds and starts the machines |
 | Finding the Beast to open the puzzles, and going back to him for hints | Built |
 | Five curtained lobbies with flowers that come back to life, and the curtain maze | Built |
 | The four puzzles played at a table: library, health centre, Circle Club, church | Built. The fortune teller asks her questions aloud |
 | The door in the lake, the ferry and the Red Room, once all five are solved | Built |
-| The final scene, when you step into the light | **In progress** |
+| The final scene, when you step into the light | Built |
 | On-screen joystick and buttons for phones | Built |
 
 ## 3. A visit to Newent, as it plays today
@@ -544,9 +544,26 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 3. **The ferry.** The leaves of the door swing open and the Beast comes out through the red curtain behind them, standing at the back of a long flat boat and pushing it along with a pole. He takes about a quarter of a minute to reach the jetty. If the player walks more than 32 m away he goes home, and can be rung for again.
 4. **The coin.** Aboard, the player can look about but not walk. Asked to go to the door, the Beast holds out his hand unless there is a gold coin in the purse. The coin is shown, not spent.
 5. **The Red Room.** Red curtains on every side, a zigzag floor, two black chairs, the Venus, and one light falling from above on the middle of the floor. A gap in the curtains behind leads back to the ferry, which takes the player ashore again.
-6. **The light.** Stepping into it will begin the final scene. **In progress:** for now it is only a light.
+6. **The light.** Stepping into it turns everything white, and the last scene begins.
 
-The door, the jetty and the ferry's course are worked out from the shape of the lake, so they follow the map if it changes. The rules are in `map/src/world/ending.js`. To look at the ending without playing the whole game, open the game with `?ending` at the end of its address: it begins by the jetty with the puzzles solved and a coin in the purse, and keeps nothing.
+![The last scene: the lake and the town by day, then the fireworks and the words](pictures/finale.jpg)
+
+**The last scene** lasts a little over a minute, and nothing has to be pressed. Its mood is joy, the opposite of the rest of the game.
+
+| Seconds | What happens |
+|---|---|
+| 0 to 3 | The white clears. The player hangs just above the lake in full daylight. The orbs all round turn into butterflies |
+| 3 to 28 | A slow rise and a slow turn over the lake, the trees in leaf and in pink and white blossom, to the whole town under a blue sky. Butterflies, hummingbirds and cherry blossom fill the air |
+| 28 to 44 | The sun goes down, with a look to the west. Street lamps and windows come on, and the butterflies glow like the orbs they were |
+| 44 | The first firework bursts, on the first beat of the big tune. From then on they go up all over town, and light the roofs and the lake |
+| 62 | "You saved Newent" fades in. The fireworks and the music go on behind it for as long as the player likes |
+| 66 | Space, Enter, a click or a tap goes back to the front page. Everything found and solved is kept |
+
+With Steady lights on, or if the computer asks for reduced motion, the turn is smaller, the fireworks are fewer and come one at a time, and their light on the town is softer. Stopping the game stops the scene and its sound, and going back out goes on from there. On Low quality there are fewer creatures, petals, trees and sparks, and the lake reflects only the sky.
+
+The times are in `map/src/world/finale.js`, and the music is written to them: a test fails if the two stop agreeing.
+
+The door, the jetty and the ferry's course are worked out from the shape of the lake, so they follow the map if it changes. The rules are in `map/src/world/ending.js`. To look at the ending without playing the whole game, open the game with `?ending` at the end of its address, or `#ending` on the online copy: it begins by the jetty with the puzzles solved and a coin in the purse, and keeps nothing.
 
 ### The four table puzzles
 
@@ -772,6 +789,7 @@ The game is about 14,300 lines across its source, tests and tools. The [map READ
 | The hidden finds, and what is said of them | `FINDS` and `HIDDEN` in `src/world/lakeside.js`; collecting is in `src/collection.js` |
 | The Beast's walk | `src/world/beast.js` |
 | The door in the lake, the bell, the ferry and the Red Room | the numbers at the top of `src/world/ending.js`; how they look is in `src/build/ending.js` and `src/build/redroom.js` |
+| The last scene | its times, flight and fireworks in `src/world/finale.js`; the picture in `src/fx/finale.js`, the creatures and petals in `src/fx/flyers.js`, the sparks in `src/fx/fireworks.js`, the sounds in `src/fx/finale-sounds.js` and `src/fx/finale-music.js` |
 | What the trees say | the top of `tools/make_whispers.py` |
 | When the tentacle comes | `src/world/deep.js` |
 | Which haunted places are open | `OPEN` in `src/world/grounds.js` |
@@ -1058,8 +1076,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 
 ### Planned
 
-1. **The final scene**, when the player steps into the light in the Red Room: up over the lake and the town in full daylight, then night and fireworks.
-2. **Give the collection a purpose.**
+1. **Give the collection a purpose.**
 
 ### Still to decide
 

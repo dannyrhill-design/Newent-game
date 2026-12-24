@@ -72,16 +72,16 @@ export class Post {
         for (int x = -2; x <= 2; x++) for (int y = -2; y <= 2; y++){ vec2 u = base + vec2(x, y) * uPx; float w = exp(-abs(lin(u) - d) / (.04 * d + .02)) * exp(-dot(vec2(x, y), vec2(x, y)) * .22) + 1e-4; f += texture2D(tFog, u) * w; k += w; }
         f /= k; gl_FragColor = vec4(min(texture2D(tScene, vUv).rgb, vec3(40.)) * f.a + f.rgb, 1.);
       }` });
-    this.final = new THREE.ShaderMaterial({ uniforms: { tColor: { value: null }, uTime: { value: 0 }, uExposure: { value: 2.1 }, uFade: { value: 0 }, uDread: { value: 0 } }, vertexShader: VERT, depthTest: false, depthWrite: false, fragmentShader: `
-      varying vec2 vUv; uniform sampler2D tColor; uniform float uTime, uExposure, uFade, uDread;
+    this.final = new THREE.ShaderMaterial({ uniforms: { tColor: { value: null }, uTime: { value: 0 }, uExposure: { value: 2.1 }, uFade: { value: 0 }, uDread: { value: 0 }, uJoy: { value: 0 }, uWhite: { value: 0 } }, vertexShader: VERT, depthTest: false, depthWrite: false, fragmentShader: `
+      varying vec2 vUv; uniform sampler2D tColor; uniform float uTime, uExposure, uFade, uDread, uJoy, uWhite; // uJoy: the last scene's clear, bright colours in place of the night's grey ones
       vec3 aces(vec3 v){ v = mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777) * v; vec3 a = v * (v + .0245786) - .000090537, b = v * (.983729 * v + .4329510) + .238081; return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602) * (a / b), 0., 1.); }
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
       void main(){
         vec2 c = vUv - .5; float r = dot(c, c), ab = (.0016 + .006 * uDread) * r;
         vec3 col = vec3(texture2D(tColor, vUv + c * ab * 4.).r, texture2D(tColor, vUv).g, texture2D(tColor, vUv - c * ab * 4.).b) * uExposure;
-        col *= 1. - r * (1.05 + uDread); col = aces(col); float l = dot(col, vec3(.2126, .7152, .0722));
-        col = mix(vec3(l), col, .84 - .4 * uDread); col = mix(col, col * vec3(.93, 1.0, 1.07), smoothstep(.35, .0, l));
-        col = mix(col, vec3(.060, .072, .088), uFade); col = pow(col, vec3(1. / 2.2)); col += (h(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * .028;
+        col *= 1. - r * (1.05 * (1. - .7 * uJoy) + uDread); col = aces(col); float l = dot(col, vec3(.2126, .7152, .0722));
+        col = mix(vec3(l), col, .84 + .2 * uJoy - .4 * uDread); col = max(mix(col, col * vec3(.93, 1.0, 1.07), smoothstep(.35, .0, l) * (1. - uJoy)), 0.);
+        col = mix(col, vec3(.060, .072, .088), uFade); col = mix(col, vec3(1., .985, .95), uWhite); col = pow(col, vec3(1. / 2.2)); col += (h(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * .028 * (1. - .6 * uJoy);
         gl_FragColor = vec4(col, 1.);
       }` });
     this.quad = new FullScreenQuad();

@@ -44,6 +44,8 @@ export function bindUI() {
     fail: (m) => { body.dataset.state = 'failed'; $('#status').textContent = m; },
     note: (t) => { const n = $('#note'); n.textContent = t; n.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), 4200); },
     caption: (t) => { if ($('#caption').textContent !== t) $('#caption').textContent = t; }, meeting: (on) => body.classList.toggle('meeting', on),
+    /** The last words, then how to go on; nothing takes them away. */
+    saved: (words = '', more = '') => { const s = $('#saved'), [p, small] = s.children; if (p.textContent !== words) p.textContent = words; if (small.textContent !== more) small.textContent = more; if (words) s.offsetWidth; s.classList.toggle('on', !!words); s.classList.toggle('done', !!more); },
     collection: openShelf, collected: (n, of) => { for (const b of document.querySelectorAll('.finds')) b.textContent = `Collection, ${n} of ${of}`; },
     /** Life: how much, how much it just moved by (0 for no show of it), and whether something is drinking it. */
     life: (n, by = 0) => { const m = $('#life'); m.setAttribute('aria-valuenow', n); m.children[1].textContent = n; m.style.setProperty('--life', n / 100); m.classList.toggle('low', n <= 30); const still = () => { for (const e of [m, $('#hurt')]) e.classList.remove('lost', 'won'); }; if (!by) still(); if (Math.abs(by) > 1) { clearTimeout(shownFor); shownFor = setTimeout(still, 1700); for (const [e, c] of [[m, by < 0 ? 'lost' : 'won'], [$('#hurt'), by < 0 ? 'lost' : 'won']]) { e.classList.remove('lost', 'won'); void e.offsetWidth; e.classList.add(c); } m.lastElementChild.textContent = `${by < 0 ? '−' : '+'}${Math.abs(by)}`; } },
