@@ -95,8 +95,9 @@ export function boundaryWalls(b, terrain, physics) {
  * Rebuild a binary glTF from a packed model (see tools/pack_models.py). The
  * loader would fetch() the embedded data, which strict pages do not allow.
  */
-function glb(doc) {
-  const bin = Uint8Array.from(atob(doc.buffers[0].uri.split(',')[1]), (c) => c.charCodeAt(0));
+async function glb(doc) {
+  const [head, text] = doc.buffers[0].uri.split(','); let bin = Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+  if (/;deflate;/.test(head)) bin = new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()); // squeezed when the site was built (vite.config.js)
   delete doc.buffers[0].uri;
   const json = new TextEncoder().encode(JSON.stringify(doc)), pad = (n) => (n + 3) & ~3, jl = pad(json.length), bl = pad(bin.length);
   const out = new Uint8Array(28 + jl + bl), v = new DataView(out.buffer);
@@ -119,7 +120,7 @@ const inside = (parser) => ({
 /** Fetch and unpack one model: its scene and any movements. */
 export async function packed(dir, file) {
   const res = await fetch(dir + file); if (!res.ok) throw new Error(`${file}: ${res.status}`);
-  return new GLTFLoader().register(inside).parseAsync(glb(await res.json()), dir);
+  return new GLTFLoader().register(inside).parseAsync(await glb(await res.json()), dir);
 }
 
 export async function models(base, onStep) {
