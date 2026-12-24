@@ -1,14 +1,23 @@
 import * as THREE from 'three';
 import { Stick } from './stick.js';
+import { Guide } from './guide.js';
 
 const EYE = 1.66, SPEED = 5.6, STRIDE = 1.45; // metres a second: always the same pace
+const TURN = 1.9, SPIN = 2.5, LEVEL = 1.6; // the joystick: radians a second at a full push, walking and standing; how quickly the view comes level again
+const DRAG = 0.0075; // radians for each pixel a finger moves
+
+/** What a joystick pushed to { x, y } asks for when it steers: `walk` 1, 0 or -1, and `turn` in radians a second, left being more. Straight back steps back. */
+export function steering({ x, y }) {
+  const n = Math.hypot(x, y); if (n < 0.15) return { walk: 0, turn: 0 }; const up = y / n, walk = up > 0.2 ? 1 : up < -0.8 ? -1 : 0, side = Math.max(0, Math.abs(x) - 0.12) / 0.88;
+  return { walk, turn: walk < 0 ? 0 : -Math.sign(x) * side ** 1.4 * (walk ? TURN : SPIN) };
+}
 
 /** First-person controls: keyboard and mouse, or on a touch screen a joystick to walk and a finger anywhere else to look. */
 export class Player {
   constructor(camera, physics, dom) {
     this.camera = camera; this.physics = physics; this.dom = dom;
     this.pos = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.yaw = 0; this.pitch = 0;
-    this.keys = new Set(); this.stick = new Stick(document.body); this.walked = 0; this.eye = 0; this.seat = null; this.enabled = false; this.held = false; /* stood still while something else has the screen */ this.sensitivity = 1; this.flip = false; this.swap = false; /* touch: turn against the drag; joystick on the right */ this.onStep = null;
+    this.keys = new Set(); this.stick = new Stick(document.body); this.walked = 0; this.eye = 0; this.seat = null; this.enabled = false; this.held = false; /* stood still while something else has the screen */ this.sensitivity = 1; this.steer = true; /* the joystick turns you; otherwise it sidesteps */ this.guide = new Guide(physics); this.near = false; /* something to use is in front of you */ this.turning = 0; this.flip = false; this.swap = false; /* touch: turn against the drag; joystick on the right */ this.onStep = null;
     this.touch = matchMedia('(pointer: coarse)').matches;
     addEventListener('keydown', (e) => { if (e.target.closest?.('input,select')) return; this.keys.add(e.code); if (this.enabled && /^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
     addEventListener('keyup', (e) => this.keys.delete(e.code)); addEventListener('blur', () => this.keys.clear());
@@ -19,13 +28,13 @@ export class Player {
   look(dx, dy) { if (!this.enabled || this.held) return; this.yaw -= dx * this.sensitivity; this.pitch = Math.max(-1.5, Math.min(1.5, this.pitch - dy * this.sensitivity)); }
 
   thumbs() {
-    const eyes = new Map(), { stick } = this; let thumb = null; // the fingers that look, and the one that walks
+    const eyes = (this.eyes = new Map()), { stick } = this; let thumb = null; // the fingers that look, and the one that walks
     const lift = (id) => { eyes.delete(id); if (id === thumb) { thumb = null; stick.release(); } };
     this.dom.addEventListener('pointerdown', (e) => {
       if (e.pointerType !== 'touch') return;
       if (thumb === null && (this.swap ? innerWidth - e.clientX : e.clientX) < innerWidth * 0.45 && e.clientY > innerHeight * 0.4) { thumb = e.pointerId; stick.press(e.clientX, e.clientY); } else eyes.set(e.pointerId, { x: e.clientX, y: e.clientY });
     });
-    addEventListener('pointermove', (e) => { if (e.pointerId === thumb) return stick.move(e.clientX, e.clientY); const t = eyes.get(e.pointerId); if (!t) return; const k = this.flip ? -0.0052 : 0.0052; this.look((e.clientX - t.x) * k, (e.clientY - t.y) * k); t.x = e.clientX; t.y = e.clientY; });
+    addEventListener('pointermove', (e) => { if (e.pointerId === thumb) return stick.move(e.clientX, e.clientY); const t = eyes.get(e.pointerId); if (!t) return; const k = this.flip ? -DRAG : DRAG; this.look((e.clientX - t.x) * k, (e.clientY - t.y) * k * 0.6); t.x = e.clientX; t.y = e.clientY; });
     for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => lift(e.pointerId));
     addEventListener('blur', () => { eyes.clear(); lift(thumb); }); this.dom.addEventListener('contextmenu', (e) => { if (this.touch) e.preventDefault(); });
   }
@@ -36,10 +45,16 @@ export class Player {
   ride(seat) { this.seat = seat; this.vel.set(0, 0, 0); if (seat) this.speed = 0; }
 
   update(dt) {
+    const pushed = this.enabled && !this.held && (this.stick.x || this.stick.y), wheel = pushed && this.steer ? steering(this.stick) : null; this.turning += ((wheel ? wheel.turn * this.sensitivity : 0) - this.turning) * (1 - Math.exp(-dt * 12)); if (this.enabled && !this.held) this.yaw += this.turning * dt;
     if (this.seat) { const s = this.seat(); this.pos.set(s.x, s.y, s.z); this.eye = s.y; this.yaw += s.turned || 0; return this.sync(dt); }
     const k = this.keys, free = this.enabled && !this.held, has = (...c) => c.some((q) => k.has(q));
-    let f = free ? has('KeyW', 'ArrowUp') - has('KeyS', 'ArrowDown') + this.stick.y : 0, s = free ? has('KeyD', 'ArrowRight') - has('KeyA', 'ArrowLeft') + this.stick.x : 0;
+    let f = free ? has('KeyW', 'ArrowUp') - has('KeyS', 'ArrowDown') + (wheel ? wheel.walk : this.stick.y) : 0, s = free ? has('KeyD', 'ArrowRight') - has('KeyA', 'ArrowLeft') + (wheel ? 0 : this.stick.x) : 0;
     const n = Math.hypot(f, s); if (n > 0.15) { f /= n; s /= n; } else f = s = 0;
+    if (pushed && f > (wheel ? 0 : -0.5) && (f || s)) { // walked round what is in the way, and turned to face where that leads
+      const way = this.yaw - Math.atan2(s, f), by = this.guide.veer(dt, this.pos, way, -Math.sign(this.stick.x) * (Math.abs(this.stick.x) > 0.3), this.near);
+      if (by) { const w = Math.atan2(s, f) - by; f = Math.cos(w); s = Math.sin(w); if (wheel) this.yaw += Math.sign(by) * Math.min(Math.abs(by), 2.2) * Math.min(1, dt * 2.2); }
+      if (wheel && !this.eyes.size) this.pitch *= Math.exp(-dt * LEVEL);
+    }
     const v = SPEED, sn = Math.sin(this.yaw), cs = Math.cos(this.yaw), ease = 1 - Math.exp(-dt * 10);
     this.vel.x += ((-sn * f + cs * s) * v - this.vel.x) * ease; this.vel.z += ((-cs * f - sn * s) * v - this.vel.z) * ease;
     const steps = Math.max(1, Math.ceil((Math.hypot(this.vel.x, this.vel.z) * dt) / 0.12)), x0 = this.pos.x, z0 = this.pos.z;
