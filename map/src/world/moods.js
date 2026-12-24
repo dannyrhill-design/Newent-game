@@ -6,7 +6,10 @@ import { STREETS } from './streets.js';
  * The edges are wide and soft, so walking from one part to the next takes the
  * music with it gradually.
  */
-export const MOOD_NAMES = ['square', 'church', 'lake', 'homes', 'railway', 'fields', 'club', 'george', 'blackdog', 'redlion'];
+export const MOOD_NAMES = ['square', 'church', 'lake', 'homes', 'railway', 'fields', 'fayre', 'birds', 'scarecrows', 'club', 'george', 'blackdog', 'redlion'];
+
+/** Places with a mood of their own: x, z, metres of it at full strength, and metres to where it is gone. */
+export const PLACES = [['fayre', -25, -280, 22, 75], ['birds', 115, -325, 18, 60], ['scarecrows', 330, -165, 20, 70], ['scarecrows', 400, -215, 20, 70], ['railway', -115, 40, 14, 50]];
 
 /** Rooms set the mood by themselves. A room that isn't listed keeps the mood of the street outside. */
 export const ROOM_MOODS = { "St Mary's Church": 'church', 'The Circle Club': 'club', 'The Market House': 'square', 'Chamber 22': 'club', 'Newent Library': 'church', 'The Black Dog': 'blackdog', 'The Red Lion': 'redlion', 'The George Hotel': 'george', 'Holts Health Centre': 'church' };
@@ -53,6 +56,7 @@ export class Moods {
     if (ROOM_MOODS[room]) { out[ROOM_MOODS[room]] = 1; return out; }
     // the strongest places take their share first, and what is left goes on down the list
     let left = 1; const take = (name, k) => { out[name] += left * k; left *= 1 - k; };
+    for (const [name, px, pz, full, none] of PLACES) take(name, near(full, none, Math.hypot(x - px, z - pz)));
     take('lake', near(25, 100, toArea(this.lake, x, z)));
     take('church', near(2, 45, Math.min(...this.graves.map((g) => toArea(g, x, z)))));
     take('square', near(25, 95, Math.min(...this.streets.map((s) => distance(s, x, z)))));

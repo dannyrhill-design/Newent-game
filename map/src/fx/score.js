@@ -99,6 +99,39 @@ export const SCORE = {
       { voice: 'glass', every: 35.9, len: 9, vel: 0.2, chance: 0.6, play: [[7, 0]], pan: -0.7 },
     ],
   },
+  // The abandoned Onion Fayre: a musical box running down, over an uneasy floor. The carousel's own organ is in organ.js
+  fayre: {
+    chords: [[38, 45, 53, 57, 64, 65, 69, 72], [43, 50, 53, 58, 64, 67, 70, 74], [41, 48, 52, 57, 60, 67, 72, 76]], hold: [45, 80],
+    loops: [
+      { voice: 'hum', bed: true, every: 21.1, len: 20, vel: 0.5, play: [[0, 0], [1, 5.1]] },
+      { voice: 'pad', bed: true, every: 25.3, len: 19, vel: 0.3, play: [[2, 0], [4, 2.7]], pan: 0.35 },
+      { voice: 'glass', every: 13.3, len: 4, vel: 0.34, chance: 0.8, play: [[5, 0], [7, 0.48], [6, 1], [5, 1.58], [4, 2.24], [3, 3.02]], pan: -0.45 },
+      { voice: 'glass', every: 17.9, len: 5, vel: 0.28, chance: 0.7, play: [[7, 0], [6, 0.55], [7, 1.18]], pan: 0.55 },
+      { voice: 'bowed', every: 33.7, len: 12, vel: 0.3, chance: 0.8, play: [[3, 0]], pan: 0.1 },
+    ],
+  },
+  // The ruined birds of prey centre: hollow calls across empty aviaries
+  birds: {
+    chords: [[43, 50, 57, 62, 67, 69, 74, 77], [38, 45, 57, 60, 65, 69, 72, 77], [36, 43, 55, 62, 65, 67, 74, 79]], hold: [50, 90],
+    loops: [
+      { voice: 'air', bed: true, every: 19.9, len: 18, vel: 0.5, play: [[0, 0], [1, 3.4]] },
+      { voice: 'air', bed: true, every: 27.7, len: 19, vel: 0.4, play: [[2, 0]], pan: 0.5 },
+      { voice: 'pipe', every: 15.7, len: 2.6, vel: 0.36, chance: 0.8, play: [[6, 0], [4, 1.3]], pan: -0.6 },
+      { voice: 'pipe', every: 22.9, len: 3.4, vel: 0.28, chance: 0.75, play: [[7, 0], [6, 0.7], [4, 1.9]], pan: 0.65 },
+      { voice: 'metal', every: 31.1, len: 9, vel: 0.26, chance: 0.7, play: [[3, 0]], pan: 0.2 },
+    ],
+  },
+  // Among the scarecrows: dry plucked strings and something drawn across a wire
+  scarecrows: {
+    chords: [[33, 45, 52, 57, 60, 64, 65, 69], [34, 41, 53, 57, 58, 64, 65, 69], [38, 45, 52, 57, 58, 62, 65, 69]], hold: [55, 95],
+    loops: [
+      { voice: 'hum', bed: true, every: 22.3, len: 21, vel: 0.56, play: [[0, 0]] },
+      { voice: 'bowed', bed: true, every: 26.9, len: 14, vel: 0.36, play: [[2, 0], [4, 6.1]], pan: -0.45 },
+      { voice: 'lute', every: 11.9, len: 3, vel: 0.42, chance: 0.75, play: [[5, 0], [6, 0.23], [3, 1.4]], pan: 0.5 },
+      { voice: 'lute', every: 18.1, len: 3.5, vel: 0.36, chance: 0.7, play: [[1, 0], [2, 0.9]], pan: -0.3 },
+      { voice: 'air', every: 34.3, len: 16, vel: 0.36, chance: 0.8, play: [[7, 0]], pan: 0.3 },
+    ],
+  },
   // The Circle Club: a worn electric piano, remembering a dance
   club: {
     chords: [[41, 53, 57, 60, 64, 67, 69, 72], [43, 53, 58, 62, 65, 69, 70, 74], [36, 52, 58, 62, 64, 67, 69, 74], [38, 53, 57, 60, 64, 65, 69, 72]], hold: [21, 34],

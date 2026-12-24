@@ -17,6 +17,7 @@ const DUCKED = 0.25;    // how much of the music is left while someone is speaki
 const CHANNELS = {
   square: { level: 0.76, hall: 0.55, echo: 0.22 }, church: { level: 0.85, hall: 1, echo: 0.1 }, lake: { level: 0.8, hall: 0.8, echo: 0.5 },
   homes: { level: 0.63, hall: 0.6, echo: 0.6 }, railway: { level: 0.85, hall: 0.9, echo: 0.3 }, fields: { level: 0.82, hall: 0.9, echo: 0.2 }, club: { level: 1, hall: 0.5, echo: 0.2 },
+  fayre: { level: 1, hall: 0.7, echo: 0.35 }, birds: { level: 1, hall: 0.9, echo: 0.45 }, scarecrows: { level: 1, hall: 0.6, echo: 0.3 },
   // the pubs keep a beat, so they get a small room in place of the long echoes
   george: { level: 0.66, hall: 0.1, echo: 0, room: 0.6 }, blackdog: { level: 1, hall: 0.02, echo: 0, room: 0.3 }, redlion: { level: 1.1, hall: 0.02, echo: 0, room: 0.2 },
 };

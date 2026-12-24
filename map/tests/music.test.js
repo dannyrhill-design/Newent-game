@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { Moods, MOOD_NAMES } from '../src/world/moods.js';
 import { Score, SCORE } from '../src/fx/score.js';
 import { SONGS, DRUMS, Band } from '../src/fx/songs.js';
+import { waltz } from '../src/fx/organ.js';
 import { rng } from '../src/world/rng.js';
 
 const moods = new Moods(JSON.parse(fs.readFileSync(new URL('../public/data/world.json', import.meta.url))));
@@ -14,6 +15,7 @@ test('each part of Newent has its own mood', () => {
   assert.equal(most(97, -112), 'church'); assert.equal(most(-700, 330), 'church', 'the cemetery');
   assert.equal(most(180, -290), 'lake'); assert.equal(most(-228, -512), 'railway');
   assert.equal(most(-90, 400), 'homes'); assert.equal(most(700, 900), 'fields');
+  assert.equal(most(-25, -280), 'fayre'); assert.equal(most(115, -325), 'birds'); assert.equal(most(330, -165), 'scarecrows'); assert.equal(most(400, -215), 'scarecrows'); assert.equal(most(-115, 40), 'railway', 'the ghost halt');
   assert.equal(most(-50, -38, 'The Circle Club'), 'club'); assert.equal(most(90, -115, "St Mary's Church"), 'church');
 });
 
@@ -74,4 +76,8 @@ test('pub songs last a few minutes at most, and each one is new', () => {
     assert.ok(seen.size > 27, `${mood} repeats itself`);
   }
   const b = new Band('redlion', rng(2)); let last = 0; for (let t = 0; t < 600; t += 0.25) for (const n of b.advance(t, t + 0.25, true)) { assert.ok(n.at - last < 9, 'the band stops for too long'); last = n.at; }
+});
+
+test('the organ always has a waltz ready: three beats to the bar, bass on the first', () => {
+  for (let seed = 0; seed < 40; seed++) { const bars = waltz(rng(seed)); assert.equal(bars.length, 8); for (const b of bars) { assert.ok(b.some((n) => n.part === 'bass' && n.beat === 0)); assert.ok(b.some((n) => n.part === 'tune')); for (const n of b) assert.ok(n.beat >= 0 && n.beat < 3 && n.len > 0); } }
 });
