@@ -6,7 +6,7 @@ const S = 0.0165, TALL = 1.5; // how much smaller the model is than the town; it
 const GLASS = 5.2, MIDDLE = 2.0, FLOOR = Math.sqrt(GLASS * GLASS - MIDDLE * MIDDLE) - 0.02;
 const [CX, CZ] = CENTRE;
 export const HIGH = 55, BACK = 14; // metres above and behind the player where the view crosses from the model to the town
-const FLIGHT = 3.1;
+const FLIGHT = 4.8; // with the landing in main.js, as long as the announcement
 
 const noise = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
