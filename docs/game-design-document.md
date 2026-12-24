@@ -4,7 +4,7 @@
 |---|---|
 | **Game** | Welcome To Newent (package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration in a web browser, growing into a puzzle game |
-| **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `359ed04`) |
+| **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `6a9f0d5`) |
 | **Status** | The world is built and can be explored. Five puzzles are the game: all five are built, and there is no ending yet |
 
 This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
@@ -88,7 +88,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Five curtained lobbies with flowers that come back to life, and the curtain maze | Built |
 | The four puzzles played at a table: library, health centre, Circle Club, church | Built |
 | An ending when all five are solved | **Planned**, not designed yet. The game knows when it happens |
-| On-screen joystick for phones | **Planned**. Work has only just begun. Today the left half of the screen walks and the right half looks |
+| On-screen joystick and buttons for phones | Built |
 
 ## 3. A visit to Newent, as it plays today
 
@@ -157,9 +157,8 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | **Q** | Quit a puzzle. It asks first |
 | **Esc** or **P** | Pause |
 | **Space** or **Enter** during the opening flight | Skip it |
-| Touch: **left thumb** / **right thumb** / **tap** | Walk / look / use. Buttons on the screen open the collection, stop the game and quit a puzzle, and tapping the map makes it bigger |
 
-An on-screen joystick for phones, to make walking simpler, is **planned**.
+**On a phone or tablet** a joystick waits in the bottom left corner and does the walking. A thumb put down beside it brings it along. A finger anywhere else looks round, and both work at once. What can be done appears as a button at the bottom right, under the other thumb. The map, **Collection**, **Stop** and a puzzle's **Quit** are buttons, and a tap skips the opening flight. The arcade machines get a joystick and named buttons, and the fruit machines a button for each reel. It all works with the phone upright or sideways.
 
 ### Screens
 
@@ -597,6 +596,8 @@ Moonskin and Blades of May Hill are fights with lives to lose. That is inside th
 | Pause | P | | | |
 | Leave | Escape | | | |
 
+On a touch screen the same buttons are beside the picture, named for what they do in that game, with **Start** and **Leave**.
+
 How hard a game is can be changed at the top of its file: `FOES`, `HEROES` and `LEVELS` in `moonskin.js` and `blades.js`, and `STRETCH` and `LAND` in `coastline.js`. The [arcade README](../arcade/README.md) has the rest.
 
 ### Game tokens
@@ -614,6 +615,8 @@ A fruit machine stands beside each arcade machine: **Midnight Reels** in the Geo
 | Spin | Enter, Space, Z or J |
 | Hold or nudge the first, second or third reel | Left, Down or Right arrow |
 | Leave | Escape |
+
+On a touch screen: **Spin**, **Reel 1**, **Reel 2**, **Reel 3** and **Leave**.
 
 ## 10. Look: light, weather and picture
 
@@ -757,6 +760,7 @@ The game is about 14,000 lines across its source, tests and tools. The [map READ
 | An area's music | `src/fx/score.js`; pub songs in `src/fx/songs.js` |
 | Picture quality levels | `QUALITY` in `src/main.js` |
 | Walking speed | `SPEED` in `src/player.js` |
+| The joystick and touch buttons | `src/stick.js`; the arcade's are in `src/arcade/buttons.js` |
 
 ## 14. Coding decisions and why they were made
 
@@ -931,7 +935,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 124 automatic tests in about half a minute. All 124 passed on 24 December 2026.
+`npm test` in `map/` runs 126 automatic tests in about half a minute. All 126 passed on 24 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -946,6 +950,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Birds of prey | There is always a warning, never two dives at once, stepping aside works, and nobody is hunted under a roof |
 | Doors and shops | Each place has one door; every shop has its own room, door, window and model |
 | Speeches | Every line has its movement, voice and captions; each puzzle has two hints |
+| Joystick | It pushes the way the thumb goes and no further than all the way; eight ways on an arcade machine |
 | Arcade | Every tune keeps time; machines work without sound; a fruit machine pays about one go in three |
 | Puzzles | The whole maze can be walked and no curtain walked through; every lobby can be entered and left; shut until the Beast has spoken; won, failed and quit each lead where they should; hints are only for puzzles still to do |
 | Tokens | They lie all over town on open ground, come back elsewhere out of sight, and are kept until Start over |
@@ -1004,8 +1009,8 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Twelve shops in the Shambles made explorable |
 | | Five puzzles, each behind a curtained lobby with dead flowers that revive. The Beast opens them, and hints at the ones left. Failing or quitting sends the player to a random street |
 | | Birds of prey at the centre: 32 of them, and a dive that strikes takes 5 life |
-| | An on-screen joystick asked for, to make the game simpler on phones |
 | | Five main puzzles specified. Four are played at tables: river crossing, twelve capsules, trivia, and a swapped picture (first 90 seconds, then 2 minutes 30) |
+| | A joystick on the screen for phones, and touch buttons for the arcade and fruit machines |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
@@ -1016,7 +1021,6 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 1. **An ending** when all five puzzles are solved, and what "saving Newent" means.
 2. **Give the collection a purpose.**
 3. **Give the gold coins a purpose**, later in the game.
-4. **An on-screen joystick for phones**, with buttons for what the keys do. Work has only just begun.
 
 ### Still to decide
 

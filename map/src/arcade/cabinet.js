@@ -3,6 +3,7 @@
  * letters and the table. A game extends this with begin(), step(dt, pad, synth), paint(g), bot(), resume() and ending(g, t).
  */
 import { W, H, STEP, Pad, Best, Initials, text } from './machine.js';
+import { says } from './buttons.js';
 import { Synth } from './synth.js';
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, rnd = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a)), pickOne = (l) => l[Math.floor(Math.random() * l.length)];
@@ -27,7 +28,7 @@ export class Bits {
 }
 
 export class Cabinet {
-  /** o: id, title (picture), colour, first (best score to begin with), help (lines), tunes { title, over, name }. */
+  /** o: id, title (picture), colour, first (best score to begin with), help (lines), touch (the buttons on a touch screen, see buttons.js), tunes { title, over, name }. */
   constructor(synth, o) { Object.assign(this, o); this.s = synth || quiet; this.best = new Best(o.id, o.first); this.mode = 'title'; this.t = 0; this.score = 0; this.hint = new Pad(); this.credits = 0; }
   go(mode) { this.mode = mode; this.t = 0; }
   /** The machine left to itself, for the screen in the pub. */
@@ -57,13 +58,13 @@ export class Cabinet {
     const blink = this.t % 1 < 0.62, c = this.colour;
     switch (this.mode) {
       case 'title': if (this.title.ready) g.drawImage(this.title, 0, 0); else { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); }
-        this.ask(g, 214, blink, 'PRESS ENTER'); this.help.forEach((l, i) => text(g, l, W / 2, 238 + i * 13, c, { to: 0.5 })); text(g, `BEST ${this.best.top}`, W / 2, 4, '#fff', { to: 0.5 }); break;
-      case 'demo': this.paint(g); this.ask(g, 150, blink, 'PRESS ENTER TO PLAY'); break;
+        this.ask(g, 214, blink, says('PRESS ENTER', 'PRESS START')); this.help.forEach((l, i) => text(g, l, W / 2, 238 + i * 13, c, { to: 0.5 })); text(g, `BEST ${this.best.top}`, W / 2, 4, '#fff', { to: 0.5 }); break;
+      case 'demo': this.paint(g); this.ask(g, 150, blink, says('PRESS ENTER TO PLAY', 'PRESS START TO PLAY')); break;
       case 'play': this.paint(g); break;
-      case 'continue': { this.paint(g); g.fillStyle = 'rgba(0,0,12,.62)'; g.fillRect(0, 0, W, H); const n = Math.max(0, 9 - Math.floor(Math.max(0, this.t - 0.9))); text(g, 'CONTINUE?', W / 2, 78, c, { to: 0.5, k: 2 }); text(g, n, W / 2, 112, '#fff', { to: 0.5, k: 6 }); text(g, 'PRESS ENTER', W / 2, 184, blink ? '#fff' : '#99a', { to: 0.5 }); break; }
-      case 'end': this.ending(g, this.t); if (this.t > 5 && blink) text(g, 'PRESS ENTER', W / 2, 270, '#fff', { to: 0.5 }); break;
+      case 'continue': { this.paint(g); g.fillStyle = 'rgba(0,0,12,.62)'; g.fillRect(0, 0, W, H); const n = Math.max(0, 9 - Math.floor(Math.max(0, this.t - 0.9))); text(g, 'CONTINUE?', W / 2, 78, c, { to: 0.5, k: 2 }); text(g, n, W / 2, 112, '#fff', { to: 0.5, k: 6 }); text(g, says('PRESS ENTER', 'PRESS START'), W / 2, 184, blink ? '#fff' : '#99a', { to: 0.5 }); break; }
+      case 'end': this.ending(g, this.t); if (this.t > 5 && blink) text(g, says('PRESS ENTER', 'PRESS START'), W / 2, 270, '#fff', { to: 0.5 }); break;
       case 'name': this.back(g); text(g, 'A NAME FOR THE TABLE', W / 2, 46, c, { to: 0.5 }); text(g, this.score, W / 2, 70, '#fff', { to: 0.5, k: 2 }); this.letters.draw(g, 124, this.t, c); break;
-      case 'best': this.back(g); text(g, 'BEST SCORES', W / 2, 44, '#fff', { to: 0.5, k: 2 }); this.best.draw(g, 88, c, this.mine); if (blink) text(g, 'PRESS ENTER', W / 2, 236, '#fff', { to: 0.5 }); break;
+      case 'best': this.back(g); text(g, 'BEST SCORES', W / 2, 44, '#fff', { to: 0.5, k: 2 }); this.best.draw(g, 88, c, this.mine); if (blink) text(g, says('PRESS ENTER', 'PRESS START'), W / 2, 236, '#fff', { to: 0.5 }); break;
     }
   }
   /** What to press, and how many tokens there are to play with. */
