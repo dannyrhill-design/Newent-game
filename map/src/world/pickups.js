@@ -6,7 +6,10 @@
 import { GROUNDS, groundAt } from './grounds.js';
 import { crossing, inShambles } from './shambles.js';
 
-/** Free spots on the ground, { x, y, z }, at least `apart` metres from one another, in a chance order. */
+/** How many metres (3 at most) are free to one side of a spot at least, whichever way you come: room to walk round what lies there. */
+function roomAt(physics, x, z) { const side = (a) => { let d = 0; while (d < 3 && !physics.blocked(x + Math.cos(a) * (d + 0.25), z + Math.sin(a) * (d + 0.25), 0.05)) d += 0.25; return d; }; return Math.min(...[0, 1, 2, 3].map((i) => Math.max(side(i * 0.7854), side(i * 0.7854 + Math.PI)))); }
+
+/** Free spots on the ground, { x, y, z, room }, at least `apart` metres from one another, in a chance order. */
 export function scatter({ terrain, town, physics, apart = 9, random = Math.random }) {
   const tries = [], put = (x, z) => tries.push([x, z]);
   const along = (pts, half, every) => { for (let i = 1; i < pts.length; i++) { const [ax, az] = pts[i - 1], [bx, bz] = pts[i], l = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / l, uz = (bz - az) / l; for (let s = random() * every; s < l; s += every) { const o = (random() * 2 - 1) * half; put(ax + ux * s - uz * o, az + uz * s + ux * o); } } };
@@ -19,7 +22,7 @@ export function scatter({ terrain, town, physics, apart = 9, random = Math.rando
   for (const [x, z] of tries) {
     if (terrain.beyond(x, z) > -2 || crowded(x, z) || physics.blocked(x, z, 0.75) || physics.rooms.some((b) => !b.pocket && Math.hypot(b.x - x, b.z - z) < Math.hypot(b.hx, b.hz) + 0.5 && Math.abs((x - b.x) * b.dx + (z - b.z) * b.dz) < b.hx + 1.2 && Math.abs(-(x - b.x) * b.dz + (z - b.z) * b.dx) < b.hz + 1.2)) continue; // off the map, too close, or in a wall or a doorway
     if (town.finds?.some((f) => Math.hypot(f.x - x, f.z - z) < f.r + 0.8)) continue; const y = physics.ground(x, z); if (Math.abs(y - terrain.height(x, z)) > 0.3) continue;
-    const s = { x, y, z }, k = cell(x, z); spots.push(s); cells.has(k) ? cells.get(k).push(s) : cells.set(k, [s]);
+    const s = { x, y, z, room: roomAt(physics, x, z) }, k = cell(x, z); spots.push(s); cells.has(k) ? cells.get(k).push(s) : cells.set(k, [s]);
   }
   return spots;
 }
@@ -42,6 +45,9 @@ export class Pickups {
 
   /** The nearest one within `r` metres of a place, on about the same level. */
   near(pos, r) { let best = null, d = r; for (const i of this.items) { const q = Math.hypot(i.x - pos.x, i.z - pos.z); if (q < d && Math.abs(i.y - pos.y) < 1.5) { best = i; d = q; } } return best; }
+
+  /** Move any that lie within `r` metres of a place, such as where the player is about to stand. */
+  clear(pos, r) { for (const i of this.items.filter((o) => Math.hypot(o.x - pos.x, o.z - pos.z) < r)) { this.items.splice(this.items.indexOf(i), 1); this.taken.delete(i.spot); if (!this.lay(pos)) this.due.push(0); } }
 
   /** Pick one up. */
   take(item) { const i = this.items.indexOf(item); if (i < 0) return false; this.items.splice(i, 1); this.taken.delete(item.spot); this.due.push(this.back); return true; }
