@@ -1,5 +1,5 @@
 /**
- * What the three arcade games share: the screen, the keys, the clock, pictures, lettering, best scores
+ * What the arcade games and the fruit machines share: the screen, the keys, the clock, pictures, lettering, best scores
  * and leaving with Escape. A game has update(dt, pad, synth) and draw(g), on a screen of W by H dots.
  */
 import { Synth } from './synth.js';
@@ -61,9 +61,9 @@ export class Initials {
 
 /**
  * Play a game over the page. Everything typed goes to the game until Escape.
- * host: an element filling the window. ctx, out: a running AudioContext and where to play into.
+ * host: an element filling the window. ctx, out: a running AudioContext and where to play into. slot: where tokens go in, see index.js.
  */
-export function run(make, { host, ctx, out, onExit }) {
+export function run(make, { host, ctx, out, slot = null, onExit }) {
   const [screen, g] = drawing(), pad = new Pad(), synth = new Synth(ctx, out); let game, shut = false, last = 0, spare = 0, frame = 0, still = false;
   screen.tabIndex = -1; screen.setAttribute('aria-label', 'Arcade game. Press Escape to stop playing.');
   Object.assign(screen.style, { position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', imageRendering: 'pixelated', background: '#000', outline: 'none', borderRadius: '10px', boxShadow: '0 0 90px rgba(120, 150, 255, .28)' });
@@ -89,6 +89,6 @@ export function run(make, { host, ctx, out, onExit }) {
     while (spare >= STEP) { spare -= STEP; game.update(STEP, pad, synth); pad.step(); } // always the same step, so it plays alike on every computer
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; game.draw(g); synth.tick();
   };
-  game = make(synth); frame = requestAnimationFrame(loop);
+  game = make(synth); game.slot = slot; frame = requestAnimationFrame(loop);
   return { close, pad, canvas: screen, get game() { return game; }, get synth() { return synth; }, free };
 }
