@@ -1,6 +1,6 @@
 # Newent in 3D
 
-A haunted, abandoned Newent, Gloucestershire, to explore in a web browser, and the Beast that will hide in it.
+A haunted, abandoned Newent, Gloucestershire, to explore in a web browser, and the friendly Beast who lives by its lake. Find him, solve five puzzles, and save the town.
 
 - [**Game design document**](docs/game-design-document.md): what the game is, what is built, how it works, every asset and where it came from.
 - [`map/`](map/): the town. Three.js, built with Vite. Its [README](map/README.md) covers running, testing and building it; [`map/deploy/`](map/deploy/) covers hosting it on a Proxmox server.

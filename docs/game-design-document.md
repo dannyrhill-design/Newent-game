@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Game** | Welcome To Newent (package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
-| **Kind** | First-person exploration in a web browser, growing into a puzzle game |
-| **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `1bb5007`) |
-| **Status** | The world is built and can be explored. Five puzzles are the game: all five are built, and solving them opens a door in the lake to the Red Room, and to the last scene of the game |
+| **Kind** | First-person exploration and puzzles in a web browser |
+| **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `951363e`) |
+| **Status** | The game can be played from beginning to end. The world is built, all five puzzles are built, and solving them opens a door in the lake that leads to the Red Room and the last scene |
 
 This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
 
@@ -54,7 +54,7 @@ The one friendly face belongs to the **Beast of Newent**, a seven-foot, winged, 
 | **View** | First person |
 | **Players** | One |
 | **Runs on** | A desktop web browser with WebGL 2. There are touch controls for phones and tablets |
-| **Mood** | Haunted, beautiful and slightly absurd. Uneasy, but never cruel: a few things take life, and all of them can be avoided |
+| **Mood** | Haunted, beautiful and slightly absurd. Uneasy, but never cruel: a few things take life, and all of them can be avoided. The last scene is pure joy |
 | **Goal** | Find the Beast, solve five puzzles, win a gold coin, let the Beast ferry you to the door in the lake, and step into the light |
 | **Size of the world** | A circle 510 metres across: about 20 hectares of town, woods and lake |
 
@@ -78,13 +78,13 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Lake orbs, tentacle | Built |
 | Eleven hidden finds to collect | Built. Collecting them does not lead to anything yet |
 | Snow, mist, moonlight, reflections | Built |
-| Generated music for 13 areas, pub bands, effects, tree whispers | Built |
+| Generated music for 13 areas and the Red Room, pub bands, the last scene's tune, effects, tree whispers | Built |
 | Mini map that marks the rooms and finds you have found | Built |
 | Arcade machines | Built: one in each pub, each with a full game of its own |
 | Game tokens | Built: thirty about the town, needed to play any machine |
 | Fruit machines and gold coins | Built: one machine in each pub. A gold coin is the fare to the door in the lake |
 | Life, onions and game over | Built |
-| Space bar actions | The system is built. It collects the finds and starts the machines |
+| Space bar actions | Built. They collect the finds, start the machines, do one thing in each shop, and work the bell and the ferry |
 | Finding the Beast to open the puzzles, and going back to him for hints | Built |
 | Five curtained lobbies with flowers that come back to life, and the curtain maze | Built |
 | The four puzzles played at a table: library, health centre, Circle Club, church | Built. The fortune teller asks her questions aloud |
@@ -120,7 +120,11 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 **The glass.** The world is a circle, 510 m across, with the Market House south-west of its middle. Keep walking in any direction and the mist thins to a wall of curved glass. There is a knock as you touch it. "Glass. The whole town is under it." Someone in a coat and hat is reflected there. At first the reflection moves as you do.
 
-**And then?** Find the Beast, and the puzzles are open. Five buildings hide a curtain, blue, green, purple, yellow or gold, and behind each is a lobby with a vase of dead flowers and a door to a puzzle. Solve it and the flowers come back to life in front of you. Fail, or give up, and you wake somewhere else in town. The rooms, the collection and the blank plaques under the statues are there for more.
+**And then?** Find the Beast, and the puzzles are open. Five buildings hide a curtain, blue, green, purple, yellow or gold, and behind each is a lobby with a vase of dead flowers and a door to a puzzle. Solve it and the flowers come back to life in front of you. Fail, or give up, and you wake somewhere else in town.
+
+**The way out.** With all five flowers lit, go back to the lake. The water heaves and a great stone door comes up in the middle of it. A bell has appeared on the jetty. Ring it, and the Beast himself comes out through the door, punting a ferry. He wants to see a gold coin, so there is a reason to have played those fruit machines. Then he poles you across, through the red curtain, into a red room where one light falls on the middle of the floor.
+
+**Into the light.** Everything goes white, and then it is a spring day. You are floating up over the lake with butterflies, hummingbirds and cherry blossom all round you, and there is Newent in the sunshine, whole again. The sun sets, the windows light up, and fireworks burst over the roofs. **"You saved Newent."**
 
 ## 4. Design aims
 
@@ -128,10 +132,11 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 2. **Uneasy, not cruel.** Things watch, follow and pass through the player, and most of them do no harm. Only red onions, scarecrows and diving birds of prey take life. The first two can be walked round, and a dive can be dodged.
 3. **Funny as well as eerie.** The trees talk about cold custard. The monster is glad to see you.
 4. **Things happen when you are not looking.** Scarecrows, the figure in the mist, the reflection and the owls all depend on where the player looks.
-5. **Always something close by.** The map was cut down twice so that no walk goes through nothing.
-6. **Never the same twice.** The start, the weather, the music, the orbs, the Beast's walk and the tentacle all vary, but the town itself is exactly the same on every visit so that people can learn it.
-7. **As realistic as the browser allows.** Photo-scanned surfaces, real light and shadow, and models detailed enough to look at closely.
-8. **Comfortable to play.** Flicker can be turned off, the Beast's lines and the opening announcement are captioned, and the flight into the globe becomes a plain fade for people whose computer asks for less motion.
+5. **The gloom is there to be lifted.** The whole game is dark, so that one minute of daylight, colour and music at the end feels earned.
+6. **Always something close by.** The map was cut down twice so that no walk goes through nothing.
+7. **Never the same twice.** The start, the weather, the music, the orbs, the Beast's walk and the tentacle all vary, but the town itself is exactly the same on every visit so that people can learn it.
+8. **As realistic as the browser allows.** Photo-scanned surfaces, real light and shadow, and models detailed enough to look at closely.
+9. **Comfortable to play.** Flicker can be turned off, the last scene is gentler for those who ask, the Beast's lines and the opening announcement are captioned, and the flight into the globe becomes a plain fade for people whose computer asks for less motion.
 
 ## 5. Player, controls and screens
 
@@ -159,6 +164,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | **Q** | Quit a puzzle. It asks first |
 | **Esc** or **P** | Pause |
 | **Space** or **Enter** during the opening flight | Skip it |
+| **Space** or **Enter** once the last words are up | Back to the front page |
 
 **On a phone or tablet** a joystick waits in the bottom left corner and does the walking. A thumb put down beside it brings it along. A finger anywhere else looks round, and both work at once. What can be done appears as a button at the bottom right, under the other thumb. The map, **Collection**, **Stop** and a puzzle's **Quit** are buttons, and a tap skips the opening flight. The arcade machines get a joystick and named buttons, and the fruit machines a button for each reel. It all works with the phone upright or sideways.
 
@@ -171,13 +177,14 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 - **In a puzzle.** The time left, if there is a limit, and a way to quit. The question before quitting covers the screen and stops the clock.
 - **Close-up.** The Beast's face, with a caption.
 - **Arcade.** A machine's screen fills the window until Escape.
+- **The last scene.** Nothing but the view, until "You saved Newent" and a small line that says how to go back.
 - **Credits.** A page of its own, [`credits.html`](../map/public/credits.html).
 
 ### Settings
 
 | Setting | Choices | At first |
 |---|---|---|
-| Steady lights | On or off. Stops lamps flickering | Off, or on if the computer asks for reduced motion |
+| Steady lights | On or off. Stops lamps flickering, and makes [the last scene](#the-ending) gentler | Off, or on if the computer asks for reduced motion |
 | Weather | Comes and goes, Clear, Light snow | Comes and goes |
 | Picture quality | Low, Medium, High, Ultra | Medium, or Low on touch screens |
 | Volume, Music | Sliders | 80% and 70% |
@@ -187,7 +194,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 ### Mini map
 
-Round, see-through, north at the top, 230 m across. **M** opens the whole round town with names. It shows the player as an arrow, the Beast as a small pair of green-yellow wings (with a pointer at the rim when he is further off), every building the player has been inside as a lit doorway, every find collected as a small pale gem, the flower of each puzzle solved in place of its building's doorway, and the game tokens lying about as small gold dots.
+Round, see-through, north at the top, 230 m across. **M** opens the whole round town with names. It shows the player as an arrow, the Beast as a small pair of green-yellow wings (with a pointer at the rim when he is further off), every building the player has been inside as a lit doorway, every find collected as a small pale gem, the flower of each puzzle solved in place of its building's doorway, the game tokens lying about as small gold dots, and, once they are there, the door in the lake and the ferry bell in red.
 
 ![The bigger map, with the life bar](pictures/round-map.jpg)
 
@@ -201,7 +208,7 @@ Everything is kept in the player's own browser and nothing is sent anywhere.
 | `newent-found` | The rooms the player has been inside |
 | `newent-doings` | Things the player has, finds collected, and actions already done |
 | `newent-life` | How much life the player has, and which rules have been explained |
-| `newent-puzzles` | Whether the Beast has opened the puzzles, and which are solved |
+| `newent-puzzles` | Whether the Beast has opened the puzzles, which are solved, and whether the door has risen from the lake |
 | `newent-purse` | How many game tokens and gold coins the player has |
 | `newent-arcade-…` | The best scores on each arcade machine |
 
@@ -405,6 +412,7 @@ Seven feet tall and heavily muscled, with matted, oily, black-brown fur, a head 
 | Notices you | Within 17 m and in plain sight. He turns and waves; once you have met he may wave as he walks. His eyes follow you |
 | Company | Up to three orbs at a time circle him for 11 to 20 seconds each, then drift off so others can have a turn |
 | Speaks | Within 2.7 m: mist, then his face for about 7 seconds, then he is somewhere else by the lake. The first time he opens the puzzles. After that he hints at where to find one still to be solved, never the same line twice running. When all five are solved he gives his thanks. Meeting him gives 50 life |
+| Ferries | Once the door has risen, the bell on the jetty brings him with the ferry. See [The ending](#the-ending) |
 
 #### What he says
 
@@ -439,7 +447,7 @@ His model also has movements the map does not use yet: dropping to all fours, pr
 | **The ghost train** | Engine and coach, 40.6 m long, with passengers | A bell and singing rails 7.5 seconds ahead. Passes at 9.5 m/s and never stops. Goes straight through the player, who feels a chill. Back after 38 to 75 seconds if you stay |
 | **The figure at the window** | Stands at the Market House window for a few seconds when the moon is out | Gone if you come within 6 m |
 | **The figure in the mist** | Stands 15 to 28 m away. After you have seen it and looked away, it is gone, and turns up elsewhere | Vanishes with a whisper if you come within 9 m |
-| **Orbs** | Hover, amble and dart like fireflies | Go out on touching anything, and return 2.5 to 6 m away within about two seconds |
+| **Orbs** | Hover, amble and dart like fireflies | Go out on touching anything, and return 2.5 to 6 m away within about two seconds. They keep clear of the door and the ferry |
 
 ### The pubs' customers
 
@@ -464,7 +472,7 @@ They are original characters and not likenesses of real people or film character
 
 ### The action system
 
-The player looks at something near enough to touch, the screen shows **Space** and what it will do, and pressing it does it. The puzzles and story are meant to be built out of these. Each is one entry in the code:
+The player looks at something near enough to touch, the screen shows **Space** and what it will do, and pressing it does it. The collection, the machines, the shops and the ferry all work this way. Each is one entry in the code:
 
 ```js
 actions.add({ id: 'boots', at: { x, y, z }, does: 'Put on the boots', gives: 'boots', once: true, says: 'They fit.' });
@@ -507,9 +515,9 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 
 - **Rooms found** are remembered and shown on the map: nine to find.
 - **Finds collected** are remembered, shown in the collection and marked on the map: eleven to find.
-- **Items.** Each find collected counts as something the player has, so an action can ask for it, for example with `needs: 'find-david'`. No other item exists yet, and nothing asks for one.
+- **Items.** Each find collected counts as something the player has, so an action can ask for it, for example with `needs: 'find-david'`. Nothing asks for one yet.
 - **Tokens and gold coins** are counted under the mini map.
-- **Puzzles solved** are remembered, and shown as flowers on the screen and the map: five to solve.
+- **Puzzles solved** are remembered, and shown as flowers on the screen and the map: five to solve. The fifth brings up [the door in the lake](#the-ending).
 
 ### The five puzzles
 
@@ -546,6 +554,8 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 5. **The Red Room.** Red curtains on every side, a zigzag floor, two black chairs, the Venus, and one light falling from above on the middle of the floor. A gap in the curtains behind leads back to the ferry, which takes the player ashore again.
 6. **The light.** Stepping into it turns everything white, and the last scene begins.
 
+The door, the jetty and the ferry's course are worked out from the shape of the lake, so they follow the map if it changes. The rules are in `map/src/world/ending.js`. To look at the ending without playing the whole game, open the game with `?ending` at the end of its address, or `#ending` on the online copy: it begins by the jetty with the puzzles solved and a coin in the purse, and keeps nothing.
+
 ![The last scene: the lake and the town by day, then the fireworks and the words](pictures/finale.jpg)
 
 **The last scene** lasts a little over a minute, and nothing has to be pressed. Its mood is joy, the opposite of the rest of the game.
@@ -562,8 +572,6 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 With Steady lights on, or if the computer asks for reduced motion, the turn is smaller, the fireworks are fewer and come one at a time, and their light on the town is softer. Stopping the game stops the scene and its sound, and going back out goes on from there. On Low quality there are fewer creatures, petals, trees and sparks, and the lake reflects only the sky.
 
 The times are in `map/src/world/finale.js`, and the music is written to them: a test fails if the two stop agreeing.
-
-The door, the jetty and the ferry's course are worked out from the shape of the lake, so they follow the map if it changes. The rules are in `map/src/world/ending.js`. To look at the ending without playing the whole game, open the game with `?ending` at the end of its address, or `#ending` on the online copy: it begins by the jetty with the puzzles solved and a coin in the purse, and keeps nothing.
 
 ### The four table puzzles
 
@@ -597,7 +605,6 @@ Each is played at a table in a curtained room with a zigzag floor. The view walk
 | The empty eighth place in the Circle Club | A place to fill |
 | Scarecrow poles, signal, carousel, organ, church bell | Things to set right |
 | Tree whispers | Clues in the nonsense ("Follow the goose", "The daffodils know") |
-| The snow globe | An ending |
 
 These are only possibilities the world allows.
 
@@ -662,8 +669,9 @@ On a touch screen: **Spin**, **Reel 1**, **Reel 2**, **Reel 3** and **Leave**.
 - **Snow.** Small flakes sway and tumble, and stop at roofs so that none fall indoors. Snow lies on the ground, roofs and ledges, deepens while it falls and slowly thins.
 - **Weather.** On "Comes and goes", snowy spells of 60 to 150 seconds alternate with clear ones of 25 to 70, at random. There is no rain, lightning or thunder; both were tried and taken out.
 - **Water.** The lake reflects the real scene, with ripples, scum, floating leaves and a shallow edge.
+- **The last scene** turns all of this round: blue sky, sunshine, green and blossom pink, strong colour and hardly any grain. Then a sunset, and a warm night lit by windows and fireworks.
 - **Finish.** Film-like tone, glow round bright things, slightly drained colour, dark corners and fine grain. A "dread" effect drains colour further for moments that should feel wrong, such as the train passing through you or the figure in the mist standing close.
-- **Type.** The title is lettered in Eater, a horror face. Everything else is a plain book serif in bone white on near-black.
+- **Type.** The title is lettered in Eater, a horror face. The words at the very end are in IM Fell English, an old book face. Everything else is a plain book serif in bone white on near-black.
 
 ## 11. Music and sound
 
@@ -683,6 +691,7 @@ The music is composed as you walk, in the manner Brian Eno described for "Music 
 | Birds | Birds of Prey Centre | Hollow pipes and air |
 | Scarecrows | The Butts and The Crofts | Dry lute, bowed wire |
 | Club | Circle Club, Chamber 22 | Worn electric piano |
+| Red Room | The Red Room | Unhurried double bass, brushes, and something behind the curtains |
 | George | The George | Dream pop, 60 to 70 beats a minute |
 | Black Dog | The Black Dog | Dances at 100 to 116 beats a minute, and slow lute at 72 to 84 |
 | Red Lion | The Red Lion | Lounge trio, 86 to 98 beats a minute |
@@ -691,11 +700,13 @@ The three pub bands write a new song each time, with verses and choruses, and st
 
 Inside a pub the player hears only its band and what is in the room, such as footsteps and the fire. The town and its music are shut out at the door. On leaving, the band is gone within about a second and the street's music comes back gently.
 
+**The last scene has a tune of its own**, in F major like the streets. Scraps of it are heard in the daylight as if from far off, it gathers as the sun goes down, and it is played in full from the first firework. After that it goes round for as long as the player stays. Birdsong, a breeze, humming wings and the bangs of the fireworks, late by their distance, are heard beside it.
+
 The music sinks while the Beast speaks, and during the opening announcement.
 
 ### Effects
 
-Wind and distant howls, creaks, footsteps that change on stone, wood and snow, the church bell every 70 to 160 seconds, chiming orbs, knuckles on glass, a rising chord as dead flowers bloom, a low gong when time runs out, groaning trees, the tavern fire, owls, crows, straw rustling behind you, the train and its bell, the carousel's broken waltz, and everything the thing in the lake does.
+Wind and distant howls, creaks, footsteps that change on stone, wood and snow, the church bell every 70 to 160 seconds, chiming orbs, knuckles on glass, a rising chord as dead flowers bloom, a low gong when time runs out, groaning trees, the tavern fire, owls, crows, straw rustling behind you, the train and its bell, the carousel's broken waltz, everything the thing in the lake does, and the stone door, the bell, the ferry pole and the curtains of the ending.
 
 ### Voices
 
@@ -736,6 +747,8 @@ The finished game depends on Three.js and one small decoder, meshoptimizer, whic
 4. Glow round bright things.
 5. The finish: tone, colour, corners, grain and any fade.
 
+The globe, the Beast's close-up and the last scene are separate worlds. While one of them is showing, the town is not drawn, and there is no mist.
+
 ### How the town gets on screen
 
 The map file is read, ground and streets are shaped, and buildings are planned. Nothing distant is built. The survey is first rearranged to fit the circle. The town is divided into patches, and a queue builds those near the player in slices of about 3.5 milliseconds a frame, so walking never waits for a street. Patches are thrown away 55 m after they go out of range. Trees come in three versions: whole, plainer, and flat pictures. Large models are fetched only when the player is close.
@@ -766,7 +779,7 @@ Metres, with x to the east, z to the south and y up. The origin is the Market Ho
 | `map/deploy/` | Hosting on a Proxmox server |
 | [`beast/`](../beast/), [`tentacle/`](../tentacle/), [`statues/`](../statues/), [`people/`](../people/), [`areas/`](../areas/), [`arcade/`](../arcade/), [`onions/`](../onions/), [`shops/`](../shops/), [`puzzles/`](../puzzles/), [`ending/`](../ending/) | The scripts for each family of models |
 
-The game is about 14,300 lines across its source, tests and tools. The [map README](../map/README.md) explains each file.
+The game is about 15,000 lines across its source, tests and tools. The [map README](../map/README.md) explains each file.
 
 ### Where to change things
 
@@ -815,7 +828,7 @@ The game is about 14,300 lines across its source, tests and tools. The [map READ
 | **Build near the player, throw away behind** | A whole detailed town would not fit in memory or start quickly |
 | **Merge shapes by material** | A street becomes a few drawing calls instead of thousands |
 | **A few real lights shared among all lamps** | Hundreds of real lights would be far too slow |
-| **Rooms bigger than their buildings stand high above the town** | Pubs from 300 m up, shops from 420 m, puzzle lobbies and the maze from 800 m. Up there nothing overlaps, no moonlight reaches them, and each can have its own light |
+| **Rooms bigger than their buildings stand high above the town** | Pubs from 300 m up, shops from 420 m, puzzle lobbies the maze from 800 m, and the Red Room at 1,000 m. Up there nothing overlaps, no moonlight reaches them, and each can have its own light |
 | **Pub lamps worked out inside the materials** | Up to 28 lamps in a room without slowing the streets |
 | **Music and effects made by code** | It never repeats, blends by position, needs no licences and downloads nothing |
 | **Models packed as text (`.json`), with the shape data inside** | Some simple web hosts refuse model files. This works anywhere, at the cost of being about a third bigger |
@@ -824,6 +837,7 @@ The game is about 14,300 lines across its source, tests and tools. The [map READ
 | **Things to pick up are placed by rule** | Tokens and onions follow the map when it changes, and always land where there is room |
 | **A puzzle's rules are kept apart from its picture** | It can be proved that each one can be solved, in moments and without a screen |
 | **A puzzle at a table is a small world of its own** | The town stops being drawn, so the table can be detailed even on a slow computer |
+| **The last scene is a world of its own** | The town is built in small patches for a walk in the dark, and could never be seen whole from the air. This one is a lighter model of all of it, in daylight, made from the same data, and it adds almost nothing to the download |
 | **Models made by scripts** | Every model can be remade or adjusted, and the changes show in the repository |
 | **The tentacle, people, finds and places have near and far versions** | Close-up detail where it matters, and a tenth or so of the triangles where it doesn't |
 | **The Beast's and Madame Vesper's lips follow the sound's clock** | Mouth and voice can never drift apart |
@@ -851,7 +865,7 @@ On all but Ultra the picture shrinks a little when the game drops under 42 frame
 
 **What it costs.** Figures noted while the areas were being built: an ordinary street view was 1.1 to 1.6 million triangles in 650 to 900 drawing calls. The heaviest views, in the forest, Church Street and the Market Square, reach about 2.2 to 2.5 million triangles and up to 1,800 calls.
 
-**Not counted since:** the shops, the lobbies, the birds of prey and the onions.
+**Not counted since:** the shops, the lobbies, the birds of prey, the onions and the Red Room. The last scene drew up to about 1.25 million triangles in about 55 calls on Medium.
 
 **What is not known.** These were counted in a test browser without a graphics card. The first scene ran smoothly on the owner's computer, but the current game's speed has not been measured on real machines, and Ultra has not been tried on a strong card.
 
@@ -863,7 +877,7 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 309 MB
 
 | Asset | Folder in `models/` | Triangles, near / far | Size | Made by |
 |---|---|---|---|---|
-| The Beast, 62 bones, 13 movements | `beast` | 60,619 | 10.9 MB | This project |
+| The Beast, 62 bones, 13 movements | `beast` | 60,619 | 11.0 MB | This project |
 | The Beast's talking face, 13 movements | `beast-face` | 86,642 | 14.8 MB with voice | This project |
 | The twelve shops of the Shambles, their doors and windows | `shops` | 33,000 to 186,000 a shop | 19.1 MB, 12.1 MB once built | This project |
 | Three red onions, two green | `onions` | 9,000 / 1,100 to 1,300 each | 8.1 MB | This project |
@@ -890,12 +904,12 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 309 MB
 | Street lamp | `street_lamp_01` | 5,367 | 2.5 MB | Poly Haven |
 | Three arcade cabinets | `arcade` | 4,674 to 5,358 / 3,734 to 4,018 each | 2.0 MB | This project |
 | Three fruit machines | `arcade` | 2,716 / 2,512 each | 1.7 MB | This project |
-| Fortune teller, 4 movements | `puzzles` | 38,438 | 8.0 MB for the whole folder with her voice, 7.0 MB once built | This project, on a MakeHuman body |
+| Fortune teller, 4 movements | `puzzles` | 38,438 | 8.1 MB for the whole folder with her voice, 7.0 MB once built | This project, on a MakeHuman body |
 | Wolf, goat, cabbage, ferryman, face and boat | `puzzles` | up to 16,000 each | | This project |
 | The door in the lake, with the ferry bell, the ferry and its pole | `ending` | 53,900 / 5,000 for the door, 15,400 for the rest | 5.0 MB | This project |
 | Old tyre | `old_tyre` | 2,880 | 2.3 MB | Poly Haven |
 
-"In all" counts every object in the file, near and far versions together. Everything else you see, including houses, church, pub interiors, trees, faces, plants, boats, snow globe and reflection, is made by the game's own code as it runs and has no file.
+"In all" counts every object in the file, near and far versions together. Everything else you see, including houses, church, pub interiors, trees, faces, plants, boats, snow globe, reflection and the whole of the last scene, is made by the game's own code as it runs and has no file.
 
 ### Textures
 
@@ -922,7 +936,7 @@ Shop signs, inn signs, posters, paintings, neon, leaves and bark are painted in 
 | Madame Vesper's voice, 200 questions, and the times of every sound | `models/puzzles/voice/` | 4.2 MB |
 | Her three cheers with clapping, and three cackles | `models/puzzles/voice/replies.json` | 143 KB |
 | The Beast's voice, 12 lines | `models/beast-face/voice/` | 1.0 MB |
-| Title and Game Over lettering (Eater, only the letters needed) | inside `src/style.css` | small |
+| Title and Game Over lettering (Eater) and the last words (IM Fell English), only the letters needed | inside `src/style.css` | small |
 
 The survey covers a 2 km square with a height every 4 m. Only the part inside the glass is used.
 
@@ -986,7 +1000,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 132 automatic tests in about half a minute. All 132 passed on 24 December 2026.
+`npm test` in `map/` runs 149 automatic tests in about half a minute. All 149 passed on 24 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1006,6 +1020,8 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Puzzles | The whole maze can be walked and no curtain walked through; every lobby can be entered and left; shut until the Beast has spoken; won, failed and quit each lead where they should; hints are only for puzzles still to do |
 | Tokens | They lie all over town on open ground, come back elsewhere out of sight, and are kept until Start over |
 | Table puzzles | Each can be solved; the scale tells the truth; 200 different questions with five different answers each; no piece starts in place |
+| The ending | The door comes only when all five are solved, and once; the ferry meets the jetty and misses the bank; no coin, no crossing; the Red Room can be entered and left |
+| The last scene | The flight never jumps, sinks or spins; the town is in view by day and for the first firework; music and fireworks keep the same clock; fewer fireworks with Steady lights |
 | Privacy | Nothing can ask for a microphone or camera |
 
 Adding `?test` to the address gives developers a `window.newent` object for looking at the running game.
@@ -1020,7 +1036,7 @@ Adding `?test` to the address gives developers a `window.newent` object for look
     npm test          # run the tests
     npm run build     # writes the finished site to dist/
 
-The result is a plain folder of files. It can go on any web server, in any sub-folder. The build also squeezes the models and ties the shops' pictures into one file. The private online copy may hold 256 MB and 512 files, and the site is now about 241 MB and 411 files, so anything large that is added needs room made for it.
+The result is a plain folder of files. It can go on any web server, in any sub-folder. The build also squeezes the models and ties the shops' pictures into one file. The private online copy may hold 256 MB (268 million bytes) and 512 files. The site is now 245 million bytes in 412 files, so anything large that is added needs room made for it.
 
 The plan is a small Proxmox container on a home network: Debian 12 or 13, one processor core, 256 MB of memory, 2 GB of disk and nginx. The steps are in [`map/deploy/README.md`](../map/deploy/README.md). They have not been tried on a real Proxmox server yet.
 
@@ -1080,6 +1096,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 
 ### Still to decide
 
+- Whether anything in the town should change once Newent is saved. For now the player goes back to the front page with everything kept, and the town is as dark as before.
 - What each collected find is for, and what having all eleven is worth.
 - Whether Game Over should go on forgetting everything found, as it does now, or only cost the player something smaller.
 - Whether 2 minutes 30 seconds is right for the church picture now that it has 25 pieces. It takes at most 24 swaps, which leaves about six seconds for each.
@@ -1091,7 +1108,9 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 |---|---|
 | Speed on real computers is not known for the current game | Heavy views may stutter on ordinary laptops |
 | Sound is mostly unheard by its makers | Levels and balance may need work |
-| About 241 MB of files once built, close to the online copy's limit of 256 MB | Slow over a poor connection |
+| 245 million bytes of files once built, close to the online copy's limit of 268 million | Slow over a poor connection |
+| The Stop button is hidden during the last scene | On a phone it cannot be paused |
+| The ending has not been tried on a real phone, nor its sounds and music listened to by ear | Both need a person |
 | Progress is kept in one browser | Clearing the browser's data loses it |
 | No photographs were found of the health centre, the insides of the club and library, or the Shambles lanes | Those are invented |
 | The Shambles and forest are easy to get lost in | Intended, but puzzles there will need landmarks |
@@ -1101,7 +1120,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 
 Change this document in the same pull request as the game whenever a place, character, control, setting, asset or rule changes. In particular:
 
-- the version and commit at the top,
+- the version and commit at the top, and the number of tests in [section 19](#19-testing),
 - the table in [section 2](#2-what-is-built-and-what-is-not),
 - the [asset register](#16-asset-register) when a model, texture or sound is added,
 - the [history](#21-history-of-design-decisions) when something is decided or dropped.
