@@ -191,7 +191,7 @@ export function litterKit(terrain, physics, scale) {
     }
     yield; r = own;
     const seen = new Set();
-    for (let a = 4; a < P; a += 8) for (let d = 4; d < P; d += 8) for (const b of physics.near(i * P + a, j * P + d).boxes) if (b.hx > 0.8 && !seen.has(b) && !b.seeThrough && Math.floor(b.x / P) === i && Math.floor(b.z / P) === j) { seen.add(b); for (let k = 0; k < b.hx * 4; k++) { const u = r.range(-b.hx, b.hx), w = (b.hz + r.range(0.02, 0.25)) * (r.chance(0.7) ? 1 : -1), x = b.x + b.dx * u - b.dz * w, z = b.z + b.dz * u + b.dx * w; if (terrain.roadEdge(x, z) > 0) grass(x, z, r.range(0.12, 0.4)); } }
+    for (let a = 4; a < P; a += 8) for (let d = 4; d < P; d += 8) for (const b of physics.near(i * P + a, j * P + d).boxes) if (b.hx > 0.8 && !seen.has(b) && !b.seeThrough && Math.floor(b.x / P) === i && Math.floor(b.z / P) === j) { seen.add(b); for (let k = 0; k < b.hx * 4; k++) { const u = r.range(-b.hx, b.hx), w = (b.hz + r.range(0.02, 0.25)) * (r.chance(0.7) ? 1 : -1), x = b.x + b.dx * u - b.dz * w, z = b.z + b.dz * u + b.dx * w; if (terrain.roadEdge(x, z) > 0 && !physics.blocked(x, z)) grass(x, z, r.range(0.12, 0.4)); // but not in the rooms } }
     return [[geo, leafMat, leaves], [tuft, tuftMat, tufts]].map(([g, mat, l]) => { if (!l.length) return null; const o = instances(g, mat, l); o.castShadow = false; return o; });
   };
 }

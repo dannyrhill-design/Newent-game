@@ -46,6 +46,7 @@ import { Beast, network } from './world/beast.js';
 import { BeastView } from './fx/beast.js';
 import { CloseUp } from './fx/closeup.js';
 import { Meeting } from './meeting.js';
+import { SPEECHES, caption } from './world/speeches.js';
 import { share } from './fx/lights.js';
 import { marketHouse } from './build/marketHouse.js';
 import { groundMask, water, MASK_SPAN } from './build/ground.js';
@@ -291,9 +292,11 @@ async function start() {
   const lampGlow = new THREE.Color(0xffb878), lampCol = new THREE.Color(1, 0.62, 0.30), uL = flurry.u.uLamp.value, uC = flurry.u.uLampCol.value;
 
   // walking up to the Beast: he fills the screen, says his piece, and is somewhere else by the lake when it clears
-  let told = ''; // where he says to look, on a later visit
-  const portrait = new CloseUp(), VOICE = `${BASE}models/beast-face/voice.json`, WORDS = [[3.9, ''], [2.23, 'Solve the puzzles, save Newent!'], [0.75, 'Solve the puzzles'], [0, '']];
-  const meeting = new Meeting({ length: 5, clock: () => sound.said(), speak: (t) => { sound.say(VOICE, t).catch((e) => console.warn('No voice:', e)); }, hush: () => sound.hush(), moved: () => { ui.meeting(false); beast.slipAway(camera.position); orbs.scatter(); player.held = false; sound.music?.duck?.(false); const more = Math.round(life.add(RULES.beast, 'beast')); if (more) sound.heal(true); ui.note(`${more ? `The Beast gave you ${more} life. ` : ''}${quest.begin() ? 'The five puzzles are open. ' : told ? `${told} ` : ''}He has slipped away.`); } });
+  const portrait = new CloseUp(), voice = (s) => `${BASE}models/beast-face/voice/${s.sound}`; let speech = SPEECHES.open[0];
+  /** What he says next: the opening line until the puzzles are open, then where to find one that is still to do, never the same line twice running. */
+  const nextSpeech = () => { const all = SPEECHES[quest.topic()], fresh = all.filter((s) => s !== speech), from = fresh.length ? fresh : all; return from[Math.floor(Math.random() * from.length)]; };
+  const prepareSpeech = (s) => { speech = s; portrait.say(s.clip); meeting.length = s.length; };
+  const meeting = new Meeting({ length: speech.length, clock: () => sound.said(), speak: (t) => { sound.say(voice(speech), t).catch((e) => console.warn('No voice:', e)); }, hush: () => sound.hush(), moved: () => { ui.meeting(false); beast.slipAway(camera.position); orbs.scatter(); player.held = false; sound.music?.duck?.(false); const more = Math.round(life.add(RULES.beast, 'beast')); if (more) sound.heal(true); ui.note(`${more ? `The Beast gave you ${more} life. ` : ''}${quest.begin() ? 'The five puzzles are open. ' : ''}He has slipped away. He will be somewhere else by the lake.`); } });
 
   // before the first step outside: the whole town in its snow globe, then down through the glass to the street
   /** One moment in the four places. */
@@ -307,8 +310,8 @@ async function start() {
 
   function update(dt, real = dt) {
     if (title?.on) { clock += dt; wx.update(dt); stream.work(3); const there = title.update(Math.min(real, 0.1), clock, camera.aspect, camera.fov, post.scene.height); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = Math.max(fade = Math.max(0, fade - dt / 2.2), title.fade); sound.update(dt, { snow: wx.snow, covered: false, time: clock, church: toChurch(), moods: mood }); if (there) arrive(title.still ? 0.999 : 0); return; }
-    if (meeting.on) meeting.update(real, playing && !player.enabled); else if (playing && player.enabled && portrait.ready && sound.takes?.has(VOICE) && him.ready && fade < 0.05 && meeting.meets(camera.position, beast, physics)) { player.held = true; { const p = PUZZLES.find((q) => q.id === quest.topic()); told = p ? p.hint : quest.all ? 'All five puzzles are solved, and the flowers are alive.' : ''; } meeting.begin(); ui.meeting(true); sound.music?.duck?.(true); }
-    if (meeting.face) { clock += dt; portrait.update(meeting.t, camera.aspect, clock); ui.caption(meeting.face ? WORDS.find(([t]) => meeting.t >= t)[1] : ''); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = meeting.fade; sound.update(dt, { snow: wx.snow, covered: true, time: clock, church: toChurch(), moods: mood }); return; }
+    if (meeting.on) meeting.update(real, playing && !player.enabled); else if (playing && player.enabled && portrait.ready && sound.takes?.has(voice(speech)) && him.ready && fade < 0.05 && meeting.meets(camera.position, beast, physics)) { player.held = true; prepareSpeech(nextSpeech()); meeting.begin(); ui.meeting(true); sound.music?.duck?.(true); }
+    if (meeting.face) { clock += dt; portrait.update(meeting.t, camera.aspect, clock); ui.caption(meeting.face ? caption(speech, meeting.t) : ''); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = meeting.fade; sound.update(dt, { snow: wx.snow, covered: true, time: clock, church: toChurch(), moods: mood }); return; }
     clock += dt; wx.update(dt); if (playing) { player.update(dt); doors.update(dt, player); halls.update(dt, player); if (player.enabled) trials.update(dt); gates.update(dt, player.pos); if (him.ready) beast.push(player.pos); } else player.sync(0);
     if (arriving < 1) { arriving = Math.min(1, arriving + real / DOWN); if (arriving < 1) descend(camera, arriving); else arrive(1); }
     camera.updateMatrixWorld();
@@ -380,10 +383,10 @@ async function start() {
   };
   await pause('Shaking the snow'); await openGlobe();
   { const eye = camera.clone(); eye.layers.set(ROOM_LAYER); for (const t of Object.values(taverns)) { t.group.visible = true; } renderer.compileAsync(scene, eye).catch(() => {}); for (const t of Object.values(taverns)) t.group.visible = false; }
-  ui.ready(); const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e)).then(() => Promise.all([portrait.load(BASE, renderer).then(() => { meeting.length = portrait.length; }), sound.record(VOICE)])).catch((e) => console.warn('The Beast has lost his tongue:', e));
+  ui.ready(); const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e)).then(() => Promise.all([portrait.load(BASE, renderer), ...Object.values(SPEECHES).flat().map((s) => sound.record(voice(s)))])).catch((e) => console.warn('The Beast has lost his tongue:', e));
   const finds = new Finds(town.finds, BASE, { renderer, scene, camera, anisotropy: aniso }); seek = finds;
   const stirring = arms.load(BASE, renderer, scene, camera).catch((e) => console.warn('Nothing stirs in the lake:', e));
-  if (params.has('test')) window.newent = { quest, halls, hallView, trials, ways, gates, life, onions, onionView, startOver, actions, collection, showCollection, machines, playGame, purse, tokens, brass, get game() { return game; }, patrons, carousel, owls, crows, birds, train, grounds, haunting, mouths, taverns, doors, swap, globe, found, rooms, finds, town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, lake, deep, arms, patches, cull, recentre, post, built, orbs, wisps, fires, beast, him, waking, stirring, meeting, portrait, sound, HOME, get title() { return title; }, get arriving() { return arriving; }, QUALITY, level, play: () => { arrive(1); }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
+  if (params.has('test')) window.newent = { PUZZLES, quest, halls, hallView, trials, ways, gates, life, onions, onionView, startOver, actions, collection, showCollection, machines, playGame, purse, tokens, brass, get game() { return game; }, patrons, carousel, owls, crows, birds, train, grounds, haunting, mouths, taverns, doors, swap, globe, found, rooms, finds, town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, lake, deep, arms, patches, cull, recentre, post, built, orbs, wisps, fires, beast, him, waking, prepareSpeech, SPEECHES, stirring, meeting, portrait, sound, HOME, get title() { return title; }, get arriving() { return arriving; }, QUALITY, level, play: () => { arrive(1); }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
   else renderer.setAnimationLoop(frame);
 }
 

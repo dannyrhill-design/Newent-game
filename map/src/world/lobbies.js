@@ -6,14 +6,14 @@ import { DEPTH, ENTRY, GOAL, HALF, TIME, curtains, middle } from './maze.js';
  * Like the pubs' rooms, the lobbies stand far above the town, and stepping through a curtain takes
  * you there. All five are one room, hung in different cloth. No drawing code in here.
  *
- * hint: what the Beast says of it when he has no recording. tint: the cloth, as linear light for `drape`. glow: the light that escapes round the curtain.
+ * tint: the cloth, as linear light for `drape`. glow: the light that escapes round the curtain.
  */
 export const PUZZLES = [
-  { id: 'market', place: 'The Market House', lobby: 'The Market House', flower: 'sunflower', flowers: 'sunflowers', puzzle: 'The curtain maze', hint: 'Try the Market House, and look for blue curtains.', tint: [0.02, 0.075, 0.5], glow: [0.25, 0.45, 1] },
-  { id: 'library', place: 'Newent Library', lobby: 'The Green Lobby', flower: 'carnation', flowers: 'carnations', puzzle: 'The river crossing', hint: 'Go to the library. Walk past all the books, and find the green curtain.', tint: [0.012, 0.23, 0.06], glow: [0.3, 1, 0.45] },
-  { id: 'surgery', place: 'Holts Health Centre', lobby: 'The Purple Lobby', flower: 'rose', flowers: 'roses', puzzle: 'The mislabelled antidote', hint: 'Visit the doctor. Go to the very last room, and look for purple.', tint: [0.17, 0.018, 0.36], glow: [0.7, 0.3, 1] },
-  { id: 'club', place: 'The Circle Club', lobby: 'The Yellow Lobby', flower: 'tulip', flowers: 'tulips', puzzle: 'The fortune teller', hint: 'Go to the Circle Club, and look for yellow curtains at the back.', tint: [0.86, 0.52, 0.025], glow: [1, 0.8, 0.25] },
-  { id: 'church', place: "St Mary's Church", lobby: 'The Gold Lobby', flower: 'daffodil', flowers: 'daffodils', puzzle: 'The broken picture', hint: 'Follow the tall spire to the church, and look behind the altar for gold.', tint: [0.56, 0.29, 0.055], glow: [1, 0.68, 0.3] },
+  { id: 'market', place: 'The Market House', lobby: 'The Market House', flower: 'sunflower', flowers: 'sunflowers', puzzle: 'The curtain maze', tint: [0.02, 0.075, 0.5], glow: [0.25, 0.45, 1] },
+  { id: 'library', place: 'Newent Library', lobby: 'The Green Lobby', flower: 'carnation', flowers: 'carnations', puzzle: 'The river crossing', tint: [0.012, 0.23, 0.06], glow: [0.3, 1, 0.45] },
+  { id: 'surgery', place: 'Holts Health Centre', lobby: 'The Purple Lobby', flower: 'rose', flowers: 'roses', puzzle: 'The mislabelled antidote', tint: [0.17, 0.018, 0.36], glow: [0.7, 0.3, 1] },
+  { id: 'club', place: 'The Circle Club', lobby: 'The Yellow Lobby', flower: 'tulip', flowers: 'tulips', puzzle: 'The fortune teller', tint: [0.86, 0.52, 0.025], glow: [1, 0.8, 0.25] },
+  { id: 'church', place: "St Mary's Church", lobby: 'The Gold Lobby', flower: 'daffodil', flowers: 'daffodils', puzzle: 'The broken picture', tint: [0.56, 0.29, 0.055], glow: [1, 0.68, 0.3] },
 ];
 export const LOBBY = { size: 9, h: 4.7, door: 1.3, up: 800, step: 20 }; // metres; how far up the first stands, and from one to the next
 export const MAZE = { id: 'maze', name: 'The curtain maze', up: 920, h: 3.3, time: TIME };

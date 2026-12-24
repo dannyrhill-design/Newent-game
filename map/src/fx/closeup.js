@@ -18,9 +18,12 @@ export class CloseUp {
   async load(base, renderer) {
     const { scene: body, animations } = await packed(`${base}models/beast-face/`, 'beast.json'), room = new THREE.PMREMGenerator(renderer); this.scene.environment = room.fromScene(new RoomEnvironment(), 0.04).texture; room.dispose(); this.scene.environmentIntensity = 0.28 * LIGHT;
     body.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; const m = o.material; if (m.map) m.map.anisotropy = 8; if (m.alphaTest) m.alphaToCoverage = true; for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) renderer.initTexture(t); });
-    this.scene.add(body); this.mix = new THREE.AnimationMixer(body); this.act = this.mix.clipAction(animations.find((a) => a.name === 'say_solve_the_puzzles')); this.act.setLoop(THREE.LoopOnce); this.act.clampWhenFinished = true; this.act.play(); this.length = this.act.getClip().duration;
+    this.scene.add(body); this.mix = new THREE.AnimationMixer(body); this.clips = new Map(animations.map((a) => [a.name, a])); this.say('say_open');
     await renderer.compileAsync(this.scene, this.camera); this.ready = true;
   }
+
+  /** Which speech he is to act: the name of a clip, from `SPEECHES`. */
+  say(clip) { this.mix.stopAllAction(); this.act = this.mix.clipAction(this.clips.get(clip)); this.act.setLoop(THREE.LoopOnce); this.act.clampWhenFinished = true; this.act.reset().play(); this.length = this.act.getClip().duration; }
 
   /** `t`: seconds into the performance. His eyes are aimed at this one camera position. */
   update(t, aspect, time) {
