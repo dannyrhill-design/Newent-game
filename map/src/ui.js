@@ -42,7 +42,7 @@ export function bindUI() {
     progress: (k, label) => { $('#bar').style.transform = `scaleX(${Math.min(1, k)})`; if (label) $('#status').textContent = label; },
     ready: () => { body.dataset.state = 'ready'; $('#enter').disabled = false; $('#enter').focus({ preventScroll: true }); },
     fail: (m) => { body.dataset.state = 'failed'; $('#status').textContent = m; },
-    note: (t) => { const n = $('#note'); n.textContent = t; n.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), 4200); },
+    note: (t, seconds = 4.2) => { const n = $('#note'); n.textContent = t; n.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), seconds * 1000); },
     caption: (t) => { if ($('#caption').textContent !== t) $('#caption').textContent = t; }, meeting: (on) => body.classList.toggle('meeting', on),
     /** The last words, then how to go on; nothing takes them away. */
     saved: (words = '', more = '') => { const s = $('#saved'), [p, small] = s.children; if (p.textContent !== words) p.textContent = words; if (small.textContent !== more) small.textContent = more; if (words) s.offsetWidth; s.classList.toggle('on', !!words); s.classList.toggle('done', !!more); },

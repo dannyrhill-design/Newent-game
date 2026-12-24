@@ -9,7 +9,7 @@ import { Purse } from '../src/purse.js';
 import { Beast, network } from '../src/world/beast.js';
 import { Deep } from '../src/world/deep.js';
 import { PUZZLES } from '../src/world/lobbies.js';
-import { DOOR, Ending, FERRY, RISE, ROOM, journeys, places, roomSolids } from '../src/world/ending.js';
+import { CALL, DOOR, Ending, FERRY, RISE, ROOM, journeys, places, roomSolids } from '../src/world/ending.js';
 
 const terrain = new Terrain(JSON.parse(fs.readFileSync(new URL('../public/data/world.json', import.meta.url)))), physics = new Physics(terrain), town = layTown(terrain.data, terrain, physics), lake = terrain.lake, ids = PUZZLES.map((p) => p.id);
 const memory = (o = null) => ({ read: () => o, write: (v) => { o = v; } }), spots = network(town.trails, (x, z) => town.stroll(x, z)), where = places(lake, town.decks);
@@ -58,4 +58,13 @@ test('the Red Room has walls all round, and the tentacle keeps clear of the ferr
   roomSolids(physics, where); const { door } = where, inside = (x, z) => { const p = { x: door.x + x, y: ROOM.up, z: door.z + z }; physics.resolve(p); return Math.hypot(p.x - door.x - x, p.z - door.z - z) < 0.01; }, k = ROOM.size / 2; assert.equal(physics.ground(door.x, door.z, ROOM.up + 1), ROOM.up); assert.equal(physics.roomAt(door.x, ROOM.up + 1.6, door.z).name, ROOM.name); assert.ok(physics.ground(door.x, door.z) < 0);
   assert.ok(inside(0, 0) && inside(0, k - 0.1)); for (const [x, z] of [[k, 0], [-k, 0], [0, -k], [3, k]]) assert.ok(!inside(x, z));
   const deep = new Deep(lake); deep.clear = [{ x: door.x, z: door.z, r: 18 }]; let n = 0; for (let i = 0; i < 40; i++) { const p = deep.place(bank, i, 15, 60); if (!p) continue; n++; assert.ok(Math.hypot(p.x - door.x, p.z - door.z) >= 18); } assert.ok(n > 5, 'there is still room for it');
+});
+
+test('the bell calls until it is rung: on the map from the fifth puzzle, by its strokes, and once each in words', () => {
+  const few = make({ solved: ids.slice(1) }); run(few.ending, 30); assert.ok(!few.ending.calling); assert.deepEqual(few.log, []);
+  const { ending: e, quest, log } = make({ risen: true }), far = { x: e.at.bell.x + 150, y: 0, z: e.at.bell.z }, by = { ...e.at.shore, y: 0 }, tolls = []; e.onToll = (d) => tolls.push(d); assert.ok(e.calling);
+  run(e, 40, far); assert.ok(tolls.length >= 5 && tolls.length <= 6, `${tolls.length} strokes in 40 s`); assert.ok(tolls.every((d) => Math.abs(d - 150) < 1e-6 && d < CALL.heard)); assert.equal(log.filter((t) => /gold bell on your map/.test(t)).length, 1);
+  run(e, 20, by); run(e, 10, far); run(e, 10, by); assert.equal(log.filter((t) => /end of the jetty/.test(t)).length, 1); assert.equal(log.length, 2);
+  const n = tolls.length; e.ring(); assert.ok(!e.calling); run(e, 20, by); assert.equal(tolls.length, n, 'it is quiet while the ferry comes');
+  quest.save(); e.reset(); assert.ok(!e.calling); run(e, 30, by); assert.equal(tolls.length, n, 'and once Newent is saved');
 });

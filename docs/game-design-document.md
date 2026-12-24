@@ -4,7 +4,7 @@
 |---|---|
 | **Game** | Welcome To Newent (package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration and puzzles in a web browser |
-| **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `048a753`) |
+| **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `HASH`) |
 | **Status** | The game can be played from beginning to end. The world is built, all five puzzles are built, and solving them opens a door in the lake that leads to the Red Room and the last scene. From then on the town is clean and in bright sunshine |
 
 This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
@@ -549,7 +549,13 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 ![The Beast on his ferry, the door in the lake, and the Red Room](pictures/ending.jpg)
 
 1. **The door.** Once all five puzzles are solved, and the next time the player is within about 60 m of the middle of the lake, a stone door ten metres high rises out of the water, streaming and grinding. Five glowing flowers over it stand for the five puzzles. It stays up from then on.
-2. **The bell.** As it settles, a bell on a post comes up beside the end of the nearest jetty. Both are marked on the mini map in red. The action key rings it.
+2. **The bell.** As it settles, a bell on a post comes up beside the end of the nearest jetty. The action key rings it. It is made easy to find:
+   - from the moment the fifth puzzle is solved, a gold bell with rings spreading from it shows on the map, at the rim if the lake is out of view. The door is a red dot;
+   - a column of golden light stands over it, seen above the trees and across the lake, with sparks drifting up;
+   - it sounds by itself every seven or eight seconds, louder as the player comes nearer, and is heard up to 190 m away;
+   - a line on the screen says to follow the gold bell, and another, near the jetty, says what the bell is for.
+
+   All of this stops when it is rung, and does not come back once Newent is saved.
 3. **The ferry.** The leaves of the door swing open and the Beast comes out through the red curtain behind them, standing at the back of a long flat boat and pushing it along with a pole. He takes about a quarter of a minute to reach the jetty. If the player walks more than 32 m away he goes home, and can be rung for again.
 4. **The coin.** Aboard, the player can look about but not walk. Asked to go to the door, the Beast holds out his hand unless there is a gold coin in the purse. The coin is shown, not spent.
 5. **The Red Room.** Red curtains on every side, a zigzag floor, two black chairs, the Venus, and one light falling from above on the middle of the floor. A gap in the curtains behind leads back to the ferry, which takes the player ashore again.
@@ -827,6 +833,7 @@ The game is about 15,000 lines across its source, tests and tools. The [map READ
 | The hidden finds, and what is said of them | `FINDS` and `HIDDEN` in `src/world/lakeside.js`; collecting is in `src/collection.js` |
 | The Beast's walk | `src/world/beast.js` |
 | The door in the lake, the bell, the ferry and the Red Room | the numbers at the top of `src/world/ending.js`; how they look is in `src/build/ending.js` and `src/build/redroom.js` |
+| How the bell calls the player | `CALL` in `src/world/ending.js`; its light is `src/fx/beacon.js` |
 | The last scene | its times, flight and fireworks in `src/world/finale.js`; the picture in `src/fx/finale.js`, the creatures and petals in `src/fx/flyers.js`, the sparks in `src/fx/fireworks.js`, the sounds in `src/fx/finale-sounds.js` and `src/fx/finale-music.js` |
 | The saved town | whether it is saved: `src/world/saved.js`. Its sun and sky are in `src/fx/sky.js`, its new stalls and boards in `src/build/mended.js`; elsewhere look for `SAVED`, `either(ruined, saved)` and `worn(...)` |
 | What the trees say | the top of `tools/make_whispers.py` |
@@ -1026,7 +1033,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 154 automatic tests in about half a minute. All 154 passed on 24 December 2026.
+`npm test` in `map/` runs 155 automatic tests in about half a minute. All 155 passed on 24 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1046,7 +1053,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Puzzles | The whole maze can be walked and no curtain walked through; every lobby can be entered and left; shut until the Beast has spoken; won, failed and quit each lead where they should; hints are only for puzzles still to do |
 | Tokens | They lie all over town on open ground, come back elsewhere out of sight, and are kept until Start over |
 | Table puzzles | Each can be solved; the scale tells the truth; 200 different questions with five different answers each; no piece starts in place |
-| The ending | The door comes only when all five are solved, and once; the ferry meets the jetty and misses the bank; no coin, no crossing; the Red Room can be entered and left |
+| The ending | The door comes only when all five are solved, and once; the bell calls until it is rung, and never after Newent is saved; the ferry meets the jetty and misses the bank; no coin, no crossing; the Red Room can be entered and left |
 | The last scene | The flight never jumps, sinks or spins; the town is in view by day and for the first firework; music and fireworks keep the same clock; fewer fireworks with Steady lights |
 | The saved town | It comes only with the last scene, is remembered, and Start over ends it; the fine day stays fine; the bright music takes the place of the lonely |
 | Privacy | Nothing can ask for a microphone or camera |
@@ -1113,6 +1120,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | An ending: a door rises from the lake, a bell calls the Beast's ferry, and with a gold coin he takes you to the Red Room |
 | | Its last scene: up over the town in daylight, then night, fireworks and "You saved Newent" |
 | | Once saved, Newent is clean and in bright sunshine. This replaces leaving the town as dark as before |
+| | The bell on the jetty made easier to find: a golden light, tolling, a bell on the map, and words that point the way |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 

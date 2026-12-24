@@ -11,6 +11,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a = 0, b =
 export const RISE = 12; // seconds the door takes to come up
 export const DOOR = { size: 1.25, tall: 10.4, seen: 62, swing: 2.4 }; // how much bigger than its model; metres it comes up; how near you must be to the door for it to begin; seconds for its leaves to open
 export const FERRY = { speed: 1.75, bow: 3.3, floor: 0.06, deck: 0.3, you: 1.1, him: [-0.5, -2.3], leave: 32, ask: 3.6 }; // metres a second; metres from its middle to the bow; heights above the water; where each stands, measured from its middle; how far you go before he leaves without you
+export const CALL = { every: 7.5, heard: 190, near: 26, wait: 7 }; // the bell calling: seconds between strokes; metres it carries; how near you are told what it is for; seconds before you are told to look for it
 export const ROOM = { id: 'ending', name: 'The Red Room', up: 1000, size: 15, h: 6.4, gap: 1.5, light: 0.95 }; // metres; `light` is how near the middle counts as being in it
 
 /** Where it all stands: { door, bell, dock }, each { x, z, yaw }, with yaw the way it faces. */
@@ -63,12 +64,14 @@ const OUT = 0.9, IN = 1.1; // seconds to fade out and back in
 export class Ending {
   constructor({ lake, decks, quest, purse, beast }) {
     Object.assign(this, { lake, quest, purse, beast }); this.at = places(lake, decks); this.ways = journeys(this.at); this.time = 0;
-    this.onSay = this.onRise = this.onBell = this.onRing = this.onLeaves = this.onAsk = this.onEnter = this.onLeave = this.onLight = null; this.reset();
+    this.onSay = this.onToll = this.onRise = this.onBell = this.onRing = this.onLeaves = this.onAsk = this.onEnter = this.onLeave = this.onLight = null; this.reset();
   }
 
-  reset() { const up = this.quest.all && this.quest.risen; if (this.beast?.aboard) this.beast.aboard = null; this.set(up ? 'away' : 'sleep'); this.lift = this.show = up ? 1 : 0; this.open = 0; this.ajar = false; this.boat = null; this.aboard = false; this.veil = 0; this.dark = null; this.asking = 0; this.rung = 9; this.lit = false; }
+  reset() { const up = this.quest.all && this.quest.risen; if (this.beast?.aboard) this.beast.aboard = null; this.set(up ? 'away' : 'sleep'); this.lift = this.show = up ? 1 : 0; this.open = 0; this.ajar = false; this.boat = null; this.aboard = false; this.veil = 0; this.dark = null; this.asking = 0; this.rung = this.tolled = 9; this.idle = 0; this.told = {}; this.lit = false; }
   set(state) { this.state = state; this.t = 0; }
   get up() { return this.lift === 1; }
+  /** Somebody ought to come and ring the bell: all five are solved, and Newent is not saved yet. */
+  get calling() { return this.quest.all && !this.quest.saved && (this.state === 'sleep' || this.state === 'rising' || this.state === 'away'); }
   get inRoom() { return this.state === 'room'; }
 
   /** The leaves of the door, opening or closing. */
@@ -83,6 +86,14 @@ export class Ending {
     if (this.state !== 'waiting' || !this.aboard || this.asking > 0) return false;
     if (!(this.purse.coins > 0)) { this.asking = FERRY.ask; this.onAsk?.(false); this.onSay?.('He holds out his hand for a gold coin. Win one on a fruit machine in one of the pubs.'); return false; }
     this.onAsk?.(true); this.onSay?.('You show him your gold coin. He nods, and pushes off.'); this.set('leaving'); return true;
+  }
+
+  /** The bell sounding by itself now and then, and a word in your ear: once to send you to the lake, and once by the jetty. */
+  call(dt, player, free) {
+    if (this.state === 'away') { if (this.tolled > CALL.every && player) { this.tolled = 0; this.onToll?.(Math.hypot(player.x - this.at.bell.x, player.z - this.at.bell.z)); } } else this.tolled = this.state === 'sleep' ? 9 : CALL.every - 3;
+    if (!player || !free || this.state === 'rising') return; this.idle += dt; const near = Math.hypot(player.x - this.at.bell.x, player.z - this.at.bell.z) < CALL.near;
+    if (near && this.state === 'away' && !this.told.near) { this.told.near = this.told.far = true; this.onSay?.('Ring the bell at the end of the jetty, under the golden light, to call the ferry.', 8); }
+    else if (!near && !this.told.far && this.idle > CALL.wait) { this.told.far = true; this.onSay?.('A bell is waiting for you on a jetty by the lake. Follow the gold bell on your map.', 8); }
   }
 
   /** Go dark, do `then`, and come back. */
@@ -105,12 +116,13 @@ export class Ending {
 
   /** `player`: where you stand, or null when nobody is out there. `free`: whether the screen is yours, so that something may begin. */
   update(dt, player, free = true) {
-    this.time += dt; this.rung += dt; this.asking = Math.max(0, this.asking - dt);
+    this.time += dt; this.rung += dt; this.tolled += dt; this.asking = Math.max(0, this.asking - dt);
     if (this.dark) { this.veil = Math.min(1, this.veil + dt / OUT); if (this.veil === 1) { const then = this.dark; this.dark = null; then(); } } else this.veil = Math.max(0, this.veil - dt / IN);
     const { door } = this.at, near = player ? Math.hypot(player.x - door.x, player.z - door.z) : Infinity; this.open += clamp((this.ajar ? 1 : 0) - this.open, -dt / DOOR.swing, dt / DOOR.swing);
+    if (this.calling) this.call(dt, player, free);
     if (this.state === 'sleep') { if (this.quest.all && free && near < DOOR.seen) { this.set('rising'); this.onRise?.(); } return; }
     this.t += dt; const { t, state } = this;
-    if (state === 'rising') { this.lift = smooth(0.05, 1, t / RISE); if (this.show === 0 && t > RISE * 0.72) this.onBell?.(); this.show = smooth(RISE * 0.72, RISE * 0.72 + 2.6, t); if (t >= RISE) { this.lift = 1; } if (t >= RISE + 1.5) { this.show = 1; this.quest.rise(); this.set('away'); } return; }
+    if (state === 'rising') { this.lift = smooth(0.05, 1, t / RISE); if (this.show === 0 && t > RISE * 0.72) { this.told.near = this.told.far = true; this.onBell?.(); } this.show = smooth(RISE * 0.72, RISE * 0.72 + 2.6, t); if (t >= RISE) { this.lift = 1; } if (t >= RISE + 1.5) { this.show = 1; this.quest.rise(); this.set('away'); } return; }
     if (state === 'room') { if (player && free && !this.dark) this.inside(player); return; }
     if (state === 'away') return;
     this.move(dt);

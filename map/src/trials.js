@@ -56,7 +56,7 @@ export class Trials {
       this.halls.toLobby(this.player, p, true); this.player.held = true; this.sound.bloom();
       this.view.revive(() => {
         this.player.held = false; this.blooming = null; this.show(p.id); const n = this.quest.left.length, all = `The ${p.flowers} are alive again.`;
-        this.ui.note(!fresh ? all : n ? `${all} ${NUMBER[n]} ${n === 1 ? 'puzzle' : 'puzzles'} to go.` : `${all} That is all five puzzles solved. Something is stirring in the lake.`);
+        this.ui.note(!fresh ? all : n ? `${all} ${NUMBER[n]} ${n === 1 ? 'puzzle' : 'puzzles'} to go.` : `${all} That is all five puzzles solved. Something is stirring in the lake. Follow the gold bell on your map.`, n ? undefined : 9);
       });
     });
   }

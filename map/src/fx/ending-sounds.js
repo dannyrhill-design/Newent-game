@@ -21,6 +21,11 @@ export class EndingSounds {
     strike(0, k, 698); strike(0.62, 0.8 * k, 698); strike(2.6, 0.12, 349);
   }
 
+  /** One stroke, when the bell sounds by itself. It carries across the lake and gets louder as you come near; `heard` is how many metres off it dies away. */
+  toll(at, d, heard) {
+    if (!this.on || d > heard) return; const { s } = this, { k, pan } = s.from(at.x, at.z), v = (0.13 * (1 - d / heard) + 0.5 * k); for (const [r, a, t] of [[0.5, 0.05, 4.4], [1, 0.16, 3.6], [1.19, 0.06, 2.4], [2, 0.07, 1.6], [2.66, 0.03 * k, 0.9]]) s.slide('sine', 698 * r, 698 * r * 0.999, a * v, t, pan, 0, 0.003);
+  }
+
   /** The great leaves on their hinges. */
   leaves(at, open) {
     if (!this.on) return; const { s } = this, f = s.from(at.x, at.z), k = 0.25 + 0.75 * f.k; if (!open) { s.burst(s.brown, 'lowpass', 240, 45, 3 * k, 1.6, f.pan, 0.004, 2.25); s.burst(s.brown, 'lowpass', 900, 120, 1.2 * k, 0.2, f.pan, 0.002, 2.25); }
