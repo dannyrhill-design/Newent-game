@@ -81,4 +81,4 @@ The data comes through the packages [`ara3d-data`](https://www.npmjs.com/package
 
 ## The fortune teller
 
-Madame Vesper, who asks the questions at the Circle Club's table, is made with the same tools but is not a pub customer. In `people/src/`, run `python3 fortune.py`; from `map/`, pack her with `python3 tools/pack_finds.py --whole ../people/out public/models/puzzles fortune-teller`. Her four movements are `loop`, `ask`, `right` and `wrong`. `ask` goes round for as long as she speaks; the game moves her lips itself.
+Madame Vesper, who asks the questions at the Circle Club's table, is made with the same tools but is not a pub customer. In `people/src/`, run `python3 fortune.py`; from `map/`, pack her with `python3 tools/pack_finds.py --whole ../people/out public/models/puzzles fortune-teller`. Her four movements are `loop`, `ask`, `right` and `wrong`. `ask` goes round for as long as she speaks; the game moves her lips itself. `right` claps and `wrong` cackles, at the times in `puzzles/voice/timing.json`.

@@ -41,8 +41,8 @@ class Glb:
         s.j['buffers'] = [dict(byteLength=len(s.b))]; j = json.dumps({k: v for k, v in s.j.items() if v not in ([], {})}, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); open(path, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(j) + len(s.b)) + struct.pack('<I4s', len(j), b'JSON') + j + struct.pack('<I4s', len(s.b), b'BIN\0') + s.b)
 def weights4(W): i = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, i, 1); w /= w.sum(1, keepdims=True); q = np.round(w * 255).astype(int); q[:, 0] += 255 - q.sum(1); return i.astype(np.uint8), q.astype(np.uint8)
 def shrink(img, n): return np.asarray(Image.fromarray(img).resize((n, n), Image.LANCZOS)) if img.shape[0] != n else img
-def write(fig, clips, path, sizes=(2048, 1024, 512), hsizes=(1024, 512), q=(77, 76), meshes=None, extras=None, step=15):
-    """clips: {name: (seconds, pose function)}."""
+def write(fig, clips, path, sizes=(2048, 1024, 512), hsizes=(1024, 512), q=(77, 76), meshes=None, extras=None, step=15, quick={}):
+    """clips: {name: (seconds, pose function)}. step: how many poses a second, and quick: {name: how many} for movements that need more."""
     g = Glb(); J = g.j; H = fig.rig.head
     J['nodes'] += [dict(name=n, translation=[float(x) for x in (H[i] - (H[PAR[i]] if PAR[i] >= 0 else 0))]) for i, n in enumerate(NAMES)]
     for i, p in enumerate(PAR):
@@ -72,7 +72,7 @@ def write(fig, clips, path, sizes=(2048, 1024, 512), hsizes=(1024, 512), q=(77, 
         if d['m']: morphed.append(len(J['nodes']) - 1)
     J['nodes'].append(dict(name=fig.name, children=roots, extras=extras or {})); J['scenes'][0]['nodes'] = [len(J['nodes']) - 1]
     for cn, (dur, fn) in clips.items():
-        n = int(round(dur * step)); T = np.arange(n + 1) / step; T[-1] = dur; Q = np.zeros((n + 1, len(NAMES), 4)); X = np.zeros((n + 1, 3)); MW = np.zeros((n + 1, len(names)))
+        n = int(round(dur * (sp := quick.get(cn, step)))); T = np.arange(n + 1) / sp; T[-1] = dur; Q = np.zeros((n + 1, len(NAMES), 4)); X = np.zeros((n + 1, 3)); MW = np.zeros((n + 1, len(names)))
         for i, t in enumerate(T):
             p = fn(t % dur if cn == 'loop' else t); R, HH = fig.rig.solve(p); X[i] = HH[0]
             for b in range(len(NAMES)): Q[i, b] = rg.quat(R[b] if PAR[b] < 0 else R[PAR[b]].T @ R[b])

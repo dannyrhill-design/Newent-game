@@ -49,8 +49,14 @@ test('everything the puzzles load is there', () => {
   for (const n of ['boat', 'cabbage', 'face', 'ferryman', 'goat', 'wolf', 'fortune-teller']) assert.ok(JSON.parse(fs.readFileSync(new URL(`../public/models/puzzles/${n}.json`, import.meta.url))).meshes.length, n); assert.ok(fs.statSync(new URL('../public/models/puzzles/beast-flowers.webp', import.meta.url)).size > 1e5);
 });
 
-const lines = fs.readdirSync(new URL('../public/models/puzzles/voice/', import.meta.url)).sort().flatMap((f) => JSON.parse(fs.readFileSync(new URL(`../public/models/puzzles/voice/${f}`, import.meta.url))));
+const lines = fs.readdirSync(new URL('../public/models/puzzles/voice/', import.meta.url)).filter((f) => /^\d/.test(f)).sort().flatMap((f) => JSON.parse(fs.readFileSync(new URL(`../public/models/puzzles/voice/${f}`, import.meta.url))));
 
+test('she has a cheer for each right answer and a cackle for each wrong one, timed as her hands and shoulders are', () => {
+  const said = JSON.parse(fs.readFileSync(new URL('../public/models/puzzles/voice/replies.json', import.meta.url))), { claps, laughs } = JSON.parse(fs.readFileSync(new URL('../../puzzles/voice/timing.json', import.meta.url)));
+  assert.deepEqual(said.map((l) => l.name), ['right1', 'right2', 'right3', 'wrong1', 'wrong2', 'wrong3']);
+  for (const l of said) { const s = read(l.lips), right = l.name.startsWith('right'); assert.ok(s.every((q, i) => !i || q.from >= s[i - 1].from), l.name); assert.ok(l.length > (right ? claps.at(-1) : laughs.at(-1)[0]) + 0.3 && l.length <= (right ? 2.8 : 3.5), l.name); assert.ok(l.sound.length > 5000, l.name); assert.ok(Math.max(...Array.from({ length: 300 }, (_, i) => { const m = mouth(s, i / 100); return Math.max(m.open, m.pucker); })) > 0.3, l.name); }
+  for (const l of said.slice(3)) for (const [at, long] of laughs) assert.ok(mouth(read(l.lips), at + long / 2).open > 0.3, `${l.name} ${at}`);
+});
 test('every question has been recorded, in the words on the screen', () => {
   assert.deepEqual(lines.map((l) => l.ask), QUESTIONS.map((q) => q.ask)); // if this fails, run puzzles/voice/speak.py again
   for (const l of lines) { assert.ok(l.length > 1.2 && l.length < 8, l.ask); const b = Buffer.from(l.sound, 'base64'); assert.ok(Math.abs(b.length / 5000 - l.length) < 0.4, `${l.ask}: ${b.length / 5000} s of sound for ${l.length}`); assert.ok(b.toString('latin1', 0, 3) === 'ID3' || b[0] === 255); }

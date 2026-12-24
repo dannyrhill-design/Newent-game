@@ -1,7 +1,9 @@
 """Madame Vesper, who sits across the table from you at the Circle Club and asks the questions (map/src/puzzles/fortune.js)."""
+import json, pathlib
 from common import *
 from tavern import breathing
 from roadhouse import lips, lids, ring
+TIMES = json.loads((pathlib.Path(__file__).resolve().parents[2] / 'puzzles/voice/timing.json').read_text()) # when each clap and each laugh is heard, by puzzles/voice/replies.py
 BALL = np.array([0, .91, .47]) # the middle of the crystal ball, from the floor under her hips
 def teller():
     f = Figure('fortune-teller', 1.66, 1.02, gender=0, age=.8, muscle=.35, weight=.4, cup=.5, firm=.4, prop=.7, morphs=('blink', 'open', 'smile', 'browup', 'frown', 'pucker', 'wide', 'part', 'stretch', 'press', 'tuck', 'worry'), mods={'cheek/l-cheek-bones': 1., 'cheek/l-cheek-inner': -.6, 'nose/nose-hump': .5, 'nose/nose-scale-vert': .3, 'chin/chin-prominent': .4, 'eyes/l-eye-scale': .5, 'eyebrows/eyebrows-angle': .8, 'neck/neck-scale-vert': .4, 'mouth/mouth-scale-horiz': .3})
@@ -28,13 +30,19 @@ def teller():
         a = 2 * np.pi * t / 7; s, c, s2, s3 = np.sin(a), np.cos(a), np.sin(2 * a + .6), np.sin(3 * a + 1.9)
         L, R = hands(up=.035 + .016 * s2, wide=.035 + .02 * s, s=s3, c=c); return {**base, **legs_, 'handL': L, 'handR': R, 'spine': (13 + 1.5 * s2, 2.5 * s, 1.5 * c), 'neck': (1, 1.5 * s, 0), 'head': (-5 + 1.2 * s3, 3 * s, 2.5 * s2), 'look': (0, -1), 'face': dict(smile=.32, wide=.32, browup=.16)}
     def right(t):
-        k = pulse(t, 0., 2.6, .5); n = k * np.sin(t * 6.5)
-        return {**body_(t, up=.10 * k, wide=.10 * k, s=0, c=1 - k), 'spine': (11 - 6 * k, 0, 0), 'neck': (5 - 4 * k, 0, 0), 'head': (4 - 8 * k + 5 * n, 0, 3 * k), 'face': dict(smile=.22 + .75 * k, browup=.7 * k, blink=blink(t, [.3, 2.2]), open=.12 * k)}
+        """Claps her hands over the ball. The game moves her lips to the cheer."""
+        C = TIMES['claps']; k = pulse(t, 0., C[-1] + .55, .42); n = min(C, key=lambda c: abs(c - t)); gap = .24; far = min(1., abs(t - n) / gap * 2); apart = .012 + .085 * np.sin(np.pi / 2 * far) ** 1.4; beat = np.exp(-((t - n) / .07) ** 2) * k
+        L, R = hands(s=0, c=1 - k); at = lambda sg: dict(at=[sg * (apart - .012), 1.035 + sg * .012 - .010 * beat, .335], dir=(sg * .05, .80, .58), palm=(-sg, -.04 + sg * .10, .09), grip=(1, 1, 2, 3, 0), elbow=(sg * .95, -.75, -.1))
+        L, R = [dict(mix=(q, at(sg), k)) for q, sg in ((L, 1), (R, -1))]
+        return {**base, **legs_, 'handL': L, 'handR': R, 'spine': (11 - 5 * k + 1.6 * beat, 0, 2.5 * k * np.sin(t * 6.5)), 'neck': (5 - 4 * k, 0, 0), 'head': (4 - 9 * k + 3.5 * beat, 0, 5 * k * np.sin(t * 6.5 - .5)), 'shrugL': 4 * k, 'shrugR': 4 * k, 'face': dict(smile=.22 + .72 * k, browup=.65 * k, blink=max(blink(t, [.2, 2.5]), .28 * k))}
     def wrong(t):
-        k = pulse(t, 0., 2.6, .5); n = k * np.sin(t * 5.2)
-        return {**body_(t, up=-.012 * k, s=0, c=1 - k), 'spine': (11 + 4 * k, 0, 0), 'neck': (5 + 2 * k, 0, 0), 'head': (4 + 5 * k, 13 * n, 0), 'face': dict(frown=.85 * k, smile=.22 * (1 - k), pucker=.3 * k, blink=max(blink(t, [2.3]), .35 * k))}
-    f.clips = dict(ask=(7., ask), right=(2.6, right), wrong=(2.6, wrong)); return f, D, pose, dict(sizes=(1024, 512, 256))
+        """Leans in, then throws her head back and cackles, her shoulders shaking with each laugh."""
+        H_ = TIMES['laughs']; end = H_[-1][0] + H_[-1][1]; k = pulse(t, 0., end + .5, .4); back = float(ease((t - .12) / .5) * ease((end + .25 - t) / .75)); shake = sum(np.exp(-((t - a - .05) / .055) ** 2) for a, _ in H_); shake = min(1., shake) * k; far = track([(0, 0.), (H_[0][0], 1., .4), (end, .55, 1.4)], 9., t) * back
+        L, R = hands(s=0, c=1 - k); claw = lambda sg: dict(at=[sg * (.265 + .012 * shake), 1.09 + .020 * shake, .40], dir=(-sg * .12, .88, .46), palm=(-sg * .55, -.10, .82), grip=(26 + 10 * shake, 28 + 10 * shake, 32 + 10 * shake, 36 + 10 * shake, 12), elbow=(sg * 1., -.7, -.2))
+        L, R = [dict(mix=(q, claw(sg), k)) for q, sg in ((L, 1), (R, -1))]
+        return {**base, **legs_, 'handL': L, 'handR': R, 'spine': (11 - 13 * far + 2.6 * shake, 2 * k * np.sin(t * 2.1), 0), 'neck': (5 - 11 * far, 0, 0), 'head': (4 - 19 * far - 3.5 * shake, 5 * k * np.sin(t * 2.3), 4 * k * np.sin(t * 1.7 + .6)), 'shrugL': 9 * shake + 3 * k, 'shrugR': 9 * shake + 3 * k, 'look': (9 * far, 0), 'face': dict(smile=.22 + .7 * k, frown=.5 * k, blink=max(blink(t, [.12]), .42 * back), wide=0)}
+    f.clips = dict(ask=(7., ask), right=(3., right), wrong=(3.6, wrong)); return f, D, pose, dict(sizes=(1024, 512, 256))
 CAST = [teller]
 if __name__ == '__main__':
     import os, export, figure; os.makedirs(figure.OUT, exist_ok=True); f, D, pose, o = teller(); f.finish(pose(0.)); p = f'{figure.OUT}/{f.name}.glb'
-    print(export.write(f, dict(loop=(D, pose), **f.clips), p, sizes=o['sizes'], hsizes=(1024, 512), extras=dict(spot=f.name, seconds=D)))
+    print(export.write(f, dict(loop=(D, pose), **f.clips), p, sizes=o['sizes'], hsizes=(1024, 512), extras=dict(spot=f.name, seconds=D), quick=dict(right=30, wrong=30)))
