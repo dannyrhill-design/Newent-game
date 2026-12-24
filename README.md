@@ -14,6 +14,7 @@ A haunted, abandoned Newent, Gloucestershire, to explore in a web browser, and t
 - [`onions/`](onions/): the red onions that take life and the green ones that give it: the models and the Blender script that makes them. Its [README](onions/README.md) says how.
 - [`shops/`](shops/): the twelve shops of the Shambles, inside and out: the Blender scripts that make them. Its [README](shops/README.md) lists them and says how to remake them.
 - [`puzzles/`](puzzles/): the wolf, goat, cabbage, ferryman and boat for the river crossing puzzle: the Python that carves them. Its [README](puzzles/README.md) says how. The four table puzzles themselves are in `map/src/puzzles/`.
+- [`ending/`](ending/): the door that rises out of the lake, the ferry bell, the ferry and its pole: the model and the Blender script that makes it. Its [README](ending/README.md) says how.
 
 ## Quick start
 

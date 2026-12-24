@@ -23,13 +23,13 @@ function plaques() {
 }
 
 /** Cream and near black, in zigzags. */
-function chevrons() {
+export function chevrons() {
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), im = g.createImageData(256, 256);
   for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const zig = Math.abs((x / 128) % 2 - 1), v = (((y / 256 + zig * 0.55) % 1) + 1) % 1, k = Math.min(1, Math.max(0, (0.25 - Math.abs(v - 0.5)) * 90 + 0.5)), o = (y * 256 + x) * 4, n = 1 - 0.07 * Math.random(); im.data[o] = (26 + 196 * k) * n; im.data[o + 1] = (17 + 184 * k) * n; im.data[o + 2] = (14 + 150 * k) * n; im.data[o + 3] = 255; }
   g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
-const paving = (b, x0, x1, z0, z1) => { const u = (x) => x / 0.95, v = (z) => -z / 0.62; b.quad('chevron', [x0, 0, z1], [x1, 0, z1], [x1, 0, z0], [x0, 0, z0], [[u(x0), v(z1)], [u(x1), v(z1)], [u(x1), v(z0)], [u(x0), v(z0)]]); };
+export const paving = (b, x0, x1, z0, z1) => { const u = (x) => x / 0.95, v = (z) => -z / 0.62; b.quad('chevron', [x0, 0, z1], [x1, 0, z1], [x1, 0, z0], [x0, 0, z0], [[u(x0), v(z1)], [u(x1), v(z1)], [u(x1), v(z0)], [u(x0), v(z0)]]); };
 
 /** A dark panelled door in the middle of the wall being drawn, with its name on a brass plate. */
 function door(b, name) {
@@ -54,7 +54,7 @@ function table(b, x, z) {
 const vase = (b, x, y, z) => { turned(b, 'china', x, y, z, [[0.036, 0], [0.043, 0.004], [0.04, 0.014], [0.034, 0.022], [0.04, 0.036], [0.054, 0.062], [0.062, 0.09], [0.0605, 0.116], [0.05, 0.142], [0.036, 0.166], [0.0285, 0.186], [0.029, 0.202], [0.036, 0.216], [0.039, VASE], [0.0345, VASE], [0.025, 0.19]], 34, [0.86, 0.84, 0.78]); for (const [r, h, t] of [[0.0625, 0.09, 0.0025], [0.0612, 0.108, 0.0012], [0.0395, VASE - 0.002, 0.0016], [0.0415, 0.008, 0.002]]) turned(b, 'cloth', x, y + h - t, z, [[r - 0.002, 0], [r + 0.0006, t * 0.5], [r + 0.0006, t * 1.5], [r - 0.002, t * 2]], 34, WHITE); };
 
 /** A tall brass lamp with a bowl of light on top. */
-function torch(b, x, z) { turned(b, 'brass', x, 0, z, [[0.16, 0], [0.165, 0.015], [0.13, 0.035], [0.05, 0.055], [0.022, 0.09], [0.018, 0.5], [0.028, 0.53], [0.018, 0.56], [0.016, 1.4], [0.03, 1.44], [0.05, 1.47], [0.13, 1.52], [0.2, 1.6], [0.205, 1.61]], 24, BRASS); turned(b, 'neon', x, 1.55, z, [[0.17, 0.045], [0.12, 0.07], [0.001, 0.08]], 20, [9, 5.4, 2.4]); }
+export function torch(b, x, z) { turned(b, 'brass', x, 0, z, [[0.16, 0], [0.165, 0.015], [0.13, 0.035], [0.05, 0.055], [0.022, 0.09], [0.018, 0.5], [0.028, 0.53], [0.018, 0.56], [0.016, 1.4], [0.03, 1.44], [0.05, 1.47], [0.13, 1.52], [0.2, 1.6], [0.205, 1.61]], 24, BRASS); turned(b, 'neon', x, 1.55, z, [[0.17, 0.045], [0.12, 0.07], [0.001, 0.08]], 20, [9, 5.4, 2.4]); }
 
 const MOTES = { vertexShader: /* glsl */`attribute vec4 seed; uniform float uTime, uRise, uBurst, uSize; varying float vA;
   void main(){ float t = fract(seed.x + uTime * (.09 + .1 * seed.z)), a = seed.y * 6.2832 + t * (3. + 4. * seed.w) + uTime * .4, r = .03 + (.10 + .26 * seed.z) * pow(sin(3.1416 * min(1., t * .8 + .08)), .8) + uBurst * (.25 + .9 * seed.w);
