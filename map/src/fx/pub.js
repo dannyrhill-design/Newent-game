@@ -17,7 +17,7 @@ export function lit(material, extra = {}) {
       .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>
       for (int i = 0; i < ${MOST}; i++) { if (i >= pkN) break;
         vec3 l_ = (viewMatrix * vec4(pkPos[i].xyz, 1.)).xyz - geometryPosition; float d_ = length(l_), r_ = d_ / pkPos[i].w; if (r_ >= 1.) continue; l_ /= d_;
-        float a_ = pow(1. - r_ * r_ * r_ * r_, 2.) / (d_ * d_ + .04); if (pkDir[i].w > -1.5) a_ *= smoothstep(pkDir[i].w, mix(pkDir[i].w, 1., .55), dot(-l_, (viewMatrix * vec4(pkDir[i].xyz, 0.)).xyz));
+        float a_ = pow(1. - r_ * r_ * r_ * r_, 2.) / (d_ * d_ + .3); if (pkDir[i].w > -1.5) a_ *= smoothstep(pkDir[i].w, mix(pkDir[i].w, 1., .55), dot(-l_, (viewMatrix * vec4(pkDir[i].xyz, 0.)).xyz));
         if (a_ < 1e-5) continue; directLight.direction = l_; directLight.color = pkCol[i] * a_; directLight.visible = true;
         RE_Direct(directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight); }
       reflectedLight.indirectDiffuse += pkFill * material.diffuseColor * (.75 + .25 * dot(geometryNormal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz));`);
@@ -45,7 +45,15 @@ export function pubMaterials(mats) {
   const std = (o) => lit(new THREE.MeshStandardMaterial({ vertexColors: true, ...o }));
   out.velvet = std({ color: 0xffffff, roughness: 0.95, side: THREE.DoubleSide }); out.brass = std({ color: 0xffffff, roughness: 0.27, metalness: 0.75 }); out.paint = std({ color: 0xffffff, roughness: 0.5 }); out.gloss = std({ color: 0xffffff, roughness: 0.16 });
   out.oak = std({ map: mats.wood.map, normalMap: mats.wood.normalMap, roughness: 0.62, color: 0xffffff });
-  const time = (out.time = { value: 0 }); out.fire = new THREE.ShaderMaterial({ uniforms: { uTime: time }, vertexShader: 'varying vec2 vUv; varying float vSeed; void main(){ vUv = uv; vSeed = color.r; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: FLAMES, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  const time = (out.time = { value: 0 });
+  // stage cloth: a pale edge to every fold, as velvet has, and a slow stir that grows towards the hem (uv.y is 0 at the rail, 1 on the floor)
+  const cloth = (out.drape = std({ color: 0xffffff, roughness: 0.92, side: THREE.DoubleSide })), base = cloth.onBeforeCompile; cloth.customProgramCacheKey = () => 'newent-drape'; cloth.defines = { ...cloth.defines, USE_UV: '' };
+  cloth.onBeforeCompile = (s) => {
+    base(s); s.uniforms.uTime = time; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      { float hang_ = uv.y * (1. - .8 * smoothstep(.9, 1., uv.y)), at_ = position.x * 1.1 + position.z * 1.1; transformed += objectNormal * hang_ * (.030 * sin(at_ * .9 - uTime * .55 + uv.y * 2.) + .016 * sin(at_ * 2.3 + uTime * .83)); }`);
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float rim_ = pow(1. - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.5); outgoingLight *= .82 + .75 * rim_;\n#include <opaque_fragment>');
+  };
+  out.fire = new THREE.ShaderMaterial({ uniforms: { uTime: time }, vertexShader: 'varying vec2 vUv; varying float vSeed; void main(){ vUv = uv; vSeed = color.r; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: FLAMES, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
   return out;
 }
 

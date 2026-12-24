@@ -81,11 +81,9 @@ function grow(kind, cols, rows, fine, far = false) {
   const g = new THREE.BufferGeometry(), put = (n, v, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(v, k)); put('position', pos, 3); put('normal', nor, 3); put('uv', uv, 2); put('color', col, 3); put('aOpen', open, 4); put('aFrown', frown, 4); put('aOpenN', openN, 3); put('aFrownN', frownN, 3); put('aEye', eye, 3); g.setIndex(idx); return g;
 }
 
-const spoken = Array.from({ length: 4 }, () => new THREE.Vector3(0, 0, 0)); // trees whispering now: x, z and how far the lips are apart
-const talking = []; let slot = 0, said = 0;
-/** This tree is about to whisper for so many seconds, so its lips move. */
-export function whisper(tree, seconds) { talking[slot] = { tree, t: 0, seconds }; slot = (slot + 1) % spoken.length; }
-export function mutter(dt) { said += dt; spoken.forEach((v, i) => { const w = talking[i]; if (!w || (w.t += dt) > w.seconds) return void (v.z = 0); v.set(w.tree.x, w.tree.z, Math.min(1, w.t * 5, (w.seconds - w.t) * 5) * (0.16 + 0.12 * Math.sin(said * 13 + i) * Math.sin(said * 7.3))); }); }
+const spoken = Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 0, 0)); // trees whispering now: x, z, how far the mouth is open, how much the face has woken
+/** Give the trees that are speaking their faces for this moment: [{ tree: { tree }, open, here }] from `Whispers.faces`. */
+export function mutter(faces) { spoken.forEach((v, i) => { const f = faces[faces.length - 1 - i]; f ? v.set(f.tree.tree.x, f.tree.tree.z, f.open, f.here) : v.set(0, 0, 0, 0); }); }
 export const watching = { value: new THREE.Vector3(0, 0, 0) }; // whoever the eyes follow
 
 /** Returns a function that makes the meshes for one patch of living trees. `tier` 0 close by, 1 a little way off, 2 beyond. */
@@ -93,17 +91,18 @@ export function livingKit(barkMap) {
   const mat = weatherise(new THREE.MeshStandardMaterial({ map: barkMap.map, normalMap: barkMap.normalMap, normalScale: new THREE.Vector2(1.7, 1.7), color: 0xa2917e, roughness: 0.93, vertexColors: true, side: THREE.DoubleSide }), { key: 'living', porous: 0.9, snow: 0.4 }, (s) => {
     s.uniforms.uSeer = watching; s.uniforms.uSaid = { value: spoken };
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      uniform float uTime; uniform vec3 uSeer, uSaid[4]; attribute vec4 aOpen, aFrown; attribute vec3 aOpenN, aFrownN, aEye; attribute vec4 aLife; varying float vGape; varying vec3 vEye, vGaze; varying float vLid, vFrown;
+      uniform float uTime; uniform vec3 uSeer; uniform vec4 uSaid[4]; attribute vec4 aOpen, aFrown; attribute vec3 aOpenN, aFrownN, aEye; attribute vec4 aLife; varying float vGape; varying vec3 vEye, vGaze; varying float vLid, vFrown; float up_;
       vec2 mood_(){ // how far the mouth is open, how hard it scowls
         float d = distance(uSeer.xz, instanceMatrix[3].xz), k = 1. - smoothstep(${NEAR.toFixed(1)}, ${FAR.toFixed(1)}, d), p = fract(uTime / ${CYCLE.toFixed(1)} + aLife.y);
         float o = smoothstep(0., .1, p) * (1. - smoothstep(.34, .56, p)) * (.3 + .7 * k); o *= 1. + .07 * sin(uTime * 27. + aLife.y * 9.);
-        float w_ = 0.; for (int i = 0; i < 4; i++) if (distance(uSaid[i].xy, instanceMatrix[3].xz) < .4) w_ = uSaid[i].z; o = max(o, w_);
-        return mix(vec2(max(aLife.z, w_), .55), vec2(o, clamp(.35 + .35 * sin(uTime * .7 + aLife.y * 30.) + .5 * k - .5 * o, 0., 1.)), aLife.x); }`)
+        vec2 mood = mix(vec2(aLife.z, .55), vec2(o, clamp(.35 + .35 * sin(uTime * .7 + aLife.y * 30.) + .5 * k - .5 * o, 0., 1.)), aLife.x);
+        vec2 w_ = vec2(0.); for (int i = 0; i < 4; i++) if (distance(uSaid[i].xy, instanceMatrix[3].xz) < .4 && uSaid[i].w > w_.y) w_ = uSaid[i].zw;
+        up_ = max(aLife.x, w_.y); return mix(mood, vec2(w_.x, .15 + .6 * (1. - w_.x)), w_.y); }`) // a tree that speaks wakes up: its mouth makes the words, its brows rise and fall with them
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec2 md_ = mood_(); objectNormal = normalize(objectNormal + aOpenN * md_.x + aFrownN * md_.y);')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
       transformed += aOpen.xyz * md_.x + aFrown.xyz * md_.y; vFrown = md_.y; vGape = clamp(aOpen.w * md_.x + aFrown.w * md_.y, 0., 1.);
       vec3 to_ = uSeer - (instanceMatrix * vec4(transformed, 1.)).xyz; vGaze = normalize(transpose(mat3(instanceMatrix)) * to_); vGaze.z = max(vGaze.z, .55); vGaze = normalize(vGaze); vEye = aEye;
-      float bl_ = fract(uTime / 5.3 + aLife.y * 3.); vLid = aLife.x * (1. - smoothstep(.0, .012, bl_) * (1. - smoothstep(.03, .05, bl_))) * (.35 + .65 * (1. - smoothstep(8., 26., length(to_))));`);
+      float bl_ = fract(uTime / 5.3 + aLife.y * 3.); vLid = up_ * (1. - smoothstep(.0, .012, bl_) * (1. - smoothstep(.03, .05, bl_))) * (.35 + .65 * (1. - smoothstep(8., 26., length(to_))));`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGape, vLid, vFrown; varying vec3 vEye, vGaze;')
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 1. - .93 * vGape;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>

@@ -1,4 +1,4 @@
-import { Whisperers } from '../world/whisperers.js';
+import { Whisperers, lips, speaking } from '../world/whisperers.js';
 
 /**
  * The trees' voices. The echo of a large room swells up before each phrase instead of trailing after it, as in the
@@ -13,15 +13,18 @@ export class Whispers {
   constructor(ctx, out, phrases, random = Math.random) { this.ctx = ctx; this.out = out; this.random = random; this.who = new Whisperers(random); this.live = []; this.onWhisper = null; this.takes = []; this.rates = new WeakMap(); this.ready = this.prepare(phrases); }
 
   /** Phrases marked `often` go in twice, so they come up twice as much. */
-  async prepare(phrases) { for (const p of await phrases) { const take = await this.ctx.decodeAudioData(Uint8Array.from(atob(p.data), (c) => c.charCodeAt(0)).buffer); this.takes.push({ take, lead: p.lead }); if (p.often) this.takes.push({ take, lead: p.lead }); } }
+  async prepare(phrases) { for (const p of await phrases) { const take = await this.ctx.decodeAudioData(Uint8Array.from(atob(p.data), (c) => c.charCodeAt(0)).buffer); const one = { take, lead: p.lead, lips: lips(take.getChannelData(0), take.sampleRate, p.lead) }; this.takes.push(one); if (p.often) this.takes.push(one); } }
 
   /** Call every frame. `trees` are { x, y, z } at the mouth; one that moves takes its voice with it. */
   update(dt, ear, yaw, trees) {
     this.listen(ear, yaw); const t = this.ctx.currentTime; this.live = this.live.filter((v) => v.until > t);
     for (const v of this.live) { this.put(v.place, v.tree); if (!v.told && t >= v.words) { v.told = true; this.onWhisper?.(v.tree, v.until - 1 - v.words); } } // the mouth moves with the words, not with the echo before them
     const w = this.who.update(dt, ear, yaw, this.takes.length ? trees : [], this.takes.length); if (!w) return;
-    const { seconds, lead, place } = this.say(this.takes[w.phrase], w.tree, w.near); this.who.lasts(seconds); this.live.push({ tree: w.tree, place, words: t + lead, until: t + seconds + 1 });
+    const said = this.takes[w.phrase], { seconds, lead, place } = this.say(said, w.tree, w.near); this.who.lasts(seconds); this.live.push({ tree: w.tree, place, said, from: t + 0.03, rate: this.rates.get(w.tree), words: t + lead, until: t + seconds + 1 });
   }
+
+  /** The faces that go with the voices, now: [{ tree, here, open }]. See `speaking` in world/whisperers.js. */
+  faces() { const t = this.ctx.currentTime; return this.live.map((v) => ({ tree: v.tree, ...speaking((t - v.from) * v.rate, v.said.lead, v.said.lips) })); }
 
   listen(ear, yaw) {
     const l = this.ctx.listener, fx = -Math.sin(yaw), fz = -Math.cos(yaw);

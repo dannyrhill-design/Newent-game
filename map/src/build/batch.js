@@ -89,8 +89,29 @@ export class Batch {
       const a = (i / sides) * Math.PI * 2, b = ((i + 1) / sides) * Math.PI * 2;
       const p = (t, r, yy) => [x + Math.cos(t) * r, yy, z - Math.sin(t) * r];
       this.quad(mat, p(a, r0, y), p(b, r0, y), p(b, r1, y + h), p(a, r1, y + h), [[a * r0, 0], [b * r0, 0], [b * r0, h], [a * r0, h]], tint);
+      if (sides >= 10) { const n = this.parts.get(mat).nor, at = n.length - 12; [a, b, b, a].forEach((t, k) => { N.set(Math.cos(t) * h, r0 - r1, -Math.sin(t) * h).normalize().transformDirection(this.m); n[at + k * 3] = N.x; n[at + k * 3 + 1] = N.y; n[at + k * 3 + 2] = N.z; }); } // round to the eye
       if (r1 > 0.01) this.quad(mat, p(a, r1, y + h), p(b, r1, y + h), [x, y + h, z], [x, y + h, z], undefined, tint);
     }
+  }
+
+  /**
+   * A smooth sheet through rows of points: rows[j][i], i to the right and j upwards as seen from the front.
+   * `tint(i, j)` colours each point. With `round` the last column meets the first, as on a pot.
+   */
+  sheet(mat, rows, { tint, uv, round = false } = {}) {
+    const p = this.part(mat), base = p.pos.length / 3, n = rows[0].length, m = rows.length, last = n - 1, V = (i, j, o) => o.fromArray(rows[Math.min(m - 1, Math.max(0, j))][round ? (i < 0 ? i + last : i > last ? i - last : i) : Math.min(last, Math.max(0, i))]);
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
+      N.subVectors(V(i + 1, j, A), V(i - 1, j, B)).cross(T.subVectors(V(i, j + 1, C), V(i, j - 1, D))); if (N.lengthSq() < 1e-14) N.set(0, j ? 1 : -1, 0); N.normalize().transformDirection(this.m); V(i, j, A).applyMatrix4(this.m);
+      p.pos.push(A.x, A.y, A.z); p.nor.push(N.x, N.y, N.z); p.uv.push(...(uv ? uv(i, j) : [i / last, j / (m - 1)])); p.col.push(...(tint ? tint(i, j) : this.tint)); if (i && j) { const q = base + j * n + i; p.idx.push(q - n - 1, q - n, q, q - n - 1, q, q - 1); }
+    }
+  }
+
+  /** A round, bending rod along points; `r` its radius, or a function of how far along it is (0 to 1). */
+  pipe(mat, pts, r, tint = this.tint, sides = 7) {
+    const P = pts.map((q) => new THREE.Vector3(...q)), side = new THREE.Vector3(), up = new THREE.Vector3(), rows = P.map((q, j) => {
+      const d = P[Math.min(P.length - 1, j + 1)].clone().sub(P[Math.max(0, j - 1)]).normalize(); if (!j) side.set(Math.abs(d.x) < 0.8 ? 1 : 0, 0, Math.abs(d.x) < 0.8 ? 0 : 1); side.addScaledVector(d, -side.dot(d)).normalize(); up.crossVectors(side, d);
+      const k = typeof r === 'function' ? r(j / (P.length - 1)) : r; return Array.from({ length: sides + 1 }, (_, i) => { const a = (i / sides) * Math.PI * 2; return q.clone().addScaledVector(side, Math.cos(a) * k).addScaledVector(up, Math.sin(a) * k).toArray(); });
+    }); this.sheet(mat, rows, { tint: () => tint, round: true });
   }
 
   /** Flat wall in the z=const plane facing +z, with rectangular openings cut out. */

@@ -6,7 +6,7 @@ import { Whispers, loadPhrases } from './whispers.js';
 export class Sound {
   constructor() { this.volume = 0.8; this.musicVolume = 0.7; this.whispers = null;
     /** The living forest's voices: update(dt, ear, yaw, trees) each frame, and onWhisper(tree, seconds) says who is speaking. Silent until the sound starts. */
-    this.trees = { onWhisper: null, update: (dt, ear, yaw, trees) => { if (!this.whispers) return; this.whispers.onWhisper = this.trees.onWhisper; this.whispers.update(dt, ear, yaw, trees); } };
+    this.trees = { onWhisper: null, faces: () => this.whispers?.faces() || [], update: (dt, ear, yaw, trees) => { if (!this.whispers) return; this.whispers.onWhisper = this.trees.onWhisper; this.whispers.update(dt, ear, yaw, trees); } };
   }
 
   start() {

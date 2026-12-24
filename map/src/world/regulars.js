@@ -26,5 +26,7 @@ export const SPOTS = {
 
 /** Who is in tonight: the places that have somebody in them, one model each in public/models/people. */
 export const CAST = {
+  roadhouse: ['singer', 'guitar', 'keys', 'drums', 'booth-1', 'booth-2', 'stool-1', 'table-1', 'floor', 'barman'],
+  gastro: ['barman', 'stool-1', 'stool-2', 'wall-1', 'wall-2', 'front', 'middle-1', 'middle-2', 'floor'],
   tavern: ['hearth-1', 'hearth-2', 'long-1', 'long-2', 'settle', 'keeper', 'front-1', 'side-2', 'fireside'],
 };
