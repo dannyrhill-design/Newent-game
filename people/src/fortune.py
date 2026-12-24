@@ -4,8 +4,8 @@ from tavern import breathing
 from roadhouse import lips, lids, ring
 BALL = np.array([0, .91, .47]) # the middle of the crystal ball, from the floor under her hips
 def teller():
-    f = Figure('fortune-teller', 1.66, 1.02, gender=0, age=.8, muscle=.35, weight=.4, cup=.5, firm=.4, prop=.7, morphs=('blink', 'open', 'smile', 'browup', 'frown', 'pucker', 'wide'), mods={'cheek/l-cheek-bones': 1., 'cheek/l-cheek-inner': -.6, 'nose/nose-hump': .5, 'nose/nose-scale-vert': .3, 'chin/chin-prominent': .4, 'eyes/l-eye-scale': .5, 'eyebrows/eyebrows-angle': .8, 'neck/neck-scale-vert': .4, 'mouth/mouth-scale-horiz': .3})
-    f.skin('skin_old_caucasian_female.jpg', eye='ice', brow='#4a4550', brows='eyebrow011', seed=211, wrinkle=1.25, tone=1., blotch=.05, layers=[lips('#5c1230', .9), lids('#2c1f4a', .85, .27), (paint.near((.5, 6.95, 1.25), .3, .8), '#a85a6a', .3)])
+    f = Figure('fortune-teller', 1.66, 1.02, gender=0, age=.8, muscle=.35, weight=.4, cup=.5, firm=.4, prop=.7, morphs=('blink', 'open', 'smile', 'browup', 'frown', 'pucker', 'wide', 'part', 'stretch', 'press', 'tuck', 'worry'), mods={'cheek/l-cheek-bones': 1., 'cheek/l-cheek-inner': -.6, 'nose/nose-hump': .5, 'nose/nose-scale-vert': .3, 'chin/chin-prominent': .4, 'eyes/l-eye-scale': .5, 'eyebrows/eyebrows-angle': .8, 'neck/neck-scale-vert': .4, 'mouth/mouth-scale-horiz': .3})
+    f.skin('skin_old_caucasian_female.jpg', teeth='#f3ead6', eye='ice', brow='#4a4550', brows='eyebrow011', seed=211, wrinkle=1.25, tone=1., blotch=.05, layers=[lips('#5c1230', .9), lids('#2c1f4a', .85, .27), (paint.near((.5, 6.95, 1.25), .3, .8), '#a85a6a', .3)])
     f.outfit('female_elegantsuit01', [(None, 'velvet', '#1c1034', None, None)]); f.shoes('shoes04', '#15101c')
     gold = metal('#c9a04a', .25, 4, dents=.1); f.hair('long01', '#a09aa8', .8, soft=.8)
     shawl = fab('velvet', ['#38125c', '#a8762c', '#5c2a80'], 'floral', seed=4, wear=.2); shell(f, 'shawl', lambda q: ((q[:, 1] > 2.6 + .8 * np.clip(q[:, 2], 0, 1.2)) | (X(q) > 1.7) & (q[:, 1] > 0)) & (q[:, 1] < 6.0) & (X(q) < 3.05) & ~((q[:, 2] > .15) & (X(q) < .62 + .16 * (5.6 - q[:, 1]))), shawl, .024, 9, 3., .014, puff=lambda q: .012 + .008 * np.sin(q[:, 0] * 5 + q[:, 1] * 3) + .012 * np.clip((X(q) - 1.6), 0, 1))
@@ -24,15 +24,16 @@ def teller():
         a = w.beat(t, 3.5); s, c = np.sin(a), np.cos(a); br = breathing(w, t, 4.7); see = track([(0, 0.), (3.5, 1., 1.8), (9.6, 0., 2.)], D, t)
         return {**body_(t, s=s, c=c), 'spine': (11 + br + 3 * (1 - see), 2 * w('a', t, .06, .15), 0), 'neck': (5 - 3 * see, 0, 0), 'head': (9 - 12 * see, 5 * w('b', t, .06, .15), 4 * w('c', t, .06, .15)), 'look': (7 * (1 - see), 3 * w('d', t)), 'face': dict(blink=blink(t, [2.1, 6.2, 10.8]), smile=.22 + .15 * see, browup=.25 * see, wide=.2 * see)}
     def ask(t):
-        v = talk(t, [(.25, 1.5), (1.75, 2.8)], 3); k = pulse(t, 0., 3.2, .6); s = np.sin(t * 2.2) * k
-        return {**body_(t, up=.03 * k, wide=.03 * k, s=s, c=1 - k), 'spine': (11 + 5 * k, 0, 1.5 * s), 'neck': (5 - 3 * k, 0, 0), 'head': (4 - 6 * k + 3 * v, 5 * s, 4 * s), 'face': dict(open=.5 * v, pucker=.25 * k * max(0, np.sin(t * 7)), browup=.55 * k, blink=blink(t, [1.6]), wide=.25 * k, smile=.2)}
+        """Speaking to you, for as long as it takes: goes round without a join. The game moves her lips, and adds to her head, brows and lids."""
+        a = 2 * np.pi * t / 7; s, c, s2, s3 = np.sin(a), np.cos(a), np.sin(2 * a + .6), np.sin(3 * a + 1.9)
+        L, R = hands(up=.035 + .016 * s2, wide=.035 + .02 * s, s=s3, c=c); return {**base, **legs_, 'handL': L, 'handR': R, 'spine': (13 + 1.5 * s2, 2.5 * s, 1.5 * c), 'neck': (1, 1.5 * s, 0), 'head': (-5 + 1.2 * s3, 3 * s, 2.5 * s2), 'look': (0, -1), 'face': dict(smile=.32, wide=.32, browup=.16)}
     def right(t):
         k = pulse(t, 0., 2.6, .5); n = k * np.sin(t * 6.5)
         return {**body_(t, up=.10 * k, wide=.10 * k, s=0, c=1 - k), 'spine': (11 - 6 * k, 0, 0), 'neck': (5 - 4 * k, 0, 0), 'head': (4 - 8 * k + 5 * n, 0, 3 * k), 'face': dict(smile=.22 + .75 * k, browup=.7 * k, blink=blink(t, [.3, 2.2]), open=.12 * k)}
     def wrong(t):
         k = pulse(t, 0., 2.6, .5); n = k * np.sin(t * 5.2)
         return {**body_(t, up=-.012 * k, s=0, c=1 - k), 'spine': (11 + 4 * k, 0, 0), 'neck': (5 + 2 * k, 0, 0), 'head': (4 + 5 * k, 13 * n, 0), 'face': dict(frown=.85 * k, smile=.22 * (1 - k), pucker=.3 * k, blink=max(blink(t, [2.3]), .35 * k))}
-    f.clips = dict(ask=(3.2, ask), right=(2.6, right), wrong=(2.6, wrong)); return f, D, pose, dict(sizes=(1024, 512, 256))
+    f.clips = dict(ask=(7., ask), right=(2.6, right), wrong=(2.6, wrong)); return f, D, pose, dict(sizes=(1024, 512, 256))
 CAST = [teller]
 if __name__ == '__main__':
     import os, export, figure; os.makedirs(figure.OUT, exist_ok=True); f, D, pose, o = teller(); f.finish(pose(0.)); p = f'{figure.OUT}/{f.name}.glb'

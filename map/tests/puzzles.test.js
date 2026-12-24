@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import { PARTS, mouth, read, stress } from '../src/puzzles/lips.js';
 import { Pieces, SECONDS, SIZE } from '../src/puzzles/picture-rules.js';
 import { Weighing } from '../src/puzzles/pills-rules.js';
 import { QUESTIONS } from '../src/puzzles/questions.js';
@@ -46,4 +47,21 @@ test('the picture is a hundred pieces, none in its place at first, and can be pu
 
 test('everything the puzzles load is there', () => {
   for (const n of ['boat', 'cabbage', 'face', 'ferryman', 'goat', 'wolf', 'fortune-teller']) assert.ok(JSON.parse(fs.readFileSync(new URL(`../public/models/puzzles/${n}.json`, import.meta.url))).meshes.length, n); assert.ok(fs.statSync(new URL('../public/models/puzzles/beast-flowers.webp', import.meta.url)).size > 1e5);
+});
+
+const lines = fs.readdirSync(new URL('../public/models/puzzles/voice/', import.meta.url)).sort().flatMap((f) => JSON.parse(fs.readFileSync(new URL(`../public/models/puzzles/voice/${f}`, import.meta.url))));
+
+test('every question has been recorded, in the words on the screen', () => {
+  assert.deepEqual(lines.map((l) => l.ask), QUESTIONS.map((q) => q.ask)); // if this fails, run puzzles/voice/speak.py again
+  for (const l of lines) { assert.ok(l.length > 1.2 && l.length < 8, l.ask); const b = Buffer.from(l.sound, 'base64'); assert.ok(Math.abs(b.length / 5000 - l.length) < 0.4, `${l.ask}: ${b.length / 5000} s of sound for ${l.length}`); assert.ok(b.toString('latin1', 0, 3) === 'ID3' || b[0] === 255); }
+});
+
+test('her lips keep to the words: moving while she speaks, shut for an m, still before and after', () => {
+  for (const l of lines) {
+    const s = read(l.lips); assert.ok(s.length > 5, l.ask); for (const [i, q] of s.entries()) { assert.match(q.s, /[aeiouwmftdkcr-]/); assert.ok(q.from >= (s[i - 1]?.from ?? 0), l.ask); } assert.ok(s.at(-1).from <= l.length + 0.05, l.ask); assert.ok(l.beats.length && l.beats.every((b) => b > 0 && b < l.length), l.ask);
+    let moved = 0, last = mouth(s, 0); assert.equal(PARTS.reduce((a, p) => a + mouth(s, -1)[p], 0), 0);
+    for (let t = 0; t < l.length; t += 1 / 60) { const m = mouth(s, t); for (const p of PARTS) { assert.ok(m[p] >= 0 && m[p] <= 1); assert.ok(Math.abs(m[p] - last[p]) < 0.45, `${l.ask}: ${p} jumps at ${t}`); moved += Math.abs(m[p] - last[p]); } last = m; } assert.ok(moved > 3, l.ask);
+    const end = mouth(s, s.at(-1).from + 0.2); assert.ok(PARTS.every((p) => end[p] < 0.02), l.ask); for (const q of s.filter((x) => x.s === 'm')) { const m = mouth(s, (q.from + Math.min(q.to, q.from + 0.2)) / 2); assert.ok(m.press > m.open, `${l.ask} at ${q.from}`); }
+  }
+  assert.equal(stress([1], 0.5), 0); assert.ok(stress([1], 1.0) > 0.9); assert.equal(stress([1], 1.5), 0);
 });

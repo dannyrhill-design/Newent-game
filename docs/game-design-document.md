@@ -551,6 +551,7 @@ Each is played at a table in a curtained room with a zigzag floor. The view walk
 - A wrong answer about the capsules is told truthfully, and the next attempt has a fresh dozen.
 - There are 200 general knowledge questions. None comes round again until all have been asked, or the page is loaded again. Each names the page its answer was checked against, in `map/src/puzzles/questions.js`.
 - No piece of the picture starts in its place. A piece in its place loses its dark edge, and a small copy of the finished picture hangs beside the frame.
+- Madame Vesper asks each question aloud, in an English voice of about middle age. Her lips follow the sounds, her brows and head follow the stressed words, and the view leans in while she speaks. You can answer before she has finished. The question before leaving makes her wait.
 - One candle is lit for each right answer to Madame Vesper, and one card is turned for each wrong one.
 
 ### Hooks for more puzzles (Planned)
@@ -666,6 +667,7 @@ Wind and distant howls, creaks, footsteps that change on stone, wood and snow, t
 
 Only two sounds in the game are recordings, and both are synthetic speech made for it:
 
+- **Madame Vesper.** Her two hundred questions, spoken by a mix of two English voices, slowed a little so that she sounds lower and older.
 - **The Beast.** Twelve lines: one to open the puzzles, two hints for each, and one of thanks, all reshaped into a big, happy, monstrous voice.
 - **The trees.** 23 recordings of 20 phrases. The echo of a large room swells up *before* each phrase and stops dead with the last word, like the Black Lodge in Twin Peaks. Whispers come from the tree itself, are quiet, carry about 18 m at most, are heard more often from behind, and are sometimes passed from tree to tree. At most two speak at once.
 
@@ -755,7 +757,8 @@ The game is about 14,000 lines across its source, tests and tools. The [map READ
 | When the tentacle comes | `src/world/deep.js` |
 | Which haunted places are open | `OPEN` in `src/world/grounds.js` |
 | Who sits where in the pubs | `CAST` and `SPOTS` in `src/world/regulars.js` |
-| The fortune teller's questions | `src/puzzles/questions.js` |
+| The fortune teller's questions | `src/puzzles/questions.js`, then record them with `puzzles/voice/speak.py` |
+| How her mouth looks for each sound | `SHAPES` in `src/puzzles/lips.js` |
 | A table puzzle's attempts or time | `TRIES`, `SECONDS`, `WIN` and `LOSE` in `src/puzzles/`. To try one alone, `npm run dev` and open `/puzzle-lab.html?id=library` |
 | An area's music | `src/fx/score.js`; pub songs in `src/fx/songs.js` |
 | Picture quality levels | `QUALITY` in `src/main.js` |
@@ -848,7 +851,7 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 299 MB
 | Street lamp | `street_lamp_01` | 5,367 | 2.5 MB | Poly Haven |
 | Three arcade cabinets | `arcade` | 4,674 to 5,358 / 3,734 to 4,018 each | 2.0 MB | This project |
 | Three fruit machines | `arcade` | 2,716 / 2,512 each | 1.7 MB | This project |
-| Fortune teller, 4 movements | `puzzles` | 38,438 | 3.4 MB for the whole folder, 2.5 MB once built | This project, on a MakeHuman body |
+| Fortune teller, 4 movements | `puzzles` | 38,438 | 7.7 MB for the whole folder with her voice, 6.8 MB once built | This project, on a MakeHuman body |
 | Wolf, goat, cabbage, ferryman, face and boat | `puzzles` | up to 16,000 each | | This project |
 | Old tyre | `old_tyre` | 2,880 | 2.3 MB | Poly Haven |
 
@@ -875,6 +878,7 @@ Shop signs, inn signs, posters, paintings, neon, leaves and bark are painted in 
 | Arcade and fruit machine pictures: characters, backgrounds, titles, reels, lettering | `src/arcade/art/` | 1.8 MB |
 | Collection pictures, one for each find | `finds/` | 0.6 MB |
 | Tree whispers | `sounds/whispers.json` | 1.0 MB |
+| Madame Vesper's voice, 200 questions, and the times of every sound | `models/puzzles/voice/` | 4.2 MB |
 | The Beast's voice, 12 lines | `models/beast-face/voice/` | 1.0 MB |
 | Title and Game Over lettering (Eater, only the letters needed) | inside `src/style.css` | small |
 
@@ -886,6 +890,7 @@ The survey covers a 2 km square with a height every 4 m. Only the part inside th
 |---|---|---|
 | Town data | `python tools/build_data.py map-extracts public/data/world.json`, from `map/` | Reads the extracts and terrain tiles in the repository |
 | Beast | `beast/all.sh`, then `beast/src/export.py`; face with `beast/face.sh` | Sculpted by code; fur, claws, wings and skeleton included |
+| Madame Vesper's questions | `python3 puzzles/voice/speak.py <folder with the voice models>` | Must be run again for any question that is changed: she stays silent for words she has not recorded, and a test fails |
 | The Beast's speeches | `beast/voice/speak.py`, then `map/tools/pack_speeches.py` | Also writes the captions |
 | The church puzzle's picture | `beast/src/puzzle_picture.py` | |
 | Tentacle | `tentacle/all.sh` | |
@@ -935,7 +940,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 126 automatic tests in about half a minute. All 126 passed on 24 December 2026.
+`npm test` in `map/` runs 131 automatic tests in about half a minute. All 131 passed on 24 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1011,6 +1016,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Birds of prey at the centre: 32 of them, and a dive that strikes takes 5 life |
 | | Five main puzzles specified. Four are played at tables: river crossing, twelve capsules, trivia, and a swapped picture (first 90 seconds, then 2 minutes 30) |
 | | A joystick on the screen for phones, and touch buttons for the arcade and fruit machines |
+| | Madame Vesper asks her questions aloud, with a face that moves to the words |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 

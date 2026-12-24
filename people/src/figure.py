@@ -11,7 +11,9 @@ OUT = os.environ.get('OUT') or os.path.join(os.path.dirname(os.path.abspath(__fi
 BODYF = body.FACES[body.FACES.max(1) < 13380]; BODYT = body.FUV[body.FACES.max(1) < 13380]
 CAT = {o['id']: o for k in ('outfits', 'hair', 'shoes', 'hats', 'eyebrows', 'eyelashes', 'teeth') for o in mh.CAT[k]}
 E_ = 'expression/units/caucasian/'
-MORPHS = dict(blink={E_ + 'eye-left-closure': 1.}, smile={E_ + 'mouth-corner-puller': .9, E_ + 'eye-left-slit': .25}, open={E_ + 'mouth-open': 1.}, browup={E_ + 'eyebrows-left-up': 1.}, frown={E_ + 'eyebrows-left-down': 1.}, sad={E_ + 'mouth-depression': 1., E_ + 'eyebrows-left-inner-up': 1.}, pucker={E_ + 'mouth-protusion': .8, E_ + 'mouth-pursing': .4}, grin={E_ + 'mouth-retraction': .8, E_ + 'mouth-corner-puller': .6, E_ + 'mouth-part-later': .8}, wide={E_ + 'eye-left-opened-up': 1.})
+MORPHS = dict(blink={E_ + 'eye-left-closure': 1.}, smile={E_ + 'mouth-corner-puller': .9, E_ + 'eye-left-slit': .25}, open={E_ + 'mouth-open': 1.}, browup={E_ + 'eyebrows-left-up': 1.}, frown={E_ + 'eyebrows-left-down': 1.}, sad={E_ + 'mouth-depression': 1., E_ + 'eyebrows-left-inner-up': 1.}, pucker={E_ + 'mouth-protusion': .8, E_ + 'mouth-pursing': .4}, grin={E_ + 'mouth-retraction': .8, E_ + 'mouth-corner-puller': .6, E_ + 'mouth-part-later': .8}, wide={E_ + 'eye-left-opened-up': 1.},
+    # for lips that follow speech: teeth showing, corners back, lips shut tight, lower lip up to the teeth
+    part={E_ + 'mouth-part-later': 1.}, stretch={E_ + 'mouth-retraction': 1.}, press={E_ + 'mouth-compression': 1.}, tuck={E_ + 'mouth-elevation': 1.}, worry={E_ + 'eyebrows-left-inner-up': 1.})
 def flatten(v, gender):
     """Clothes hang smoothly over a chest and a seat: evens both out, on the body and on everything that is fitted to it."""
     P = body.P0; v = v.copy(); b = P[:13380]; back = (np.abs(b[:, 0]) < 1.3) & (b[:, 2] < .2); ys = np.linspace(-1, 2.4, 35); zs = nd.gaussian_filter1d([v[:13380][back & (np.abs(b[:, 1] - y) < .22), 2].min() for y in ys], 2)

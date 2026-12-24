@@ -35,11 +35,11 @@ export function wood(base = '#3b1d10', dark = '#1a0b06', repeat = null) {
 /**
  * What the four puzzles share: a room hung with curtains, a table, the walk up to it, the clock, the mouse and
  * the words on the screen. It has a renderer of its own, so it needs nothing from the town.
- * A puzzle sets view (where the camera ends up), and may have update(dt), down(ray, e), move(ray, e), up(ray, e) and key(e).
+ * A puzzle sets view (where the camera ends up), and may have update(dt), down(ray, e), move(ray, e), up(ray, e), key(e), rest(paused) and close().
  */
 export class Stage {
   constructor(id, { host, ctx, out, base = '/', onEnd, calm = false, quality = 'high' }) {
-    Object.assign(this, { id, host, base, onEnd, calm, time: 0, paused: false, shut: false, over: false, waits: [], tweens: [], walking: 0 }); const D = (this.detail = DETAIL[quality] || DETAIL.high);
+    Object.assign(this, { id, host, base, ctx, out, onEnd, calm, time: 0, paused: false, shut: false, over: false, waits: [], tweens: [], walking: 0 }); const D = (this.detail = DETAIL[quality] || DETAIL.high);
     this.el = document.createElement('div'); this.el.className = 'puzzle'; this.el.innerHTML = `<style>${css}</style><canvas aria-hidden="true"></canvas><div class="veil"></div><header><h2></h2><p class="how"></p></header><div class="tally"></div><p class="say" role="status" aria-live="polite"></p><div class="desk"></div>`;
     this.canvas = this.el.querySelector('canvas'); this.desk = this.el.querySelector('.desk'); this.tallyEl = this.el.querySelector('.tally'); host.append(this.el); this.on = [];
     try {
@@ -117,7 +117,7 @@ export class Stage {
     if (result === 'won') [523, 659, 784, 1047, 1319].forEach((f, i) => this.note('bell', f, i * 0.13, 0.5, 0.2)); else [330, 311, 262, 196].forEach((f, i) => this.note('reed', f, i * 0.24, 0.3, 0.14));
     this.later(2.6, () => { this.el.classList.add('dark'); }); this.later(3.2, () => { const f = this.onEnd; this.close(); f?.(result); });
   }
-  pause(on) { this.paused = !!on; this.el.inert = !!on; if (on) this.game?.lift?.(); }
+  pause(on) { this.paused = !!on; this.el.inert = !!on; if (on) this.game?.lift?.(); this.game?.rest?.(!!on); }
   close() {
     if (this.shut) return; this.shut = true; cancelAnimationFrame(this.frame); for (const f of this.on) f(); this.game?.close?.(); this.synth?.close();
     this.scene?.traverse((o) => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.isLight) o.shadow?.map?.dispose(); if (o.isSkinnedMesh) o.skeleton?.dispose(); for (const m of [].concat(o.material || [])) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); } });
