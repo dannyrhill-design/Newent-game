@@ -16,4 +16,15 @@ Needs Python with `bpy` 5.3, numpy and scikit-image.
 
 Working files go in `puzzles/out/`, which is not kept in the repository.
 
-The fortune teller is made with the pub customers' tools, in [`people/src/fortune.py`](../people/src/fortune.py). The tables, scale, capsules, crystal ball, cards and picture frame are made by the game's own code in `map/src/puzzles/`.
+## The fortune teller's voice
+
+`voice/speak.py` records all 200 questions with Kokoro-82M (Apache License 2.0), a synthetic voice, and writes them with the time of every sound to `map/public/models/puzzles/voice/`, ten to a file.
+
+    python3 puzzles/voice/speak.py <folder with kokoro-v1.0.onnx and voices-v1.0.bin>      # all, about three minutes
+    python3 puzzles/voice/speak.py <folder> 4 13                                           # only questions 40 to 49 and 130 to 139
+
+Run it again after changing a question. Words it says wrongly are put right in `READ` and `SOUND` at the top. `map/src/puzzles/lips.js` turns the times into the movements of her mouth.
+
+## The fortune teller herself
+
+She is made with the pub customers' tools, in [`people/src/fortune.py`](../people/src/fortune.py). The tables, scale, capsules, crystal ball, cards and picture frame are made by the game's own code in `map/src/puzzles/`.
