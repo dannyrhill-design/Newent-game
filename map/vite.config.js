@@ -31,4 +31,4 @@ const tie = () => ({
 });
 
 // Relative paths, so the built folder works at any address or sub-folder.
-export default defineConfig({ base: './', build: { target: 'es2022', chunkSizeWarningLimit: 1200 }, plugins: [squeeze(), tie()] });
+export default defineConfig({ base: './', build: { target: 'es2022', chunkSizeWarningLimit: 2400, rolldownOptions: { output: { codeSplitting: false } } }, plugins: [squeeze(), tie()] });
