@@ -2,6 +2,7 @@ import { glazed } from './furnish.js';
 import { georgeFront } from './inns.js';
 import { fittings } from './street.js';
 import { rng } from '../world/rng.js';
+import { SAVED, either, worn } from '../world/saved.js';
 import { past } from '../world/area.js';
 import { TERRACES } from '../world/layout.js';
 import { beside } from '../world/streets.js';
@@ -9,7 +10,16 @@ import { frameAt } from './batch.js';
 import { CLUB_DOOR, clubSolids } from './interiors.js';
 
 const STOREY = { ground: 2.9, upper: 2.55 };
-const GRIME = [[1, 1, 1], [0.86, 0.84, 0.8], [0.95, 0.9, 0.84], [0.75, 0.76, 0.74], [0.9, 0.82, 0.76]];
+const GRIME = either([[1, 1, 1], [0.86, 0.84, 0.8], [0.95, 0.9, 0.84], [0.75, 0.76, 0.74], [0.9, 0.82, 0.76]], [[1.15, 1.13, 1.1], [1.2, 1.12, 1.02], [1.1, 1.1, 1.1], [1.2, 1.14, 1.06], [1.12, 1.04, 0.96]]);
+const DOORS = either([[0.5, 0.55, 0.5], [0.6, 0.42, 0.4], [0.42, 0.45, 0.55], [0.7, 0.68, 0.62]], [[0.25, 0.8, 0.5], [1.3, 0.3, 0.25], [0.3, 0.55, 1.2], [1.5, 1.15, 0.35]]);
+const FRONTS = either([[0.32, 0.4, 0.34], [0.42, 0.25, 0.22], [0.28, 0.33, 0.42], [0.5, 0.46, 0.38], [0.2, 0.2, 0.2]], [[0.25, 0.5, 0.36], [0.62, 0.2, 0.18], [0.2, 0.38, 0.62], [0.85, 0.72, 0.42], [0.36, 0.56, 0.62]]);
+const CLOTH = [[1, 0.97, 0.9], [0.95, 0.72, 0.68], [0.66, 0.8, 0.95], [0.98, 0.88, 0.6], [0.74, 0.88, 0.7]];
+
+/** Curtains drawn back behind a window, in the saved town: somebody lives here. */
+export function curtains(b, o, z, seed) {
+  const c = CLOTH[Math.floor(Math.abs(Math.sin(seed * 12.9898) * 43758.5453)) % CLOTH.length], w = o.x1 - o.x0;
+  for (const s of [-1, 1]) { const x = s < 0 ? o.x0 : o.x1, at = (u) => x - s * w * u; for (const [k, m, g] of [[0, 0.1, 1], [0.1, 0.17, 0.8], [0.17, 0.25, 0.95]]) { const p = [at(k), at(m)].sort((a, d) => a - d); b.quad('pale', [p[0], o.y0, z], [p[1], o.y0, z], [p[1], o.y1, z], [p[0], o.y1, z], undefined, c.map((v) => v * g)); } }
+}
 const WASH = [1.08, 1.17, 1.36]; // the plaster picture is sandy; this takes the sand out from under a coat of paint
 export const WALL_OF = { brick: 'brick', whitebrick: 'whitebrick', plaster: 'plaster', timber: 'plaster', stone: 'stone' };
 
@@ -42,7 +52,8 @@ export function windowInto(b, o, z, r, { wallMat, boarded, bars = [2, 4], tint, 
   const { x0, x1, y0, y1 } = o, w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   b.reveal(wallMat, o, z, 0.16, tint);
   b.darkness(o, z, 0.5);
-  const f = z - 0.12, t = 0.055, paint = trim || (r.chance(0.6) ? [0.9, 0.88, 0.8] : [0.42, 0.44, 0.4]);
+  if (SAVED) curtains(b, o, z - 0.16, o.x0 * 3.1 + o.y0 + z);
+  const f = z - 0.12, t = 0.055, paint = trim || (r.chance(0.6) ? [0.9, 0.88, 0.8] : either([0.42, 0.44, 0.4], [1.1, 1.1, 1.08]));
   b.box('pale', cx, y1 - t / 2, f, w, t, 0.07, null, paint); b.box('pale', cx, y0 + t / 2, f, w, t, 0.07, null, paint);
   b.box('pale', x0 + t / 2, cy, f, t, h, 0.07, null, paint); b.box('pale', x1 - t / 2, cy, f, t, h, 0.07, null, paint);
   b.box('stone', cx, y0 - 0.05, z + 0.05, w + 0.2, 0.1, 0.24, null, [0.8, 0.78, 0.74]);
@@ -50,12 +61,12 @@ export function windowInto(b, o, z, r, { wallMat, boarded, bars = [2, 4], tint, 
   for (let i = 1; i < nx; i++) b.box('pale', x0 + (w * i) / nx, cy, f, 0.025, h, 0.04, null, paint);
   for (let j = 1; j < ny; j++) b.box('pale', cx, y0 + (h * j) / ny, f, w, j * 2 === ny ? 0.05 : 0.025, 0.04, null, paint);
   for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
-    if (r.chance(0.3)) continue; // smashed pane
+    if (worn(r, 0.3)) continue; // smashed pane
     const a = x0 + (w * i) / nx, c = x0 + (w * (i + 1)) / nx, d = y0 + (h * j) / ny, e = y0 + (h * (j + 1)) / ny;
     const k = r.range(0.4, 1.2), s = r.range(-0.006, 0.006);
     b.quad('glass', [a, d, f + s], [c, d, f - s], [c, e, f - s], [a, e, f + s], undefined, [k, k, k]);
   }
-  if (boarded) {
+  if (boarded && !SAVED) {
     const n = Math.ceil(h / 0.24);
     for (let i = 0; i < n; i++) {
       if (r.chance(0.16)) continue;
@@ -71,14 +82,14 @@ function doorInto(b, o, z, r, wallMat, tint, colour) {
   b.reveal(wallMat, o, z, 0.2, tint);
   if (o.x0 === CLUB_DOOR.x0 && o.y0 === CLUB_DOOR.y0) { b.door('club', (x0 + x1) / 2, y0, z - 0.1, w, h); return; } // one you can walk through
   b.darkness(o, z - 0.05, 1.2);
-  const ajar = r.chance(0.35) ? r.range(0.25, 0.9) : 0, c = colour || r.pick([[0.5, 0.55, 0.5], [0.6, 0.42, 0.4], [0.42, 0.45, 0.55], [0.7, 0.68, 0.62]]);
+  const ajar = worn(r, 0.35) ? r.range(0.25, 0.9) : 0, c = colour || r.pick(DOORS);
   b.box('door', x0 + (Math.cos(ajar) * w) / 2, y0 + h / 2, z - 0.15 - (Math.sin(ajar) * w) / 2, w, h, 0.05, [0, ajar, 0], c);
-  if (!ajar && r.chance(0.5)) for (const a of [0.5, -0.42]) b.box('wood', (x0 + x1) / 2, y0 + h * 0.55, z + 0.04, w * 1.5, 0.16, 0.03, [0, 0, a]);
+  if (!ajar && worn(r, 0.5)) for (const a of [0.5, -0.42]) b.box('wood', (x0 + x1) / 2, y0 + h * 0.55, z + 0.04, w * 1.5, 0.16, 0.03, [0, 0, a]);
   b.box('stone', (x0 + x1) / 2, y0 - 0.06, z + 0.1, w + 0.3, 0.14, 0.5);
 }
 
 function shopfront(b, x0, x1, top, z, r, p, signs) {
-  const paint = p.front || r.pick([[0.32, 0.4, 0.34], [0.42, 0.25, 0.22], [0.28, 0.33, 0.42], [0.5, 0.46, 0.38], [0.2, 0.2, 0.2]]);
+  const paint = p.front || r.pick(FRONTS);
   const fasciaH = 0.52, head = top - 0.32 - fasciaH, door = r.chance(0.5) ? 'left' : 'right', dw = 1.0;
   const l = x0 + 0.3, rr = x1 - 0.3, dx0 = door === 'left' ? l + 0.12 : rr - dw - 0.12, dx1 = dx0 + dw;
   const wx0 = door === 'left' ? dx1 + 0.18 : l + 0.1, wx1 = door === 'left' ? rr - 0.1 : dx0 - 0.18;
@@ -92,7 +103,7 @@ function shopfront(b, x0, x1, top, z, r, p, signs) {
   doorInto(b, doorway, Z, r, 'pale', paint);
   b.reveal('pale', pane, Z, 0.14, paint);
   b.darkness(pane, Z, 1.4);
-  const kind = r.pick(['boards', 'boards', 'shutter', 'glass']);
+  const kind = either(r.pick(['boards', 'boards', 'shutter', 'glass']), 'glass');
   if (kind === 'shutter') {
     const n = Math.round((head - 0.62) / 0.085), stop = r.chance(0.4) ? Math.floor(n * 0.3) : 0;
     for (let i = stop; i < n; i++) b.box('metal', (wx0 + wx1) / 2, 0.66 + i * 0.085, Z - 0.05 + (i % 2) * 0.012, wx1 - wx0, 0.082, 0.02, null, [0.62, 0.62, 0.62]);
@@ -101,7 +112,7 @@ function shopfront(b, x0, x1, top, z, r, p, signs) {
     for (let i = 0; i <= n; i++) b.box('pale', wx0 + ((wx1 - wx0) * i) / n, (head + 0.62) / 2, Z - 0.08, 0.06, head - 0.62, 0.08, null, paint);
     for (let i = 0; i < n; i++) {
       const a = wx0 + ((wx1 - wx0) * i) / n, c = wx0 + ((wx1 - wx0) * (i + 1)) / n;
-      if (r.chance(0.75)) b.quad('glass', [a, 0.62, Z - 0.1], [c, 0.62, Z - 0.1], [c, head, Z - 0.1], [a, head, Z - 0.1]);
+      if (r.chance(0.75) || SAVED) b.quad('glass', [a, 0.62, Z - 0.1], [c, 0.62, Z - 0.1], [c, head, Z - 0.1], [a, head, Z - 0.1]);
       else { // jagged remains of a pane
         b.tri('glass', [a, 0.62, Z - 0.1], [c, 0.62, Z - 0.1], [a, 0.62 + r.range(0.3, 1), Z - 0.1]);
         b.tri('glass', [c, head - r.range(0.3, 0.9), Z - 0.1], [c, head, Z - 0.1], [a + (c - a) * 0.3, head, Z - 0.1]);
@@ -115,11 +126,19 @@ function shopfront(b, x0, x1, top, z, r, p, signs) {
       }
     }
   }
-  const s = signs.get(p.shop), droop = r.chance(0.3) ? r.range(-0.05, 0.05) : 0, sw = rr - l - 0.3, cx = (l + rr) / 2, sy = top - 0.56, zz = Z + 0.075;
+  const s = signs.get(p.shop), droop = worn(r, 0.3) ? r.range(-0.05, 0.05) : 0, sw = rr - l - 0.3, cx = (l + rr) / 2, sy = top - 0.56, zz = Z + 0.075;
   b.box('pale', cx, sy, Z + 0.03, sw + 0.1, fasciaH + 0.04, 0.06, [0, 0, droop], paint);
+  if (SAVED) awning(b, l, rr, top - 0.86, Z + 0.1, paint);
   const c = Math.cos(droop), sn = Math.sin(droop), P = (u, t) => [cx + u * c - t * sn, sy + u * sn + t * c, zz];
   const tw = Math.min(sw, (fasciaH * s.w) / s.h) / 2;
   b.quad('sign', P(-tw, -fasciaH / 2), P(tw, -fasciaH / 2), P(tw, fasciaH / 2), P(-tw, fasciaH / 2), s.uv);
+}
+
+/** A striped blind over a shop window, wound out for the sunshine, and flowers along the sill. */
+function awning(b, l, rr, y, z, paint) {
+  const n = Math.max(4, Math.round((rr - l) / 0.36)), out = 0.95, drop = 0.42, w = (rr - l) / n;
+  for (let i = 0; i < n; i++) { const a = l + i * w, c = a + w, t = i % 2 ? [1.15, 1.13, 1.05] : paint.map((v) => v * 1.25); b.quad('pale', [a, y - drop, z + out], [c, y - drop, z + out], [c, y, z], [a, y, z], undefined, t); b.quad('pale', [c, y - drop, z + out], [a, y - drop, z + out], [a, y, z], [c, y, z], undefined, t.map((v) => v * 0.7)); b.box('pale', a + w / 2, y - drop - 0.08, z + out, w, 0.17, 0.012, null, t); }
+  for (const x of [l + 0.03, rr - 0.03]) b.beam('iron', [x, y - 0.75, z - 0.02], [x, y - drop, z + out - 0.03], 0.025);
 }
 
 /** A painted name on a dark board, flat against the wall. */
@@ -153,6 +172,7 @@ export function timbers(b, x0, x1, y0, y1, z, openings, r, dense) {
  * `hole` (0..1) tears tiles away to show the rafters.
  */
 export function roof(b, mat, x0, x1, zf, zb, eave, rise, r, { sag = 0.1, hole = 0, over = 0.28, tint = [1, 1, 1], cut, cell = 0.55, ny = 8 } = {}) {
+  if (SAVED) { hole = 0; sag *= 0.3; } // mended
   const zm = (zf + zb) / 2, half = (zf - zb) / 2, W = x1 - x0, nx = Math.max(cell > 1 ? 3 : 6, Math.ceil(W / cell)), slope = Math.hypot(half, rise);
   const wob = [r() * 6, r() * 6];
   const y = (u, k) => eave + rise * k - (sag * Math.sin(Math.PI * u) + 0.035 * Math.sin(u * 9 + wob[0])) * (0.35 + 0.65 * k);
@@ -179,7 +199,7 @@ export function roof(b, mat, x0, x1, zf, zb, eave, rise, r, { sag = 0.1, hole = 
     const e = P(0, 0), f = P(nx, 0);
     if (!cut) b.beam('pale', [e[0], e[1] - 0.05, e[2]], [f[0], f[1] - 0.05, f[2]], 0.12, 0.1, [0.3, 0.3, 0.3]);
   }
-  for (let i = 0; i < nx; i++) if (!r.chance(0.07)) {
+  for (let i = 0; i < nx; i++) if (!worn(r, 0.07)) {
     const a = i / nx, c = (i + 1) / nx;
     b.beam(mat, [x0 + W * a, y(a, 1) + 0.02, zm], [x0 + W * c, y(c, 1) + 0.02, zm], 0.2, 0.2, [0.7 * tint[0], 0.7 * tint[1], 0.7 * tint[2]], Math.PI / 4);
   }
@@ -189,7 +209,7 @@ export function roof(b, mat, x0, x1, zf, zb, eave, rise, r, { sag = 0.1, hole = 
 export function chimney(b, x, y, z, h, r, tint) {
   b.box('brick', x, y + h / 2 - 0.8, z, 0.95, h + 1.6, 0.6, null, tint);
   b.box('brick', x, y + h, z, 1.08, 0.16, 0.73, null, tint);
-  for (const o of [-0.25, 0.25]) if (!r.chance(0.25)) b.tube('clay', x + o, y + h + 0.06, z, 0.13, 0.1, r.range(0.35, 0.6), 9, [0.9, 0.85, 0.75]);
+  for (const o of [-0.25, 0.25]) if (!worn(r, 0.25)) b.tube('clay', x + o, y + h + 0.06, z, 0.13, 0.1, r.range(0.35, 0.6), 9, [0.9, 0.85, 0.75]);
 }
 
 /** One whole building. Returns the wall areas where ivy can climb. */
@@ -318,7 +338,7 @@ export function house(b, p, signs) {
   if (p.storeys === 3 || r.chance(0.4)) stack(W - 0.55, ridge(0.95), r.range(1, 1.5)); }
   fittings(b, frameAt(p.x, p.y, p.z, p.dx, p.dz), rng(p.seed + 77), { W, D, H, storeys: p.storeys, front: jet, doors: groundOpen.filter((o) => o.door), open: [...groundOpen, ...open, ...(p.shop ? [{ x0: 0, x1: W, y0: 0, y1: top0 + 0.1 }] : [])], ends: [!!p.first && !p.sideWindows, !!p.last && !p.sideWindows], stacks, old: true, gutter: !p.gable && !p.cross && !p.pediment && !p.parapet && !p.cornice, mat: wallMat, tint });
   // drainpipe, half off its brackets
-  const px = W - 0.12, lean = r.chance(0.3) ? r.range(0.1, 0.5) : 0;
+  const px = W - 0.12, lean = worn(r, 0.3) ? r.range(0.1, 0.5) : 0;
   b.beam('iron', [px - lean, 0.1, jet + 0.1 + lean * 0.4], [px, H - 0.2, jet + 0.12], 0.08);
   if (inn) georgeFront(b, p, signs, top0); else if (p.label) nameBoard(b, signs, p.label, W / 2, top0 + 0.32, jet + 0.06, W - 0.8);
   if (p.plate) { const s = signs.get(p.plate), w = (0.24 * s.w) / s.h; b.quad('sign', [W - w - 0.5, top0 + 0.12, jet + 0.05], [W - 0.5, top0 + 0.12, jet + 0.05], [W - 0.5, top0 + 0.36, jet + 0.05], [W - w - 0.5, top0 + 0.36, jet + 0.05], s.uv); }
@@ -356,7 +376,7 @@ function bay(b, x, w, y0, y1, z, r, trim, mat = 'lead') {
   for (let i = 0; i < 3; i++) {
     const [ax, az] = P[i], [bx, bz] = P[i + 1], n = i === 1 ? 3 : 1, at = (u, y, d = 0) => [ax + (bx - ax) * u, y, az + (bz - az) * u - d], wide = (k) => (k + 0.5) / n;
     b.quad('pale', at(0, low), at(1, low), at(1, y0), at(0, y0), undefined, c); b.quad('pale', at(0, y1), at(1, y1), at(1, top), at(0, top), undefined, c); b.quad('void', at(0, y0, 0.06), at(1, y0, 0.06), at(1, y1, 0.06), at(0, y1, 0.06));
-    for (let k = 0; k < n; k++) if (r.chance(0.8)) b.quad('glass', at(k / n, y0, 0.01), at((k + 1) / n, y0, 0.01), at((k + 1) / n, y1, 0.01), at(k / n, y1, 0.01)); else if (r.chance(0.5)) b.box('wood', ...at(wide(k), (y0 + y1) / 2, -0.03), 0.8, 1.1, 0.03, i === 1 ? null : [0, i ? 0.9 : -0.9, 0]);
+    for (let k = 0; k < n; k++) if (r.chance(0.8) || SAVED) b.quad('glass', at(k / n, y0, 0.01), at((k + 1) / n, y0, 0.01), at((k + 1) / n, y1, 0.01), at(k / n, y1, 0.01)); else if (r.chance(0.5)) b.box('wood', ...at(wide(k), (y0 + y1) / 2, -0.03), 0.8, 1.1, 0.03, i === 1 ? null : [0, i ? 0.9 : -0.9, 0]);
     for (let k = 0; k <= n; k++) b.beam('pale', at(k / n, y0), at(k / n, y1), 0.06, 0.06, c); for (const t of [0.33, 0.66]) b.beam('pale', at(0, y0 + (y1 - y0) * t), at(1, y0 + (y1 - y0) * t), 0.035, 0.035, c);
     b.beam('pale', at(0, y0 - 0.02, -0.03), at(1, y0 - 0.02, -0.03), 0.08, 0.12, c); b.quad(mat, at(0, top, -0.06), at(1, top, -0.06), [x + (bx - x) * 0.7, top + 0.3, z], [x + (ax - x) * 0.7, top + 0.3, z], undefined, [0.6, 0.58, 0.55]);
   }

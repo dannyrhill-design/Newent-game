@@ -5,6 +5,7 @@ import { beside } from '../world/streets.js';
 import { frameAt } from './batch.js';
 import { roof } from './houses.js';
 import { walls, floor, lantern, churchFittings } from './interiors.js';
+import { SAVED, worn } from '../world/saved.js';
 
 /**
  * St Mary's: a tall tower and spire on the south side of a wide seventeenth-century
@@ -278,13 +279,13 @@ export function churchyard(b, terrain, physics) {
   for (let s = front[0]; s < front[1]; s += 1.6) {
     const [ax, az] = beside('church', s, -1, 5.6), [bx, bz] = beside('church', s + 1.6, -1, 5.6), cx = (ax + bx) / 2, cz = (az + bz) / 2;
     if (Math.hypot(cx - gate[0], cz - gate[1]) < 2.1 || ![[ax, az], [cx, cz], [bx, bz]].every(([x, z]) => terrain.offWays(x, z, 0.3, 0.25))) continue;
-    const len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len, y = terrain.height(cx, cz), lost = r.chance(0.07);
+    const len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len, y = terrain.height(cx, cz), lost = worn(r, 0.07);
     b.frame(frameAt(cx, y, cz, dx, dz));
     b.box('stone', 0, 0.1, 0, len + 0.03, 0.9, 0.34, null, [0.8, 0.76, 0.7]); b.box('concrete', 0, 0.58, 0, len + 0.04, 0.1, 0.42, null, [0.75, 0.73, 0.7]);
     if (!lost) {
-      const tilt = r.chance(0.1) ? r.range(-0.18, 0.18) : r.range(-0.015, 0.015);
+      const tilt = worn(r, 0.1) ? r.range(-0.18, 0.18) : r.range(-0.015, 0.015);
       for (const h of [0.75, 1.5]) b.box('iron', 0, h, tilt * (h - 0.6), len, 0.035, 0.035);
-      for (let i = 0; i < 11; i++) if (!r.chance(0.04)) { const u = -len / 2 + ((i + 0.5) * len) / 11; b.box('iron', u, 1.15, tilt * 0.55, 0.022, 1.1, 0.022, [tilt, 0, 0]); b.box('iron', u, 1.75, tilt * 1.15, 0.05, 0.13, 0.03, [tilt, 0, 0], undefined, 0.1); }
+      for (let i = 0; i < 11; i++) if (!worn(r, 0.04)) { const u = -len / 2 + ((i + 0.5) * len) / 11; b.box('iron', u, 1.15, tilt * 0.55, 0.022, 1.1, 0.022, [tilt, 0, 0]); b.box('iron', u, 1.75, tilt * 1.15, 0.05, 0.13, 0.03, [tilt, 0, 0], undefined, 0.1); }
     }
     physics.addBox({ x: cx, z: cz, dx, dz, hx: len / 2, hz: 0.2, y0: y - 1, y1: y + 1.7, seeThrough: true });
   }
@@ -302,7 +303,7 @@ export function churchyard(b, terrain, physics) {
 
 /** One gravestone standing (or fallen) in the current frame. Returns its size, or null if it is flat. */
 export function headstone(b, r, tint) {
-  const w = r.range(0.5, 0.8), h = r.range(0.7, 1.45), lean = [r.range(-0.2, 0.14), 0, r.range(-0.13, 0.13)], fallen = r.chance(0.06);
+  const w = r.range(0.5, 0.8), h = r.range(0.7, 1.45), lean = [r.range(-0.2, 0.14), 0, r.range(-0.13, 0.13)], fallen = worn(r, 0.06); if (SAVED) lean.fill(0);
   if (fallen) { b.box('stone', 0, 0.06, 0.4, w, 0.11, h, [0.04, r.range(-0.4, 0.4), 0.03], tint); return null; }
   const q = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...lean)); b.m.multiply(q);
   const kind = r(), t = 0.11;

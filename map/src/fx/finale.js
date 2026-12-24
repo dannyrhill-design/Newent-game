@@ -3,6 +3,7 @@ import { MIDDLE, past } from '../world/area.js';
 import { TIMES, Show, flight, light, smooth } from '../world/finale.js';
 import { Fireworks } from './fireworks.js';
 import { Flyers } from './flyers.js';
+import { DAY_SKY as SKY } from './sky.js';
 import { Heap, canvas, noise, picture } from './title.js';
 
 /**
@@ -13,18 +14,6 @@ import { Heap, canvas, noise, picture } from './title.js';
 const [CX, CZ] = MIDDLE, NEAR = 290, mix = (a, b, t) => a + (b - a) * t, V = (...a) => new THREE.Vector3(...a);
 const SUN = V(-0.52, 0.62, -0.42).normalize(), LOW = V(-0.93, 0.05, 0.28).normalize(); // where the sun is by day, and where it goes down
 
-const SKY = /* glsl */`
-  uniform float uTime, uDay, uGlow, uNight; uniform vec3 uSun, uFlash;
-  float h_(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-  float n_(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h_(i), h_(i+vec2(1,0)), f.x), mix(h_(i+vec2(0,1)), h_(i+vec2(1,1)), f.x), f.y); }
-  float fbm_(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++){ s += a * n_(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= .5; } return s; }
-  vec3 sky_(vec3 d, float stars){ float y = max(d.y, 0.), m = max(dot(d, uSun), 0.), w = max(dot(normalize(d.xz + 1e-4), normalize(uSun.xz)), 0.);
-    vec3 c = uDay * mix(vec3(.42, .60, .80), vec3(.055, .19, .53), pow(y, .5)) + uGlow * (mix(vec3(.62, .22, .11), vec3(.10, .08, .20), smoothstep(0., .45, y)) * (.35 + .65 * w) + vec3(.9, .34, .08) * pow(w, 3.) * exp(-y * 7.) * .8) + uNight * mix(vec3(.018, .026, .060), vec3(.004, .007, .024), pow(y, .5));
-    c += (vec3(1., .93, .78) * uDay + vec3(1., .5, .2) * uGlow) * (pow(m, 900.) * 6. + pow(m, 40.) * .16);
-    if (d.y > .015) { vec2 p = d.xz / (d.y + .12) * .9 + vec2(uTime * .006, uTime * .002); float f = fbm_(p + .5 * fbm_(p * 1.7)), k = smoothstep(.50, .74, f) * smoothstep(.015, .16, d.y), under = smoothstep(.55, .95, f);
-      vec3 cloud = uDay * mix(vec3(.96, .95, .92), vec3(.60, .66, .74), under * .7) + uGlow * mix(vec3(.95, .42, .26), vec3(.34, .18, .28), under) * (.4 + .6 * w) + uNight * vec3(.014, .018, .034) + uFlash * .035; c = mix(c, cloud, k * .85);
-      if (stars > 0.) { vec2 st = d.xz / (d.y + .4) * 95.; float s = h_(floor(st)); c += uNight * stars * step(.982, s) * smoothstep(.2, 0., length(fract(st) - .5)) * (.5 + .5 * sin(uTime * 2. + s * 900.)) * .5 * (1. - k); } }
-    return c + uFlash * .008 * (1. - y); }`;
 
 /** The colour of a field a long way off, and the hedges round it. */
 const FIELDS = /* glsl */`

@@ -5,7 +5,7 @@
 | **Game** | Welcome To Newent (package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration and puzzles in a web browser |
 | **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `951363e`) |
-| **Status** | The game can be played from beginning to end. The world is built, all five puzzles are built, and solving them opens a door in the lake that leads to the Red Room and the last scene |
+| **Status** | The game can be played from beginning to end. The world is built, all five puzzles are built, and solving them opens a door in the lake that leads to the Red Room and the last scene. From then on the town is clean and in bright sunshine |
 
 This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
 
@@ -55,7 +55,7 @@ The one friendly face belongs to the **Beast of Newent**, a seven-foot, winged, 
 | **Players** | One |
 | **Runs on** | A desktop web browser with WebGL 2. There are touch controls for phones and tablets |
 | **Mood** | Haunted, beautiful and slightly absurd. Uneasy, but never cruel: a few things take life, and all of them can be avoided. The last scene is pure joy |
-| **Goal** | Find the Beast, solve five puzzles, win a gold coin, let the Beast ferry you to the door in the lake, and step into the light |
+| **Goal** | Find the Beast, solve five puzzles, win a gold coin, let the Beast ferry you to the door in the lake, and step into the light. After that, Newent is sunny and clean |
 | **Size of the world** | A circle 510 metres across: about 20 hectares of town, woods and lake |
 
 The names of streets, shops and public buildings are real. The ruin is not: nothing in the game shows the real condition of any building or business in Newent.
@@ -72,6 +72,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Twelve shops in the Shambles to go into | Built, each with one space bar action. They are ready for puzzles |
 | Three pubs, bigger inside than out, with 28 customers | Built |
 | Onion Fayre, Birds of Prey Centre, scarecrow fields, ghost railway halt | Built |
+| The town in sunshine, clean and mended, once it is saved | Built |
 | Birds of prey that dive at the player | Built |
 | Spoken announcement of the quest, during the opening flight | Built |
 | The Beast: strolling, waving, close-up with twelve speeches | Built |
@@ -208,11 +209,11 @@ Everything is kept in the player's own browser and nothing is sent anywhere.
 | `newent-found` | The rooms the player has been inside |
 | `newent-doings` | Things the player has, finds collected, and actions already done |
 | `newent-life` | How much life the player has, and which rules have been explained |
-| `newent-puzzles` | Whether the Beast has opened the puzzles, which are solved, and whether the door has risen from the lake |
+| `newent-puzzles` | Whether the Beast has opened the puzzles, which are solved, whether the door has risen from the lake, and whether Newent has been saved |
 | `newent-purse` | How many game tokens and gold coins the player has |
 | `newent-arcade-…` | The best scores on each arcade machine |
 
-**Start over** forgets the rooms, collection, actions, tokens, gold coins and puzzles solved, picks a new street and goes back to the globe. If anything would be lost it says what, and asks first. Settings and arcade scores are kept.
+**Start over** forgets the rooms, collection, actions, tokens, gold coins and puzzles solved, picks a new street and goes back to the globe. If Newent had been saved, it is dark, snowy and ruined again. If anything would be lost it says what, and asks first. Settings and arcade scores are kept.
 
 ## 6. The world
 
@@ -567,11 +568,34 @@ The door, the jetty and the ferry's course are worked out from the shape of the 
 | 28 to 44 | The sun goes down, with a look to the west. Street lamps and windows come on, and the butterflies glow like the orbs they were |
 | 44 | The first firework bursts, on the first beat of the big tune. From then on they go up all over town, and light the roofs and the lake |
 | 62 | "You saved Newent" fades in. The fireworks and the music go on behind it for as long as the player likes |
-| 66 | Space, Enter, a click or a tap goes back to the front page. Everything found and solved is kept |
+| 66 | Space, Enter, a click or a tap goes back to the front page, which opens on the saved town. Everything found and solved is kept |
 
 With Steady lights on, or if the computer asks for reduced motion, the turn is smaller, the fireworks are fewer and come one at a time, and their light on the town is softer. Stopping the game stops the scene and its sound, and going back out goes on from there. On Low quality there are fewer creatures, petals, trees and sparks, and the lake reflects only the sky.
 
 The times are in `map/src/world/finale.js`, and the music is written to them: a test fails if the two stop agreeing.
+
+### The town once it is saved
+
+![The square, the lake, the High Street, the fayre, the forest and the churchyard in sunshine](pictures/saved-town.jpg)
+
+From the moment "You saved Newent" has been read, the whole town is in bright sunshine and clean, on every visit until the player chooses Start over.
+
+| | Before | Once saved |
+|---|---|---|
+| **Sky and air** | Night, moonlight, mist and snow | A summer's day: sun, blue sky, a few clouds, clear air with only the blue of distance. The Weather setting is hidden |
+| **Buildings** | Broken and boarded windows, holes in roofs, grime, crooked signs | Whole windows with curtains, mended roofs, clean walls, straight signs, bright doors, striped awnings, flowers in pots, baskets and boxes |
+| **Streets and rooms** | Rubbish, cracks, dead leaves, fallen furniture | Swept, mended and put straight |
+| **Land and lake** | Bare trees, dead grass, dark water | Leaves and cherry blossom, mown grass with daisies and spring flowers, clear blue water |
+| **Fayre, birds, railway** | Rotten stalls, a fallen marquee, cages with holes | New stalls and marquee, boxes of onions, fresh boards |
+| **In the air** | Glowing orbs, snow | Butterflies, hummingbirds and blossom |
+| **Trees with faces** | Watch and whisper | Look contented, and are silent |
+| **Threats** | Red onions, scarecrows that move and drain life, birds that dive | None. The scarecrows stand still and the birds only fly |
+| **Also gone** | The tentacle, dark figures, howls, groans and creaks, the opening announcement | |
+| **Sound** | Lonely music, wind | A bright piece of its own in the streets and fields, birdsong and a soft breeze |
+
+The Beast still strolls and waves, the carousel turns, the train passes, and the pubs, shops, puzzles, tokens and machines are as they were. The lobbies, the Red Room and the pubs keep their own light, and the glass wall stands where it did, with hills to be seen in it. The front page shows the globe in daylight.
+
+A town is built one way or the other as the page opens, so the last scene and Start over open the page afresh. The rule is in `map/src/world/saved.js`. To look at the saved town without earning it, add `?saved` to the address, or `#saved` on the online copy.
 
 ### The four table puzzles
 
@@ -691,6 +715,7 @@ The music is composed as you walk, in the manner Brian Eno described for "Music 
 | Birds | Birds of Prey Centre | Hollow pipes and air |
 | Scarecrows | The Butts and The Crofts | Dry lute, bowed wire |
 | Club | Circle Club, Chamber 22 | Worn electric piano |
+| Day | The streets, railway, fields, fayre, birds and scarecrows, once Newent is saved | A bright piece of its own |
 | Red Room | The Red Room | Unhurried double bass, brushes, and something behind the curtains |
 | George | The George | Dream pop, 60 to 70 beats a minute |
 | Black Dog | The Black Dog | Dances at 100 to 116 beats a minute, and slow lute at 72 to 84 |
@@ -803,6 +828,7 @@ The game is about 15,000 lines across its source, tests and tools. The [map READ
 | The Beast's walk | `src/world/beast.js` |
 | The door in the lake, the bell, the ferry and the Red Room | the numbers at the top of `src/world/ending.js`; how they look is in `src/build/ending.js` and `src/build/redroom.js` |
 | The last scene | its times, flight and fireworks in `src/world/finale.js`; the picture in `src/fx/finale.js`, the creatures and petals in `src/fx/flyers.js`, the sparks in `src/fx/fireworks.js`, the sounds in `src/fx/finale-sounds.js` and `src/fx/finale-music.js` |
+| The saved town | whether it is saved: `src/world/saved.js`. Its sun and sky are in `src/fx/sky.js`, its new stalls and boards in `src/build/mended.js`; elsewhere look for `SAVED`, `either(ruined, saved)` and `worn(...)` |
 | What the trees say | the top of `tools/make_whispers.py` |
 | When the tentacle comes | `src/world/deep.js` |
 | Which haunted places are open | `OPEN` in `src/world/grounds.js` |
@@ -1000,7 +1026,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 149 automatic tests in about half a minute. All 149 passed on 24 December 2026.
+`npm test` in `map/` runs 154 automatic tests in about half a minute. All 154 passed on 24 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1022,6 +1048,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Table puzzles | Each can be solved; the scale tells the truth; 200 different questions with five different answers each; no piece starts in place |
 | The ending | The door comes only when all five are solved, and once; the ferry meets the jetty and misses the bank; no coin, no crossing; the Red Room can be entered and left |
 | The last scene | The flight never jumps, sinks or spins; the town is in view by day and for the first firework; music and fireworks keep the same clock; fewer fireworks with Steady lights |
+| The saved town | It comes only with the last scene, is remembered, and Start over ends it; the fine day stays fine; the bright music takes the place of the lonely |
 | Privacy | Nothing can ask for a microphone or camera |
 
 Adding `?test` to the address gives developers a `window.newent` object for looking at the running game.
@@ -1085,6 +1112,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | The church picture is cut 5 by 5 instead of 10 by 10, in the same time |
 | | An ending: a door rises from the lake, a bell calls the Beast's ferry, and with a gold coin he takes you to the Red Room |
 | | Its last scene: up over the town in daylight, then night, fireworks and "You saved Newent" |
+| | Once saved, Newent is clean and in bright sunshine. This replaces leaving the town as dark as before |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
@@ -1096,7 +1124,6 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 
 ### Still to decide
 
-- Whether anything in the town should change once Newent is saved. For now the player goes back to the front page with everything kept, and the town is as dark as before.
 - What each collected find is for, and what having all eleven is worth.
 - Whether Game Over should go on forgetting everything found, as it does now, or only cost the player something smaller.
 - Whether 2 minutes 30 seconds is right for the church picture now that it has 25 pieces. It takes at most 24 swaps, which leaves about six seconds for each.
@@ -1111,6 +1138,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | 245 million bytes of files once built, close to the online copy's limit of 268 million | Slow over a poor connection |
 | The Stop button is hidden during the last scene | On a phone it cannot be paused |
 | The ending has not been tried on a real phone, nor its sounds and music listened to by ear | Both need a person |
+| The saved town has not been seen on a real phone or graphics card, nor its music heard by ear | Both need a person |
 | Progress is kept in one browser | Clearing the browser's data loses it |
 | No photographs were found of the health centre, the insides of the club and library, or the Shambles lanes | Those are invented |
 | The Shambles and forest are easy to get lost in | Intended, but puzzles there will need landmarks |

@@ -36,6 +36,19 @@ export const SCORE = {
       { voice: 'piano', every: 31.3, len: 11, vel: 0.6, chance: 0.75, play: [[0, 0]] },
     ],
   },
+  // The town once it is saved: a harp of glass and piano turning over the brightest chords of the key
+  day: {
+    chords: [[41, 48, 57, 60, 65, 69, 72, 77], [46, 53, 58, 62, 65, 70, 74, 77], [48, 55, 60, 64, 67, 72, 76, 79], [41, 53, 57, 60, 65, 67, 72, 81]], hold: [18, 34],
+    loops: [
+      { voice: 'pad', bed: true, every: 13.1, len: 13, vel: 0.44, play: [[0, 0], [2, 0.8]] },
+      { voice: 'pad', bed: true, every: 17.9, len: 15, vel: 0.32, play: [[4, 0], [5, 1.6]], pan: 0.3 },
+      { voice: 'piano', every: 7.3, len: 6, vel: 0.56, chance: 0.92, play: [[4, 0], [5, 0.42], [6, 0.84], [7, 1.68]], pan: -0.2 },
+      { voice: 'piano', every: 9.7, len: 6, vel: 0.5, chance: 0.88, play: [[7, 0], [6, 0.84], [5, 1.26]], pan: 0.3 },
+      { voice: 'piano', every: 12.3, len: 8, vel: 0.52, chance: 0.85, play: [[1, 0], [2, 0.42], [3, 0.84]], pan: -0.35 },
+      { voice: 'ripple', every: 21.7, len: 5, vel: 0.3, chance: 0.8, play: [[2, 0], [3, 0.16], [4, 0.32], [5, 0.48], [6, 0.64], [7, 0.8]], pan: 0.4 },
+      { voice: 'glass', every: 15.1, len: 6, vel: 0.3, chance: 0.75, play: [[7, 0], [6, 0.63]], pan: 0.45 },
+    ],
+  },
   // St Mary's and the graves: voices without words, one long note each
   church: {
     chords: [[46, 53, 58, 62, 65, 69, 72, 74], [41, 53, 57, 60, 65, 67, 72, 76], [50, 53, 57, 62, 65, 69, 74, 77]], hold: [60, 105],

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { weatherise } from './materials.js';
+import { SAVED, either } from '../world/saved.js';
 
 const RINGS = 8, PAD = 8, STEP = 0.5;
 export const MIRROR = 1; // the layer that shows in the lake's reflection
@@ -33,12 +34,12 @@ export class LakeWater {
         .replace('#include <opaque_fragment>', /* glsl */`
         if (deep_ < .004) discard;
         float cosv_ = clamp(dot(normal, normalize(vViewPosition)), 0., 1.), fres_ = .022 + .978 * pow(1. - cosv_, 5.);
-        float murk_ = 1. - exp(-deep_ * 2.6);
+        float murk_ = 1. - exp(-deep_ * ${either('2.6', '1.5')});
         // scum and last autumn's leaves gather by the banks and in the lee
-        float scum_ = smoothstep(.56, .8, vnoise(q_ * .5 + 4.) * .55 + vnoise(q_ * 2.6) * .3 + .32 * smoothstep(-4.5, -.2, edge_)) * smoothstep(0., .5, -edge_);
+        float scum_ = ${SAVED ? '0. * ' : ''}smoothstep(.56, .8, vnoise(q_ * .5 + 4.) * .55 + vnoise(q_ * 2.6) * .3 + .32 * smoothstep(-4.5, -.2, edge_)) * smoothstep(0., .5, -edge_);
         vec2 cell_ = floor(q_ * 5.), in_ = fract(q_ * 5.) - .5; float pick_ = h21(cell_ + 3.); in_ -= (vec2(h21(cell_ + 7.), h21(cell_ + 13.)) - .5) * .5;
-        float leaf_ = step(pick_, .02 + .30 * smoothstep(.52, .75, vnoise(q_ * .35 + 20.)) * smoothstep(-9., -.4, edge_)) * (1. - smoothstep(.20, .25, length(in_ * vec2(1., 1.6 + pick_)) + .05 * vnoise(q_ * 60.)));
-        vec3 body_ = mix(vec3(.030, .026, .013), vec3(.0065, .0085, .006), smoothstep(.15, 1.4, deep_)), lit_ = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, unit_ = lit_ / max(diffuseColor.rgb, vec3(1e-3));
+        float leaf_ = ${SAVED ? '0. * ' : ''}step(pick_, .02 + .30 * smoothstep(.52, .75, vnoise(q_ * .35 + 20.)) * smoothstep(-9., -.4, edge_)) * (1. - smoothstep(.20, .25, length(in_ * vec2(1., 1.6 + pick_)) + .05 * vnoise(q_ * 60.)));
+        vec3 body_ = mix(${either('vec3(.030, .026, .013), vec3(.0065, .0085, .006)', 'vec3(.085, .150, .110), vec3(.018, .085, .105)')}, smoothstep(.15, 1.4, deep_)), lit_ = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, unit_ = lit_ / max(diffuseColor.rgb, vec3(1e-3));
         vec3 mirror_ = reflectedLight.indirectSpecular;
         if (uMirror > 0.) { vec4 m = uMirrorVP * vec4(vWPos, 1.); vec2 uv = m.xy / m.w * .5 + .5 + vec2(slope_.x, slope_.y) * vec2(.55, .9); uv = clamp(uv, .002, .998); vec3 c = texture2D(tMirror, uv).rgb * .5 + (texture2D(tMirror, uv + vec2(.0016, .003)).rgb + texture2D(tMirror, uv - vec2(.0016, .003)).rgb) * .25; mirror_ = mix(mirror_, min(c, vec3(8.)) * fres_, uMirror); }
         vec3 top_ = mix(vec3(.050, .060, .022), vec3(.10, .062, .028) * (.6 + .8 * pick_), leaf_);

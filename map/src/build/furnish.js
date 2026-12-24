@@ -1,6 +1,7 @@
 import { frameAt } from './batch.js';
 import { art } from './art.js';
 import { walls } from './interiors.js';
+import { SAVED, worn } from '../world/saved.js';
 
 /**
  * Things that stand about in pubs, surgeries and halls, and ways of drawing a wall
@@ -31,7 +32,7 @@ export function glazed(b, o, deep, { trim = [0.95, 0.94, 0.9], bars = [2, 3], wa
   const { x0, x1, y0, y1 } = o, w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, f = -0.1, t = 0.06; b.reveal(wallMat, o, 0, deep, tint);
   for (const y of [y0 + t / 2, y1 - t / 2]) b.box('pale', cx, y, f, w, t, 0.08, null, trim); for (const x of [x0 + t / 2, x1 - t / 2]) b.box('pale', x, cy, f, t, h, 0.08, null, trim);
   for (let i = 1; i < bars[0]; i++) b.box('pale', x0 + (w * i) / bars[0], cy, f, 0.03, h, 0.05, null, trim); for (let j = 1; j < bars[1]; j++) b.box('pale', cx, y0 + (h * j) / bars[1], f, w, sash && j * 2 === bars[1] ? 0.06 : 0.03, 0.05, null, trim);
-  for (let i = 0; i < bars[0]; i++) for (let j = 0; j < bars[1]; j++) if (!r?.chance(0.12)) { const a = x0 + (w * i) / bars[0], c = x0 + (w * (i + 1)) / bars[0], d = y0 + (h * j) / bars[1], e = y0 + (h * (j + 1)) / bars[1]; b.quad('leaded', [a, d, f], [c, d, f], [c, e, f], [a, e, f]); }
+  for (let i = 0; i < bars[0]; i++) for (let j = 0; j < bars[1]; j++) if (!r || !worn(r, 0.12)) { const a = x0 + (w * i) / bars[0], c = x0 + (w * (i + 1)) / bars[0], d = y0 + (h * j) / bars[1], e = y0 + (h * (j + 1)) / bars[1]; b.quad('leaded', [a, d, f], [c, d, f], [c, e, f], [a, e, f]); }
   if (sill) b.box('stone', cx, y0 - 0.05, 0.05, w + 0.2, 0.1, 0.24, null, [0.8, 0.78, 0.74]);
   if (boards) for (let i = 0; i < 3; i++) b.box('wood', cx + r.range(-0.05, 0.05), y0 + h * (0.2 + i * 0.3), 0.04, w + 0.3, 0.2, 0.03, [0, 0, r.range(-0.07, 0.07)], [0.8, 0.76, 0.7]);
 }
@@ -120,9 +121,9 @@ export function furniture(b, s, F, r) {
     pool(x, z, a) { put(x, z, a, () => { b.box('darkwood', 0, 0.62, 0, 2.05, 0.3, 1.15, null, [0.4, 0.26, 0.17]); b.box('pale', 0, 0.785, 0, 1.86, 0.03, 0.96, null, [0.1, 0.36, 0.2]); for (const q of [-1, 1]) { b.box('darkwood', 0, 0.82, q * 0.53, 2.05, 0.07, 0.11, null, [0.4, 0.26, 0.17]); b.box('darkwood', q * 0.98, 0.82, 0, 0.11, 0.07, 1.15, null, [0.4, 0.26, 0.17]); for (const e of [-1, 1]) { b.box('darkwood', q * 0.85, 0.24, e * 0.42, 0.13, 0.48, 0.13, null, [0.4, 0.26, 0.17], 1.2); b.tube('void', q * 0.92, 0.8, e * 0.47, 0.055, 0.055, 0.004, 10); } b.tube('void', 0, 0.8, q * 0.48, 0.05, 0.05, 0.004, 10); }
         for (let i = 0; i < 9; i++) { const u = r.range(-0.8, 0.8), v = r.range(-0.38, 0.38), c = r.pick([[3, 1, 1], [1.1, 9, 1.4], [0.3, 0.3, 0.3]]); b.tube('red', u, 0.8, v, 0.013, 0.025, 0.02, 8, c); b.tube('red', u, 0.82, v, 0.025, 0.01, 0.026, 8, c); } b.beam('wood', [-0.7, 0.86, -0.4], [0.75, 0.84, 0.32], 0.018, 0.018, [1, 0.8, 0.55]); }); block(x, z, a, 2.05, 1.15, 0.85); },
     /** Scraps of plaster and paper over a floor. */
-    litter(x0, x1, z0, z1, n, tones = [[0.62, 0.58, 0.5], [0.5, 0.46, 0.38], [0.72, 0.7, 0.62]]) { for (let i = 0; i < n; i++) b.box(r.chance(0.55) ? 'plaster' : 'pale', r.range(x0, x1), F + 0.012, r.range(z0, z1), r.range(0.05, 0.24), 0.02, r.range(0.05, 0.24), [0, r() * 3, 0], r.pick(tones)); },
+    litter(x0, x1, z0, z1, n, tones = [[0.62, 0.58, 0.5], [0.5, 0.46, 0.38], [0.72, 0.7, 0.62]]) { if (SAVED) return; for (let i = 0; i < n; i++) b.box(r.chance(0.55) ? 'plaster' : 'pale', r.range(x0, x1), F + 0.012, r.range(z0, z1), r.range(0.05, 0.24), 0.02, r.range(0.05, 0.24), [0, r() * 3, 0], r.pick(tones)); },
     /** Ceiling in patches, with a few of them down. */
-    ceiling(x0, x1, z0, z1, y, tint, lost = 0.04) { b.box('void', (x0 + x1) / 2, y + 0.14, (z0 + z1) / 2, x1 - x0 + 0.5, 0.02, z1 - z0 + 0.5); for (const [x, z, w, d] of [[x0 - 0.02, (z0 + z1) / 2, 0.02, z1 - z0], [x1 + 0.02, (z0 + z1) / 2, 0.02, z1 - z0], [(x0 + x1) / 2, z0 - 0.02, x1 - x0, 0.02], [(x0 + x1) / 2, z1 + 0.02, x1 - x0, 0.02]]) b.box('void', x, y + 0.07, z, w, 0.16, d); const n = Math.ceil((x1 - x0) / 1.1), m = Math.ceil((z1 - z0) / 1.1); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = x0 + ((x1 - x0) * i) / n, c = x0 + ((x1 - x0) * (i + 1)) / n, d = z0 + ((z1 - z0) * j) / m, e = z0 + ((z1 - z0) * (j + 1)) / m, gone = r.chance(lost), g = r.range(0.88, 1.03), h = y + (gone ? 0.1 : 0); b.quad(gone ? 'void' : 'plaster', [a, h, d], [c, h, d], [c, h, e], [a, h, e], undefined, tint.map((v) => v * g)); } },
+    ceiling(x0, x1, z0, z1, y, tint, lost = 0.04) { b.box('void', (x0 + x1) / 2, y + 0.14, (z0 + z1) / 2, x1 - x0 + 0.5, 0.02, z1 - z0 + 0.5); for (const [x, z, w, d] of [[x0 - 0.02, (z0 + z1) / 2, 0.02, z1 - z0], [x1 + 0.02, (z0 + z1) / 2, 0.02, z1 - z0], [(x0 + x1) / 2, z0 - 0.02, x1 - x0, 0.02], [(x0 + x1) / 2, z1 + 0.02, x1 - x0, 0.02]]) b.box('void', x, y + 0.07, z, w, 0.16, d); const n = Math.ceil((x1 - x0) / 1.1), m = Math.ceil((z1 - z0) / 1.1); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = x0 + ((x1 - x0) * i) / n, c = x0 + ((x1 - x0) * (i + 1)) / n, d = z0 + ((z1 - z0) * j) / m, e = z0 + ((z1 - z0) * (j + 1)) / m, gone = worn(r, lost), g = r.range(0.88, 1.03), h = y + (gone ? 0.1 : 0); b.quad(gone ? 'void' : 'plaster', [a, h, d], [c, h, d], [c, h, e], [a, h, e], undefined, tint.map((v) => v * g)); } },
   };
   return k;
 }

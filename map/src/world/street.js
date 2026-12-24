@@ -1,6 +1,7 @@
 import { rng } from './rng.js';
 import { noise } from './lake.js';
 import { AREA, past } from './area.js';
+import { SAVED, either } from './saved.js';
 
 /**
  * What fills the streets and gardens once nobody looks after them: overgrown beds,
@@ -8,16 +9,20 @@ import { AREA, past } from './area.js';
  * off the roads, paths, drives and doorways. No rendering code in here.
  */
 const PATCH = 32;
+/** What stands in a tended garden where each wild thing stood. */
+const MOWN = { bramble: 'flowers', thicket: 'flowers', stalks: 'flowers', bush: 'bush', fern: '', sedge: '' };
 
 /** Rubbish and belongings: name, how often, half its length, half its depth, height you bump into (0: walk through). */
 const LEFT = [
   ['bags', 9, 0.6, 0.4, 0.6], ['crates', 5, 0.55, 0.35, 0.8], ['pallets', 4, 0.6, 0.5, 0.5], ['trolley', 3, 0.5, 0.32, 0.9], ['bicycle', 3, 0.85, 0.22, 0.9],
   ['sofa', 2, 0.95, 0.45, 0.8], ['pram', 1.4, 0.45, 0.3, 0.9], ['planter', 6, 0.5, 0.25, 0.5], ['litter-bin', 4, 0.26, 0.26, 1], ['boxes', 5, 0.55, 0.4, 0.4], ['cones', 3, 0.5, 0.25, 0.6], ['ladder', 2, 0.25, 0.4, 2.2], ['barrel', 2.5, 0.35, 0.35, 0.8], ['mattress', 2, 0.75, 0.25, 1.1], ['drums', 1.6, 0.5, 0.35, 0.9],
 ];
+/** Once Newent is saved the rubbish has gone, and there are flowers and bicycles in its place. */
+const TIDY = [['planter', 12, 0.5, 0.25, 0.5], ['barrel', 5, 0.35, 0.35, 0.8], ['bicycle', 4, 0.85, 0.22, 0.9], ['litter-bin', 2, 0.26, 0.26, 1], ['bench', 4, 0.9, 0.3, 0.8]];
 const YARD = [['dryer', 1.2], ['wheelbarrow', 1], ['pots', 2.4], ['garden-seat', 1.2], ['water-butt', 1.2], ['gnome', 0.8], ['trampoline', 0.5]];
 
 export function dressStreets({ out, chunk, terrain, physics, free, open, byHand, drives, byLake, clear }) {
-  const r = rng(9091), put = (kind, x, z, s) => { const i = Math.floor(x / PATCH), j = Math.floor(z / PATCH), k = `${i},${j}`; let f = out.flora.get(k); if (!f) out.flora.set(k, (f = { i, j, plants: {} })); (f.plants[kind] ??= []).push([x, z, s, r() * 6.283, kind === 'bush' ? r() : undefined]); };
+  const r = rng(9091), put = (kind, x, z, s) => { if (SAVED && (!(kind = MOWN[kind]) || (kind === 'flowers' && terrain.roadEdge(x, z) < 3.5))) return; const i = Math.floor(x / PATCH), j = Math.floor(z / PATCH), k = `${i},${j}`; let f = out.flora.get(k); if (!f) out.flora.set(k, (f = { i, j, plants: {} })); (f.plants[kind] ??= []).push([x, z, s, r() * 6.283, kind === 'bush' ? r() : undefined]); };
   const offDrive = (x, z, pad) => drives.every((l) => l.distance(x, z) > pad), choose = (list) => { let t = r() * list.reduce((a, q) => a + q[1], 0); return list.find((q) => (t -= q[1]) < 0) || list[0]; };
   const byDoor = (x, z, pad) => physics.rooms.some((b) => { const u = x - b.x, v = z - b.z; return Math.abs(u * b.dx + v * b.dz) < b.hx + pad && Math.abs(-u * b.dz + v * b.dx) < b.hz + pad; });
   const drop = (kind, x, z, dx, dz, hx, hz, h) => { const y = terrain.height(x, z); chunk(x, z).props.push({ kind, x, z, y, dx, dz, seed: Math.floor(r() * 1e6) }); if (h) physics.addBox({ x, z, dx, dz, hx, hz, y0: y - 1, y1: y + h, seeThrough: true }); };
@@ -38,7 +43,7 @@ export function dressStreets({ out, chunk, terrain, physics, free, open, byHand,
   // --- open ground nobody mows any more: rough grass, dead stalks, bramble, scrub in patches
   const { x0, x1, z0, z1 } = AREA;
   for (let gx = x0 - 14; gx < x1 + 14; gx += 2.1) for (let gz = z0 - 14; gz < z1 + 14; gz += 2.1) {
-    const x = gx + r.range(-1, 1), z = gz + r.range(-1, 1), a = r(), b = r(); if (past(x, z) > 14) continue; const n = noise(x / 12 + 40, z / 12), m = noise(x / 27, z / 27 + 60); if (a > 0.1 + 0.62 * Math.max(0, n - 0.3) + 0.35 * Math.max(0, m - 0.45)) continue;
+    const x = gx + r.range(-1, 1), z = gz + r.range(-1, 1), a = r(), b = r(); if (past(x, z) > 14 || (SAVED && r.chance(0.6))) continue; const n = noise(x / 12 + 40, z / 12), m = noise(x / 27, z / 27 + 60); if (a > 0.1 + 0.62 * Math.max(0, n - 0.3) + 0.35 * Math.max(0, m - 0.45)) continue;
     if (byLake(x, z) || byHand(x, z) || !terrain.offWays(x, z, 2.1, 0.6) || !open(x, z, 0.25) || !offDrive(x, z, 0.4) || clear(x, z, 0.4)) continue;
     const thick = m > 0.58 && terrain.offWays(x, z, 3.2, 1.6) && offDrive(x, z, 1.6);
     if (thick && b < 0.2) put('thicket', x, z, r.range(0.6, 1.15)); else if (thick && b < 0.38) put('bramble', x, z, r.range(0.7, 1.3)); else if (thick && b < 0.43 && open(x, z, 1)) { const s = r.range(0.7, 1.2), y = terrain.height(x, z); put('bush', x, z, s); physics.addBox({ x, z, hx: 0.36 * s, hz: 0.36 * s, y0: y - 1, y1: y + 1.7 * s, seeThrough: true }); }
@@ -51,7 +56,7 @@ export function dressStreets({ out, chunk, terrain, physics, free, open, byHand,
   for (const road of terrain.roads) { let run = r.range(0, 6); for (let i = 1; i < road.pts.length; i++) {
     const [ax, az] = road.pts[i - 1], [bx, bz] = road.pts[i], len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len;
     for (let t = 0; t < len; t += 1.5) for (const s of [-1, 1]) {
-      if ((run += 0.75) < 5.5) continue; const [kind, , hx, hz, h] = choose(LEFT), nx = -dz * s, nz = dx * s, X = (v) => [ax + dx * t + nx * v, az + dz * t + nz * v];
+      if ((run += 0.75) < 5.5) continue; const [kind, , hx, hz, h] = choose(either(LEFT, TIDY)), nx = -dz * s, nz = dx * s, X = (v) => [ax + dx * t + nx * v, az + dz * t + nz * v];
       let v = road.hw + 1.1; while (v < road.hw + 6 && !wall(...X(v))) v += 0.12; v -= hz + 0.1; if (v > road.hw + 5.6) continue; const [x, z] = X(v);
       if (terrain.beyond(x, z) > -2 || !terrain.offWays(x, z, hz + 0.75, hx + 0.35) || !offDrive(x, z, hx + 0.3) || byDoor(x, z, 3.2) || spots.some(([a, b]) => Math.hypot(a - x, b - z) < 5) || [-1, 0, 1].some((q) => physics.blocked(x + dx * q * hx * 0.9 - nx * hz * 0.8, z + dz * q * hx * 0.9 - nz * hz * 0.8, 0.05))) continue;
       spots.push([x, z]); run = -r.range(0, 9); drop(kind, x, z, -dx * s, -dz * s, hx, hz, h);

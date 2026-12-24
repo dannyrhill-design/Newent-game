@@ -5,6 +5,8 @@ import { SHOPS, DOOR } from '../world/shops.js';
 import { frameAt } from './batch.js';
 import { outside } from './furnish.js';
 import { roof, chimney, timbers, windowInto } from './houses.js';
+import { SAVED, either, worn } from '../world/saved.js';
+import { bloom } from './street.js';
 
 /**
  * The Shambles drawn: tall timbered houses, each floor standing out over the one below
@@ -78,7 +80,7 @@ function dwelling(b, h, m, signs, fronts) {
         if (k) {
           const n = Math.max(1, Math.round(L / 2.3)), o = Array.from({ length: n }, (_, i) => { const c = ((i + 0.5) * L) / n, w = Math.min(0.62, L / n / 2 - 0.2); return { x0: c - w, x1: c + w, y0: y + 0.72, y1: y + 1.66 }; }).filter(() => r.chance(0.88));
           b.wall('plaster', 0, L, y, y1, 0, o, lime); timbers(b, 0, L, y, y1, 0, o, r, r.chance(0.4));
-          for (const q of o) { windowInto(b, q, 0, r, { wallMat: 'darkwood', boarded: r.chance(0.12), bars: [3, 3], tint: OAK, trim: [0.22, 0.2, 0.18] }); if (r.chance(0.07)) b.quad('ember', [q.x0, q.y0, -0.4], [q.x1, q.y0, -0.4], [q.x1, q.y1, -0.4], [q.x0, q.y1, -0.4]); }
+          for (const q of o) { windowInto(b, q, 0, r, { wallMat: 'darkwood', boarded: r.chance(0.12), bars: [3, 3], tint: OAK, trim: [0.22, 0.2, 0.18] }); if (worn(r, 0.07)) b.quad('ember', [q.x0, q.y0, -0.4], [q.x1, q.y0, -0.4], [q.x1, q.y1, -0.4], [q.x0, q.y1, -0.4]); }
           if (j && k < 3) { // joist ends, and brackets holding up the overhang
             for (let u = 0.15; u < L - 0.1; u += 0.42) b.small.box('darkwood', u, y - 0.09, -JUT / 2 + 0.03, 0.13, 0.16, JUT + 0.06, null, dim(OAK, r.range(0.8, 1.2)));
             for (const u of L > 3 ? [0.12, L / 2, L - 0.12] : [0.12, L - 0.12]) b.beam('darkwood', [u, y - 0.75, -JUT + 0.02], [u, y - 0.1, -0.06], 0.13, 0.12, OAK);
@@ -93,12 +95,12 @@ function dwelling(b, h, m, signs, fronts) {
           const put = (kind, x, y, z, k = 1) => fronts.push({ kind, shop, at: b.m.clone().multiply(new THREE.Matrix4().makeTranslation(x, y, z)).scale(new THREE.Vector3(k, k, k)) }), near = (q) => Math.abs((q.x0 + q.x1) / 2 - shop.mid), wide = windows.slice().sort((p, q) => near(p) - near(q))[0]; put('door', shop.mid, 0.02, 0);
           if (wide) put('window', (wide.x0 + wide.x1) / 2, 0.875, 0.15, Math.min(1, (wide.x1 - wide.x0 + 0.1) / 0.95));
           if (wide) hanging(b, signs, shop.sign, (wide.x0 + wide.x1) / 2, 2.12); else facing(b, signs, shop.sign, shop.mid, 2.42);
-        } else if (door) { b.reveal('darkwood', door, 0, 0.18, OAK); b.darkness(door, -0.02, 0.9); const c = r.pick([[0.4, 0.3, 0.24], [0.3, 0.36, 0.32], [0.42, 0.2, 0.18]]); b.box('door', (door.x0 + door.x1) / 2, 1.02, -0.1, 0.88, 1.93, 0.06, null, c); b.box('stone', (door.x0 + door.x1) / 2, 0, 0.12, 1.1, 0.12, 0.34); b.small.box('iron', door.x1 - 0.12, 1, -0.05, 0.05, 0.16, 0.04); }
+        } else if (door) { b.reveal('darkwood', door, 0, 0.18, OAK); b.darkness(door, -0.02, 0.9); const c = r.pick(either([[0.4, 0.3, 0.24], [0.3, 0.36, 0.32], [0.42, 0.2, 0.18]], [[0.9, 0.55, 0.3], [0.3, 0.75, 0.5], [1.1, 0.28, 0.22]])); b.box('door', (door.x0 + door.x1) / 2, 1.02, -0.1, 0.88, 1.93, 0.06, null, c); b.box('stone', (door.x0 + door.x1) / 2, 0, 0.12, 1.1, 0.12, 0.34); b.small.box('iron', door.x1 - 0.12, 1, -0.05, 0.05, 0.16, 0.04); }
         for (const q of windows) {
           const c = (q.x0 + q.x1) / 2, w = q.x1 - q.x0; windowInto(b, q, 0, r, { wallMat: 'darkwood', boarded: !shop && r.chance(butcher ? 0.35 : 0.5), bars: [Math.max(2, Math.round(w / 0.24)), 4], tint: OAK, trim: [0.24, 0.21, 0.18] });
-          if (shop) b.quad('ember', [q.x0, q.y0, -0.4], [q.x1, q.y0, -0.4], [q.x1, q.y1, -0.4], [q.x0, q.y1, -0.4]);
-          b.box('wood', c, 0.84, 0.14, w + 0.2, 0.06, 0.3, [0.05, 0, 0], [0.62, 0.52, 0.42]); for (const u of [q.x0 + 0.1, q.x1 - 0.1]) b.small.beam('darkwood', [u, 0.5, 0.02], [u, 0.8, 0.24], 0.06, 0.06, OAK); // the shelf where the meat was laid out
-          if (butcher) { b.small.box('iron', c, 2.08, 0.2, w + 0.1, 0.03, 0.03); for (const u of [q.x0, q.x1]) b.small.box('iron', u, 2.08, 0.1, 0.025, 0.025, 0.22); for (let u = q.x0 + 0.12; u < q.x1; u += 0.2) { const l = r.range(0.1, 0.2); b.small.beam('iron', [u, 2.07, 0.2], [u, 2.07 - l, 0.2], 0.012); b.small.beam('iron', [u, 2.07 - l, 0.2], [u + 0.05, 2.02 - l, 0.2], 0.012); b.small.beam('iron', [u + 0.05, 2.02 - l, 0.2], [u + 0.07, 2.1 - l, 0.2], 0.01); } if (r.chance(0.5)) b.small.box('stain', c + r.range(-0.2, 0.2), 0.6, 0.012, 0.3, 0.5, 0.004); }
+          if (shop && !SAVED) b.quad('ember', [q.x0, q.y0, -0.4], [q.x1, q.y0, -0.4], [q.x1, q.y1, -0.4], [q.x0, q.y1, -0.4]);
+          b.box('wood', c, 0.84, 0.14, w + 0.2, 0.06, 0.3, [0.05, 0, 0], [0.62, 0.52, 0.42]); for (const u of [q.x0 + 0.1, q.x1 - 0.1]) b.small.beam('darkwood', [u, 0.5, 0.02], [u, 0.8, 0.24], 0.06, 0.06, OAK); if (SAVED) bloom(b.small, r, c, 0.86, 0.16, w, 0.2, Math.round(w * 14), 0.24); // the shelf where the meat was laid out: flowers now
+          if (butcher) { b.small.box('iron', c, 2.08, 0.2, w + 0.1, 0.03, 0.03); for (const u of [q.x0, q.x1]) b.small.box('iron', u, 2.08, 0.1, 0.025, 0.025, 0.22); for (let u = q.x0 + 0.12; u < q.x1; u += 0.2) { const l = r.range(0.1, 0.2); b.small.beam('iron', [u, 2.07, 0.2], [u, 2.07 - l, 0.2], 0.012); b.small.beam('iron', [u, 2.07 - l, 0.2], [u + 0.05, 2.02 - l, 0.2], 0.012); b.small.beam('iron', [u + 0.05, 2.02 - l, 0.2], [u + 0.07, 2.1 - l, 0.2], 0.01); } if (worn(r, 0.5)) b.small.box('stain', c + r.range(-0.2, 0.2), 0.6, 0.012, 0.3, 0.5, 0.004); }
         }
       });
     }
@@ -107,7 +109,7 @@ function dwelling(b, h, m, signs, fronts) {
   // steep roof, its gable to the lane where the house is narrow
   const local = lean(GROUND), j = JUT * 2, Q = { x0: R.x0 - (h.lane.w ? j : 0), x1: R.x1 + (h.lane.e ? j : 0), z0: R.z0 - (h.lane.n ? j : 0), z1: R.z1 + (h.lane.s ? j : 0) }, w = Q.x1 - Q.x0, d = Q.z1 - Q.z0, along = w >= d, rise = Math.min(w, d) * 0.62, cx = (Q.x0 + Q.x1) / 2, cz = (Q.z0 + Q.z1) / 2, len = Math.max(w, d) / 2, half = Math.min(w, d) / 2;
   const turned = local.multiply(along ? frameAt(cx, 0, cz, 1, 0) : frameAt(cx, 0, cz, 0, 1)); b.frame(turned);
-  roof(b, r.chance(0.7) ? 'clay' : 'slate', -len - 0.12, len + 0.12, half, -half, y, rise, r, { sag: 0.18, hole: r.chance(0.25) ? 0.3 : 0, over: 0.14, cell: 0.9, ny: 5, tint: dim([1, 1, 1], r.range(0.6, 0.85)) });
+  roof(b, r.chance(0.7) ? 'clay' : 'slate', -len - 0.12, len + 0.12, half, -half, y, rise, r, { sag: 0.18, hole: worn(r, 0.25) ? 0.3 : 0, over: 0.14, cell: 0.9, ny: 5, tint: dim([1, 1, 1], r.range(0.6, 0.85)) });
   for (const s of [1, -1]) { const x = s * len, A = [x, y, s * half], B = [x, y, -s * half], C = [x, y + rise, 0]; b.tri('plaster', A, B, C, lime); for (const q of [0.33, 0.66]) b.box('darkwood', x + s * 0.03, y + rise * q, 0, 0.07, 0.15, 2 * half * (1 - q), null, OAK); b.box('darkwood', x + s * 0.03, y + rise / 2, 0, 0.07, rise, 0.16, null, OAK); for (const e of [1, -1]) b.beam('darkwood', [x + s * 0.1, y - 0.05, e * (half + 0.1)], [x + s * 0.1, y + rise, 0], 0.2, 0.05, OAK); }
   if (r.chance(0.6)) chimney(b, r.range(-len * 0.6, len * 0.6), y + rise * 0.7, -half * 0.4, 1.3 + r(), r, [0.75, 0.68, 0.64]);
 }
@@ -173,15 +175,15 @@ function mission(b, h, m, signs) {
 
 /** The Victorian glasshouse, its plants long dead. */
 function conservatory(b, h, m) {
-  const { R } = h, r = rng(31), s = { local: m }, H = 2.5, paint = [0.7, 0.72, 0.68]; b.frame(m); b.small.frame(m);
+  const { R } = h, r = rng(31), s = { local: m }, H = 2.5, paint = either([0.7, 0.72, 0.68], [1.15, 1.15, 1.1]); b.frame(m); b.small.frame(m);
   for (const side of SIDES) outside(b, s, R, side, (L) => {
     if (side !== 'w') { b.wall('brick', 0, L, -0.9, H + 1.4, 0, [], [0.78, 0.7, 0.66]); b.quad('brick', [L, 0, -0.02], [0, 0, -0.02], [0, H + 1.4, -0.02], [L, H + 1.4, -0.02], undefined, [0.7, 0.64, 0.6]); return; }
     b.wall('brick', 0, L, -0.9, 0.6, 0, [], [0.82, 0.72, 0.68]); b.box('stone', L / 2, 0.63, 0, L, 0.08, 0.26); const n = 4; for (let i = 0; i <= n; i++) b.box('pale', (L * i) / n, 1.55, 0, 0.06, 1.9, 0.07, null, paint); for (const y of [1.6, 2.1, H]) b.box('pale', L / 2, y, 0, L, 0.05, 0.07, null, paint);
-    for (let i = 0; i < n; i++) for (const [y0, y1] of [[0.68, 1.6], [1.6, 2.1], [2.1, H]]) if (!r.chance(0.2)) b.quad('glass', [(L * i) / n, y0, 0], [(L * (i + 1)) / n, y0, 0], [(L * (i + 1)) / n, y1, 0], [(L * i) / n, y1, 0]);
+    for (let i = 0; i < n; i++) for (const [y0, y1] of [[0.68, 1.6], [1.6, 2.1], [2.1, H]]) if (!worn(r, 0.2)) b.quad('glass', [(L * i) / n, y0, 0], [(L * (i + 1)) / n, y0, 0], [(L * (i + 1)) / n, y1, 0], [(L * i) / n, y1, 0]);
   });
   b.frame(m); b.quad('stone', [R.x0, 0.03, R.z1], [R.x1, 0.03, R.z1], [R.x1, 0.03, R.z0], [R.x0, 0.03, R.z0], undefined, [0.5, 0.5, 0.48]);
   for (let i = 0; i <= 6; i++) { const x = R.x0 + ((R.x1 - R.x0) * i) / 6; b.beam('pale', [x, H + 1.35, R.z0 + 0.05], [x, H, R.z1], 0.05, 0.08, paint); if (i < 6 && !r.chance(0.2)) b.quad('glass', [x, H, R.z1], [x + (R.x1 - R.x0) / 6, H, R.z1], [x + (R.x1 - R.x0) / 6, H + 1.35, R.z0], [x, H + 1.35, R.z0]); }
-  for (let i = 0; i < 7; i++) { const x = R.x0 + 0.5 + i * 0.58, z = (i % 2 ? R.z0 + 0.5 : R.z1 - 0.45); b.tube('clay', x, 0.03, z, 0.13, 0.2, 0.32, 9, [0.8, 0.66, 0.58]); for (let k = 0; k < 7; k++) { const a = r() * 6.28, q = r.range(0.2, 0.5), t = r.range(0.7, 1.5), mid = [x + Math.cos(a) * q * 0.4, 0.3 + t * 0.6, z + Math.sin(a) * q * 0.4]; b.small.beam('wood', [x, 0.3, z], mid, 0.02, 0.02, [0.4, 0.34, 0.24]); b.small.beam('wood', mid, [x + Math.cos(a) * q, 0.3 + t * 0.8, z + Math.sin(a) * q], 0.012, 0.03, [0.42, 0.36, 0.22]); } }
+  for (let i = 0; i < 7; i++) { const x = R.x0 + 0.5 + i * 0.58, z = (i % 2 ? R.z0 + 0.5 : R.z1 - 0.45); b.tube('clay', x, 0.03, z, 0.13, 0.2, 0.32, 9, [0.8, 0.66, 0.58]); if (SAVED) bloom(b.small, r, x, 0.34, z, 0.45, 0.45, 26, 0.95); else for (let k = 0; k < 7; k++) { const a = r() * 6.28, q = r.range(0.2, 0.5), t = r.range(0.7, 1.5), mid = [x + Math.cos(a) * q * 0.4, 0.3 + t * 0.6, z + Math.sin(a) * q * 0.4]; b.small.beam('wood', [x, 0.3, z], mid, 0.02, 0.02, [0.4, 0.34, 0.24]); b.small.beam('wood', mid, [x + Math.cos(a) * q, 0.3 + t * 0.8, z + Math.sin(a) * q], 0.012, 0.03, [0.42, 0.36, 0.22]); } }
 }
 
 /** A stone runnel down the middle of every lane, laid in short lengths over the cobbles. */

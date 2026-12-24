@@ -1,5 +1,6 @@
 import { rng } from '../world/rng.js';
 import { frameAt } from './batch.js';
+import { SAVED, worn } from '../world/saved.js';
 
 /**
  * The rooms you can walk into. They are plain holding rooms for now: furnished
@@ -60,7 +61,7 @@ export function club(b, p) {
   const door = { ...D, x0: x1 - D.x1, x1: x1 - D.x0, y0: F - 0.2 }, on = walls(b, local, { x0, x1, z0, z1, y0: F - 0.2, y1: C.top }, 'plaster', [0.6, 0.56, 0.46], { s: [door] });
   on('s', () => b.reveal('plaster', door, 0, 0.42, [0.5, 0.47, 0.4]));
   for (const k of ['n', 's', 'e', 'w']) on(k, (len) => { // boarded dado with a rail
-    for (let u = 0.1; u < len; u += 0.2) if (k !== 's' || u < door.x0 - 0.1 || u > door.x1 + 0.1) { const g = r.range(0.75, 1.05); if (!r.chance(0.05)) b.box('darkwood', u, F + 0.5, 0.015, 0.19, 1, 0.03, null, dark.map((v) => v * g)); }
+    for (let u = 0.1; u < len; u += 0.2) if (k !== 's' || u < door.x0 - 0.1 || u > door.x1 + 0.1) { const g = r.range(0.75, 1.05); if (!worn(r, 0.05)) b.box('darkwood', u, F + 0.5, 0.015, 0.19, 1, 0.03, null, dark.map((v) => v * g)); }
     if (k !== 's') b.box('darkwood', len / 2, F + 1.03, 0.03, len, 0.07, 0.07, null, dark);
   });
   // ceiling, with some of it down
@@ -121,7 +122,7 @@ export function churchFittings(b, local, F, solid) {
     for (let i = -2; i <= 2; i++) if (i !== 1) candle(b, x, F + 1.25, z + i * 0.15, 0.12 + 0.07 * r()); solid(x - 0.15, x + 0.15, z - 0.3, z + 0.3, 0, 1.4); lights.push([x, F + 1.75, z, 15]);
   }
   // chancel: rails with a gap, and the altar, standing forward of the great window with room to walk behind it
-  for (const [z0, z1] of [[-17, -13.2], [-11.2, -7.5]]) { b.box('darkwood', 31.2, F + 0.86, (z0 + z1) / 2, 0.13, 0.07, z1 - z0, null, oak()); for (let z = z0 + 0.1; z < z1; z += 0.27) if (!r.chance(0.08)) b.box('darkwood', 31.2, F + 0.43, z, 0.05, 0.84, 0.05, null, oak()); solid(31.12, 31.28, z0, z1, 0, 0.95); }
+  for (const [z0, z1] of [[-17, -13.2], [-11.2, -7.5]]) { b.box('darkwood', 31.2, F + 0.86, (z0 + z1) / 2, 0.13, 0.07, z1 - z0, null, oak()); for (let z = z0 + 0.1; z < z1; z += 0.27) if (!worn(r, 0.08)) b.box('darkwood', 31.2, F + 0.43, z, 0.05, 0.84, 0.05, null, oak()); solid(31.12, 31.28, z0, z1, 0, 0.95); }
   b.box('darkwood', 32.8, F + 0.5, -12.2, 0.85, 1, 2.6, null, oak(0.8)); b.box('pale', 32.78, F + 1.02, -12.2, 0.95, 0.03, 2.75, null, [0.62, 0.57, 0.48]); b.box('pale', 32.3, F + 0.78, -12.2, 0.015, 0.5, 2.7, [0, 0, 0.03], [0.55, 0.5, 0.42]); solid(32.3, 33.3, -13.6, -10.8, 0, 1.1);
   b.box('metal', 32.95, F + 1.4, -12.2, 0.05, 0.75, 0.05, null, [1, 0.8, 0.4]); b.box('metal', 32.95, F + 1.55, -12.2, 0.05, 0.05, 0.42, null, [1, 0.8, 0.4]);
   for (const z of [-13.1, -11.3]) { b.tube('metal', 32.8, F + 1.03, z, 0.08, 0.02, 0.28, 10, [1, 0.8, 0.4]); candle(b, 32.8, F + 1.3, z, 0.2); } lights.push([31.9, F + 1.9, -12.2, 14]);
@@ -135,6 +136,6 @@ export function churchFittings(b, local, F, solid) {
   // foot of the Saxon cross, in the porch
   b.box('stone', 10.4, F + 0.75, 1, 0.42, 1.5, 0.34, [0, 0.2, 0.03], pale, 0.85); solid(10.1, 10.7, 0.7, 1.3, 0, 1.5);
   // fallen hymn books and plaster
-  for (let i = 0; i < 46; i++) { const x = r.range(5, 20), z = r.range(-22, -3); b.box(r.chance(0.5) ? 'pale' : 'plaster', x, F + 0.02, z, r.range(0.1, 0.26), 0.03, r.range(0.12, 0.3), [r.range(-0.1, 0.1), r() * 3, 0], r.chance(0.3) ? [0.4, 0.12, 0.1] : [0.6, 0.57, 0.5]); }
+  if (!SAVED) for (let i = 0; i < 46; i++) { const x = r.range(5, 20), z = r.range(-22, -3); b.box(r.chance(0.5) ? 'pale' : 'plaster', x, F + 0.02, z, r.range(0.1, 0.26), 0.03, r.range(0.12, 0.3), [r.range(-0.1, 0.1), r() * 3, 0], r.chance(0.3) ? [0.4, 0.12, 0.1] : [0.6, 0.57, 0.5]); }
   return lights;
 }

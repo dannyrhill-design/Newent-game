@@ -3,21 +3,23 @@ import { rng } from '../world/rng.js';
 import { LOOKS } from '../world/town.js';
 import { frameAt } from './batch.js';
 import { LAKESIDE } from './lakeside.js';
-import { STREET, fittings } from './street.js';
-import { house, nameBoard, roof, chimney } from './houses.js';
+import { STREET, bloom, fittings } from './street.js';
+import { house, nameBoard, roof, chimney, curtains } from './houses.js';
 import { gothic, finial, headstone } from './church.js';
+import { SAVED, either, worn } from '../world/saved.js';
 
 const WHITE = [0.98, 0.97, 0.92], SOOT = [0.16, 0.15, 0.15];
 
 /** Plain white window of an estate house: a casement or two, often smashed, boarded or screened. */
 function casement(b, o, z, r, { mat, tint, fate, lit }) {
+  if (SAVED) { fate = 'left'; lit = false; }
   const { x0, x1, y0, y1 } = o, w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, f = z - 0.06, t = 0.06;
   b.reveal(mat, o, z, 0.1, tint);
-  if (fate === 'steel' || (fate !== 'burnt' && r.chance(0.04))) { // council steel screen, punched with holes
+  if (fate === 'steel' || (fate !== 'burnt' && worn(r, 0.04))) { // council steel screen, punched with holes
     b.quad('sheet', [x0 - 0.05, y0 - 0.05, z + 0.03], [x1 + 0.05, y0 - 0.05, z + 0.03], [x1 + 0.05, y1 + 0.05, z + 0.03], [x0 - 0.05, y1 + 0.05, z + 0.03], undefined, [0.6, 0.62, 0.62]);
     for (const x of [x0, x1]) b.box('metal', x, cy, z + 0.03, 0.05, h + 0.1, 0.05, null, [0.5, 0.5, 0.5]); return;
   }
-  b.darkness(o, z, 0.7);
+  b.darkness(o, z, 0.7); if (SAVED) curtains(b, o, z - 0.17, o.x0 * 3.1 + o.y0 + z);
   const g = r.range(0.7, 0.95), paint = fate === 'burnt' ? SOOT : [WHITE[0] * g, WHITE[1] * g, WHITE[2] * g * 0.94], n = w > 1.5 ? 3 : w > 0.75 ? 2 : 1;
   b.box('pale', cx, y1 - t / 2, f, w, t, 0.06, null, paint); b.box('pale', cx, y0 + t / 2, f, w, t, 0.06, null, paint);
   for (let i = 0; i <= n; i++) b.box('pale', Math.min(x1 - t / 2, Math.max(x0 + t / 2, x0 + (w * i) / n)), cy, f, t, h, 0.06, null, paint);
@@ -26,25 +28,26 @@ function casement(b, o, z, r, { mat, tint, fate, lit }) {
   if (lit) b.quad('ember', [x0, y0, z - 0.4], [x1, y0, z - 0.4], [x1, y1, z - 0.4], [x0, y1, z - 0.4]);
   for (let i = 0; i < n; i++) {
     const a = x0 + (w * i) / n, c = x0 + (w * (i + 1)) / n, k = r.range(0.4, 1.1), s = r.range(-0.005, 0.005);
-    if (r.chance(fate === 'burnt' ? 0.75 : lit ? 0 : 0.2)) { if (r.chance(0.5)) b.tri('glass', [a, y0, f], [c, y0, f], [r.chance(0.5) ? a : c, y0 + h * r.range(0.3, 0.8), f]); continue; }
+    if (worn(r, fate === 'burnt' ? 0.75 : lit ? 0 : 0.2)) { if (r.chance(0.5)) b.tri('glass', [a, y0, f], [c, y0, f], [r.chance(0.5) ? a : c, y0 + h * r.range(0.3, 0.8), f]); continue; }
     b.quad('glass', [a, y0, f + s], [c, y0, f - s], [c, y1, f - s], [a, y1, f + s], undefined, [k, k, k]);
   }
-  if (r.chance(0.45) && fate !== 'burnt') for (const s of [-1, 1]) if (r.chance(0.8)) { // curtains left half drawn
+  if (worn(r, 0.45) && fate !== 'burnt') for (const s of [-1, 1]) if (r.chance(0.8)) { // curtains left half drawn
     const cw = w * r.range(0.12, 0.5), e = s < 0 ? x0 : x1, drop = r.range(0, 0.25) * h, k = r.range(0.06, 0.2), q = [e, e - s * cw].sort((m, v) => m - v);
     b.quad('pale', [q[0], y0 + (s < 0 ? 0 : drop), z - 0.17], [q[1], y0 + (s < 0 ? drop : 0), z - 0.17], [q[1], y1, z - 0.17], [q[0], y1, z - 0.17], undefined, [k, k * 0.92, k * 0.86]);
   }
-  if (r.chance(fate === 'boarded' ? 0.85 : 0.1)) { // chipboard sheet screwed over the hole
+  if (worn(r, fate === 'boarded' ? 0.85 : 0.1)) { // chipboard sheet screwed over the hole
     const v = r.range(0.55, 0.9), slip = r.chance(0.15) ? r.range(-0.2, 0.2) : 0; b.box('wood', cx, cy - Math.abs(slip) * 0.6, z + 0.03, w + 0.14, h + 0.1, 0.025, [0, 0, slip], [v, v * 0.92, v * 0.78]);
   }
 }
 
 function frontDoor(b, o, z, r, { mat, tint, fate }) {
+  if (SAVED) fate = 'left';
   const { x0, x1, y0, y1 } = o, w = x1 - x0, h = y1 - y0;
   b.reveal(mat, o, z, 0.12, tint); b.darkness(o, z, 1.1);
   b.box('concrete', (x0 + x1) / 2, y0 - 0.05, z + 0.2, w + 0.35, 0.14, 0.7, null, [0.75, 0.74, 0.7]);
   if (fate === 'steel') { b.quad('sheet', [x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], undefined, [0.6, 0.62, 0.62]); return; }
-  if (r.chance(0.08)) return; // no door left
-  const ajar = r.chance(0.2) ? r.range(0.2, 1.1) : 0, c = r.pick([WHITE, [0.42, 0.2, 0.18], [0.24, 0.34, 0.28], [0.25, 0.3, 0.42], [0.55, 0.4, 0.26]]), cs = Math.cos(ajar), sn = Math.sin(ajar);
+  if (worn(r, 0.08)) return; // no door left
+  const ajar = worn(r, 0.2) ? r.range(0.2, 1.1) : 0, c = r.pick(either([WHITE, [0.42, 0.2, 0.18], [0.24, 0.34, 0.28], [0.25, 0.3, 0.42], [0.55, 0.4, 0.26]], [WHITE, [0.85, 0.16, 0.13], [0.14, 0.5, 0.32], [0.16, 0.34, 0.75], [0.95, 0.68, 0.2]])), cs = Math.cos(ajar), sn = Math.sin(ajar);
   b.box('pale', x0 + (cs * w) / 2, y0 + h / 2, z - 0.09 - (sn * w) / 2, w, h, 0.045, [0, ajar, 0], fate === 'burnt' ? SOOT : c);
   const p = (u, y) => [x0 + cs * u, y, z - 0.09 - sn * u + 0.026];
   if (r.chance(0.6)) b.quad('glass', p(w * 0.22, y0 + h * 0.55), p(w * 0.78, y0 + h * 0.55), p(w * 0.78, y0 + h * 0.9), p(w * 0.22, y0 + h * 0.9));
@@ -52,7 +55,7 @@ function frontDoor(b, o, z, r, { mat, tint, fate }) {
 }
 
 function garageDoor(b, o, z, r) {
-  const { x0, x1, y0, y1 } = o, up = r.chance(0.14) ? r.range(0.25, 0.8) * (y1 - y0) : 0, c = r.pick([WHITE, [0.4, 0.42, 0.42], [0.3, 0.36, 0.32], [0.42, 0.28, 0.24]]), n = Math.round((x1 - x0) / 0.2);
+  const { x0, x1, y0, y1 } = o, up = worn(r, 0.14) ? r.range(0.25, 0.8) * (y1 - y0) : 0, c = r.pick(either([WHITE, [0.4, 0.42, 0.42], [0.3, 0.36, 0.32], [0.42, 0.28, 0.24]], [WHITE, [0.8, 0.84, 0.86], [0.3, 0.6, 0.48], [0.75, 0.3, 0.24]])), n = Math.round((x1 - x0) / 0.2);
   b.darkness(o, z, 2.4);
   b.quad('sheet', [x0, y0 + up, z - 0.06], [x1, y0 + up, z - 0.06], [x1, y1, z - 0.06], [x0, y1, z - 0.06], undefined, c);
   for (let i = 1; i < n; i += 2) b.box('sheet', x0 + ((x1 - x0) * i) / n, (y0 + up + y1) / 2, z - 0.05, 0.05, y1 - y0 - up - 0.1, 0.02, null, [c[0] * 0.85, c[1] * 0.85, c[2] * 0.85]);
@@ -90,8 +93,8 @@ function estateHouse(b, p) {
       if (burnt && !o.garage) b.quad(z ? upper : mat, [o.x0 - 0.1, o.y1, z + 0.012], [o.x1 + 0.1, o.y1, z + 0.012], [o.x1 + 0.3, Math.min(H, o.y1 + 0.9), z + 0.012], [o.x0 - 0.3, Math.min(H, o.y1 + 0.9), z + 0.012], undefined, [0.05, 0.05, 0.05]);
     }
     b.box('pale', W / 2, H - 0.12, upper ? 0.24 : 0.2, W + 0.1, 0.2, 0.03, null, burnt ? SOOT : [0.8, 0.79, 0.74]); // fascia
-    b.box('iron', W / 2 + r.range(-0.2, 0.2), H - 0.07, 0.3, W + 0.1, 0.09, 0.1, [0, 0, r.chance(0.2) ? r.range(-0.05, 0.05) : 0]);
-    b.beam('iron', [W - 0.2, 0, 0.1], [W - 0.2 + (r.chance(0.2) ? 0.5 : 0), H - 0.1, 0.12], 0.07);
+    b.box('iron', W / 2 + r.range(-0.2, 0.2), H - 0.07, 0.3, W + 0.1, 0.09, 0.1, [0, 0, worn(r, 0.2) ? r.range(-0.05, 0.05) : 0]);
+    b.beam('iron', [W - 0.2, 0, 0.1], [W - 0.2 + (worn(r, 0.2) ? 0.5 : 0), H - 0.1, 0.12], 0.07);
     if (p.ivy && (back || r.chance(0.6))) ivy.push({ m: back ? rearM : base, w: W, h: H, z: upper ? 0.05 : 0, amount: p.ivy, open, seed: p.seed + (back ? 9 : 0) });
   }
   b.frame(base);
@@ -224,18 +227,18 @@ export function building(b, p, signs) {
 export function barrier(b, q) {
   const r = rng(q.seed), { w, h } = q, g = r.range(0.5, 0.95); b.frame(frameAt(q.x, q.y, q.z, q.dx, q.dz));
   if (q.type === 'wall') { const hh = q.down ? h * 0.4 : h; b.box('brick', 0, hh / 2 - 0.4, 0, w + 0.01, hh + 0.8, 0.22, null, [0.85, 0.76, 0.7]); if (!q.down) b.box('concrete', 0, h + 0.03, 0, w + 0.02, 0.07, 0.3, [0, 0, r.range(-0.01, 0.01)], [0.7, 0.69, 0.66]); return; }
-  if (q.type === 'rail') { for (let i = 0; i < 9; i++) if (!r.chance(0.08)) b.box('iron', -w / 2 + ((i + 0.5) * w) / 9, h / 2, 0, 0.02, h, 0.02); for (const y of [0.15, h - 0.1]) b.box('iron', 0, y, 0, w, 0.03, 0.03); b.box('stone', 0, -0.1, 0, w, 0.4, 0.25, null, [0.7, 0.68, 0.64]); return; }
+  if (q.type === 'rail') { for (let i = 0; i < 9; i++) if (!worn(r, 0.08)) b.box('iron', -w / 2 + ((i + 0.5) * w) / 9, h / 2, 0, 0.02, h, 0.02); for (const y of [0.15, h - 0.1]) b.box('iron', 0, y, 0, w, 0.03, 0.03); b.box('stone', 0, -0.1, 0, w, 0.4, 0.25, null, [0.7, 0.68, 0.64]); return; }
   b.box('wood', -w / 2, h / 2 - 0.2, 0, 0.09, h + 0.45, 0.09, [r.range(-0.05, 0.05), 0, r.range(-0.03, 0.03)], [g * 0.8, g * 0.78, g * 0.74]);
-  if (q.type === 'picket') { for (let i = 0; i < 9; i++) if (!r.chance(0.16) && !q.down) { const k = r.range(0.5, 0.9); b.box('pale', -w / 2 + ((i + 0.5) * w) / 9, h * 0.47, 0.03, 0.09, h * 0.94, 0.02, [0, 0, r.range(-0.06, 0.06)], [k, k, k * 0.94]); } for (const y of [0.25, h - 0.25]) if (!q.down) b.box('pale', 0, y, 0, w, 0.07, 0.04, null, [0.6, 0.6, 0.56]); return; }
+  if (q.type === 'picket') { for (let i = 0; i < 9; i++) if (!worn(r, 0.16) && !q.down) { const k = either(r.range(0.5, 0.9), 1.15); b.box('pale', -w / 2 + ((i + 0.5) * w) / 9, h * 0.47, 0.03, 0.09, h * 0.94, 0.02, [0, 0, r.range(-0.06, 0.06)], [k, k, k * 0.94]); } for (const y of [0.25, h - 0.25]) if (!q.down) b.box('pale', 0, y, 0, w, 0.07, 0.04, null, either([0.6, 0.6, 0.56], [1.1, 1.1, 1.06])); return; }
   if (q.down) { b.box('wood', 0, 0.1, 0.8, w - 0.1, 0.03, h - 0.1, [r.range(0.02, 0.1), r.range(-0.2, 0.2), 0], [g * 0.7, g * 0.68, g * 0.62]); return; }
-  const lean = r.chance(0.15) ? r.range(-0.14, 0.14) : 0;
-  for (let i = 0; i < 6; i++) { if (r.chance(0.05)) continue; const k = g * r.range(0.85, 1.1), u = -w / 2 + ((i + 0.5) * w) / 6; b.quad('wood', [u - w / 12, 0.02, 0.02], [u + w / 12, 0.02, 0.02], [u + w / 12, h, 0.02 + lean], [u - w / 12, h, 0.02 + lean], [[0, u], [0, u + 0.3], [h, u + 0.3], [h, u]], [k, k * 0.96, k * 0.88]); b.quad('wood', [u + w / 12, 0.02, -0.01], [u - w / 12, 0.02, -0.01], [u - w / 12, h, lean - 0.01], [u + w / 12, h, lean - 0.01], [[0, u], [0, u + 0.3], [h, u + 0.3], [h, u]], [k, k * 0.96, k * 0.88]); }
+  const lean = worn(r, 0.15) ? r.range(-0.14, 0.14) : 0;
+  for (let i = 0; i < 6; i++) { if (worn(r, 0.05)) continue; const k = (SAVED ? 1.1 : g) * r.range(0.85, 1.1), u = -w / 2 + ((i + 0.5) * w) / 6; b.quad('wood', [u - w / 12, 0.02, 0.02], [u + w / 12, 0.02, 0.02], [u + w / 12, h, 0.02 + lean], [u - w / 12, h, 0.02 + lean], [[0, u], [0, u + 0.3], [h, u + 0.3], [h, u]], [k, k * 0.96, k * 0.88]); b.quad('wood', [u + w / 12, 0.02, -0.01], [u - w / 12, 0.02, -0.01], [u - w / 12, h, lean - 0.01], [u + w / 12, h, lean - 0.01], [[0, u], [0, u + 0.3], [h, u + 0.3], [h, u]], [k, k * 0.96, k * 0.88]); }
   for (const y of [0.35, h - 0.3]) b.box('wood', 0, y, -0.03 + (lean * y) / h, w, 0.07, 0.04, null, [g * 0.7, g * 0.68, g * 0.62]);
 }
 
 /** Steel street light with an outreach arm. Returns where its bulb hangs. */
 export function column(b, l) {
-  b.frame(frameAt(l.x, l.y, l.z, l.dx, l.dz)); const lean = l.glow === 'dead' ? 0.03 : 0;
+  b.frame(frameAt(l.x, l.y, l.z, l.dx, l.dz)); const lean = l.glow === 'dead' && !SAVED ? 0.03 : 0;
   b.tube('metal', 0, -0.2, 0, 0.085, 0.07, 1.3, 8, [0.5, 0.52, 0.5]); b.tube('metal', 0, 1.1, 0, 0.055, 0.045, 4, 8, [0.5, 0.52, 0.5]); b.beam('metal', [0, 5.06, 0], [0.75, 5.3 - lean, 0], 0.05, 0.05, [0.5, 0.52, 0.5]); b.box('metal', 0.95, 5.32 - lean, 0, 0.6, 0.1, 0.2, [0, 0, 0.1], [0.42, 0.43, 0.42]);
   return new THREE.Vector3(0.97, 5.24, 0).applyMatrix4(b.m);
 }
@@ -247,13 +250,13 @@ export function prop(b, q, terrain, plates) {
   const r = rng(q.seed || 3), y = q.y ?? terrain.height(q.x, q.z), dx = q.dx ?? Math.cos(q.a || 0), dz = q.dz ?? Math.sin(q.a || 0); b.frame(frameAt(q.x, y, q.z, dx, dz));
   const post = (x0, y0, z0, x1, y1, z1, w = 0.06, mat = 'metal', t = [0.5, 0.42, 0.36]) => b.beam(mat, [x0, y0, z0], [x1, y1, z1], w, w, t);
   if (LAKESIDE[q.kind]) LAKESIDE[q.kind](b, q, terrain, plates, y, r); else if (STREET[q.kind]) STREET[q.kind](b, q, terrain, plates, y, r);
-  else if (q.kind === 'bin') { const c = r.pick([[0.12, 0.13, 0.13], [0.12, 0.22, 0.15], [0.3, 0.16, 0.12]]); if (q.over) { b.box('pale', 0, 0.28, 0, 1, 0.55, 0.52, [0, 0, 0.03], c); b.box('pale', 0.62, 0.12, 0.1, 0.5, 0.04, 0.5, [0, 0.3, 0.12], c); for (let i = 0; i < 4; i++) b.box('void', 0.8 + r() * 0.7, 0.1, r.range(-0.5, 0.5), 0.3, 0.2, 0.28, [0, r() * 3, 0]); } else { b.box('pale', 0, 0.52, 0, 0.55, 0.95, 0.6, null, c, 1.12); b.box('pale', 0, 1.02, 0.02, 0.62, 0.06, 0.7, [r.range(-0.06, 0.02), 0, 0], c); } }
-  else if (q.kind === 'board') { b.m.multiply(new THREE.Matrix4().makeRotationZ(q.lean)); b.box('wood', 0, 1.2, 0, 0.08, 2.8, 0.08); b.box('pale', 0.42, 2.1, 0.05, 0.8, 0.6, 0.03, null, [0.72, 0.7, 0.62]); b.box('red', 0.42, 2.24, 0.07, 0.66, 0.16, 0.01); }
+  else if (q.kind === 'bin') { const c = r.pick([[0.12, 0.13, 0.13], [0.12, 0.22, 0.15], [0.3, 0.16, 0.12]]); if (q.over && !SAVED) { b.box('pale', 0, 0.28, 0, 1, 0.55, 0.52, [0, 0, 0.03], c); b.box('pale', 0.62, 0.12, 0.1, 0.5, 0.04, 0.5, [0, 0.3, 0.12], c); for (let i = 0; i < 4; i++) b.box('void', 0.8 + r() * 0.7, 0.1, r.range(-0.5, 0.5), 0.3, 0.2, 0.28, [0, r() * 3, 0]); } else { b.box('pale', 0, 0.52, 0, 0.55, 0.95, 0.6, null, c, 1.12); b.box('pale', 0, 1.02, 0.02, 0.62, 0.06, 0.7, [r.range(-0.06, 0.02), 0, 0], c); } }
+  else if (q.kind === 'board') { b.m.multiply(new THREE.Matrix4().makeRotationZ(SAVED ? 0 : q.lean)); b.box('wood', 0, 1.2, 0, 0.08, 2.8, 0.08); b.box('pale', 0.42, 2.1, 0.05, 0.8, 0.6, 0.03, null, [0.72, 0.7, 0.62]); b.box('red', 0.42, 2.24, 0.07, 0.66, 0.16, 0.01); }
   else if (q.kind === 'grave') { const g = r.range(0.45, 0.85); headstone(b, r, [g, g * 0.98, g * 0.9]); }
   else if (q.kind === 'edging') { const h = (u) => terrain.height(q.x + dx * u, q.z + dz * u) - y, e = q.w / 2, g = r.range(0.5, 0.8), c = [g, g * 0.92, g * 0.8]; b.beam('wood', [-e, h(-e) + 0.05, 0], [e, h(e) + 0.05 + r.range(0, 0.03), r.range(-0.03, 0.03)], 0.06, 0.2, c, Math.PI / 2); b.box('wood', e - 0.1, h(e) + 0.06, 0, 0.09, 0.3, 0.12, null, c); }
   else if (q.kind === 'waymark') { const t = [0, r.range(-1, 1), r.range(-0.07, 0.07)]; b.box('wood', 0, 0.36, 0, 0.13, 1.1, 0.13, t, [0.72, 0.66, 0.56]); b.box('pale', 0, 0.78, 0, 0.145, 0.09, 0.145, t, [1, 0.98, 0.9]); }
-  else if (q.kind === 'bench') { const c = () => { const g = r.range(0.55, 0.85); return [g, g * 0.92, g * 0.82]; }; for (const u of [-0.65, 0.65]) { b.box('iron', u, 0.2, 0.18, 0.06, 0.5, 0.06); b.box('iron', u, 0.42, -0.2, 0.06, 0.95, 0.06, [-0.12, 0, 0]); b.box('iron', u, 0.42, 0, 0.06, 0.05, 0.46); } for (const w of [-0.14, 0, 0.14]) b.box('wood', 0, 0.46, w, 1.7, 0.04, 0.125, null, c()); for (const [h, w] of [[0.64, -0.225], [0.8, -0.245]]) b.box('wood', 0, h, w, 1.7, 0.12, 0.035, [-0.12, 0, 0], c()); }
-  else if (q.kind === 'plate') { b.m.multiply(new THREE.Matrix4().makeRotationZ(q.lean)); const s = plates.get(q.name), h = 0.17, w = (h * s.w) / s.h; for (const u of [-w * 0.35, w * 0.35]) b.box('metal', u, 0.3, -0.03, 0.05, 0.9, 0.04, null, [0.3, 0.3, 0.3]); b.box('metal', 0, 0.62, -0.01, w + 0.04, h + 0.04, 0.02, null, [0.4, 0.4, 0.4]); b.quad('plates', [-w / 2, 0.62 - h / 2, 0.004], [w / 2, 0.62 - h / 2, 0.004], [w / 2, 0.62 + h / 2, 0.004], [-w / 2, 0.62 + h / 2, 0.004], s.uv); }
+  else if (q.kind === 'bench') { const c = () => { const g = r.range(0.55, 0.85) * either(1, 1.4); return [g, g * 0.92, g * 0.82]; }; for (const u of [-0.65, 0.65]) { b.box('iron', u, 0.2, 0.18, 0.06, 0.5, 0.06); b.box('iron', u, 0.42, -0.2, 0.06, 0.95, 0.06, [-0.12, 0, 0]); b.box('iron', u, 0.42, 0, 0.06, 0.05, 0.46); } for (const w of [-0.14, 0, 0.14]) b.box('wood', 0, 0.46, w, 1.7, 0.04, 0.125, null, c()); for (const [h, w] of [[0.64, -0.225], [0.8, -0.245]]) b.box('wood', 0, h, w, 1.7, 0.12, 0.035, [-0.12, 0, 0], c()); }
+  else if (q.kind === 'plate') { b.m.multiply(new THREE.Matrix4().makeRotationZ(SAVED ? 0 : q.lean)); const s = plates.get(q.name), h = 0.17, w = (h * s.w) / s.h; for (const u of [-w * 0.35, w * 0.35]) b.box('metal', u, 0.3, -0.03, 0.05, 0.9, 0.04, null, [0.3, 0.3, 0.3]); b.box('metal', 0, 0.62, -0.01, w + 0.04, h + 0.04, 0.02, null, [0.4, 0.4, 0.4]); b.quad('plates', [-w / 2, 0.62 - h / 2, 0.004], [w / 2, 0.62 - h / 2, 0.004], [w / 2, 0.62 + h / 2, 0.004], [-w / 2, 0.62 + h / 2, 0.004], s.uv); }
   else if (q.kind === 'goal') { const c = [0.75, 0.75, 0.72]; for (const s of [-1, 1]) post(s * 3.6, -0.1, 0, s * 3.6, 2.44, 0, 0.1, 'metal', c); post(-3.6, 2.44, 0, 3.6, 2.4, 0, 0.1, 'metal', c); }
   else if (q.kind === 'slide') { for (const s of [-0.3, 0.3]) { post(s, 0, 0, s, 2.7, 0); post(s, 0, -0.9, s, 2.0, -0.1); } for (let i = 1; i < 7; i++) post(-0.3, i * 0.28, -0.9 + i * 0.12, 0.3, i * 0.28, -0.9 + i * 0.12, 0.04); b.quad('metal', [-0.28, 0.35, 3], [0.28, 0.35, 3], [0.28, 1.95, 0], [-0.28, 1.95, 0], undefined, [0.75, 0.75, 0.75]); for (const s of [-0.3, 0.3]) b.beam('metal', [s, 0.48, 3], [s, 2.1, 0], 0.03, 0.2, [0.5, 0.2, 0.16]); post(0, 0, 2.9, 0, 0.35, 2.9); }
   else if (q.kind === 'platform') {
