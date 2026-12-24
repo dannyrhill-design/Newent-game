@@ -83,7 +83,8 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Life, onions and game over | Built |
 | Space bar actions | The system is built. It collects the finds and starts the machines |
 | Finding the Beast to switch the puzzles on, and going back to him for hints | **Planned** |
-| Puzzles, items, story steps, an ending | **Planned**, not designed yet |
+| Four table puzzles: river crossing, mislabelled antidote, fortune teller, broken picture | Built. The lobbies they open from, and the fifth puzzle, a curtain maze, are **In progress** |
+| Items, story steps, an ending | **Planned**, not designed yet |
 
 ## 3. A visit to Newent, as it plays today
 
@@ -444,6 +445,27 @@ These rules are decided, and are not in the game yet. The other rule decided wit
 
 This replaces the first idea, from the start of the project, of finding the Beast without being seen by him. The mini map already shows where he is. Whether it should do so before he has been found is not decided.
 
+### The four table puzzles
+
+![The river crossing, the mislabelled antidote, the fortune teller and the broken picture](pictures/table-puzzles.jpg)
+
+Each is played at a table in a curtained room with a zigzag floor. The view walks up to the table, the game begins, and it ends with a win or a failure. The town is not drawn meanwhile.
+
+| | Library | Holts Health Centre | Circle Club | St Mary's |
+|---|---|---|---|---|
+| **Puzzle** | The river crossing | The mislabelled antidote | The fortune teller | The broken picture |
+| **Curtains** | Green | Purple | Yellow | Gold |
+| **What you do** | Row a wolf, a goat and a cabbage over, one at a time. The wolf eats the goat and the goat eats the cabbage if left alone | Find which of twelve capsules is too heavy or too light, and which way, with three weighings on a balance | Answer Madame Vesper's questions, five answers to each | Swap a hundred pieces, two at a time, to put back a picture of the Beast holding flowers |
+| **You win with** | All three across | The right capsule and the right way | Five right | Every piece in place |
+| **You fail with** | Five attempts used | Five attempts used | Three wrong | 2 minutes 30 seconds gone |
+| **Controls** | Click a passenger, then row | Drag, or click a capsule and then a pan. The numbers below keep notes | Click, or keys 1 to 5 | Click two pieces |
+
+- The river can be crossed in seven trips. The odd capsule can always be found in three weighings. Both are tested.
+- A wrong answer about the capsules is told truthfully, and the next attempt has a fresh dozen.
+- There are 200 general knowledge questions. None comes round again until all have been asked, or the page is loaded again. Each names the page its answer was checked against, in `map/src/puzzles/questions.js`.
+- No piece of the picture starts in its place. A piece in its place loses its dark edge, and a small copy of the finished picture hangs beside the frame.
+- One candle is lit for each right answer to Madame Vesper, and one card is turned for each wrong one.
+
 ### Hooks waiting for the puzzles (Planned)
 
 | Hook | What it makes possible |
@@ -605,6 +627,7 @@ Metres, with x to the east, z to the south and y up. The origin is the Market Ho
 | `map/src/world/` | Data and behaviour, with no drawing: ground, streets, collision, the lake, the Beast, orbs, scarecrows, and which part of town has which music |
 | `map/src/build/` | Turns that into shapes: houses, church, pubs, plants, street clutter |
 | `map/src/fx/` | Materials, sky, snow, water, mist, light, music and sound |
+| `map/src/puzzles/` | The four table puzzles. `index.js` opens one; the `-rules.js` files hold the rules, with no drawing |
 | `map/src/arcade/` | The arcade machines' games, with their pictures in `art/` |
 | `map/src/main.js` | Joins everything together and runs each frame |
 | `map/public/` | Models, textures, town data, voices, credits |
@@ -630,6 +653,8 @@ The game is about 10,700 lines across its source, tests and tools. The [map READ
 | When the tentacle comes | `src/world/deep.js` |
 | Which haunted places are open | `OPEN` in `src/world/grounds.js` |
 | Who sits where in the pubs | `CAST` and `SPOTS` in `src/world/regulars.js` |
+| The fortune teller's questions | `src/puzzles/questions.js` |
+| A table puzzle's attempts or time | `TRIES`, `SECONDS`, `WIN` and `LOSE` in `src/puzzles/`. To try one alone, `npm run dev` and open `/puzzle-lab.html?id=library` |
 | An area's music | `src/fx/score.js`; pub songs in `src/fx/songs.js` |
 | Picture quality levels | `QUALITY` in `src/main.js` |
 | Walking speed | `SPEED` in `src/player.js` |
@@ -714,6 +739,8 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 258 MB
 | Street lamp | `street_lamp_01` | 5,367 | 2.5 MB | Poly Haven |
 | Three arcade cabinets | `arcade` | 4,674 to 5,358 / 3,734 to 4,018 each | 2.0 MB | This project |
 | Three fruit machines | `fruit` | 2,716 / 2,512 each | 1.7 MB | This project |
+| Fortune teller, 4 movements | `puzzles` | 1 figure | 3.4 MB for the whole folder, 2.5 MB once built | This project, on a MakeHuman body |
+| Wolf, goat, cabbage, ferryman, face and boat | `puzzles` | up to 16,000 each | | This project |
 | Old tyre | `old_tyre` | 2,880 | 2.3 MB | Poly Haven |
 
 "In all" counts every object in the file, near and far versions together. Everything else you see, including houses, church, pub interiors, trees, faces, plants, boats, snow globe and reflection, is made by the game's own code as it runs and has no file.
@@ -754,6 +781,8 @@ The survey covers a 2 km square with a height every 4 m. Only the part inside th
 | Finds | Scripts in `statues/src/` | The original scans must be downloaded first |
 | Pub customers | `people/get-data.sh`, then `people/all.sh` | About two minutes for all 28 |
 | Haunted places | `areas/all.sh` | Uses Blender's cloth simulation. Not yet run from a clean start |
+| River crossing figures | `python3 figures.py` in `puzzles/src/` | Carved from solid shapes in code |
+| Fortune teller | `python3 fortune.py` in `people/src/` | |
 | Arcade cabinets and pictures | `arcade/all.sh` | Figures are shaped and posed in 3D, then photographed small to make the flat pictures |
 | Tree whispers | `map/tools/make_whispers.py` | Speech is reversed, given a room's echo, and reversed back |
 
@@ -777,8 +806,9 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Scan the World | David and Venus de Milo | **CC BY-SA 4.0. Credit needed, and our versions carry the same licence** |
 | Three D Scans | Nymph | No copyright |
 | Poly Haven | Textures and models | CC0 |
-| MakeHuman and its community | Bodies, some clothes and hair, for the pub customers and arcade characters | CC0 |
+| MakeHuman and its community | Bodies, some clothes and hair, for the pub customers, arcade characters and fortune teller | CC0 |
 | Eater, Rye, Sancreek, Smokum, Cabin, IM Fell English, Press Start 2P, Metal Mania, Uncial Antiqua, Yellowtail | Lettering | SIL Open Font Licence |
+| Wikipedia | Checking the answers to the fortune teller's questions | Facts only; no text is copied |
 | Three.js | Drawing | MIT |
 | Kokoro-82M | Voices | Apache 2.0 |
 
@@ -789,7 +819,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 72 automatic tests in about half a minute. All 72 passed on 24 December 2026.
+`npm test` in `map/` runs 113 automatic tests in about half a minute. All 113 passed on 24 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -803,6 +833,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Life | Each rule gives or takes the right amount, once; it never passes 100; the game ends once at nothing; it is remembered |
 | Arcade | Every tune keeps time; machines work without sound; a fruit machine pays about one go in three |
 | Tokens | They lie all over town on open ground, come back elsewhere out of sight, and are kept until Start over |
+| Table puzzles | Each can be solved; the scale tells the truth; 200 different questions with five different answers each; no piece starts in place |
 | Privacy | Nothing can ask for a microphone or camera |
 
 Adding `?test` to the address gives developers a `window.newent` object for looking at the running game.
@@ -855,6 +886,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Life: red onions take 10, green ones give 10, scarecrows take 1 a second, the Beast gives 50. Game over at nothing. This replaces having no threats |
 | | Twelve shops in the Shambles made explorable |
 | | Birds of prey at the centre: 32 of them, and a dive that strikes takes 5 life |
+| | Five main puzzles specified. Four are played at tables: river crossing, twelve capsules, trivia, and a swapped picture (first 90 seconds, then 2 minutes 30) |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 

@@ -78,3 +78,7 @@ The base bodies, face shapes, skins, some hair and some clothes are from [MakeHu
 Courtesy credit line: *Pub people made in Blender from MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier) and community clothes and hair by Margaret Toigo, Elvaerwyn, culturalibre, RehmanPolanski, aethelraed, mindfront and wdg, all CC0.*
 
 The data comes through the packages [`ara3d-data`](https://www.npmjs.com/package/ara3d-data) 1.4.0 and [`makehuman`](https://pypi.org/project/makehuman/) 1.3.2. `ara3d-data` also holds motion capture from Carnegie Mellon with its own terms; it is not used here.
+
+## The fortune teller
+
+Madame Vesper, who asks the questions at the Circle Club's table, is made with the same tools but is not a pub customer. In `people/src/`, run `python3 fortune.py`; from `map/`, pack her with `python3 tools/pack_finds.py --whole ../people/out public/models/puzzles fortune-teller`. Her four movements are `loop`, `ask`, `right` and `wrong`.
