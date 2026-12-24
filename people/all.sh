@@ -1,0 +1,8 @@
+#!/bin/bash
+# Builds every figure into out/, four at a time (about two minutes), then checks the finished files.
+cd "$(dirname "$0")/src"
+python3 -c "
+import importlib
+for m in ('tavern', 'roadhouse', 'gastro'):
+    for f in importlib.import_module(m).CAST: print(m, f.__name__)" | xargs -P4 -L1 sh -c 'python3 make.py $0 $1 2>&1 | tail -1' | sed 's/ {.*//' | sort
+python3 check.py

@@ -1,0 +1,1 @@
+{ "name": "pub-people-view", "private": true, "type": "module", "dependencies": { "playwright": "*", "three": "^0.188.0" } }
