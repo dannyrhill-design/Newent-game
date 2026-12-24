@@ -522,7 +522,7 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 | **Newent Library** | Past the bookcases, on the end wall | Green | Carnations of many colours | A river crossing, 5 attempts | Built |
 | **Holts Health Centre** | In the last treatment room | Purple | Roses | Twelve pills and a balance, 5 attempts | Built |
 | **The Circle Club** | On the back wall, behind the stools | Yellow | Tulips of many colours | A fortune teller's trivia | Built |
-| **St Mary's Church** | Behind the altar, under the great window | Gold | Daffodils | A picture cut into 100 squares, 2 minutes 30 seconds | Built |
+| **St Mary's Church** | Behind the altar, under the great window | Gold | Daffodils | A picture cut into 25 squares, 5 by 5, 2 minutes 30 seconds | Built |
 
 ![The purple lobby, the curtain maze, and flowers coming to life](pictures/lobbies-and-maze.jpg)
 
@@ -546,7 +546,7 @@ Each is played at a table in a curtained room with a zigzag floor. The view walk
 |---|---|---|---|---|
 | **Puzzle** | The river crossing | The mislabelled antidote | The fortune teller | The broken picture |
 | **Curtains** | Green | Purple | Yellow | Gold |
-| **What you do** | Row a wolf, a goat and a cabbage over, one at a time. The wolf eats the goat and the goat eats the cabbage if left alone | Find which of twelve capsules is too heavy or too light, and which way, with three weighings on a balance | Answer Madame Vesper's questions, five answers to each | Swap a hundred pieces, two at a time, to put back a picture of the Beast holding flowers |
+| **What you do** | Row a wolf, a goat and a cabbage over, one at a time. The wolf eats the goat and the goat eats the cabbage if left alone | Find which of twelve capsules is too heavy or too light, and which way, with three weighings on a balance | Answer Madame Vesper's questions, five answers to each | Swap 25 pieces, two at a time, to put back a picture of the Beast holding flowers |
 | **You win with** | All three across | The right capsule and the right way | Five right | Every piece in place |
 | **You fail with** | Five attempts used | Five attempts used | Three wrong | 2 minutes 30 seconds gone |
 | **Controls** | Click a passenger, then row | Drag, or click a capsule and then a pan. The numbers below keep notes | Click, or keys 1 to 5 | Click two pieces |
@@ -1032,6 +1032,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | A voice announces the quest during the opening flight |
 | | Madame Vesper asks her questions aloud, with a face that moves to the words |
 | | She claps and cheers at a right answer, and cackles at a wrong one |
+| | The church picture is cut 5 by 5 instead of 10 by 10, in the same time |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
@@ -1048,7 +1049,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 - What each collected find is for, and what having all eleven is worth.
 - What a gold coin buys, and how many are needed.
 - Whether Game Over should go on forgetting everything found, as it does now, or only cost the player something smaller.
-- Whether 2 minutes 30 seconds is enough for the church picture. A hundred pieces can take up to 99 swaps, which leaves about a second and a half for each.
+- Whether 2 minutes 30 seconds is right for the church picture now that it has 25 pieces. It takes at most 24 swaps, which leaves about six seconds for each.
 - Whether the mini map should show the Beast before he has been found.
 
 ### Gaps and risks

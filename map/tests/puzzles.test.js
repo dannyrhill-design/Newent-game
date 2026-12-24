@@ -41,8 +41,8 @@ test('no question comes round again until all have been asked, and the answers m
   const { draw } = await import('../src/puzzles/deal.js'), seen = new Set(), at = new Set(); for (let i = 0; i < 200; i++) { const q = draw(); seen.add(q.ask); at.add(q.right); assert.equal(q.answers[q.right], QUESTIONS.find((x) => x.ask === q.ask).right); } assert.equal(seen.size, 200); assert.equal(at.size, 5); assert.ok(seen.has(draw().ask));
 });
 
-test('the picture is a hundred pieces, none in its place at first, and can be put right', () => {
-  assert.equal(SIZE, 10); assert.equal(SECONDS, 150); for (let s = 1; s < 30; s++) { const p = new Pieces(SIZE, seeded(s * 104729)).mix(); assert.equal(p.done, 0); assert.equal(new Set(p.at).size, 100); for (let i = 0; i < 100; i++) if (!p.right(i)) p.swap(i, p.at.indexOf(i)); assert.ok(p.won); assert.ok(p.swaps <= 99); }
+test('the picture is twenty-five pieces, none in its place at first, and can be put right', () => {
+  assert.equal(SIZE, 5); assert.equal(SECONDS, 150); for (let s = 1; s < 30; s++) { const p = new Pieces(SIZE, seeded(s * 104729)).mix(); assert.equal(p.done, 0); assert.equal(new Set(p.at).size, 25); for (let i = 0; i < 25; i++) if (!p.right(i)) p.swap(i, p.at.indexOf(i)); assert.ok(p.won); assert.ok(p.swaps <= 24); }
 });
 
 test('everything the puzzles load is there', () => {

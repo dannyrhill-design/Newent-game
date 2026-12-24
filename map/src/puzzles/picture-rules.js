@@ -1,5 +1,5 @@
 /** A square picture in SIZE by SIZE pieces, all in the wrong places, and SECONDS to put them right. No drawing in here. */
-export const SIZE = 10, SECONDS = 150;
+export const SIZE = 5, SECONDS = 150;
 export class Pieces {
   /** at[place] is the piece lying there. */
   constructor(size = SIZE, random = Math.random) { this.size = size; this.at = Array.from({ length: size * size }, (_, i) => i); this.swaps = 0; this.random = random; }
