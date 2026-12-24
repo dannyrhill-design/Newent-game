@@ -4,7 +4,7 @@
 |---|---|
 | **Game** | Welcome To Newent (package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration in a web browser, growing into a puzzle game |
-| **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `6a9f0d5`) |
+| **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `1bb5007`) |
 | **Status** | The world is built and can be explored. Five puzzles are the game: all five are built, and there is no ending yet |
 
 This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
@@ -73,6 +73,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Three pubs, bigger inside than out, with 28 customers | Built |
 | Onion Fayre, Birds of Prey Centre, scarecrow fields, ghost railway halt | Built |
 | Birds of prey that dive at the player | Built |
+| Spoken announcement of the quest, during the opening flight | Built |
 | The Beast: strolling, waving, close-up with twelve speeches | Built |
 | Lake orbs, tentacle | Built |
 | Eleven hidden finds to collect | Built. Collecting them does not lead to anything yet |
@@ -86,13 +87,13 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Space bar actions | The system is built. It collects the finds and starts the machines |
 | Finding the Beast to open the puzzles, and going back to him for hints | Built |
 | Five curtained lobbies with flowers that come back to life, and the curtain maze | Built |
-| The four puzzles played at a table: library, health centre, Circle Club, church | Built |
+| The four puzzles played at a table: library, health centre, Circle Club, church | Built. The fortune teller asks her questions aloud |
 | An ending when all five are solved | **Planned**, not designed yet. The game knows when it happens |
 | On-screen joystick and buttons for phones | Built |
 
 ## 3. A visit to Newent, as it plays today
 
-**The globe.** The front page shows a snow globe on a wooden stand in a dark room, with NEWENT on a brass plate and snow falling inside. Look closely and the model under the glass is the whole game world. The title, "Welcome To Newent", is in thorny letters, and under it: "The town and its lake, some time after everyone left." You press **Go out**, and the view drops through the glass and down into a street. It is a different street every time.
+**The globe.** The front page shows a snow globe on a wooden stand in a dark room, with NEWENT on a brass plate and snow falling inside. Look closely and the model under the glass is the whole game world. The title, "Welcome To Newent", is in thorny letters, and under it: "The town and its lake, some time after everyone left." You press **Go out**, and the view drops through the glass and down into a street. On the way a deep, echoing voice says: *"Solve the puzzles, and save Newent from eternal darkness. Seek the Beast. He can help."* It is a different street every time.
 
 **The streets.** You stand on snow-covered tarmac under a dim moon. Terraces of brick, plaster and timber lean over you with real shop names above boarded or broken windows. Ivy climbs the walls, roofs have holes in them, a street lamp flickers, a telephone box glows. Your boots creak in the snow, wind moves over the roofs, and a felt piano plays a few slow notes that never quite repeat. Now and then, for a few seconds, somebody seems to be standing at the upper window of the Market House.
 
@@ -129,7 +130,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 5. **Always something close by.** The map was cut down twice so that no walk goes through nothing.
 6. **Never the same twice.** The start, the weather, the music, the orbs, the Beast's walk and the tentacle all vary, but the town itself is exactly the same on every visit so that people can learn it.
 7. **As realistic as the browser allows.** Photo-scanned surfaces, real light and shadow, and models detailed enough to look at closely.
-8. **Comfortable to play.** Flicker can be turned off, the Beast's line is captioned, and the flight into the globe becomes a plain fade for people whose computer asks for less motion.
+8. **Comfortable to play.** Flicker can be turned off, the Beast's lines and the opening announcement are captioned, and the flight into the globe becomes a plain fade for people whose computer asks for less motion.
 
 ## 5. Player, controls and screens
 
@@ -163,6 +164,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 ### Screens
 
 - **Front page.** Title, **Go out** (it becomes **Go back out** when paused), **Start over**, **Collection** with how many have been found, settings, key list, sources and credits.
+- **The flight in.** From **Go out** to the street takes about ten seconds, as long as the announcement, with its words shown as a caption. It can be skipped, and the voice then carries on over the street. Opening the menu, starting over or meeting the Beast ends it.
 - **In the game.** The life bar with a row of five flowers under it once the puzzles are open, grey until each is solved; the round mini map with the name of the street, the count of tokens and gold coins under it once there are any, short notes at the bottom, and the space bar prompt when there is one.
 - **Collection.** A picture, name and line for each find collected, and an empty frame for each one still hidden. The town waits while it is open. **C** or Escape closes it.
 - **In a puzzle.** The time left, if there is a limit, and a way to quit. The question before quitting covers the screen and stops the clock.
@@ -657,7 +659,7 @@ The three pub bands write a new song each time, with verses and choruses, and st
 
 Inside a pub the player hears only its band and what is in the room, such as footsteps and the fire. The town and its music are shut out at the door. On leaving, the band is gone within about a second and the street's music comes back gently.
 
-The music sinks while the Beast speaks.
+The music sinks while the Beast speaks, and during the opening announcement.
 
 ### Effects
 
@@ -665,8 +667,9 @@ Wind and distant howls, creaks, footsteps that change on stone, wood and snow, t
 
 ### Voices
 
-Only two sounds in the game are recordings, and both are synthetic speech made for it:
+Only four voices in the game are recordings, and all of them are synthetic speech made for it:
 
+- **The opening announcement.** A low, slow English voice with a whisper close behind it. The echo of a vast room swells up before each sentence and hangs on after it, and each sentence comes back three times, further off and duller.
 - **Madame Vesper.** Her two hundred questions, spoken by a mix of two English voices, slowed a little so that she sounds lower and older.
 - **The Beast.** Twelve lines: one to open the puzzles, two hints for each, and one of thanks, all reshaped into a big, happy, monstrous voice.
 - **The trees.** 23 recordings of 20 phrases. The echo of a large room swells up *before* each phrase and stops dead with the last word, like the Black Lodge in Twin Peaks. Whispers come from the tree itself, are quiet, carry about 18 m at most, are heard more often from behind, and are sometimes passed from tree to tree. At most two speak at once.
@@ -731,7 +734,7 @@ Metres, with x to the east, z to the south and y up. The origin is the Market Ho
 | `map/deploy/` | Hosting on a Proxmox server |
 | [`beast/`](../beast/), [`tentacle/`](../tentacle/), [`statues/`](../statues/), [`people/`](../people/), [`areas/`](../areas/), [`arcade/`](../arcade/), [`onions/`](../onions/), [`shops/`](../shops/), [`puzzles/`](../puzzles/) | The scripts for each family of models |
 
-The game is about 14,000 lines across its source, tests and tools. The [map README](../map/README.md) explains each file.
+The game is about 14,300 lines across its source, tests and tools. The [map README](../map/README.md) explains each file.
 
 ### Where to change things
 
@@ -757,6 +760,7 @@ The game is about 14,000 lines across its source, tests and tools. The [map READ
 | When the tentacle comes | `src/world/deep.js` |
 | Which haunted places are open | `OPEN` in `src/world/grounds.js` |
 | Who sits where in the pubs | `CAST` and `SPOTS` in `src/world/regulars.js` |
+| The opening announcement | `LINES`, the voice and the echo at the top of `tools/make_opening.py`; how it plays is in `src/fx/opening.js` |
 | The fortune teller's questions | `src/puzzles/questions.js`, then record them with `puzzles/voice/speak.py` |
 | How her mouth looks for each sound | `SHAPES` in `src/puzzles/lips.js` |
 | A table puzzle's attempts or time | `TRIES`, `SECONDS`, `WIN` and `LOSE` in `src/puzzles/`. To try one alone, `npm run dev` and open `/puzzle-lab.html?id=library` |
@@ -787,7 +791,7 @@ The game is about 14,000 lines across its source, tests and tools. The [map READ
 | **A puzzle at a table is a small world of its own** | The town stops being drawn, so the table can be detailed even on a slow computer |
 | **Models made by scripts** | Every model can be remade or adjusted, and the changes show in the repository |
 | **The tentacle, people, finds and places have near and far versions** | Close-up detail where it matters, and a tenth or so of the triangles where it doesn't |
-| **The Beast's lips follow the sound's clock** | Mouth and voice can never drift apart |
+| **The Beast's and Madame Vesper's lips follow the sound's clock** | Mouth and voice can never drift apart |
 | **Paths always win** | Walls, trees, fences and statues are all checked against the paths, after early versions blocked some |
 | **One walking speed and no torch** | Simpler, and the lights already in the world matter more |
 | **The edge of the map is part of the story** | A glass wall explains why you can't go on, where an invisible one wouldn't |
@@ -818,7 +822,7 @@ On all but Ultra the picture shrinks a little when the game drops under 42 frame
 
 ## 16. Asset register
 
-Everything below is in [`map/public/`](../map/public/). It comes to about 299 MB. The build squeezes that to about 237 MB in 389 files. The arcade games' pictures are the exception: they are in `map/src/arcade/art/`. Players download it in pieces as they get near things, not all at once.
+Everything below is in [`map/public/`](../map/public/). It comes to about 304 MB. The build squeezes that to about 241 MB in 410 files. The arcade games' pictures are the exception: they are in `map/src/arcade/art/`. Players download it in pieces as they get near things, not all at once.
 
 ### Models
 
@@ -878,6 +882,7 @@ Shop signs, inn signs, posters, paintings, neon, leaves and bark are painted in 
 | Arcade and fruit machine pictures: characters, backgrounds, titles, reels, lettering | `src/arcade/art/` | 1.8 MB |
 | Collection pictures, one for each find | `finds/` | 0.6 MB |
 | Tree whispers | `sounds/whispers.json` | 1.0 MB |
+| Opening announcement, with the time of each sentence | `sounds/opening.json` | 0.2 MB |
 | Madame Vesper's voice, 200 questions, and the times of every sound | `models/puzzles/voice/` | 4.2 MB |
 | The Beast's voice, 12 lines | `models/beast-face/voice/` | 1.0 MB |
 | Title and Game Over lettering (Eater, only the letters needed) | inside `src/style.css` | small |
@@ -890,6 +895,7 @@ The survey covers a 2 km square with a height every 4 m. Only the part inside th
 |---|---|---|
 | Town data | `python tools/build_data.py map-extracts public/data/world.json`, from `map/` | Reads the extracts and terrain tiles in the repository |
 | Beast | `beast/all.sh`, then `beast/src/export.py`; face with `beast/face.sh` | Sculpted by code; fur, claws, wings and skeleton included |
+| Opening announcement | `map/tools/make_opening.py` | Uses the same speech models as the tree whispers |
 | Madame Vesper's questions | `python3 puzzles/voice/speak.py <folder with the voice models>` | Must be run again for any question that is changed: she stays silent for words she has not recorded, and a test fails |
 | The Beast's speeches | `beast/voice/speak.py`, then `map/tools/pack_speeches.py` | Also writes the captions |
 | The church puzzle's picture | `beast/src/puzzle_picture.py` | |
@@ -954,7 +960,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Life | Each rule gives or takes the right amount, once; it never passes 100; the game ends once at nothing; it is remembered |
 | Birds of prey | There is always a warning, never two dives at once, stepping aside works, and nobody is hunted under a roof |
 | Doors and shops | Each place has one door; every shop has its own room, door, window and model |
-| Speeches | Every line has its movement, voice and captions; each puzzle has two hints |
+| Speeches | Every line has its movement, voice and captions; each puzzle has two hints; the opening announcement says the right words and lets the music back once |
 | Joystick | It pushes the way the thumb goes and no further than all the way; eight ways on an arcade machine |
 | Arcade | Every tune keeps time; machines work without sound; a fruit machine pays about one go in three |
 | Puzzles | The whole maze can be walked and no curtain walked through; every lobby can be entered and left; shut until the Beast has spoken; won, failed and quit each lead where they should; hints are only for puzzles still to do |
@@ -974,7 +980,7 @@ Adding `?test` to the address gives developers a `window.newent` object for look
     npm test          # run the tests
     npm run build     # writes the finished site to dist/
 
-The result is a plain folder of files. It can go on any web server, in any sub-folder. The build also squeezes the models and ties the shops' pictures into one file. The private online copy may hold 256 MB and 512 files, and the site is now about 237 MB and 389 files, so anything large that is added needs room made for it.
+The result is a plain folder of files. It can go on any web server, in any sub-folder. The build also squeezes the models and ties the shops' pictures into one file. The private online copy may hold 256 MB and 512 files, and the site is now about 241 MB and 410 files, so anything large that is added needs room made for it.
 
 The plan is a small Proxmox container on a home network: Debian 12 or 13, one processor core, 256 MB of memory, 2 GB of disk and nginx. The steps are in [`map/deploy/README.md`](../map/deploy/README.md). They have not been tried on a real Proxmox server yet.
 
@@ -1016,6 +1022,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Birds of prey at the centre: 32 of them, and a dive that strikes takes 5 life |
 | | Five main puzzles specified. Four are played at tables: river crossing, twelve capsules, trivia, and a swapped picture (first 90 seconds, then 2 minutes 30) |
 | | A joystick on the screen for phones, and touch buttons for the arcade and fruit machines |
+| | A voice announces the quest during the opening flight |
 | | Madame Vesper asks her questions aloud, with a face that moves to the words |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
@@ -1042,7 +1049,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 |---|---|
 | Speed on real computers is not known for the current game | Heavy views may stutter on ordinary laptops |
 | Sound is mostly unheard by its makers | Levels and balance may need work |
-| About 237 MB of files once built, close to the online copy's limit of 256 MB | Slow over a poor connection |
+| About 241 MB of files once built, close to the online copy's limit of 256 MB | Slow over a poor connection |
 | Progress is kept in one browser | Clearing the browser's data loses it |
 | No photographs were found of the health centre, the insides of the club and library, or the Shambles lanes | Those are invented |
 | The Shambles and forest are easy to get lost in | Intended, but puzzles there will need landmarks |
