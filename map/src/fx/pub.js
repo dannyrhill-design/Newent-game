@@ -65,9 +65,14 @@ export class PubLight {
 
   /** `room`: { lamps, key, fill } as made by build/pubs.js. */
   use(room) {
-    this.room = room; if (!room) return; const { key, lamps, fill } = room; u.pkN.value = Math.min(MOST, lamps.length); u.pkFill.value.set(...fill);
-    lamps.slice(0, MOST).forEach((l, i) => { u.pkPos.value[i].set(l.x, l.y, l.z, l.reach); l.dir ? u.pkDir.value[i].set(...l.dir, l.cut) : u.pkDir.value[i].set(0, -1, 0, -2); });
+    this.room = room; if (!room) return; const { key, fill } = room; u.pkFill.value.set(...fill); this.place();
     const k = this.key; k.position.set(...key.at); k.target.position.set(...key.to); k.target.updateMatrixWorld(); k.updateMatrixWorld(); k.angle = key.angle; k.color.setRGB(...key.colour); k.distance = key.reach; k.shadow.needsUpdate = true;
+  }
+
+  /** Put the lamps where the room says they are. Call it again when a room changes which of its lamps are burning. */
+  place() {
+    const { lamps } = this.room; u.pkN.value = Math.min(MOST, lamps.length);
+    lamps.slice(0, MOST).forEach((l, i) => { u.pkPos.value[i].set(l.x, l.y, l.z, l.reach); l.dir ? u.pkDir.value[i].set(...l.dir, l.cut) : u.pkDir.value[i].set(0, -1, 0, -2); });
   }
 
   update(t, calm, haloAt, haloCol) {

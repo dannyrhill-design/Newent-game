@@ -1,0 +1,12 @@
+/** The five flowers as small drawings, for the row on the screen and the marks on the map. One source for both. */
+const turn = (n, from, d, more) => Array.from({ length: n }, (_, i) => `<path transform="rotate(${from + (i * 360) / n} 24 24)" d="${d}" ${more}/>`).join('');
+const frill = (r, n, fill, line) => { let d = ''; for (let i = 0; i <= n * 2; i++) { const a = (i / (n * 2)) * 6.2832, R = i % 2 ? r * 0.84 : r; d += `${i ? 'L' : 'M'}${(24 + Math.cos(a) * R).toFixed(1)} ${(24 + Math.sin(a) * R).toFixed(1)}`; } return `<path d="${d}Z" fill="${fill}" stroke="${line}" stroke-width=".8" stroke-linejoin="round"/>`; };
+const DRAWN = {
+  sunflower: turn(13, 0, 'M24 14 Q18.6 7 24 1.5 Q29.4 7 24 14Z', 'fill="#e89a12"') + turn(13, 14, 'M24 15 Q19 9 24 3.5 Q29 9 24 15Z', 'fill="#ffd02e"') + '<circle cx="24" cy="24" r="10.6" fill="#3a1f0c"/><circle cx="24" cy="24" r="7.4" fill="#5d3512"/><circle cx="24" cy="24" r="3.4" fill="#2a1507"/>',
+  carnation: frill(20.5, 19, '#e4557f', '#a92c52') + frill(15.5, 16, '#f47c9d', '#c03f66') + frill(10.4, 12, '#fba3b9', '#cf5278') + frill(5.4, 8, '#e4557f', '#a92c52'),
+  rose: turn(5, 0, 'M24 24 C9 18 11 2.5 24 3 C37 2.5 39 18 24 24Z', 'fill="#c3172b" stroke="#7d0a18" stroke-width=".9"') + turn(4, 30, 'M24 25 C14 20 15 9.5 24 10 C33 9.5 34 20 24 25Z', 'fill="#dd2a3c" stroke="#8b0d1d" stroke-width=".9"') + '<circle cx="24" cy="24" r="6.6" fill="#b01226"/><path d="M24 24 m-1 0 a1.6 1.6 0 1 1 2.6 1.4 a3.6 3.6 0 1 1 -4.4 -4.8 a5.6 5.6 0 0 1 7.4 3" fill="none" stroke="#ff8a92" stroke-width="1.3" stroke-linecap="round"/>',
+  tulip: '<path d="M24 26V46" stroke="#4d8f3c" stroke-width="3" stroke-linecap="round"/><path d="M24 45C15 43 11 36 10 28C17 31 23 37 24 45Z" fill="#5da548"/><path d="M24 45C33 43 37 36 38 28C31 31 25 37 24 45Z" fill="#4d8f3c"/><path d="M13 7C9 21 14 30 24 30C34 30 39 21 35 7C31 9 28 12 24 5C20 12 17 9 13 7Z" fill="#a43bd0"/><path d="M24 4C17 11 16 22 24 30C32 22 31 11 24 4Z" fill="#cf6bf0"/>',
+  daffodil: turn(6, 0, 'M24 24 C14.5 16 17 6 24 1.8 C31 6 33.5 16 24 24Z', 'fill="#ffe45c" stroke="#c89a16" stroke-width=".8"') + frill(9.6, 11, '#ff9d1c', '#b95f08') + '<circle cx="24" cy="24" r="5.4" fill="#c96a08"/><circle cx="24" cy="24" r="2" fill="#ffe07a"/>',
+};
+export const flower = (kind) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">${DRAWN[kind]}</svg>`;
+export const flowerURL = (kind) => `data:image/svg+xml,${encodeURIComponent(flower(kind))}`;

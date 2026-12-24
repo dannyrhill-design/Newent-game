@@ -18,6 +18,10 @@ import { Doors, streetDoors } from './world/pockets.js';
 import { StreetDoors } from './build/doors.js';
 import { PubLight, pubMaterials, ROOM_LAYER } from './fx/pub.js';
 import { pubs } from './build/pubs.js';
+import { HallsView, curtainWays } from './build/lobbies.js';
+import { Halls, LOBBY, PUZZLES, entrances, hallSolids } from './world/lobbies.js';
+import { Quest } from './quest.js';
+import { Trials } from './trials.js';
 import { Groans } from './fx/groans.js';
 import { FOREST } from './world/forest.js';
 import { GROUNDS, LINE, groundAt } from './world/grounds.js';
@@ -96,7 +100,7 @@ async function start() {
 
   // --- the town
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(68, 1, 0.08, 900), terrain = new Terrain(survey), data = terrain.data, physics = new Physics(terrain);
-  const names = [...new Set(TERRACES.flatMap((t) => t.plots.flatMap((p) => [p.shop, p.label, p.plate])).filter(Boolean).concat('KINGS ARMS', 'THE OLD CHAPEL', 'REDWOOD HOUSE', 'IVY HOUSE', 'The Library', 'BLACK DOG', 'Red Lion', 'BROAD STREET', 'MARKET SQUARE', 'GEORGE HOTEL', 'COMMERCIAL AND POSTING HOUSE', 'CIRCA 1649', ...SHAMBLES_SIGNS, VENUES.map((v) => v.name), NAMES.map((n) => n[2])))], signs = signAtlas(names, 'sign', 64); mats.sign = signs.material; mats.art = artSheet();
+  const names = [...new Set(TERRACES.flatMap((t) => t.plots.flatMap((p) => [p.shop, p.label, p.plate])).filter(Boolean).concat('KINGS ARMS', 'THE OLD CHAPEL', 'REDWOOD HOUSE', 'IVY HOUSE', 'The Library', 'BLACK DOG', 'Red Lion', 'BROAD STREET', 'MARKET SQUARE', 'GEORGE HOTEL', 'COMMERCIAL AND POSTING HOUSE', 'CIRCA 1649', 'Leave the lobby', 'Enter the puzzle', ...SHAMBLES_SIGNS, VENUES.map((v) => v.name), NAMES.map((n) => n[2])))], signs = signAtlas(names, 'sign', 64); mats.sign = signs.material; mats.art = artSheet();
   // Everything is added in patches with a middle and a radius, so what is far off in the mist can be skipped.
   // radius -1: small things on the ground, seen only close to.
   const patches = [], add = (o, x, z, radius, reach) => { scene.add(o); patches.push({ o, x, z, radius, reach }); };
@@ -190,7 +194,12 @@ async function start() {
   for (const t of Object.values(taverns)) { t.group.visible = false; t.group.updateMatrixWorld(true); scene.add(t.group); }
   const patrons = new Patrons(CAST, taverns, doors.list, BASE, { renderer, scene, camera, physics, light: pubLight });
   const machines = new Machines(taverns, doors.list, physics, attract, BASE, { renderer, scene, camera, light: pubLight });
-  const swap = (to) => { if (pub) pub.group.visible = false; pub = to ? taverns[to.id] : null; if (pub) pub.group.visible = true; pubLight.use(pub); camera.layers.set(pub ? ROOM_LAYER : 0); }; doors.onSwap = swap;
+  /** Stand in a room with its own light, or back in the town. */
+  const stand = (in_) => { if (pub) pub.group.visible = false; pub = in_; if (pub) pub.group.visible = true; pubLight.use(pub); camera.layers.set(pub ? ROOM_LAYER : 0); camera.fov = wide; camera.updateProjectionMatrix(); }, swap = (to) => stand(to ? taverns[to.id] : null); doors.onSwap = swap;
+  // --- the five lobbies and the curtain maze: rooms of the same kind, and the curtains that lead to them
+  const quest = new Quest(PUZZLES.map((p) => p.id)), ways = entrances(built.find((p) => p.enter === true), {}); for (const p of PUZZLES) { const w = ways[p.id], r = physics.rooms.find((q) => q.name === p.place); w.y = physics.ground(w.x + w.nx * 0.7, w.z + w.nz * 0.7, r.y0 + 0.5); }
+  const halls = new Halls(ways), hallView = new HallsView(halls, pubMats, signs, pubLight); hallSolids(physics, halls); hallView.group.visible = false; scene.add(hallView.group); halls.onSwap = () => stand(halls.at && hallView.enter(halls.at, halls.maze, { alive: quest.solved.has(halls.at.id), open: quest.open }));
+  for (const w of curtainWays(ways)) { add(w.group, w.x, w.z, 2, 45); fires.push(w.light); }
   for (const [id, tint, power] of [['roadhouse', [1, 0.12, 0.2], 2.4], ['tavern', [1, 0.5, 0.18], 3], ['gastro', [1, 0.72, 0.42], 1.8]]) { const d = street2[id], b = new Batch(), y = physics.ground(d.x - d.nx * 0.3, d.z - d.nz * 0.3), h = 2.02; b.frame(frameAt(d.x - d.nx * 0.42, y, d.z - d.nz * 0.42, d.nz, -d.nx)); b.quad('neon', [-0.55, 0, 0], [0.55, 0, 0], [0.55, h, 0], [-0.55, h, 0], undefined, tint.map((v) => v * (id === 'gastro' ? 0.22 : 0.55))); const g = b.build(pubMats, { castShadow: false }); g.children[0].material = pubMats.neon; add(g, d.x, d.z, 2, 60); fires.push({ x: d.x + d.nx * 0.5, y: y + 1.7, z: d.z + d.nz * 0.5, power, tint }); }
 
   // --- life
@@ -215,9 +224,9 @@ async function start() {
   grounds.life = { carousel, owls, crows, birds, train }; birds.onCaw = (c) => haunting.caw(c);
   let seek = null; for (const f of fires) Object.assign(f, { colour: new THREE.Color(...(f.tint || [1, 0.62, 0.3])), seed: (f.x * 7.3 + f.z * 3.1) % 50, reach: 13, weight: 1, base: f.power });
   const moods = new Moods(data); let mood = {}, sinceMood = 1;
-  let room = null, mist = 1; const found = new Set(foundBefore()), rooms = [...new Map(physics.rooms.slice().reverse().map((r) => [r.name, { name: r.name, x: r.x, z: r.z }])).values()]; // the rooms you have been in, this visit or an earlier one
+  let room = null, mist = 1; const found = new Set(foundBefore()), rooms = [...new Map(physics.rooms.filter((r) => !r.puzzle).slice().reverse().map((r) => [r.name, { name: r.name, x: r.x, z: r.z }])).values()]; // the rooms you have been in, this visit or an earlier one
   const surface = () => (room?.name === "St Mary's Church" ? 'stone' : player.pos.y > terrain.height(player.pos.x, player.pos.z) + 0.25 ? 'wood' : !room && wx.lie > 0.45 ? 'snow' : 'stone'); player.onStep = () => sound.step(surface(), true);
-  const resize = () => { const r = Math.min(Math.max(devicePixelRatio, Q.least || 0), Q.ratio) * scaleK; renderer.setPixelRatio(1); renderer.setSize(Math.round(innerWidth * r), Math.round(innerHeight * r), false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 82 : 68; camera.updateProjectionMatrix(); post.setSize(Math.round(innerWidth * r), Math.round(innerHeight * r)); }; addEventListener('resize', resize); resize();
+  let wide = 68; const resize = () => { const r = Math.min(Math.max(devicePixelRatio, Q.least || 0), Q.ratio) * scaleK; renderer.setPixelRatio(1); renderer.setSize(Math.round(innerWidth * r), Math.round(innerHeight * r), false); camera.aspect = innerWidth / innerHeight; camera.fov = wide = innerWidth < innerHeight ? 82 : 68; camera.updateProjectionMatrix(); post.setSize(Math.round(innerWidth * r), Math.round(innerHeight * r)); }; addEventListener('resize', resize); resize();
   // some embedded pages refuse to capture the mouse: dragging works there instead
   const noLock = () => { if (player.enabled) ui.note('Hold the mouse button and drag to look around.'); };
   const lockMouse = () => { try { canvas.requestPointerLock()?.catch?.(noLock); } catch { noLock(); } };
@@ -225,7 +234,7 @@ async function start() {
     enter: () => { sound.start(); player.enabled = true; if (!player.touch) lockMouse(); if (title?.on) { player.held = true; ui.meeting(true); title.enter(matchMedia('(prefers-reduced-motion: reduce)').matches); } else playing = true; },
     leave: () => { if (title?.on || arriving < 1) arrive(1); player.enabled = false; player.keys.clear(); if (document.pointerLockElement) document.exitPointerLock(); },
     settings: (s) => { sound.setVolume(s.volume, s.music); calm = s.calm; if (wx.mode !== s.weather) wx.setMode(s.weather); player.sensitivity = s.sensitivity; brighten(s.brightness); }, quality: (q) => { const u = new URL(location); u.searchParams.delete('q'); location.href = u; },
-    progress: () => ({ places: found.size, finds: collection.size, tokens: purse.tokens, coins: purse.coins }), collection: () => showCollection(), again: () => startOver().catch((e) => { console.error(e); location.reload(); }),
+    progress: () => ({ places: found.size, finds: collection.size, tokens: purse.tokens, coins: purse.coins, solved: quest.solved.size }), collection: () => showCollection(), again: () => startOver().catch((e) => { console.error(e); location.reload(); }),
   });
   player.sensitivity = saved.sensitivity;
   function brighten(k) { post.final.uniforms.uExposure.value = 4.4 * k; }
@@ -246,6 +255,14 @@ async function start() {
     if (out) { game = {}; player.held = true; player.keys.clear(); player.vel.set(0, 0, 0); actions.look(null); if (document.pointerLockElement) document.exitPointerLock(); }
     ui.collection(collection.finds, (id) => collection.has(id), `${BASE}finds/`, () => { if (!out) return; game = null; player.keys.clear(); player.held = false; last = performance.now(); if (player.enabled && !player.touch) lockMouse(); });
   };
+
+  // the five puzzles. The four at a table have the whole screen, like the arcade machines; the maze is walked, and only stops while you are asked if you mean to quit
+  const freeze = (on) => { if (on) { game = {}; player.held = true; player.keys.clear(); player.vel.set(0, 0, 0); actions.look(null); if (document.pointerLockElement) document.exitPointerLock(); } else { game = null; player.keys.clear(); player.held = false; last = performance.now(); if (player.enabled && !player.touch) lockMouse(); } };
+  const trials = new Trials({ quest, halls, view: hallView, player, ui, sound, freeze, load: async () => (await import.meta.glob('./puzzles/index.js')['./puzzles/index.js']()).openPuzzle, stage: (on) => { sound.game(on); freeze(on); return ui.arcade(on); }, settings: () => ({ ctx: sound.ctx, out: sound.cabinet, base: BASE, calm, quality: level }),
+    away: async (p) => { const to = pickStart(begins, physics, terrain, Math.random, halls.ways[p.id]); repaint(to.x, to.z); stream.update(to.x, to.z); for (let k = 0; stream.work(30) && k < 400; k++) await new Promise((q) => setTimeout(q)); player.place(to.x, to.z, to.yaw, 0.04); cull(to.x, to.z); recentre(to.x, to.z); } });
+  ui.onQuit(() => trials.quit()); addEventListener('keydown', (e) => { if (!trials.now || trials.asking || e.repeat || !player.enabled) return; if (e.code === 'KeyQ' || (e.code === 'Escape' && trials.now.game)) { e.preventDefault(); e.stopPropagation(); trials.quit(); } }, true);
+  for (const p of PUZZLES) { const o = halls.origin(p); actions.add({ id: `puzzle-${p.id}`, at: { x: o.x, y: o.y + 1.25, z: o.z - LOBBY.size + 0.1 }, size: 0.75, reach: 1.7, when: () => halls.at === p && !halls.maze && !halls.going, does: () => (quest.solved.has(p.id) ? 'Play the puzzle again' : 'Enter the puzzle'), run: () => trials.enter() }); }
+  const blooms = () => PUZZLES.filter((p) => quest.solved.has(p.id) && p.id !== trials.blooming).map((p) => ({ x: ways[p.id].x, z: ways[p.id].z, flower: p.flower, place: p.place }));
 
   // the arcade machines: the game has the whole screen, and the town waits, until Escape
   const leaveGame = () => { game = null; ui.arcade(false); sound.game(false); player.keys.clear(); player.held = false; last = performance.now(); if (player.enabled && !player.touch) lockMouse(); if (slot.won) { slot.won = false; ui.note(purse.coins === 1 ? 'You have a gold coin. Keep it safe.' : `You have ${purse.coins} gold coins. Keep them safe.`); } };
@@ -274,8 +291,9 @@ async function start() {
   const lampGlow = new THREE.Color(0xffb878), lampCol = new THREE.Color(1, 0.62, 0.30), uL = flurry.u.uLamp.value, uC = flurry.u.uLampCol.value;
 
   // walking up to the Beast: he fills the screen, says his piece, and is somewhere else by the lake when it clears
+  let told = ''; // where he says to look, on a later visit
   const portrait = new CloseUp(), VOICE = `${BASE}models/beast-face/voice.json`, WORDS = [[3.9, ''], [2.23, 'Solve the puzzles, save Newent!'], [0.75, 'Solve the puzzles'], [0, '']];
-  const meeting = new Meeting({ length: 5, clock: () => sound.said(), speak: (t) => { sound.say(VOICE, t).catch((e) => console.warn('No voice:', e)); }, hush: () => sound.hush(), moved: () => { ui.meeting(false); beast.slipAway(camera.position); orbs.scatter(); player.held = false; sound.music?.duck?.(false); const more = Math.round(life.add(RULES.beast, 'beast')); if (more) sound.heal(true); ui.note(`${more ? `The Beast gave you ${more} life. ` : ''}He has slipped away. He will be somewhere else by the lake.`); } });
+  const meeting = new Meeting({ length: 5, clock: () => sound.said(), speak: (t) => { sound.say(VOICE, t).catch((e) => console.warn('No voice:', e)); }, hush: () => sound.hush(), moved: () => { ui.meeting(false); beast.slipAway(camera.position); orbs.scatter(); player.held = false; sound.music?.duck?.(false); const more = Math.round(life.add(RULES.beast, 'beast')); if (more) sound.heal(true); ui.note(`${more ? `The Beast gave you ${more} life. ` : ''}${quest.begin() ? 'The five puzzles are open. ' : told ? `${told} ` : ''}He has slipped away.`); } });
 
   // before the first step outside: the whole town in its snow globe, then down through the glass to the street
   /** One moment in the four places. */
@@ -289,9 +307,9 @@ async function start() {
 
   function update(dt, real = dt) {
     if (title?.on) { clock += dt; wx.update(dt); stream.work(3); const there = title.update(Math.min(real, 0.1), clock, camera.aspect, camera.fov, post.scene.height); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = Math.max(fade = Math.max(0, fade - dt / 2.2), title.fade); sound.update(dt, { snow: wx.snow, covered: false, time: clock, church: toChurch(), moods: mood }); if (there) arrive(title.still ? 0.999 : 0); return; }
-    if (meeting.on) meeting.update(real, playing && !player.enabled); else if (playing && player.enabled && portrait.ready && sound.takes?.has(VOICE) && him.ready && fade < 0.05 && meeting.meets(camera.position, beast, physics)) { player.held = true; meeting.begin(); ui.meeting(true); sound.music?.duck?.(true); }
+    if (meeting.on) meeting.update(real, playing && !player.enabled); else if (playing && player.enabled && portrait.ready && sound.takes?.has(VOICE) && him.ready && fade < 0.05 && meeting.meets(camera.position, beast, physics)) { player.held = true; { const p = PUZZLES.find((q) => q.id === quest.topic()); told = p ? p.hint : quest.all ? 'All five puzzles are solved, and the flowers are alive.' : ''; } meeting.begin(); ui.meeting(true); sound.music?.duck?.(true); }
     if (meeting.face) { clock += dt; portrait.update(meeting.t, camera.aspect, clock); ui.caption(meeting.face ? WORDS.find(([t]) => meeting.t >= t)[1] : ''); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = meeting.fade; sound.update(dt, { snow: wx.snow, covered: true, time: clock, church: toChurch(), moods: mood }); return; }
-    clock += dt; wx.update(dt); if (playing) { player.update(dt); doors.update(dt, player); gates.update(dt, player.pos); if (him.ready) beast.push(player.pos); } else player.sync(0);
+    clock += dt; wx.update(dt); if (playing) { player.update(dt); doors.update(dt, player); halls.update(dt, player); if (player.enabled) trials.update(dt); gates.update(dt, player.pos); if (him.ready) beast.push(player.pos); } else player.sync(0);
     if (arriving < 1) { arriving = Math.min(1, arriving + real / DOWN); if (arriving < 1) descend(camera, arriving); else arrive(1); }
     camera.updateMatrixWorld();
     // the glass at the edge of the world
@@ -307,7 +325,7 @@ async function start() {
       l.k = l.glow === 'dead' ? 0 : l.glow === 'flicker' && !calm ? flick(T, l.seed) : 0.92 + 0.05 * Math.sin(T * 1.7 + l.seed); if (!l.iron) l.k *= 0.9;
       l.bulb?.material.color.setRGB(26 * l.k, (l.iron ? 13 : 11) * l.k, (l.iron ? 4.6 : 2.2) * l.k); if (l.glass) l.glass.material.emissiveIntensity = l.k * 0.55;
     }
-    const inside = physics.roomAt(player.pos.x, camera.position.y, player.pos.z); if (inside?.name !== room?.name) { room = inside; if (room && playing) { const isNew = !found.has(room.name); if (isNew) { found.add(room.name); keepFound(found); } ui.note(isNew ? `${room.name}. It's on your map now.` : room.name); } }
+    const inside = physics.roomAt(player.pos.x, camera.position.y, player.pos.z); if (inside?.name !== room?.name) { room = inside; if (room?.puzzle && playing) { if (!halls.maze && !trials.blooming) ui.note(room.name); } else if (room && playing) { const isNew = !found.has(room.name); if (isNew) { found.add(room.name); keepFound(found); } ui.note(isNew ? `${room.name}. It's on your map now.` : room.name); } }
     if ((sinceMood += dt) > 0.25) { sinceMood = 0; mood = moods.at(player.pos.x, player.pos.z, room?.name); }
     // walls don't stop these lights, so street lamps are put out indoors, and candles while you are away from their door
     const sources = [], lakeside = wisps.group.visible;
@@ -322,16 +340,16 @@ async function start() {
     booth.intensity = 1.6 * (calm ? 1 : flick(T * 1.3, 40)); mats.opal.emissiveIntensity = booth.intensity * 0.55;
     uL[6].set(mh.candle.x, mh.candle.y, mh.candle.z, Math.hypot(camera.position.x - mh.candle.x, camera.position.z - mh.candle.z) < 7 && camera.position.y > mh.hall.y ? cf : 0); uC[6].setRGB(0.35, 0.16, 0.05); uL[7].set(box.x, booth.position.y, box.z, booth.intensity * 0.25); uC[7].setRGB(0.9, 0.8, 0.6);
     post.u.uTime.value = T; post.u.uMoon.value = wx.moon; mist += ((room && !room.over ? 0.4 : 1) - mist) * Math.min(1, dt * 1.5); post.u.uMist.value = (1.15 - 0.2 * wx.snow) * mist; mats.moonglass.emissiveIntensity = 0.05 + 0.12 * wx.moon; flurry.u.uEye.value.copy(camera.position); flurry.u.uMoon.value = wx.moon; flurry.update(wx.snow, T, 2 * Math.tan((camera.fov * Math.PI) / 360) / canvas.height);
-    watching.value.copy(camera.position); lake.update(dt, camera.position); sound.ear = { x: camera.position.x, z: camera.position.z, yaw: player.yaw }; if (playing && !room) groans.update(T, camera.position); if (playing && !meeting.on) sound.trees.update(dt, camera.position, player.yaw, room ? NOBODY : mouths); mutter(sound.trees.faces()); deep.update(dt, playing && arms.ready && !room ? player.pos : null, player.yaw); arms.update(dt, camera.position, canvas.height, wx.moon); if (playing) map.update(dt, pub ? doors.inside.x : player.pos.x, pub ? doors.inside.z : player.pos.z, player.yaw, him.ready ? beast.pos : null, rooms.filter((r) => found.has(r.name)), collection.got, dots);
+    watching.value.copy(camera.position); lake.update(dt, camera.position); sound.ear = { x: camera.position.x, z: camera.position.z, yaw: player.yaw }; if (playing && !room) groans.update(T, camera.position); if (playing && !meeting.on) sound.trees.update(dt, camera.position, player.yaw, room ? NOBODY : mouths); mutter(sound.trees.faces()); deep.update(dt, playing && arms.ready && !room ? player.pos : null, player.yaw); arms.update(dt, camera.position, canvas.height, wx.moon); const spot = halls.at ? ways[halls.at.id] : doors.inside || player.pos; if (playing) map.update(dt, spot.x, spot.z, player.yaw, him.ready ? beast.pos : null, rooms.filter((r) => found.has(r.name)), collection.got, dots, blooms());
     if (pub) { // the pub's own light, and none of the night's
-      pubMats.time.value = T; pubLight.update(T, calm, uL, uC); patrons.update(dt, doors.inside.id, camera.position); machines.update(T, doors.inside.id, camera.position); post.u.uMoon.value = 0; post.u.uMist.value = pub.haze; scene.environmentIntensity = 0.12;
+      pubMats.time.value = T; hallView.update(dt, camera.position, canvas.height); { const f = wide * (1 - 0.42 * hallView.zoom); if (Math.abs(f - camera.fov) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); } } pubLight.update(T, calm, uL, uC); if (doors.inside) { patrons.update(dt, doors.inside.id, camera.position); machines.update(T, doors.inside.id, camera.position); } post.u.uMoon.value = 0; post.u.uMist.value = pub.haze; scene.environmentIntensity = 0.12;
       if (pub === taverns.tavern && (crackle -= dt) < 0) { crackle = 0.04 + Math.random() ** 3 * 0.5; const f = pub.lamps.find((l) => l.reach === 17); sound.crackle(Math.hypot(f.x - camera.position.x, f.z - camera.position.z)); }
     }
     actions.look(playing && player.enabled && !player.held && fade < 0.3 ? { x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: player.yaw, pitch: player.pitch } : null);
     if (playing && player.enabled && !player.held) live(dt); if (!pub) onionView.update(dt, camera.position, calm);
     if (playing && !pub) watcher.update(dt, camera, wx.moon);
     const wd = watcher.roamer.visible ? watcher.roamer.position.distanceTo(camera.position) : 99, dread = Math.max(Math.max(0, 1 - (wd - 9) / 9) * 0.6, pub ? 0 : train.chill); post.final.uniforms.uDread.value += (dread - post.final.uniforms.uDread.value) * Math.min(1, dt * 1.5);
-    post.final.uniforms.uFade.value = Math.max(fade, meeting.fade, doors.veil); sound.update(dt, { snow: wx.snow, covered: covered(), time: T, church: toChurch(), moods: mood });
+    post.final.uniforms.uFade.value = Math.max(fade, meeting.fade, doors.veil, halls.veil); sound.update(dt, { snow: wx.snow, covered: covered(), time: T, church: toChurch(), moods: mood });
   }
   const toChurch = () => { const dx = stMary.door.x - camera.position.x, dz = stMary.door.z - camera.position.z, d = Math.hypot(dx, dz) || 1; return { near: Math.max(0, 1 - d / 160), pan: ((dx * Math.cos(player.yaw) - dz * Math.sin(player.yaw)) / d) * 0.7 }; };
   const covered = () => { if (room) return true; const c = MARKET_HOUSE, rx = camera.position.x - c.x, rz = camera.position.z - c.z; return Math.abs(rx * c.dx + rz * c.dz) < c.length / 2 && Math.abs(-rx * c.dz + rz * c.dx) < c.width / 2; };
@@ -355,7 +373,7 @@ async function start() {
   };
   /** Forget everything found and begin again from a new place, back at the snow globe. */
   const startOver = async () => {
-    await pause('Turning it over'); if (title?.on) title.dispose(); playing = false; arriving = 1; found.clear(); keepFound(found); actions.forget(); tally(); purse.forget(); tokens.reset(); room = null; doors.reset(); swap(null); meeting.reset(); ui.meeting(false); sound.music?.duck?.(false); ui.caption(''); ui.note(''); player.held = false;
+    await pause('Turning it over'); if (title?.on) title.dispose(); playing = false; arriving = 1; found.clear(); keepFound(found); actions.forget(); tally(); purse.forget(); tokens.reset(); room = null; doors.reset(); quest.forget(); trials.reset(); stand(null); meeting.reset(); ui.meeting(false); sound.music?.duck?.(false); ui.caption(''); ui.note(''); player.held = false;
     beast.slipAway(camera.position); orbs.scatter(); Object.assign(HOME, pickStart(begins, physics, terrain, Math.random, player.pos)); player.place(HOME.x, HOME.z, HOME.yaw, 0.04); life.reset(); ui.drain((drinking = false)); for (const k of Object.values(onions)) k.reset(); freshOnions(HOME);
     await pause('Letting it rot'); repaint(HOME.x, HOME.z); stream.update(HOME.x, HOME.z); for (let k = 0; stream.work(60) && k < 400; k++) await new Promise((q) => setTimeout(q)); cull(HOME.x, HOME.z); recentre(HOME.x, HOME.z);
     await pause('Shaking the snow'); await openGlobe(); ui.ready();
@@ -365,7 +383,7 @@ async function start() {
   ui.ready(); const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e)).then(() => Promise.all([portrait.load(BASE, renderer).then(() => { meeting.length = portrait.length; }), sound.record(VOICE)])).catch((e) => console.warn('The Beast has lost his tongue:', e));
   const finds = new Finds(town.finds, BASE, { renderer, scene, camera, anisotropy: aniso }); seek = finds;
   const stirring = arms.load(BASE, renderer, scene, camera).catch((e) => console.warn('Nothing stirs in the lake:', e));
-  if (params.has('test')) window.newent = { gates, life, onions, onionView, startOver, actions, collection, showCollection, machines, playGame, purse, tokens, brass, get game() { return game; }, patrons, carousel, owls, crows, birds, train, grounds, haunting, mouths, taverns, doors, swap, globe, found, rooms, finds, town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, lake, deep, arms, patches, cull, recentre, post, built, orbs, wisps, fires, beast, him, waking, stirring, meeting, portrait, sound, HOME, get title() { return title; }, get arriving() { return arriving; }, QUALITY, level, play: () => { arrive(1); }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
+  if (params.has('test')) window.newent = { quest, halls, hallView, trials, ways, gates, life, onions, onionView, startOver, actions, collection, showCollection, machines, playGame, purse, tokens, brass, get game() { return game; }, patrons, carousel, owls, crows, birds, train, grounds, haunting, mouths, taverns, doors, swap, globe, found, rooms, finds, town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, lake, deep, arms, patches, cull, recentre, post, built, orbs, wisps, fires, beast, him, waking, stirring, meeting, portrait, sound, HOME, get title() { return title; }, get arriving() { return arriving; }, QUALITY, level, play: () => { arrive(1); }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
   else renderer.setAnimationLoop(frame);
 }
 

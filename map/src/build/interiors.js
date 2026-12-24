@@ -120,11 +120,11 @@ export function churchFittings(b, local, F, solid) {
     b.tube('iron', x, F, z, 0.22, 0.05, 0.06, 10); b.tube('iron', x, F, z, 0.025, 0.025, 1.25, 8); b.box('iron', x, F + 1.24, z, 0.05, 0.03, 0.7);
     for (let i = -2; i <= 2; i++) if (i !== 1) candle(b, x, F + 1.25, z + i * 0.15, 0.12 + 0.07 * r()); solid(x - 0.15, x + 0.15, z - 0.3, z + 0.3, 0, 1.4); lights.push([x, F + 1.75, z, 15]);
   }
-  // chancel: rails with a gap, altar under the great window
+  // chancel: rails with a gap, and the altar, standing forward of the great window with room to walk behind it
   for (const [z0, z1] of [[-17, -13.2], [-11.2, -7.5]]) { b.box('darkwood', 31.2, F + 0.86, (z0 + z1) / 2, 0.13, 0.07, z1 - z0, null, oak()); for (let z = z0 + 0.1; z < z1; z += 0.27) if (!r.chance(0.08)) b.box('darkwood', 31.2, F + 0.43, z, 0.05, 0.84, 0.05, null, oak()); solid(31.12, 31.28, z0, z1, 0, 0.95); }
-  b.box('darkwood', 33.9, F + 0.5, -12.2, 0.85, 1, 2.6, null, oak(0.8)); b.box('pale', 33.88, F + 1.02, -12.2, 0.95, 0.03, 2.75, null, [0.62, 0.57, 0.48]); b.box('pale', 33.4, F + 0.78, -12.2, 0.015, 0.5, 2.7, [0, 0, 0.03], [0.55, 0.5, 0.42]); solid(33.4, 34.4, -13.6, -10.8, 0, 1.1);
-  b.box('metal', 34.05, F + 1.4, -12.2, 0.05, 0.75, 0.05, null, [1, 0.8, 0.4]); b.box('metal', 34.05, F + 1.55, -12.2, 0.05, 0.05, 0.42, null, [1, 0.8, 0.4]);
-  for (const z of [-13.1, -11.3]) { b.tube('metal', 33.9, F + 1.03, z, 0.08, 0.02, 0.28, 10, [1, 0.8, 0.4]); candle(b, 33.9, F + 1.3, z, 0.2); } lights.push([33, F + 1.9, -12.2, 14]);
+  b.box('darkwood', 32.8, F + 0.5, -12.2, 0.85, 1, 2.6, null, oak(0.8)); b.box('pale', 32.78, F + 1.02, -12.2, 0.95, 0.03, 2.75, null, [0.62, 0.57, 0.48]); b.box('pale', 32.3, F + 0.78, -12.2, 0.015, 0.5, 2.7, [0, 0, 0.03], [0.55, 0.5, 0.42]); solid(32.3, 33.3, -13.6, -10.8, 0, 1.1);
+  b.box('metal', 32.95, F + 1.4, -12.2, 0.05, 0.75, 0.05, null, [1, 0.8, 0.4]); b.box('metal', 32.95, F + 1.55, -12.2, 0.05, 0.05, 0.42, null, [1, 0.8, 0.4]);
+  for (const z of [-13.1, -11.3]) { b.tube('metal', 32.8, F + 1.03, z, 0.08, 0.02, 0.28, 10, [1, 0.8, 0.4]); candle(b, 32.8, F + 1.3, z, 0.2); } lights.push([31.9, F + 1.9, -12.2, 14]);
   // the knight and his lady in the arcade
   b.box('concrete', 28.3, F + 0.42, -6.7, 2.3, 0.84, 1.15, null, pale); b.box('concrete', 28.3, F + 0.88, -6.7, 2.45, 0.1, 1.28, null, pale); solid(27.1, 29.5, -7.3, -6.1, 0, 1.2);
   for (const z of [-6.98, -6.42]) { b.box('concrete', 28.2, F + 1.03, z, 1.35, 0.24, 0.36, null, pale, 0.75); b.box('concrete', 27.3, F + 1, z, 0.36, 0.14, 0.34, null, pale); b.tube('concrete', 27.3, F + 1.02, z, 0.11, 0.09, 0.2, 10, pale); b.box('concrete', 28.05, F + 1.2, z, 0.3, 0.1, 0.09, null, pale); b.box('concrete', 29.1, F + 1.06, z, 0.5, 0.2, 0.26, null, pale); }
