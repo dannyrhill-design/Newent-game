@@ -20,15 +20,14 @@ export class Machines {
 
   async load(m) {
     const picture = this.attract(m.id), glass = Object.assign(new THREE.CanvasTexture(picture.canvas), { colorSpace: THREE.SRGBColorSpace, flipY: false }); picture.draw(0); glass.needsUpdate = true; Object.assign(m, { picture, glass });
-    for (const kind of ['far', 'near']) {
-      const { scene: body } = await packed(this.dir, `arcade-${m.id}${kind === 'far' ? '-far' : ''}.json`);
-      body.traverse((p) => {
-        if (!p.isMesh) return; p.castShadow = p.receiveShadow = true; const name = `${p.name} ${p.parent?.name} ${p.material.name}`;
-        if (/screen/i.test(name)) { p.material = new THREE.MeshBasicMaterial({ map: glass, color: new THREE.Color(1.5, 1.5, 1.5) }); p.castShadow = false; }
-        else if (/marquee/i.test(name)) { p.material = new THREE.MeshBasicMaterial({ map: p.material.emissiveMap || p.material.map, color: new THREE.Color(1.5, 1.4, 1.25) }); p.castShadow = false; } else { for (const k of ['map', 'normalMap', 'roughnessMap']) if (p.material[k]) p.material[k].anisotropy = 4; p.material = lit(p.material); }
-      });
-      body.traverse((p) => p.layers.set(ROOM_LAYER)); body.visible = false; m.o.add(body); await this.renderer.compileAsync(body, this.camera, this.scene); m[kind] = body;
-    }
+    const { scene: body } = await packed(this.dir, `arcade-${m.id}.json`);
+    body.traverse((p) => {
+      if (/^arcade(-far)?$/.test(p.name)) m[p.name === 'arcade' ? 'near' : 'far'] = p; if (!p.isMesh) return; p.castShadow = p.receiveShadow = true; const name = `${p.name} ${p.parent?.name}`, own = p.material;
+      if (/screen/.test(name)) { p.material = new THREE.MeshBasicMaterial({ map: glass, color: new THREE.Color(1.5, 1.5, 1.5) }); p.castShadow = false; }
+      else if (/marquee|glow|trim/.test(name)) { p.material = new THREE.MeshBasicMaterial({ map: own.emissiveMap || own.map, color: own.emissive.getHex() ? own.emissive.clone().multiplyScalar(1.4 * MACHINES[m.id].glow) : own.color.clone().multiplyScalar(MACHINES[m.id].glow) }); p.castShadow = false; }
+      else { for (const k of ['map', 'normalMap', 'roughnessMap']) if (own[k]) own[k].anisotropy = 4; p.material = lit(own); }
+    });
+    body.traverse((p) => p.layers.set(ROOM_LAYER)); await this.renderer.compileAsync(body, this.camera, this.scene); m.near.visible = false; m.o.add(body);
     this.physics.addBox(m.box); this.light.key.shadow.needsUpdate = true;
   }
 
