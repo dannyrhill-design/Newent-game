@@ -311,19 +311,20 @@ async function start() {
   const spots = scatter({ terrain, town, physics }), taken = new Set(), tokens = new Pickups({ spots, count: 30, back: 90, taken }), brass = new Tokens(tokens); scene.add(brass.mesh); unseen.push(brass.mesh); const dots = [{ items: tokens.items, colour: '#ffcf4a' }, { items: [], colour: '#ff4a3a', big: true }, { items: [], bell: true, big: true }];
   const gather = (dt) => { tokens.update(dt, player.pos); dots[0].items = tokens.items; dots[1].items = ending.lift ? [ending.at.door] : []; dots[2].items = ending.calling || ending.show ? [ending.at.bell] : []; dots[2].pulse = ending.calling; const t = !room && tokens.near(player.pos, 0.85); if (!t || !tokens.take(t)) return; purse.add('tokens'); sound.chime(1); ui.note(purse.tokens === 1 ? 'A game token. The machines in the pubs take them.' : `${purse.tokens} game tokens.`); };
 
-  // life: onions lie about the town, red ones take it and green ones give it, and scarecrows drink it (the numbers are in life.js)
-  const clearing = spots.filter((s) => s.room >= 1.5); // red ones only where there is room to walk round them
-  const onions = { red: new Pickups({ spots: clearing, count: either(48, 0), back: 60, away: 45, taken }), green: new Pickups({ spots, count: 26, back: 75, away: 45, taken }) }, life = new Life(lent({ told: [] })), onionView = new OnionsView(onions, BASE, { renderer, scene, camera, anisotropy: aniso }); let sinceBeat = 1, drinking = false;
-  const LESSON = { red: `Red onions hurt. Each one takes ${-RULES.red} life.`, green: `Green onions give you ${RULES.green} life.`, scarecrow: 'The scarecrow is drinking your life. Get away from it.', raptor: `That cry means a dive. Dodge it, or it takes ${-RULES.raptor} life.` }, ENDS = { red: 'A red onion took the last of your life.', scarecrow: 'A scarecrow drank the last of your life.', raptor: 'A bird of prey took the last of your life.' };
-  const freshOnions = (pos) => { for (const k of Object.values(onions)) k.clear(pos, 12); }; freshOnions(HOME); ui.life(life.shown);
-  life.onTake = (o, kind) => { onionView.burst(o, kind); kind === 'red' ? sound.sting() : sound.heal(); if (life.first(kind)) ui.note(LESSON[kind]); };
-  life.onChange = (n, by) => ui.life(n, by); life.onOver = (cause) => { ui.drain((drinking = false)); sound.over(); ui.over(ENDS[cause] || 'Your life has run out.'); };
+  // life: it ebbs away with time, green onions about the town give some back, scarecrows drink it and birds of prey strike (the numbers are in life.js)
+  const onions = new Pickups({ spots, count: 26, back: 75, away: 45, taken }), life = new Life(lent({ told: [] })), onionView = new OnionsView(onions, BASE, { renderer, scene, camera, anisotropy: aniso }); let sinceBeat = 1, drinking = false;
+  const LESSON = { ebb: 'Newent is draining the life out of you, a little every minute. Green onions give some back, and the Beast gives it all.', green: `Green onions give you ${RULES.green} life.`, scarecrow: 'The scarecrow is drinking your life. Get away from it.', raptor: `That cry means a dive. Dodge it, or it takes ${-RULES.raptor} life.` }, ENDS = { ebb: 'Newent drained the last of your life.', scarecrow: 'A scarecrow drank the last of your life.', raptor: 'A bird of prey took the last of your life.' };
+  const freshOnions = (pos) => onions.clear(pos, 12); freshOnions(HOME); ui.life(life.shown);
+  life.onTake = (o) => { onionView.burst(o); sound.heal(); if (life.first('green')) ui.note(LESSON.green); };
+  life.onChange = (n, by, cause) => { ui.life(n, by); if (cause === 'ebb' && n && life.first('ebb')) ui.note(LESSON.ebb); }; life.onOver = (cause) => { ui.drain((drinking = false)); sound.over(); ui.over(ENDS[cause] || 'Your life has run out.'); };
   raptors.onCry = (q, dive) => { haunting.cry(q, dive); if (dive && life.first('raptor')) ui.note(LESSON.raptor); }; raptors.onMiss = (q) => haunting.swoop(q, false);
   raptors.onStrike = (q) => { haunting.swoop(q, true); raptors.shed?.(q); sound.sting(); life.add(RULES.raptor, 'raptor'); };
   /** One moment of it, while you are out and about. */
+  const sheltered = () => SAVED || !!halls.at || !!trials.now || ending.inRoom || !!player.seat || lifted >= 0; // where time costs nothing: the puzzle rooms and the maze, and from the ferry on
   const live = (dt) => {
+    if (!sheltered()) life.ebb(dt); if (life.over) return;
     if (!room && fade < 0.3) life.update(dt, player.pos, either(crows.list, NOBODY), onions); const now = !room && life.drained && !life.over; if (now !== drinking) { ui.drain((drinking = now)); sinceBeat = 1; if (now && life.first('scarecrow')) ui.note(LESSON.scarecrow); }
-    if (drinking && (sinceBeat += dt) >= 1) { sinceBeat = 0; sound.heartbeat(); } for (const k of Object.values(onions)) k.update(dt, player.pos);
+    if (drinking && (sinceBeat += dt) >= 1) { sinceBeat = 0; sound.heartbeat(); } onions.update(dt, player.pos);
   };
 
   for (const s of Object.values(shops.all)) { const a = s.fit.act; if (a) actions.add({ id: `shop-${s.id}`, at: () => shops.at(s.id), size: a.size, reach: 1.9, when: () => doors.inside?.id === s.id, does: a.does, says: a.says, run: () => { if (a.opens) s.movers.toggle(a.opens); if (sound.ctx) sound.close(() => (a.sound === 'rumble' ? sound.burst(sound.brown, 'lowpass', 140, 40, 1.4, 2.6, 0, 0.5) : a.sound === 'tick' ? [...Array(14).keys()].forEach((i) => sound.tick(i % 3, i * 0.11))  : sound.creak(0.05))); } }); }
@@ -353,7 +354,7 @@ async function start() {
   /** What he says next: the opening line until the puzzles are open, then where to find one that is still to do, never the same line twice running. */
   const nextSpeech = () => { const all = SPEECHES[quest.topic()], fresh = all.filter((s) => s !== speech), from = fresh.length ? fresh : all; return from[Math.floor(Math.random() * from.length)]; };
   const prepareSpeech = (s) => { speech = s; portrait.say(s.clip); meeting.length = s.length; };
-  const meeting = new Meeting({ length: speech.length, clock: () => sound.said(), speak: (t) => { sound.say(voice(speech), t).catch((e) => console.warn('No voice:', e)); }, hush: () => sound.hush(), moved: () => { ui.meeting(false); beast.slipAway(camera.position); orbs.scatter(); player.held = false; sound.music?.duck?.(false); const more = Math.round(life.add(RULES.beast, 'beast')); if (more) sound.heal(true); ui.note(`${more ? `The Beast gave you ${more} life. ` : ''}${quest.begin() ? 'The five puzzles are open. ' : ''}He has slipped away. ${ending.up ? 'Ring the bell on the jetty, and he will bring the ferry.' : 'He will be somewhere else by the lake.'}`); } });
+  const meeting = new Meeting({ length: speech.length, clock: () => sound.said(), speak: (t) => { sound.say(voice(speech), t).catch((e) => console.warn('No voice:', e)); }, hush: () => sound.hush(), moved: () => { ui.meeting(false); beast.slipAway(camera.position); orbs.scatter(); player.held = false; sound.music?.duck?.(false); const more = Math.round(life.add(RULES.beast, 'beast')); if (more) sound.heal(true); ui.note(`${more ? 'The Beast has given you back all your life. ' : ''}${quest.begin() ? 'The five puzzles are open. ' : ''}He has slipped away. ${ending.up ? 'Ring the bell on the jetty, and he will bring the ferry.' : 'He will be somewhere else by the lake.'}`); } });
 
   // the ending. Its rules are in world/ending.js; here is what you see, hear and can do
   ending.onSay = ui.note; ending.onRise = () => { finale.reset(); endingSounds.rise(ending.at.door, RISE); ui.note('Something is coming up out of the lake.'); }; ending.onBell = () => { endingSounds.appear(); ui.note('A door stands in the lake. Ring the bell on the jetty, under the golden light, to call the ferry.', 9); };
@@ -439,7 +440,7 @@ async function start() {
     }
     else { shops.near(camera.position); fronts.near(camera.position); }
     actions.look(playing && player.enabled && !player.held && fade < 0.3 ? { x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: player.yaw, pitch: player.pitch, easy: player.touch } : null);
-    if (playing && player.enabled && !player.held) live(dt); if (!pub) onionView.update(dt, camera.position, calm);
+    if (playing && player.enabled && !player.held) live(dt); if (!pub) onionView.update(dt, camera.position);
     if (playing && !pub && !SAVED) watcher.update(dt, camera, wx.moon);
     const wd = watcher.roamer.visible ? watcher.roamer.position.distanceTo(camera.position) : 99, dread = Math.max(Math.max(0, 1 - (wd - 9) / 9) * 0.6, pub || SAVED ? 0 : train.chill); post.final.uniforms.uDread.value += (dread - post.final.uniforms.uDread.value) * Math.min(1, dt * 1.5);
     post.final.uniforms.uFade.value = Math.max(fade, meeting.fade, doors.veil, halls.veil, ending.veil); sound.update(dt, { snow: wx.snow, covered: covered(), time: T, church: toChurch(), moods: mood, fine: SAVED }); if (SAVED) summer(dt);
@@ -482,7 +483,7 @@ async function start() {
   const backToStart = async () => {
     player.enabled = false; document.body.dataset.state = 'loading'; ui.meeting(false); if (document.pointerLockElement) document.exitPointerLock(); await pause('Turning it over'); endAscent();
     if (title?.on) title.dispose(); playing = false; arriving = 1; room = null; doors.reset(); player.ride(null); ending.reset(); finale.reset(); stand(null); meeting.reset(); sound.music?.duck?.(false); ui.caption(''); ui.note(''); player.held = false;
-    beast.slipAway(camera.position); orbs.scatter(); Object.assign(HOME, pickStart(begins, physics, terrain, Math.random, player.pos)); player.place(HOME.x, HOME.z, HOME.yaw, 0.04); life.reset(); raptors.reset(); ui.drain((drinking = false)); for (const k of Object.values(onions)) k.reset(); freshOnions(HOME);
+    beast.slipAway(camera.position); orbs.scatter(); Object.assign(HOME, pickStart(begins, physics, terrain, Math.random, player.pos)); player.place(HOME.x, HOME.z, HOME.yaw, 0.04); life.reset(); raptors.reset(); ui.drain((drinking = false)); onions.reset(); freshOnions(HOME);
     await pause(either('Letting it rot', 'Mowing the grass')); repaint(HOME.x, HOME.z); stream.update(HOME.x, HOME.z); for (let k = 0; stream.work(60) && k < 400; k++) await new Promise((q) => setTimeout(q)); cull(HOME.x, HOME.z); recentre(HOME.x, HOME.z);
     await pause(either('Shaking the snow', 'Opening the curtains')); await openGlobe();
   };

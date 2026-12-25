@@ -1,20 +1,20 @@
 /**
  * The player's life, and what gives and takes it. The numbers of the rules are all in RULES.
  *
- *   red onion        walk into one and it takes 10
+ *   time             takes 1 a minute wherever you are, but not in the puzzle rooms or the puzzles (main.js says when)
  *   green onion      walk into one and it gives 10; at full life it is left standing for later
  *   scarecrow        takes 1 a second while you are near one, however many are near
  *   bird of prey     takes 5 when one strikes you (called from main.js; how they dive is in world/raptors.js)
- *   the Beast        gives 50 when you meet him (called from main.js)
+ *   the Beast        gives all of it back, every time you meet him (called from main.js)
  *
  * At nothing the game is over. Kept in the browser between visits. No drawing code in here.
  */
-export const RULES = { most: 100, red: -10, green: 10, beast: 50, scarecrow: -1, raptor: -5, near: 4, touch: 0.5 }; // `near` and `touch` in metres; scarecrows creep up to 1.75
+export const RULES = { most: 100, ebb: -1 / 60, green: 10, beast: 100, scarecrow: -1, raptor: -5, near: 4, touch: 0.5 }; // `ebb` and `scarecrow` a second; `near` and `touch` in metres; scarecrows creep up to 1.75
 const KEY = 'newent-life';
 const kept = { read() { try { const o = JSON.parse(localStorage.getItem(KEY)); return { life: o?.life, told: o?.told || [] }; } catch { return { told: [] }; } }, write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* private browsing */ } } };
 
 export class Life {
-  /** `onChange(shown, by, cause)`: the number on the bar, how much it moved by, and why. `onOver(cause)`: there is none left. `onTake(onion, kind)`: one was walked into. */
+  /** `onChange(shown, by, cause)`: how much is left, how much it moved by, and why. `onOver(cause)`: there is none left. `onTake(onion)`: one was eaten. */
   constructor(store = kept) {
     this.store = store; const { life, told } = store.read(); this.now = life > 0 && life <= RULES.most ? life : RULES.most; this.told = new Set(told); this.over = this.drained = false; this.onChange = this.onOver = null;
   }
@@ -31,12 +31,15 @@ export class Life {
     if (this.over) this.onOver?.(cause); return this.now - was;
   }
 
-  /** One moment out in the town: `pos` the player's feet, `scarecrows` a list of { x, z }, `onions` { red, green } as made by world/pickups.js. */
+  /** One moment out in the town: `pos` the player's feet, `scarecrows` a list of { x, z }, `onions` as made by world/pickups.js. */
   update(dt, pos, scarecrows, onions) {
     if (this.over) return;
-    for (const kind of ['red', 'green']) { const o = onions?.[kind].near(pos, RULES.touch); if (!o || (kind === 'green' && this.full)) continue; onions[kind].take(o); this.onTake?.(o, kind); this.add(RULES[kind], kind); if (this.over) return; }
+    const o = !this.full && onions?.near(pos, RULES.touch); if (o) { onions.take(o); this.onTake?.(o); this.add(RULES.green, 'green'); }
     this.drained = scarecrows.some((s) => Math.hypot(s.x - pos.x, s.z - pos.z) < RULES.near); if (this.drained) this.add(RULES.scarecrow * dt, 'scarecrow');
   }
+
+  /** Time passing, which costs a little wherever it is not kept out. */
+  ebb(dt) { this.add(RULES.ebb * dt, 'ebb'); }
 
   /** True the first time only: some things are explained once. */
   first(what) { if (this.told.has(what)) return false; this.told.add(what); this.keep(); return true; }

@@ -24,3 +24,6 @@ shops/model/
 
 # River crossing figures as they leave Blender, remade by puzzles/src/figures.py
 puzzles/out/
+
+# Portrait working files, remade by portrait/all.sh
+portrait/work/
