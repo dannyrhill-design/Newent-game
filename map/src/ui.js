@@ -44,6 +44,8 @@ export function bindUI() {
     fail: (m) => { body.dataset.state = 'failed'; $('#status').textContent = m; },
     note: (t, seconds = 4.2) => { const n = $('#note'); n.textContent = t; n.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), seconds * 1000); },
     caption: (t) => { if ($('#caption').textContent !== t) $('#caption').textContent = t; }, meeting: (on) => body.classList.toggle('meeting', on),
+    /** One of the endings: 'room' takes everything off the screen but the way to walk and what the space bar does, 'scene' that too, and '' puts it all back. */
+    ending: (part) => { body.classList.toggle('ending', !!part); body.classList.toggle('scene', part === 'scene'); },
     /** The last words, then how to go on; nothing takes them away. */
     saved: (words = '', more = '') => { const s = $('#saved'), [p, small] = s.children; if (p.textContent !== words) p.textContent = words; if (small.textContent !== more) small.textContent = more; if (words) s.offsetWidth; s.classList.toggle('on', !!words); s.classList.toggle('done', !!more); },
     collection: openShelf, collected: (n, of) => { for (const b of document.querySelectorAll('.finds')) b.textContent = `Collection, ${n} of ${of}`; },

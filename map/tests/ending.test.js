@@ -68,3 +68,8 @@ test('the bell calls until it is rung: on the map from the fifth puzzle, by its 
   const n = tolls.length; e.ring(); assert.ok(!e.calling); run(e, 20, by); assert.equal(tolls.length, n, 'it is quiet while the ferry comes');
   quest.save(); e.reset(); assert.ok(!e.calling); run(e, 30, by); assert.equal(tolls.length, n, 'and once Newent is saved');
 });
+
+test('the door goes down again if another ending opens instead, but a crossing already begun is finished', () => {
+  const { ending: e } = make({ risen: true }); let mine = true; e.due = () => mine; run(e, 1); assert.equal(e.lift, 1); mine = false; run(e, 0.2); assert.equal(e.state, 'sinking'); assert.ok(!e.calling && !e.ring()); run(e, RISE); assert.deepEqual([e.state, e.lift, e.show], ['sleep', 0, 0]); run(e, 20); assert.equal(e.state, 'sleep');
+  const late = make({ risen: true }).ending; late.ring(); until(late, 'waiting'); late.board(); late.ask(); late.due = () => false; until(late, 'room'); assert.equal(late.state, 'room');
+});
