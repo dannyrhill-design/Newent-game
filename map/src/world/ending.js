@@ -53,8 +53,9 @@ const OUT = 0.9, IN = 1.1; // seconds to fade out and back in
 
 /**
  * What is going on. `state`:
- *   sleep    nothing to see: there are puzzles left, or you have not been back to the lake yet
+ *   sleep    nothing to see: this is not the ending that is open, or you have not been back to the lake yet
  *   rising   the door is on its way up
+ *   sinking  another ending has opened instead, and it goes down again
  *   away     it stands there, and the bell waits to be rung
  *   coming   the ferry is on its way to the jetty        waiting  it lies there; he takes you if you ask
  *   leaving  you are on your way to the door             room     you are in the Red Room
@@ -62,16 +63,17 @@ const OUT = 0.9, IN = 1.1; // seconds to fade out and back in
  * `boat` is null or { x, y, z, yaw, roll, moving }, `lift` how far the door is up, `open` how far its leaves are, `show` how much of the bell is there, all 0 to 1. `veil` is how dark the screen is.
  */
 export class Ending {
-  constructor({ lake, decks, quest, purse, beast }) {
-    Object.assign(this, { lake, quest, purse, beast }); this.at = places(lake, decks); this.ways = journeys(this.at); this.time = 0;
+  /** `due()`: whether this is the ending that is open now (see world/wins.js). */
+  constructor({ lake, decks, quest, purse, beast, due = () => quest.all && !quest.saved }) {
+    Object.assign(this, { lake, quest, purse, beast, due }); this.at = places(lake, decks); this.ways = journeys(this.at); this.time = 0;
     this.onSay = this.onToll = this.onRise = this.onBell = this.onRing = this.onLeaves = this.onAsk = this.onEnter = this.onLeave = this.onLight = null; this.reset();
   }
 
-  reset() { const up = this.quest.all && this.quest.risen; if (this.beast?.aboard) this.beast.aboard = null; this.set(up ? 'away' : 'sleep'); this.lift = this.show = up ? 1 : 0; this.open = 0; this.ajar = false; this.boat = null; this.aboard = false; this.veil = 0; this.dark = null; this.asking = 0; this.rung = this.tolled = 9; this.idle = 0; this.told = {}; this.lit = false; }
+  reset() { const up = this.due() && this.quest.risen; if (this.beast?.aboard) this.beast.aboard = null; this.set(up ? 'away' : 'sleep'); this.lift = this.show = up ? 1 : 0; this.open = 0; this.ajar = false; this.boat = null; this.aboard = false; this.veil = 0; this.dark = null; this.asking = 0; this.rung = this.tolled = 9; this.idle = 0; this.told = {}; this.lit = false; }
   set(state) { this.state = state; this.t = 0; }
   get up() { return this.lift === 1; }
-  /** Somebody ought to come and ring the bell: all five are solved, and Newent is not saved yet. */
-  get calling() { return this.quest.all && !this.quest.saved && (this.state === 'sleep' || this.state === 'rising' || this.state === 'away'); }
+  /** Somebody ought to come and ring the bell: this ending is open, and has not been seen yet. */
+  get calling() { return this.due() && (this.state === 'sleep' || this.state === 'rising' || this.state === 'away'); }
   get inRoom() { return this.state === 'room'; }
 
   /** The leaves of the door, opening or closing. */
@@ -120,8 +122,10 @@ export class Ending {
     if (this.dark) { this.veil = Math.min(1, this.veil + dt / OUT); if (this.veil === 1) { const then = this.dark; this.dark = null; then(); } } else this.veil = Math.max(0, this.veil - dt / IN);
     const { door } = this.at, near = player ? Math.hypot(player.x - door.x, player.z - door.z) : Infinity; this.open += clamp((this.ajar ? 1 : 0) - this.open, -dt / DOOR.swing, dt / DOOR.swing);
     if (this.calling) this.call(dt, player, free);
-    if (this.state === 'sleep') { if (this.quest.all && free && near < DOOR.seen) { this.set('rising'); this.onRise?.(); } return; }
+    if (this.state === 'sleep') { if (this.due() && free && near < DOOR.seen) { this.set('rising'); this.onRise?.(); } return; }
+    if ((this.state === 'rising' || this.state === 'away') && !this.due()) this.set('sinking');
     this.t += dt; const { t, state } = this;
+    if (state === 'sinking') { this.lift = Math.max(0, this.lift - (dt * 1.6) / RISE); this.show = Math.max(0, this.show - dt / 2.6); if (!this.lift && !this.show) this.reset(); return; }
     if (state === 'rising') { this.lift = smooth(0.05, 1, t / RISE); if (this.show === 0 && t > RISE * 0.72) { this.told.near = this.told.far = true; this.onBell?.(); } this.show = smooth(RISE * 0.72, RISE * 0.72 + 2.6, t); if (t >= RISE) { this.lift = 1; } if (t >= RISE + 1.5) { this.show = 1; this.quest.rise(); this.set('away'); } return; }
     if (state === 'room') { if (player && free && !this.dark) this.inside(player); return; }
     if (state === 'away') return;
