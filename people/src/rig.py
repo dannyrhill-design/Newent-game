@@ -43,13 +43,15 @@ TW0 = 0. # the first frame turns the forearm the short way; later frames follow 
 class Rig:
     def __init__(s, v):
         """v: shaped body in metres, y up, origin on the floor."""
-        s.head = np.array([body.joint(v, f'{k[2]}____head') for k in KEEP]); s.J = lambda n: s.head[IX[n]]; s.tail = lambda n: body.joint(v, f'{n}____tail'); s.h = {}
+        s.head = np.array([body.joint(v, f'{k[2]}____head') for k in KEEP]); s.v = v; s.h = {}
         s.eye_rest = s.head[IX['eye.L']]
         for S in 'LR':
             u, e, w = s.J(f'upperarm01.{S}'), s.J(f'lowerarm01.{S}'), s.J(f'wrist.{S}'); f = nz(s.J(f'finger3-1.{S}') - w); ac = nz(s.J(f'finger2-1.{S}') - s.J(f'finger5-1.{S}')); n = nz(np.cross(f, ac)); 
             if np.dot(n, s.tail(f'finger3-3.{S}') - s.J(f'finger3-1.{S}') - f * .05) < 0: n = -n
             hinge = np.cross(e - u, w - e); s.h[S] = dict(u=nz(e - u), l=nz(w - e), Lu=np.linalg.norm(e - u), Ll=np.linalg.norm(w - e), n=hinge, hf=f, hn=n, Lh=np.linalg.norm(s.tail(f'finger3-3.{S}') - w), ac=ac, side=np.sign(np.dot(n, np.cross(f, ac))))
             u, e, w = s.J(f'upperleg01.{S}'), s.J(f'lowerleg01.{S}'), s.J(f'foot.{S}'); s.h['leg' + S] = dict(u=nz(e - u), l=nz(w - e), Lu=np.linalg.norm(e - u), Ll=np.linalg.norm(w - e), n=np.array([1., 0, 0]), ankle=w[1])
+    def J(s, n): return s.head[IX[n]]
+    def tail(s, n): return body.joint(s.v, f'{n}____tail')
     def palm(s, S, R, W):
         """Middle of a closed hand, for things held in it."""
         h = s.h[S]; return W + R @ (h['hf'] * h['Lh'] * .5 + h['hn'] * h['Lh'] * .17)

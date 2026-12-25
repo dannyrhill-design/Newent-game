@@ -6,3 +6,6 @@ import importlib
 for m in ('tavern', 'roadhouse', 'gastro'):
     for f in importlib.import_module(m).CAST: print(m, f.__name__)" | xargs -P4 -L1 sh -c 'python3 make.py $0 $1 2>&1 | tail -1' | sed 's/ {.*//' | sort
 python3 check.py
+# the happy crowd: everybody, then the one file they share
+mkdir -p ../out/crowd; python3 crowd.py list | xargs -P4 -I{} sh -c 'python3 crowd.py build {} 2>&1 | tail -1'
+python3 crowd.py pack

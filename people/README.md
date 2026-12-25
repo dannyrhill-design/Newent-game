@@ -82,3 +82,41 @@ The data comes through the packages [`ara3d-data`](https://www.npmjs.com/package
 ## The fortune teller
 
 Madame Vesper, who asks the questions at the Circle Club's table, is made with the same tools but is not a pub customer. In `people/src/`, run `python3 fortune.py`; from `map/`, pack her with `python3 tools/pack_finds.py --whole ../people/out public/models/puzzles fortune-teller`. Her four movements are `loop`, `ask`, `right` and `wrong`. `ask` goes round for as long as she speaks; the game moves her lips itself. `right` claps and `wrong` cackles, at the times in `puzzles/voice/timing.json`.
+
+## The happy crowd
+
+Twenty ordinary townspeople for the endings: eight women, eight men and four children, light enough to show 150 or more at once. They share one material, tops, skirts and trousers get another colour each time a person is used, and everybody has the same movements.
+
+![The crowd round the maypole](pictures/crowd.jpg)
+
+`src/crowd.py` dresses them and `src/crowd_moves.py` holds the movements. `all.sh` makes them too. One person: `python3 crowd.py build woman-1`, then `python3 crowd.py pack`. From `map/`, `python3 tools/pack_finds.py --whole ../people/out/crowd public/models/crowd` puts the result in the game.
+
+Each person comes in two sizes, about 5,300 and 1,200 triangles; the first is drawn within 14 m. Bone positions for every frame of every movement are worked out as the file loads and kept in one picture that the graphics card reads, so nothing but a position is sent for each person. That makes at most 40 draw calls, twice that with shadows.
+
+### Using it (`map/src/build/crowd.js`)
+
+```js
+const crowd = await Crowd.load(base, { max: 200, shadows: true, near: 14 }); scene.add(crowd.group);
+const p = crowd.add({ who: 'child', move: 'cheer', x, y, z, face });   // face in radians, 0 looks along +Z; `yaw` is the same
+crowd.fill([{ x, z, yaw, who, move, start }, ...]);
+p.x = 3; p.set({ move: 'dance' });                                      // a new movement blends in over 0.3 s
+crowd.walk(p, [[x, z], ...], { gait: 'run', height: (x, z) => y, then: 'cheer' });
+const ring = crowd.maypole({ x, y, z, count: 12, radius: 3 });          // a list of the dancers; crowd.hand(p) is where each holds a ribbon
+crowd.beat = beats;                                                     // optional: dancers, clapping and cheering keep this time
+crowd.update(dt, camera);                                               // every frame, before drawing
+```
+
+`who` is a name (`woman-1` to `-8`, `man-1` to `-8`, `child-1` to `-4`), a kind (`woman`, `man`, `child`), a list of these, or nothing for whoever has been used least. A person also takes `start` (0 to 1, how far into the movement), `rate`, `size`, `top`, `low` (colours), `seed`, and `matrix` in place of a position when they have to tilt.
+
+| Movement | |
+|---|---|
+| `walk`, `run`, `skip` | On the spot; `crowd.walk` moves them at the speed their feet fit, or read `p.speed` (metres a second). Only children skip; grown-ups run instead |
+| `chat`, `cheer`, `clap`, `dance`, `wave`, `awe` | Standing; in `awe` they look and point up |
+| `browse`, `serve`, `throw` | In front of a stall, behind it (counter about 1 m), and throwing hoops with the right hand |
+| `sit` | On a bench: y is the floor, the seat 0.46 m above it |
+| `ride` | Astride: x, y, z is the pole at the height of the saddle, which is what `extras.seats` on the carousel gives. They sit just behind it and hold on |
+| `slide` | Sitting with legs out and arms up: y is the surface they sit on |
+| `maypole-l`, `maypole-r` | Used by `crowd.maypole`: skipping with the left or right hand raised, half a metre a beat |
+
+Moves that follow `beat` count two beats to the bar. The paths and the maypole figure are plain numbers in `map/src/world/crowd.js`, tested in `map/tests/crowd.test.js`.
+
