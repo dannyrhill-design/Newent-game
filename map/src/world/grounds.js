@@ -12,7 +12,7 @@ const inside = (pts, x, z) => { let c = false; for (let i = 0, j = pts.length - 
 
 /** A strip of ground laid out along a line: `at(s, o)` is s metres along it and o to its left. */
 function along([ax, az], [bx, bz]) { const l = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / l, dz = (bz - az) / l; return { dx, dz, at: (s, o = 0) => [ax + dx * s + dz * o, az + dz * s - dx * o], left: [dz, -dx], right: [-dz, dx], on: [dx, dz], back: [-dx, -dz] }; }
-const MIDWAY = along([84, -345], [160, -335]), BANK = along(LAKE.put(70, -285), LAKE.put(165, -335));
+export const MIDWAY = along([84, -345], [160, -335]), BANK = along(LAKE.put(70, -285), LAKE.put(165, -335));
 
 /**
  * The railway: one track, straight, from the tunnel mouth under the hill to the glass. It is laid out in
@@ -28,7 +28,7 @@ const BUTTS = piece([312, -137], [274, -150], 1.35), CROFTS = piece([381, -201],
 /** The places that have their models. The others keep out of the way until theirs are made. */
 export const OPEN = new Set(['fayre', 'mews', 'butts', 'crofts', 'halt']);
 const ALL = {
-  fayre: { name: 'The Onion Fayre', title: 'THE ONION FAYRE', at: MIDWAY.at(34, 4), bounds: [[-5, -23], [-5, 14], [9, 27], [34, 27], [46, 17], [60, 9], [73, 4.5], [73, -9], [56, -13], [38, -24]].map(([s, o]) => MIDWAY.at(s, o)) },
+  fayre: { name: 'The Onion Fayre', title: 'THE ONION FAYRE', at: MIDWAY.at(34, 4), bounds: [[-5, -23], [-5, 14], [9, 27], [34, 27], [46, 17], [60, 9], [70, 10], [82, 12], [93, 8], [93, -8], [82, -12], [68, -11], [56, -13], [38, -24]].map(([s, o]) => MIDWAY.at(s, o)) },
   mews: { name: 'The Birds of Prey Centre', title: 'BIRDS OF PREY CENTRE', at: BANK.at(52, 12), bounds: [[4, 1.8], [4, 21], [24, 26], [54, 22.5], [100, 20], [106, 1.8]].map(([s, o]) => BANK.at(s, o)) },
   butts: { name: 'The Scarecrow Field', title: 'SCARECROW FIELD', at: BUTTS.put(314, -133), bounds: [[284, -141], [296, -143.5], [312, -141], [339, -152], [341, -148], [323, -134], [288, -121.5]].map((p) => BUTTS.put(...p)) },
   crofts: { name: 'The Crofts', title: 'THE CROFTS', at: CROFTS.put(384, -201), bounds: [[354, -210], [384, -227], [392, -207], [407, -206], [404, -189], [367, -176], [360, -196]].map((p) => CROFTS.put(...p)) },
@@ -38,6 +38,13 @@ export const GROUNDS = Object.fromEntries(Object.entries(ALL).filter(([k]) => OP
 /** Which of these places a spot is in, if any. */
 export function groundAt(x, z) { for (const k in GROUNDS) if (inside(GROUNDS[k].bounds, x, z)) return k; return null; }
 const touches = (b) => { const [cx, cz, nx, nz, w, d] = b; for (const u of [-0.5, 0, 0.5]) for (const v of [-0.5, 0, 0.5]) if (groundAt(cx + nz * w * u + nx * d * v, cz - nx * w * u + nz * d * v)) return true; return false; };
+
+/**
+ * The round green beyond the far arch, kept level and clear. Nothing stands on it until the finds have been collected; then it
+ * is where the big top goes up (world/way.js), and in the last scene the maypole. It faces back down the midway.
+ * `r`: how big the tent is, `porch`: how far in front of its middle you go in, `half`: half as wide as that is, `clear`: out to the pegs.
+ */
+export const GREEN = (() => { const [x, z] = MIDWAY.at(81, 0), [fx, fz] = MIDWAY.back; return { x, z, fx, fz, r: 8, porch: 9.9, half: 1.2, clear: 11 }; })();
 
 /** The survey without the outlines that stand on these grounds. */
 export function clearGrounds(data) { return { ...data, buildings: data.buildings.filter((b) => !touches(b)) }; }
@@ -99,6 +106,7 @@ const LEVEL = { carousel: 6.2, 'mews-hut': 3.4, 'aviary-row': 4.8, aviary: 2.1, 
 /** Ground made level before anything else is worked out: { x, z, dx, dz, hx, hz, y0, y1, fade }, y rising along its x-axis. */
 export function levelled(survey) {
   const pads = ITEMS.filter((i) => LEVEL[i.name]).map((i) => { const y = survey(i.x, i.z); return { x: i.x, z: i.z, dx: i.fz, dz: -i.fx, hx: Math.max(i.hx, LEVEL[i.name] - 0.6), hz: Math.max(i.hz, Math.min(i.hz + 0.8, LEVEL[i.name])), y0: y, y1: y, fade: 1.6 }; });
+  if (OPEN.has('fayre')) { const y = survey(GREEN.x, GREEN.z); pads.push({ x: GREEN.x, z: GREEN.z, dx: GREEN.fz, dz: -GREEN.fx, hx: 8.4, hz: 10, y0: y, y1: y, fade: 5 }); }
   if (!OPEN.has('halt')) return pads; const L = LINE.z1 + 12 - LINE.z0 + 5; const flat = (x, z) => { const [X, Z] = LINE.put(x, z), [dx, dz] = LINE.turn(0, 1); return { x: X, z: Z, dx, dz }; }; pads.push({ ...flat(LINE.x, LINE.z0 - 5 + L / 2), hx: L / 2, hz: 2, y0: railY(LINE.z0 - 5) - 0.38, y1: railY(LINE.z1 + 12) - 0.38, fade: 3 });
   const p = LINE.platform, m = (p.z0 + p.z1) / 2; pads.push({ ...flat(p.x + 1.4, m), hx: (p.z1 - p.z0) / 2 + 3, hz: 3.4, y0: railY(m) - 0.38, y1: railY(m) - 0.38, fade: 3 }); return pads;
 }
