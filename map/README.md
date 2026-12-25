@@ -36,6 +36,7 @@ A walkable, abandoned Newent at night: the centre round the Market House and St 
 - `src/collection.js`: the hidden finds the player has collected by pressing space on them (press C to look). A rule can need one with `needs: 'find-david'`. Names and lines are in `FINDS` in `src/world/lakeside.js`, pictures in `public/finds/`.
 - `src/ui.js`: the front page and the collection screen. "Start over" forgets the places found and the things collected and calls `startOver` in `main.js`.
 - `src/world/pickups.js`: things that lie about the town and come back elsewhere after being picked up. `scatter` finds the places by rule, so they follow the map. `src/build/tokens.js` draws the game tokens; `src/purse.js` keeps the count of tokens and gold coins.
+- `src/teleport.js`: teleporting for five game tokens (`FARE`): the map that fills the screen, for a mouse, a finger or the arrow keys. `src/world/landing.js` finds where you come down: on a road or path if one is near, never in a wall, the lake or a yard with no way out. `atWill` in `main.js` says when it can be done.
 - `src/found.js`: remembers, in the browser, which rooms the player has found, for the mini map.
 - `src/world/start.js`: picks a different street to begin on each visit.
 - `src/build/interiors.js`: the insides of the Circle Club and St Mary's. Rooms are filed with `physics.addRoom`, and `physics.roomAt` says which one you are in, ready for the puzzles.
