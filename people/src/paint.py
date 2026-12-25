@@ -48,13 +48,18 @@ def pattern(kind, c, n=2048):
     if kind == 'stripe': mixin(((x / (n / 60)) % 1 < .35).astype(np.float32), 1)
     if kind == 'pin': mixin(((x / (n / 70)) % 1 < .07).astype(np.float32) * .6, 1)
     if kind == 'dots': s = n / 46; mixin((((x / s + .5 * (np.floor(y / s) % 2)) % 1 - .5) ** 2 + ((y / s) % 1 - .5) ** 2 < .05).astype(np.float32), 1)
+    if kind == 'sprig': # smaller flowers, closer together, for cloth seen from further off
+        r = np.random.default_rng(6)
+        for i in range(1000): px, py, R, k = r.integers(20, n - 20), r.integers(20, n - 20), r.uniform(9, 17), 1 + i % (len(c) - 1); Y, X = y[py - 18:py + 18, px - 18:px + 18] - py, x[py - 18:py + 18, px - 18:px + 18] - px; m = np.hypot(X, Y) < R * (.66 + .34 * np.abs(np.cos(np.arctan2(Y, X) * 2.5 + i))); out[py - 18:py + 18, px - 18:px + 18][m] = c[k]
     if kind == 'floral':
         r = np.random.default_rng(5)
         for i in range(520):
             px, py, R, k = r.integers(0, n), r.integers(0, n), r.uniform(14, 34), 1 + i % (len(c) - 1); a, b = max(0, py - 50), max(0, px - 50); Y, X = y[a:py + 50, b:px + 50] - py, x[a:py + 50, b:px + 50] - px; t = np.arctan2(Y, X) + r.uniform(0, 6); m = np.hypot(X, Y) < R * (.62 + .38 * np.abs(np.cos(t * 2.5))); out[a:py + 50, b:px + 50][m] = c[k] * r.uniform(.8, 1.1)
     return out
+WORN = 1. # how uneven all cloth is; the crowd's summer clothes are newer
 def fabric(kind, c, n=1024, pat=None, wear=.35, seed=0, dirt=0., tile=1):
     """Colour, normal, roughness for a piece of cloth that fills the square."""
+    wear = wear * WORN
     h = weave(kind)[:n, :n]; base = pattern(pat, c if isinstance(c, (list, tuple)) else [c])[:n, :n] if pat else np.broadcast_to(col(c if isinstance(c, str) else c[0]), (n, n, 3)); w = noise(n, 5, seed + 20, 5)
     k = (1 + (h - .5) * .7) * (1 + (w - .5) * wear * 1.6); out = base * k[..., None]
     if dirt: m = np.clip((noise(n, 4, seed + 30, 6) - .45) * 4, 0, 1) * dirt; out = out * (1 - m[..., None]) + np.array([.16, .12, .08]) * m[..., None]
