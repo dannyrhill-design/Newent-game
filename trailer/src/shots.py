@@ -175,7 +175,7 @@ def dress(rec, root, c):
     """What a recorded table needs beyond what the game drew."""
     if rec != 'river': return
     q = [o for o in root.children if o.type == 'MESH']; w = next(o for o in q if any(m and m.name.startswith('river (s)') for m in o.data.materials)); water.river_water(w.data.materials[0], next((o for o in q if o.get('boat')), None))
-    l = bpy.data.lights.new('Night over the river', 'AREA'); l.shape = 'RECTANGLE'; l.size = 1.6; l.size_y = .5; l.energy = 9; l.color = (.55, .75, 1); l.diffuse_factor = .35; o = bpy.data.objects.new(l.name, l); o.location = V(.2, 1.75, -1.5); o.rotation_euler = (V(0, .8, 0) - o.location).to_track_quat('-Z', 'Y').to_euler(); c.objects.link(o)
+    l = bpy.data.lights.new('Night over the river', 'AREA'); l.shape = 'RECTANGLE'; l.size = 1.6; l.size_y = .5; l.energy = 24; l.color = (.6, .78, 1); l.diffuse_factor = .12; o = bpy.data.objects.new(l.name, l); o.location = V(.2, 1.75, -1.5); o.rotation_euler = (V(0, .8, 0) - o.location).to_track_quat('-Z', 'Y').to_euler(); c.objects.link(o)
 def table(s, n, rec, from_, pts, lens, ex=.1, fstop=None):
     s = scene(s, n, fog=0, snow=0, sky=.0, exposure=ex, look='AgX - Punchy'); c = own(s); root = recording(rec, c, from_=from_)[0]; dress(rec, root, c); camera(s, rec.title(), pts, lens, hand=.25, fstop=fstop); return s
 @shot('12 fortune teller', 112, 119)
@@ -192,8 +192,8 @@ def maze(s, n):
     for ob in S.plain(S.meta['objs'], 'maze', c):
         for q in ob.data.materials:
             dye(q, (.03, .10, .62))
-    for b in x['bulbs']: lamp(c, V(b[0], b[1] - .25, b[2]), (1, .78, .5), 15, .05, 'Maze bulb', 9)
-    for x_ in range(-14, 16, 4): lamp(c, V(x_, 2.2, -5), (.62, .74, 1), .8, .5, 'Maze glow', 7)
+    for b in x['bulbs']: lamp(c, V(b[0], b[1] - .25, b[2]), (1, .78, .5), 7, .05, 'Maze bulb', 9)
+    for x_ in range(-14, 16, 4): lamp(c, V(x_, 2.2, -5), (.62, .74, 1), .2, .5, 'Maze glow', 7)
     camera(s, 'Maze', [(1, (13.6, 1.5, -5.0), (6, 1.45, -5.0)), (n * .6, (5.6, 1.5, -5.0), (-2, 1.4, -5.1)), (n, (-.4, 1.5, -5.0), (-8, 1.4, -5.2))], 21, hand=1.0); return s
 @shot('13 rose', 136.5, 141.5)
 def rose(s, n): return bloom(s, n, 'surgery', [(1, 0.), (26, 0.), (n + 30, .60)], [(1, (.05, 1.3, -3.45), (0, 1.05, -4.5)), (n, (-.1, 1.34, -3.7), (0, 1.12, -4.5))], 42)
