@@ -104,7 +104,7 @@ import { SAVED, TRIALS, TRYING, carry, either } from './world/saved.js';
 
 const LANDMARK = /SHAMBLES$|CHURCH|CHAMBER|MARKET HOUSE|LOURDES|LIBRARY|HALL|SCHOOL|HOTEL|LION|DOG|ARMS|HEALTH|FIRE|COMMUNITY|CO-OP|CHAPEL/; // named first when the big map is crowded
 const BASE = import.meta.env.BASE_URL;
-const params = new URLSearchParams(location.search), NOFILM = 'newent-nofilm'; // kept for one opening of the page, when all that has changed is the picture quality
+const params = new URLSearchParams(location.search), FILMED = 'newent-film'; // kept for one opening of the page, when a saved town has just been started over
 if (SAVED) { document.querySelector('header p').textContent = 'The town and its lake, on the morning after you saved them.'; document.querySelector('canvas').setAttribute('aria-label', 'Newent in the sunshine'); document.querySelector('[name=weather]').closest('label').hidden = true; } // it is always fine now
 const ENDING = TRYING === 'ending', LOOKING = TRYING === 'saved', SOLVED = TRYING && TRYING !== 'fair', lent = (o) => (TRYING ? { read: () => o, write: (v) => { o = v; } } : undefined); // `?ending`, `?fair` and `?full` under `npm run dev` only: to look at one of the three last parts of the game, as if what it takes had been done. Nothing of it is kept
 export const QUALITY = {
@@ -274,12 +274,14 @@ async function start() {
   let wide = 68; const resize = () => { const r = Math.min(Math.max(devicePixelRatio, Q.least || 0), Q.ratio) * scaleK; renderer.setPixelRatio(1); renderer.setSize(Math.round(innerWidth * r), Math.round(innerHeight * r), false); camera.aspect = innerWidth / innerHeight; camera.fov = wide = innerWidth < innerHeight ? 82 : 68; camera.updateProjectionMatrix(); post.setSize(Math.round(innerWidth * r), Math.round(innerHeight * r)); }; addEventListener('resize', resize); resize();
   // some embedded pages refuse to capture the mouse: dragging works there instead
   const noLock = () => { if (player.enabled) ui.note('Hold the mouse button and drag to look around.'); };
+  /** Nothing found, won or begun yet: going out from here is a new game, which begins with the film. `watched`: it has been shown for this one. */
+  const fresh = () => !SAVED && !quest.open && !found.size && !collection.size && !purse.tokens && !purse.coins, noFilm = params.has('test') && !params.has('film'); let watched = false;
   const lockMouse = () => { try { canvas.requestPointerLock()?.catch?.(noLock); } catch { noLock(); } };
   ui.on({
-    enter: () => { sound.start(); player.enabled = true; if (!player.touch) lockMouse(); if (title?.on) { player.held = true; ui.meeting(true); title.enter(matchMedia('(prefers-reduced-motion: reduce)').matches); if (!TRYING && !SAVED) opening.begin(); } else playing = true; },
+    fresh, enter: () => { if (title?.on && fresh() && !watched && !noFilm) return showFilm(true); sound.start(); player.enabled = true; if (!player.touch) lockMouse(); if (title?.on) { player.held = true; ui.meeting(true); title.enter(matchMedia('(prefers-reduced-motion: reduce)').matches); if (!TRYING && !SAVED) opening.begin(); } else playing = true; },
     leave: () => { opening.stop(); if (ascent?.on || lifted >= 0) sound.ctx?.suspend(); if (title?.on || arriving < 1) arrive(1); player.enabled = false; player.keys.clear(); if (document.pointerLockElement) document.exitPointerLock(); },
-    settings: (s) => { sound.setVolume(s.volume, s.music); calm = s.calm; if (wx.mode !== s.weather) wx.setMode(s.weather); player.sensitivity = s.sensitivity; thumbs(s); brighten(s.brightness); }, quality: () => { try { sessionStorage.setItem(NOFILM, '1'); } catch { /* it is only a film */ } afresh(TRYING, ['q']); },
-    progress: () => ({ places: found.size, finds: collection.size, tokens: purse.tokens, coins: purse.coins, solved: quest.solved.size }), collection: () => showCollection(), again: () => startOver().catch((e) => { console.error(e); location.reload(); }),
+    settings: (s) => { sound.setVolume(s.volume, s.music); calm = s.calm; if (wx.mode !== s.weather) wx.setMode(s.weather); player.sensitivity = s.sensitivity; thumbs(s); brighten(s.brightness); }, quality: () => afresh(TRYING, ['q']),
+    progress: () => ({ places: found.size, finds: collection.size, tokens: purse.tokens, coins: purse.coins, solved: quest.solved.size }), collection: () => showCollection(), again: () => { sound.start(); startOver().catch((e) => { console.error(e); location.reload(); }); },
   });
   function thumbs({ flip, swap, steer }) { player.steer = steer; player.flip = flip; player.swap = swap; document.body.classList.toggle('swapped', swap); } // whether the joystick turns you, which way a drag does, and which side the joystick is on
   player.sensitivity = saved.sensitivity; thumbs(saved); player.stick.onPush = ({ held }) => { if (held) foldMap(); };
@@ -432,7 +434,7 @@ async function start() {
   };
   let title = null, arriving = 1; const DOWN = 4.8;
   const arrive = (k = 0) => { quieten(1); if (title?.on) { title.dispose(); if (!SAVED) { brighten(); post.final.uniforms.uJoy.value = 0; } } playing = true; arriving = k; fade = k < 1 ? 1 : 0; fadeTo = 0; if (k >= 1) { player.held = false; ui.meeting(false); } };
-  // the film before the menu: the town as it was, the globe closing over it, and the ruin coming in. Its picture is `title`'s, its times are in world/film.js
+  // the film that begins a new game: the town as it was, the globe closing over it, and the ruin coming in. Its picture is `title`'s, its times are in world/film.js
   let score = null;
   /** Its music, from wherever it has got to. A browser allows none before the first click or key. */
   const strike = () => { if (score || !title?.film || !sound.ctx) return; sound.game(true, 0); const out = sound.ctx.createGain(); out.gain.value = sound.musicVolume; out.connect(sound.cabinet); score = { t: title.film.t, music: new ShowMusic(sound.ctx, out, 'opening', FILM), sounds: new ShowSounds(sound), rung: false, frozen: false }; score.music.gain = out; score.music.start(); };
@@ -441,8 +443,10 @@ async function start() {
     if (!score) return; const t = (score.t = title.film ? title.film.t : score.t + dt), { music, sounds } = score; music.update(t); sounds.crowd(0.22 * Math.max(0, 1 - Math.max(0, t - FILM.globe + 1) / 4)); sounds.update(dt);
     if (!score.rung && t > FILM.globe) { score.rung = true; if (t < FILM.decay) sounds.globe(); } if (!score.frozen && t > FILM.decay) { score.frozen = true; if (t < FILM.menu - 2) sounds.freeze(FILM.menu - t); } if (t > FILM.menu + 5) quieten(1);
   };
-  const showFilm = () => { title.play(matchMedia('(prefers-reduced-motion: reduce)').matches); ui.film(true, !sound.ctx); if (sound.ctx) { sound.start(); strike(); } };
-  const filmOver = () => { ui.film(false); ui.ready(); };
+  /** `click`: this comes from a press of the button, so there can be sound, and the mouse can be had for the walk that follows. */
+  const showFilm = (click = false) => { watched = true; fade = 1; title.sun.shadow.needsUpdate = title.moon.shadow.needsUpdate = true; title.play(matchMedia('(prefers-reduced-motion: reduce)').matches); if (click) { sound.start(); if (!player.touch) lockMouse(); } ui.film(true, !sound.ctx); if (sound.ctx) { sound.start(); strike(); } };
+  /** From the film straight down into the town, unless nobody has pressed anything yet: then the menu, as browsers allow no sound before that. */
+  const filmOver = () => { ui.film(false); if (!sound.ctx) return ui.ready(); quieten(2.5); ui.enter(); };
   ui.onFilm({ skip: () => { if (!title?.film) return; title.finish(); quieten(1.2); filmOver(); }, hear: () => { sound.start(); strike(); } });
   const skip = () => { if (player.enabled && (title?.t > 0.5 || (!title?.on && arriving < 1))) arrive(1); }; // no need to sit through it
   addEventListener('keydown', (e) => { if (!e.repeat && /^(Space|Enter)$/.test(e.code)) skip(); }); canvas.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') skip(); });
@@ -523,23 +527,23 @@ async function start() {
     for (const [x, z, h, fir] of [...town.lakeTrees.map((t) => [t.x, t.z, t.y1 - t.y0 + 1]), ...[...town.chunks.values()].flatMap((c) => [...c.trees.map(([x, z, k]) => [x, z, 11 * k]), ...c.evergreens.map(([x, z, , h]) => [x, z, h, true])])]) { const k = `${Math.round(x)},${Math.round(z)}`; if (!seen.has(k)) { seen.add(k); trees.push({ x, z, h: Math.min(16, Math.max(3, h)), fir }); } }
     return { buildings: miniature([...built, ...VENUES.map((v) => ({ ...v, y: terrain.height(v.x, v.z) })), ...town.buildings], box4, { pts: outlines.find((o) => o.name === 'MARKET HOUSE').pts, y: mh.base }, { at: (a, c) => cAt(a, -c), y: Math.min(...[[0, 0], [21, 0], [35, -17], [0, -23]].map(([a, c]) => terrain.height(...cAt(a, -c)))) }), trees, lamps: lamps.filter((l) => l.glow !== 'dead') };
   };
-  /** The town in its snow globe, as it is seen before going out, and first how it came to be there. */
-  const openGlobe = async () => {
+  /** The town in its snow globe, as it is seen before going out. `now`: a new game has just been asked for, so begin with how it came to be there. */
+  const openGlobe = async (now = false) => {
     title = new Title({ terrain, ...wholeTown(), home: HOME, mats, renderer, ruin: !SAVED, low: level === 'low' }); title.u.uPetals.value = SAVED ? 1 : 0; clock = 0;
-    let film = !SAVED && (!params.has('test') || params.has('film')); try { if (sessionStorage.getItem(NOFILM)) film = false; sessionStorage.removeItem(NOFILM); } catch { /* it is only a film */ }
-    if (film) title.look(0.5, 0.5); await renderer.compileAsync(title.scene, title.camera); if (film) { title.update(0, 0, camera.aspect, camera.fov, post.scene.height); render(); title.look(0, 0); title.sun.shadow.needsUpdate = title.moon.shadow.needsUpdate = true; } // everything drawn once while nobody can see, so that nothing has to be fetched on the way
-    if (film) showFilm(); update(0.016); render(); if (!film) ui.ready();
+    watched = false; try { if (sessionStorage.getItem(FILMED)) now = true; sessionStorage.removeItem(FILMED); } catch { /* it is only a film */ }
+    const film = fresh() && !noFilm; if (film) title.look(0.5, 0.5); await renderer.compileAsync(title.scene, title.camera); if (film) { title.update(0, 0, camera.aspect, camera.fov, post.scene.height); render(); title.look(1, 1); title.sun.shadow.needsUpdate = title.moon.shadow.needsUpdate = true; } // everything drawn once while nobody can see, so that nothing has to be fetched on the way
+    now &&= film; if (now) showFilm(); update(0.016); render(); if (!now) ui.ready();
   };
   /** Back at the snow globe, to begin from a new place with everything found and solved as it was. */
-  const backToStart = async () => {
+  const backToStart = async (now = false) => {
     player.enabled = false; document.body.dataset.state = 'loading'; ui.meeting(false); if (document.pointerLockElement) document.exitPointerLock(); await pause('Turning it over'); endAscent();
     if (title?.on) title.dispose(); playing = false; arriving = 1; room = null; doors.reset(); player.ride(null); ending.reset(); finale.reset(); bigTop.reset(); doorway.reset(); stand(null); meeting.reset(); sound.music?.duck?.(false); ui.caption(''); ui.note(''); player.held = false;
     beast.slipAway(camera.position); orbs.scatter(); Object.assign(HOME, pickStart(begins, physics, terrain, Math.random, player.pos)); player.place(HOME.x, HOME.z, HOME.yaw, 0.04); life.reset(); raptors.reset(); ui.drain((drinking = false)); onions.reset(); freshOnions(HOME);
     await pause(either('Letting it rot', 'Mowing the grass')); repaint(HOME.x, HOME.z); stream.update(HOME.x, HOME.z); for (let k = 0; stream.work(60) && k < 400; k++) await new Promise((q) => setTimeout(q)); cull(HOME.x, HOME.z); recentre(HOME.x, HOME.z);
-    await pause(either('Shaking the snow', 'Opening the curtains')); await openGlobe();
+    await pause(either('Shaking the snow', 'Opening the curtains')); await openGlobe(now);
   };
   /** Forget everything found, and begin again. */
-  const startOver = async () => { opening.stop(); if (TRYING) return afresh(TRYING); /* the real game is left as it was */ found.clear(); keepFound(found); actions.forget(); tally(); purse.forget(); tokens.reset(); quest.forget(); trials.reset(); if (SAVED) { carry(false); return afresh(''); } await backToStart(); };
+  const startOver = async () => { opening.stop(); if (TRYING) return afresh(TRYING); /* the real game is left as it was */ found.clear(); keepFound(found); actions.forget(); tally(); purse.forget(); tokens.reset(); quest.forget(); trials.reset(); if (SAVED) { carry(false); try { sessionStorage.setItem(FILMED, '1'); } catch { /* it is only a film */ } return afresh(''); } await backToStart(true); };
   await pause(either('Shaking the snow', 'Opening the curtains')); await openGlobe();
   { const eye = camera.clone(); eye.layers.set(ROOM_LAYER); for (const t of Object.values(taverns)) { t.group.visible = true; } renderer.compileAsync(scene, eye).catch(() => {}); for (const t of Object.values(taverns)) t.group.visible = false; }
   const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e)).then(() => Promise.all([portrait.load(BASE, renderer), ...Object.values(SPEECHES).flat().map((s) => sound.record(voice(s)))])).catch((e) => console.warn('The Beast has lost his tongue:', e));

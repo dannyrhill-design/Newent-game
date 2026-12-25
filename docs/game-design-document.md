@@ -97,9 +97,9 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 ## 3. A visit to Newent, as it plays today
 
-**How it happened.** Every opening begins with Newent in full daylight, whole and in blossom, with fields and hills all round and no globe. A ring of light goes round the town and the glass grows up out of it, the country beyond crumbles away, and there is the town in a globe on a table. Then the snow and the ruin creep in from the rim until the middle has gone too, and the menu comes up. It takes 20 seconds and can be skipped. **Start over** shows it again. A town that has been saved opens on its sunny globe instead.
+**How it happened.** The front page shows the snow globe, with **New game**. Pressing it plays the intro, with its music. It begins with Newent in full daylight, whole and in blossom, with fields and hills all round and no globe. A ring of light goes round the town and the glass grows up out of it, the country beyond crumbles away, and there is the town in a globe on a table. Then the snow and the ruin creep in from the rim until the middle has gone too, and the view goes straight on down into the town. It takes 20 seconds and can be skipped. **Start over**, and **Start again** after Game Over, are new games too, so they play it again. A game already begun has **Continue** in place of **New game**, and goes in without it.
 
-**The globe.** The front page then shows a snow globe on a wooden stand in a dark room, with NEWENT on a brass plate and snow falling inside. Look closely and the model under the glass is the whole game world. The title, "Welcome To Newent", is in thorny letters, and under it: "The town and its lake, some time after everyone left." You press **Go out**, and the view drops through the glass and down into a street. On the way a deep, echoing voice says: *"Solve the puzzles, and save Newent from eternal darkness. Seek the Beast. He can help."* It is a different street every time.
+**The globe.** The front page then shows a snow globe on a wooden stand in a dark room, with NEWENT on a brass plate and snow falling inside. Look closely and the model under the glass is the whole game world. The title, "Welcome To Newent", is in thorny letters, and under it: "The town and its lake, some time after everyone left." From there the view drops through the glass and down into a street. On the way a deep, echoing voice says: *"Solve the puzzles, and save Newent from eternal darkness. Seek the Beast. He can help."* It is a different street every time.
 
 **The streets.** You stand on snow-covered tarmac under a dim moon. Terraces of brick, plaster and timber lean over you with real shop names above boarded or broken windows. Ivy climbs the walls, roofs have holes in them, a street lamp flickers, a telephone box glows. Your boots creak in the snow, wind moves over the roofs, and a felt piano plays a few slow notes that never quite repeat. Now and then, for a few seconds, somebody seems to be standing at the upper window of the Market House.
 
@@ -172,15 +172,15 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | **M** | Bigger map |
 | **Q** | Quit a puzzle. It asks first |
 | **Esc** or **P** | Pause |
-| **Space** or **Enter** during the opening flight, and also **Escape** during the film before the menu | Skip it |
+| **Space** or **Enter** during the opening flight, and also **Escape** during the intro | Skip it |
 | **Space** or **Enter** once the last words are up | Back to the front page |
 
 **On a phone or tablet** a joystick waits in the bottom left corner. Push it up to walk and to a side to turn, so one thumb is enough. The view comes back level by itself as you walk. A thumb put down beside the joystick brings it along. A finger anywhere else looks round, and both work at once. Walk into a post, a wall corner or a tree and you are turned gently round it; walk nearly at a doorway and you are lined up with it. **One-thumb walking** in the menu can be switched off, and then the joystick steps sideways instead of turning. What can be done appears as a button at the bottom right, under the other thumb. The map is in the top right corner: a tap makes it big, and walking on folds it away. Beside it, ☰ stops the game and opens the menu, where the **Collection** is. A puzzle has a **Quit** button, and a tap skips the opening flight. The arcade machines get a joystick and named buttons, and the fruit machines a button for each reel. It all works with the phone upright or sideways.
 
 ### Screens
 
-- **Front page.** Title, **Go out** (it becomes **Go back out** when paused), **Start over**, **Collection** with how many have been found, settings, key list, sources and credits.
-- **The flight in.** From **Go out** to the street takes about ten seconds, as long as the announcement, with its words shown as a caption. It can be skipped, and the voice then carries on over the street. Opening the menu, starting over or meeting the Beast ends it.
+- **Front page.** Title, **New game** (**Continue** if one has been begun, **Go back out** when paused), **Start over** unless there is nothing to start over, **Collection** with how many have been found, settings, key list, sources and credits.
+- **The flight in.** From the globe to the street takes about ten seconds, as long as the announcement, with its words shown as a caption. It can be skipped, and the voice then carries on over the street. Opening the menu, starting over or meeting the Beast ends it.
 - **In the game.** The portrait that shows how much life is left, with a row of five flowers by it once the puzzles are open, grey until each is solved; the round mini map with the name of the street, the count of tokens and gold coins under it once there are any, short notes at the bottom, and the space bar prompt when there is one.
 - **Collection.** A picture, name and line for each find collected, and an empty frame for each one still hidden. The town waits while it is open. **C** or Escape closes it.
 - **In a puzzle.** The time left, if there is a limit, and a way to quit. The question before quitting covers the screen and stops the clock.
@@ -222,7 +222,7 @@ Everything is kept in the player's own browser and nothing is sent anywhere.
 | `newent-purse` | How many game tokens and gold coins the player has |
 | `newent-arcade-…` | The best scores on each arcade machine |
 
-**Start over** forgets the rooms, collection, actions, tokens, gold coins and puzzles solved, picks a new street and goes back to the globe. If Newent had been saved, it is dark, snowy and ruined again. If anything would be lost it says what, and asks first. Settings and arcade scores are kept.
+**Start over** forgets the rooms, collection, actions, tokens, gold coins and puzzles solved, picks a new street and plays the intro. If Newent had been saved, it is dark, snowy and ruined again. If anything would be lost it says what, and asks first. Settings and arcade scores are kept.
 
 ## 6. The world
 
@@ -908,7 +908,7 @@ The game is about 15,000 lines across its source, tests and tools. The [map READ
 | When the tentacle comes | `src/world/deep.js` |
 | Which haunted places are open | `OPEN` in `src/world/grounds.js` |
 | Who sits where in the pubs | `CAST` and `SPOTS` in `src/world/regulars.js` |
-| The film before the menu | its times in `src/world/film.js`; the picture is `look(rot, globe)` in `src/fx/title.js` |
+| The intro of a new game | its times in `src/world/film.js`; the picture is `look(rot, globe)` in `src/fx/title.js` |
 | The opening announcement | `LINES`, the voice and the echo at the top of `tools/make_opening.py`; how it plays is in `src/fx/opening.js` |
 | The fortune teller's questions | `src/puzzles/questions.js`, then record them with `puzzles/voice/speak.py` |
 | Her cheers, claps and cackles | `puzzles/voice/replies.py`. When each clap and laugh comes is in `timing.json` beside it; remake her with `people/src/fortune.py` after changing that |
