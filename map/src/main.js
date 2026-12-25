@@ -88,7 +88,6 @@ import { BigTopView } from './build/bigtop.js';
 import { FairFinale } from './fx/fair-finale.js';
 import { ShowMusic } from './fx/show-music.js';
 import { ShowSounds, TownSounds } from './fx/show-sounds.js';
-import { TIMES } from './world/finale.js';
 import { FILM } from './world/film.js';
 import { Opening } from './fx/opening.js';
 import { MiniMap } from './minimap.js';
@@ -325,7 +324,7 @@ async function start() {
   raptors.onCry = (q, dive) => { haunting.cry(q, dive); if (dive && life.first('raptor')) ui.note(LESSON.raptor); }; raptors.onMiss = (q) => haunting.swoop(q, false);
   raptors.onStrike = (q) => { haunting.swoop(q, true); raptors.shed?.(q); sound.sting(); life.add(RULES.raptor, 'raptor'); };
   /** One moment of it, while you are out and about. */
-  const sheltered = () => SAVED || !!halls.at || !!trials.now || ending.inRoom || !!player.seat || lifted >= 0; // where time costs nothing: the puzzle rooms and the maze, and from the ferry on
+  const sheltered = () => SAVED || !!halls.at || !!trials.now || ending.inRoom || bigTop.inRoom || !!player.seat || lifted >= 0; // where time costs nothing: the puzzle rooms and the maze, and from the ferry on
   const live = (dt) => {
     if (!sheltered()) life.ebb(dt); if (life.over) return;
     if (!room && fade < 0.3) life.update(dt, player.pos, either(crows.list, NOBODY), onions); const now = !room && life.drained && !life.over; if (now !== drinking) { ui.drain((drinking = now)); sinceBeat = 1; if (now && life.first('scarecrow')) ui.note(LESSON.scarecrow); }
