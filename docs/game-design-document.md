@@ -175,7 +175,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | **Space** or **Enter** during the opening flight, and also **Escape** during the intro | Skip it |
 | **Space** or **Enter** once the last words are up | Back to the front page |
 
-**On a phone or tablet** a joystick waits in the bottom left corner. Push it up to walk and to a side to turn, so one thumb is enough. The view comes back level by itself as you walk. A thumb put down beside the joystick brings it along. A finger anywhere else looks round, and both work at once. Walk into a post, a wall corner or a tree and you are turned gently round it; walk nearly at a doorway and you are lined up with it. **One-thumb walking** in the menu can be switched off, and then the joystick steps sideways instead of turning. What can be done appears as a button at the bottom right, under the other thumb. The map is in the top right corner: a tap makes it big, and walking on folds it away. Beside it, ☰ stops the game and opens the menu, where the **Collection** is. A puzzle has a **Quit** button, and a tap skips the opening flight. The arcade machines get a joystick and named buttons, and the fruit machines a button for each reel. It all works with the phone upright or sideways.
+**On a phone or tablet** a joystick waits in the bottom left corner. Push it up to walk and to a side to turn, so one thumb is enough. A small waver of the thumb does not turn you, and a gentle push turns you gently; **Look speed** in the menu makes it all quicker or slower. The view comes back level by itself as you walk. A thumb put down beside the joystick brings it along. A finger anywhere else looks round, and both work at once. Walk into a post, a wall corner or a tree and you are turned gently round it; walk nearly at a doorway and you are lined up with it. **One-thumb walking** in the menu can be switched off, and then the joystick steps sideways instead of turning. What can be done appears as a button at the bottom right, under the other thumb. The map is in the top right corner: a tap makes it big, and walking on folds it away. Beside it, ☰ stops the game and opens the menu, where the **Collection** is. A puzzle has a **Quit** button, and a tap skips the opening flight. The arcade machines get a joystick and named buttons, and the fruit machines a button for each reel. It all works with the phone upright or sideways.
 
 ### Screens
 
@@ -1123,7 +1123,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 189 automatic tests in about half a minute. All 189 passed on 25 December 2026.
+`npm test` in `map/` runs 211 automatic tests in about half a minute. All 211 passed on 25 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1207,6 +1207,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | A joystick on the screen for phones, and touch buttons for the arcade and fruit machines |
 | | Menu options to reverse the touch controls: the way a drag turns the view, and the side the joystick is on |
 | | Simpler walking on a phone: the joystick turns as well as walks, you are steered round what you bump into and through doorways, and fewer buttons are on the screen |
+| | Calmer touch controls: the joystick and a dragging finger turn the view a third to a half less, and small wavers of the thumb do nothing |
 | | A voice announces the quest during the opening flight |
 | | The game opens with the town in daylight, the globe closing over it and the ruin coming in |
 | | The finds are spread all over the town, and any five are enough |
