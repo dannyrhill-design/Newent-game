@@ -147,6 +147,4 @@ export class ShowMusic extends FinaleMusic {
 
   /** A squeeze box: two reeds not quite in tune. */
   squeeze(f, t, len, vel, out) { const g = this.swelled(t, len + 0.05, vel * 0.09, 0.15, 0.3), lid = this.filter('lowpass', 2600); lid.connect(g).connect(out); for (const d of [-9, 9]) this.tone(this.waves.reed, f, t, t + len + 0.05, lid, d); }
-
-  clap(f, t, len, vel, out) { for (const late of [0, 0.011, 0.024]) this.puff(t + late, 'bandpass', 1500, 1.2, 0.05, vel * 0.5, out); }
 }
