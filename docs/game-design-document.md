@@ -81,7 +81,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Eleven hidden finds to collect | Built. Any five of them bring up the big top at the Onion Fayre |
 | Snow, mist, moonlight, reflections | Built |
 | Generated music for 13 areas and the Red Room, pub bands, the last scene's tune, effects, tree whispers | Built |
-| Mini map that marks the rooms and finds you have found | Built |
+| Mini map that marks the rooms and finds you have found, and dots for the finds still hidden | Built |
 | Arcade machines | Built: one in each pub, each with a full game of its own |
 | Game tokens | Built: thirty about the town, needed to play any machine |
 | Fruit machines and gold coins | Built: one machine in each pub. A gold coin is the fare to the door in the lake |
@@ -206,7 +206,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 ### Mini map
 
-Round, see-through, north at the top, 230 m across. **M** opens the whole round town with names. It shows the player as an arrow, the Beast as a small pair of green-yellow wings (with a pointer at the rim when he is further off), every building the player has been inside as a lit doorway, every find collected as a small pale gem, the flower of each puzzle solved in place of its building's doorway, the game tokens lying about as small gold dots, and, once they are there, the door in the lake and the ferry bell in red.
+Round, see-through, north at the top, 230 m across. **M** opens the whole round town with names. It shows the player as an arrow, the Beast as a small pair of green-yellow wings (with a pointer at the rim when he is further off), every building the player has been inside as a lit doorway, every find still hidden as a small pale blue dot, every find collected as a small pale gem, the flower of each puzzle solved in place of its building's doorway, the game tokens lying about as small gold dots, and, once they are there, the door in the lake and the ferry bell in red.
 
 ![The bigger map, taken when life was still a bar](pictures/round-map.jpg)
 
@@ -1227,6 +1227,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | The second of them: five finds bring up a big top at the Onion Fayre, and its last scene is the fair full of people |
 | | The third: everything done brings up a doorway in the town, and its last scene brings Newent back a place at a time and breaks the globe |
 | | "How to play": an ancient document read along by an old wizard |
+| | The hidden finds show on the mini map as pale blue dots, so that they are easier to find |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
