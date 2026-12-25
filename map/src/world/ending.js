@@ -27,8 +27,8 @@ export function places(lake, decks) {
   };
 }
 
-/** On the path behind that jetty, looking at the lake. */
-export const onTheBank = ({ shore, out, door }) => { const x = shore.x - out[0] * 5, z = shore.z - out[1] * 5; return { x, z, yaw: Math.atan2(x - door.x, z - door.z) }; };
+/** On the path behind that jetty, looking along it at the bell. */
+export const onTheBank = ({ shore, out, bell }) => { const x = shore.x - out[0] * 5, z = shore.z - out[1] * 5; return { x, z, yaw: Math.atan2(x - bell.x, z - bell.z) }; };
 
 /** A curve along the water that leaves `a` and arrives at `b` the way each is facing, as points { x, z, yaw, s }, s being metres from the start. */
 function curve(a, b, before = 0, after = 0) {

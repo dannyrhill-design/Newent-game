@@ -4,7 +4,7 @@
 |---|---|
 | **Game** | Welcome To Newent (package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration and puzzles in a web browser |
-| **Version described** | 0.1.0, as the code stood on 24 December 2026 (commit `2bb7b92`, with the pull request that changed this line) |
+| **Version described** | 0.1.0, as the code stood on 25 December 2026 (commit `2953243`, with the pull request that changed this line) |
 | **Status** | The game can be played from beginning to end. The world is built, all five puzzles are built, and solving them opens a door in the lake that leads to the Red Room and the last scene. From then on the town is clean and in bright sunshine |
 
 This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
@@ -562,7 +562,7 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 5. **The Red Room.** Red curtains on every side, a zigzag floor, two black chairs, the Venus, and one light falling from above on the middle of the floor. A gap in the curtains behind leads back to the ferry, which takes the player ashore again.
 6. **The light.** Stepping into it turns everything white, and the last scene begins.
 
-The door, the jetty and the ferry's course are worked out from the shape of the lake, so they follow the map if it changes. The rules are in `map/src/world/ending.js`. To look at the ending without playing the whole game, open the game with `?ending` at the end of its address, or `#ending` on the online copy: it begins by the jetty with the puzzles solved and a coin in the purse, and keeps nothing.
+The door, the jetty and the ferry's course are worked out from the shape of the lake, so they follow the map if it changes. The rules are in `map/src/world/ending.js`. To look at the ending without playing the whole game, press "The ending" on the front page: it begins by the jetty with the door up, the bell ahead, the puzzles solved and a coin in the purse. Nothing done there is kept, the player's own game is left as it was, and "Back to my game" returns to it. `?ending` at the end of the address, or `#ending` on the online copy, does the same, but some apps drop that part of an address.
 
 ![The last scene: the lake and the town by day, then the fireworks and the words](pictures/finale.jpg)
 
@@ -602,7 +602,7 @@ From the moment "You saved Newent" has been read, the whole town is in bright su
 
 The Beast still strolls and waves, the carousel turns, the train passes, and the pubs, shops, puzzles, tokens and machines are as they were. The lobbies, the Red Room and the pubs keep their own light, and the glass wall stands where it did, with hills to be seen in it. The front page shows the globe in daylight.
 
-A town is built one way or the other as the page opens, so the last scene and Start over open the page afresh. The rule is in `map/src/world/saved.js`. To look at the saved town without earning it, add `?saved` to the address, or `#saved` on the online copy.
+A town is built one way or the other as the page opens, so the last scene and Start over open the page afresh. The rule is in `map/src/world/saved.js`. To look at the saved town without earning it, press "The town once saved" on the front page, or add `?saved` to the address (`#saved` on the online copy).
 
 ### The four table puzzles
 
@@ -1035,7 +1035,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 159 automatic tests in about half a minute. All 159 passed on 24 December 2026.
+`npm test` in `map/` runs 160 automatic tests in about half a minute. All 160 passed on 24 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1125,6 +1125,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Its last scene: up over the town in daylight, then night, fireworks and "You saved Newent" |
 | | Once saved, Newent is clean and in bright sunshine. This replaces leaving the town as dark as before |
 | | The bell on the jetty made easier to find: a golden light, tolling, a bell on the map, and words that point the way |
+| **25 December** | Buttons on the front page to look at the ending and the saved town |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
