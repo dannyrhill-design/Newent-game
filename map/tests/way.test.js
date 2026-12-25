@@ -34,7 +34,7 @@ test('nobody gets through its sides, and walking into its mouth leads to the Red
 });
 
 test('it goes down again if another ending opens, but not while you are inside', () => {
-  const s = make(), { way } = s; run(way, way.rise + 0.2, on(0, 30)); s.open = false; run(way, way.rise, on(0, 30)); assert.deepEqual([way.state, way.lift], ['sleep', 0]); s.open = true; run(way, way.rise + 0.2, on(0, 30)); run(way, 1.2, on(0, 9)); assert.ok(way.inRoom); s.open = false; run(way, 20, { x: room.x, z: room.z + 5 }); assert.ok(way.inRoom);
+  const s = make(), { way } = s; run(way, way.rise + 0.2, on(0, 30)); s.open = false; run(way, way.rise, on(0, 30)); assert.deepEqual([way.state, way.lift], ['sleep', 0]); s.open = true; run(way, way.rise + 0.2, on(0, 30)); run(way, 1.2, on(0, 8)); assert.ok(way.inRoom); s.open = false; run(way, 20, { x: room.x, z: room.z + 5 }); assert.ok(way.inRoom);
 });
 
 test('the view starts on the green, passes over the arch, and rises without a jerk with the fair in front of it', () => {

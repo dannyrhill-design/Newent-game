@@ -123,10 +123,13 @@ const get = async (url) => { const res = await fetch(url); if (!res.ok) throw ne
 const sheaves = {}; // files of pictures that several models share, tied together when the site was built (vite.config.js)
 const sheaf = (url) => (sheaves[url] ??= get(url).catch((e) => { delete sheaves[url]; throw e; }));
 
+/** A corner whose normal has been rounded away to nothing shines like a star, so it gets one that points up. */
+export function upright(g) { const n = g.attributes.normal; if (n) for (let i = 0; i < n.count; i++) if (!n.getX(i) && !n.getY(i) && !n.getZ(i)) n.setXYZ(i, 0, 1, 0); return g; }
+
 /** Fetch and unpack one model: its scene and any movements. */
 export async function packed(dir, file) {
   const doc = await get(dir + file); if (doc.sheaf) { const all = await sheaf(dir + doc.sheaf); for (const im of doc.images || []) if (all[im.uri]) { im.webp = all[im.uri]; delete im.uri; } for (const t of doc.textures || []) { t.source ??= t.extensions?.EXT_texture_webp?.source; delete t.extensions; } delete doc.sheaf; }
-  return new GLTFLoader().register(inside).setMeshoptDecoder(MeshoptDecoder).parseAsync(await glb(doc), dir);
+  const got = await new GLTFLoader().register(inside).setMeshoptDecoder(MeshoptDecoder).parseAsync(await glb(doc), dir); got.scene.traverse((o) => { if (o.isMesh) upright(o.geometry); }); return got;
 }
 
 export async function models(base, onStep) {

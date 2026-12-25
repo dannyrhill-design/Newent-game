@@ -10,7 +10,7 @@ import { copy, fairKit, part } from './fair.js';
  * somebody at every stall, and a maypole on the green with dancers round it. It stands where the ruined one does, in town metres, and
  * has no light, camera or story of its own, so any scene can show it: `add` its `group`, then `update` it every frame.
  */
-const CLOSE = 30, TAU = Math.PI * 2, RIBBONS = 12, TIE = { r: 0.62, y: 6.18 }, RING = 3, HUES = [0xd8342c, 0xf6f1e4, 0x2f6fd0, 0xf2c12e, 0x3f9a4a, 0xe070a8];
+const CLOSE = 30, TAU = Math.PI * 2, RIBBONS = 12, TIE = { r: 0.62, y: 5.14 }, RING = 3, HUES = [0xd8342c, 0xf6f1e4, 0x2f6fd0, 0xf2c12e, 0x3f9a4a, 0xe070a8];
 /** Two rides of its own that the ruined fayre has lost, in metres along the midway and to its left. */
 const MORE = [['big-wheel', 53, 17.5, MIDWAY.right], ['swing-boats', 60, -12.5, MIDWAY.left]];
 /** The ground those stand on, for whoever plants trees: { x, z, r }. */
@@ -90,9 +90,11 @@ export class Celebration {
     // up and down the midway, everybody to a side of their own, children skipping
     this.walkers = Array.from({ length: some(26) }, (_, i) => { const e = i % 2 ? 1 : -1, w = { p: null, lane: e * (0.55 + 1.5 * r()), dir: e, move: i % 4 === 1 ? 'skip' : 'walk' }, s = 4 + r() * 60, [x, z] = MIDWAY.at(s, w.lane); w.p = crowd.add({ move: w.move, x, z, y: this.height(x, z), face: 0 }); w.wait = 0; this.stroll(w, s); return w; });
     // on the rides: their places are given every frame
-    const on = new THREE.Vector3(), turn = new THREE.Vector3(), ride = (node, move, y, more = 0, side = 0) => { const p = crowd.add({ move, x: 0, y: -50, z: 0, face: 0 }); this.riders.push(() => { node.updateWorldMatrix(true, false); on.set(side, y, 0).applyMatrix4(node.matrixWorld); turn.set(0, 0, 1).transformDirection(node.matrixWorld); p.set({ x: on.x, y: on.y, z: on.z, face: Math.atan2(turn.x, turn.z) + more }); }); };
-    (this.mounts || []).forEach((m, i) => { if (!low || i % 2) ride(m, 'ride', this.saddle); }); (this.cars || []).forEach((c, i) => { if (!low || i % 3 === 0) { ride(c, i % 3 ? 'sit' : 'wave', this.bench, 0, -0.27); if (!low) ride(c, 'sit', this.bench, 0, 0.27); } });
-    (this.boats || []).forEach((b) => { ride(b, 'sit', this.plank, 0); });
+    const on = new THREE.Vector3(), turn = new THREE.Vector3(), board = (node, more) => (node?.userData.seats || []).forEach(([x, y, z], i) => {
+      if (low && i % 2) return; const astride = !more && y > 1, p = crowd.add({ move: astride ? 'ride' : 'sit', x: 0, y: -50, z: 0, face: 0 }), back = more === 'facing' && z > 0 ? IN : 0, h = astride ? y : y - 0.46; // in a swing boat they sit face to face
+      this.riders.push(() => { node.updateWorldMatrix(true, false); on.set(x, h, z).applyMatrix4(node.matrixWorld); turn.set(0, 0, 1).transformDirection(node.matrixWorld); p.set({ x: on.x, y: on.y, z: on.z, face: Math.atan2(turn.x, turn.z) + back }); });
+    });
+    (this.mounts || []).forEach((m, i) => { if (!low || i % 2) board(m); }); (this.cars || []).forEach((c, i) => { if (!low || i % 2) board(c, 'level'); }); (this.boats || []).forEach((b) => board(b, 'facing'));
     const tower = of(/^helter-skelter$/)[0]; if (tower) for (let i = 0; i < some(3); i++) { const p = crowd.add({ move: 'slide', x: 0, y: -50, z: 0, face: 0 }), yaw = Math.atan2(tower.fx, tower.fz); this.riders.push((t) => { const q = slide(Math.min(1, ((t / 9 + i / 3) % 1) * 1.08) ** 1.25), c = Math.cos(yaw), s = Math.sin(yaw); p.set({ x: tower.x + q.x * c + q.z * s, y: tower.y + q.y + 0.03, z: tower.z - q.x * s + q.z * c, face: q.face + yaw }); }); }
   }
 
@@ -109,5 +111,3 @@ export class Celebration {
 
   dispose() { this.crowd?.dispose?.(); this.ribbons?.geometry.dispose(); this.ribbons?.material.dispose(); }
 }
-/** Where people sit, measured on the models: over a mount's middle, and on the seats of a wheel's car and of a swing boat (from the floor under their hips). */
-Object.assign(Celebration.prototype, { saddle: 0, bench: -1.2, plank: -2 });
