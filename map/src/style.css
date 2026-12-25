@@ -102,6 +102,8 @@ body > .stick { display: none; } [data-state=playing] > .stick.held { display: g
 @media (orientation: portrait) { .swapped .thumbs:not(.plain) .hits { right: auto; left: 1rem; } }
 @media (orientation: landscape) { .swapped .thumbs .stick { left: auto; right: 1.25rem; } .swapped .thumbs .hits { right: auto; left: 1.6rem; } .swapped .thumbs.plain .begin { left: auto; right: 1.6rem; } }
 @media (pointer: coarse) { body:not(.meeting) #caption { bottom: 16.5rem; } } @media (pointer: coarse) and (orientation: landscape) { body:not(.meeting) #caption { bottom: 6rem; font-size: 1.25rem; } } /* clear of the thumbs */
+/* the endings have the whole screen: in the Red Room only the way to walk is left, and in the last scene nothing at all but the last words */
+body.ending :is(#life, #hurt, #flowers, #map, #trial, nav .finds), body.scene :is(#act, #note, #caption, nav, .stick, .thumbs) { visibility: hidden !important; } [data-state=playing].scene > canvas { cursor: none; }
 /* the last words */
 #saved { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.4rem; pointer-events: none; text-align: center; visibility: hidden; }
 #saved.on { visibility: visible; } #saved p, #saved small { margin: 0; opacity: 0; transition: opacity 4.5s ease-in-out; } #saved.on p, #saved.done small { opacity: 1; } #saved small { transition-duration: 1.6s; }

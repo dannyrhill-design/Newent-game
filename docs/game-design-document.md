@@ -509,7 +509,7 @@ The player has life, from 100 at the start of a game down to nothing. No number 
 | **Scarecrow** | -1 a second | Within 4 m of any scarecrow, however many there are. The edges of the picture redden and a heart beats |
 | **The Beast** | +50 | Given when his close-up ends |
 
-![Green onions, and Game Over](pictures/life-and-onions.jpg)
+![A green onion in Court Lane, with the portrait at 45 life](pictures/life-and-onions.jpg)
 
 Green onions lie along the streets, paths and haunted places, in new spots on every visit. One that is used up is replaced somewhere else, after 75 seconds and never within 45 m of the player. None lies within 12 m of where the player starts. Indoors only time takes life. The first time each danger is met, a short line explains it.
 
@@ -547,11 +547,23 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 
 **Start over and Game Over** forget which puzzles are solved and shut the doors again.
 
+### Three ways to save Newent
+
+| Ending | Open when | Status |
+|---|---|---|
+| **The lake** | All five puzzles are solved, and fewer than five finds collected | Built, below |
+| **The Onion Fayre** | Five finds are collected, and puzzles are left | In progress |
+| **Everything** | Both | In progress |
+
+A game has one ending. Once it has been seen, none of the others opens until the player chooses Start over. If the door is already up in the lake when the last find needed is collected, it goes down again and the third ending takes its place; a crossing already begun is finished. Until an ending is in the game, the player is given the best that is. The rule is in `map/src/world/wins.js`.
+
+During an ending everything is taken off the screen: in the Red Room only the way to walk and the action prompt are left, and in the last scene only the last words.
+
 ### The ending
 
 ![The Beast on his ferry, the door in the lake, and the Red Room](pictures/ending.jpg)
 
-1. **The door.** Once all five puzzles are solved, and the next time the player is within about 60 m of the middle of the lake, a stone door ten metres high rises out of the water, streaming and grinding. Five glowing flowers over it stand for the five puzzles. It stays up from then on.
+1. **The door.** Once this ending is open, and the next time the player is within about 60 m of the middle of the lake, a stone door ten metres high rises out of the water, streaming and grinding. Five glowing flowers over it stand for the five puzzles. It stays up from then on.
 2. **The bell.** As it settles, a bell on a post comes up beside the end of the nearest jetty. The action key rings it. It is made easy to find:
    - from the moment the fifth puzzle is solved, a gold bell with rings spreading from it shows on the map, at the rim if the lake is out of view. The door is a red dot;
    - a column of golden light stands over it, seen above the trees and across the lake, with sparks drifting up;
@@ -564,7 +576,7 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 5. **The Red Room.** Red curtains on every side, a zigzag floor, two black chairs, the Venus, and one light falling from above on the middle of the floor. A gap in the curtains behind leads back to the ferry, which takes the player ashore again.
 6. **The light.** Stepping into it turns everything white, and the last scene begins.
 
-The door, the jetty and the ferry's course are worked out from the shape of the lake, so they follow the map if it changes. The rules are in `map/src/world/ending.js`. The ending has to be played for: the published game has no button or address that opens it. Only while working on the code, under `npm run dev`, does `?ending` at the end of the address begin by the jetty with the door up, the puzzles solved and a coin in the purse. Nothing done there is kept.
+The door, the jetty and the ferry's course are worked out from the shape of the lake, so they follow the map if it changes. The rules are in `map/src/world/ending.js`. The ending has to be played for: the published game has no button or address that opens it. Only while working on the code, under `npm run dev`, does `?ending` at the end of the address begin by the jetty with the door up, the puzzles solved and a coin in the purse. `?fair` and `?full` start with what the other two endings ask for. Nothing done there is kept.
 
 ![The last scene: the lake and the town by day, then the fireworks and the words](pictures/finale.jpg)
 
@@ -595,7 +607,7 @@ From the moment "You saved Newent" has been read, the whole town is in bright su
 | **Buildings** | Broken and boarded windows, holes in roofs, grime, crooked signs | Whole windows with curtains, mended roofs, clean walls, straight signs, bright doors, striped awnings, flowers in pots, baskets and boxes |
 | **Streets and rooms** | Rubbish, cracks, dead leaves, fallen furniture | Swept, mended and put straight |
 | **Land and lake** | Bare trees, dead grass, dark water | Leaves and cherry blossom, mown grass with daisies and spring flowers, clear blue water |
-| **Fayre, birds, railway** | Rotten stalls, a fallen marquee, cages with holes | New stalls and marquee, boxes of onions, fresh boards |
+| **Fayre, birds, railway** | Rotten stalls, a fallen marquee, cages with holes | The whole fair painted and put up again (`places/fair`), fresh boards |
 | **In the air** | Glowing orbs, snow | Butterflies, hummingbirds and blossom |
 | **Trees with faces** | Watch and whisper | Look contented, and are silent |
 | **Threats** | Time, scarecrows that move and drain life, birds that dive | None, and time costs nothing. The scarecrows stand still and the birds only fly |
@@ -838,7 +850,7 @@ The game is about 15,000 lines across its source, tests and tools. The [map READ
 | The door in the lake, the bell, the ferry and the Red Room | the numbers at the top of `src/world/ending.js`; how they look is in `src/build/ending.js` and `src/build/redroom.js` |
 | How the bell calls the player | `CALL` in `src/world/ending.js`; its light is `src/fx/beacon.js` |
 | The last scene | its times, flight and fireworks in `src/world/finale.js`; the picture in `src/fx/finale.js`, the creatures and petals in `src/fx/flyers.js`, the sparks in `src/fx/fireworks.js`, the sounds in `src/fx/finale-sounds.js` and `src/fx/finale-music.js` |
-| The saved town | whether it is saved: `src/world/saved.js`. Its sun and sky are in `src/fx/sky.js`, its new stalls and boards in `src/build/mended.js`; elsewhere look for `SAVED`, `either(ruined, saved)` and `worn(...)` |
+| The saved town | whether it is saved: `src/world/saved.js`. Its sun and sky are in `src/fx/sky.js`, its restored fair in `areas/src/fair.py`, its new boards in `src/build/mended.js`; elsewhere look for `SAVED`, `either(ruined, saved)` and `worn(...)` |
 | What the trees say | the top of `tools/make_whispers.py` |
 | When the tentacle comes | `src/world/deep.js` |
 | Which haunted places are open | `OPEN` in `src/world/grounds.js` |
@@ -921,6 +933,7 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 309 MB
 | Tentacle, 30 bones, 5 movements | `tentacle` | 60,132 / 4,716 | 5.1 MB | This project |
 | 28 pub customers, 63 bones and 1 loop each | `people` | 31,914 to 60,312 / under 5,000 | 73.3 MB | This project, on MakeHuman bodies |
 | Onion Fayre | `places/fayre` | 318,495 in all | 23.9 MB | This project |
+| Onion Fair restored, with big top, maypole, big wheel and swing boats | `places/fair` | 348,734 in all | 17.6 MB, 8.3 MB once built | This project |
 | Birds of Prey Centre | `places/mews` | 122,506 in all | 15.5 MB | This project |
 | Birds of prey, six kinds | `places/raptors` | 9,400 each near, about 630 to 870 far | 6.6 MB | This project |
 | Scarecrows and crow | `places/scarecrows` | 228,265 in all | 18.4 MB | This project |
@@ -1039,7 +1052,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 162 automatic tests in about half a minute. All 162 passed on 25 December 2026.
+`npm test` in `map/` runs 177 automatic tests in about half a minute. All 177 passed on 25 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1131,6 +1144,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | The bell on the jetty made easier to find: a golden light, tolling, a bell on the map, and words that point the way |
 | **25 December** | The ending and the saved town can only be reached by playing: the buttons and addresses that opened them are gone. The curtain maze allows 3 and a half minutes |
 | | Life is a portrait that decays to a skull, in place of a bar. Red onions are gone; time takes 1 life a minute instead, except in the puzzle rooms and the puzzles. The Beast gives back all your life at every meeting, in place of 50 |
+| | There are to be three endings, one to a game, and nothing but the picture is on the screen while one is shown |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 

@@ -29,7 +29,7 @@ import { CANDLE, Carousel, Crows, GhostTrain, Owls, Scarecrows } from './world/h
 import { GroundsView } from './build/grounds.js';
 import { Haunting } from './fx/haunting.js';
 import { Actions } from './actions.js';
-import { Collection, called as spoken } from './collection.js';
+import { Collection, NEEDED, called as spoken } from './collection.js';
 import { FRUIT, TITLES, attract, openArcade } from './arcade/index.js';
 import { Purse } from './purse.js';
 import { Pickups, scatter } from './world/pickups.js';
@@ -82,19 +82,20 @@ import { Title, descend, miniature } from './fx/title.js';
 import { Finale } from './fx/finale.js';
 import { FinaleMusic } from './fx/finale-music.js';
 import { FinaleSounds } from './fx/finale-sounds.js';
+import { winning } from './world/wins.js';
 import { TIMES } from './world/finale.js';
 import { Opening } from './fx/opening.js';
 import { MiniMap } from './minimap.js';
 import { foundBefore, keepFound } from './found.js';
 import { NAMES } from './world/names.js';
 import { Flyers } from './fx/flyers.js';
-import { SAVED, TRYING, carry, either } from './world/saved.js';
+import { SAVED, TRIALS, TRYING, carry, either } from './world/saved.js';
 
 const LANDMARK = /SHAMBLES$|CHURCH|CHAMBER|MARKET HOUSE|LOURDES|LIBRARY|HALL|SCHOOL|HOTEL|LION|DOG|ARMS|HEALTH|FIRE|COMMUNITY|CO-OP|CHAPEL/; // named first when the big map is crowded
 const BASE = import.meta.env.BASE_URL;
 const params = new URLSearchParams(location.search);
 if (SAVED) { document.querySelector('header p').textContent = 'The town and its lake, on the morning after you saved them.'; document.querySelector('canvas').setAttribute('aria-label', 'Newent in the sunshine'); document.querySelector('[name=weather]').closest('label').hidden = true; } // it is always fine now
-const ENDING = TRYING === 'ending', LOOKING = TRYING === 'saved', lent = (o) => (TRYING ? { read: () => o, write: (v) => { o = v; } } : undefined); // `?ending` under `npm run dev` only: to look at the last part of the game, as if all five puzzles were solved and a gold coin won. Nothing of it is kept
+const ENDING = TRYING === 'ending', LOOKING = TRYING === 'saved', SOLVED = TRYING && TRYING !== 'fair', lent = (o) => (TRYING ? { read: () => o, write: (v) => { o = v; } } : undefined); // `?ending`, `?fair` and `?full` under `npm run dev` only: to look at one of the three last parts of the game, as if what it takes had been done. Nothing of it is kept
 export const QUALITY = {
   low: { mirror: 0, glass: 0, ratio: 0.75, steps: 14, samples: 0, moon: 2048, snow: 5000, plants: 0.5, lamps: 3, far: 125 },
   medium: { mirror: 896, glass: 768, ratio: 1, steps: 22, samples: 2, moon: 4096, snow: 12000, plants: 0.8, lamps: 5, far: 170 },
@@ -217,7 +218,7 @@ async function start() {
   /** Stand in a room with its own light, or back in the town. */
   const stand = (in_) => { if (pub) pub.group.visible = false; pub = in_; if (pub) pub.group.visible = true; pubLight.use(pub); camera.layers.set(pub ? ROOM_LAYER : 0); camera.fov = wide; camera.updateProjectionMatrix(); }, swap = (to) => stand(to ? taverns[to.id] : null); doors.onSwap = swap;
   // --- the five lobbies and the curtain maze: rooms of the same kind, and the curtains that lead to them
-  const quest = new Quest(PUZZLES.map((p) => p.id), lent({ open: true, solved: PUZZLES.map((p) => p.id), risen: true, saved: LOOKING })), ways = entrances(built.find((p) => p.enter === true), {}); for (const p of PUZZLES) { const w = ways[p.id], r = physics.rooms.find((q) => q.name === p.place); w.y = physics.ground(w.x + w.nx * 0.7, w.z + w.nz * 0.7, r.y0 + 0.5); }
+  const quest = new Quest(PUZZLES.map((p) => p.id), lent({ open: true, solved: SOLVED ? PUZZLES.map((p) => p.id) : [], risen: ENDING, saved: LOOKING })), ways = entrances(built.find((p) => p.enter === true), {}); for (const p of PUZZLES) { const w = ways[p.id], r = physics.rooms.find((q) => q.name === p.place); w.y = physics.ground(w.x + w.nx * 0.7, w.z + w.nz * 0.7, r.y0 + 0.5); }
   const halls = new Halls(ways), hallView = new HallsView(halls, pubMats, pubLight); hallSolids(physics, halls); hallView.group.visible = false; scene.add(hallView.group); halls.onSwap = () => stand(halls.at && hallView.enter(halls.at, halls.maze, { alive: quest.solved.has(halls.at.id), open: quest.open }));
   for (const w of curtainWays(ways)) { add(w.group, w.x, w.z, 2, 45); fires.push(w.light); }
   for (const [id, tint, power] of [['roadhouse', [1, 0.12, 0.2], 2.4], ['tavern', [1, 0.5, 0.18], 3], ['gastro', [1, 0.72, 0.42], 1.8]]) { const d = street2[id], b = new Batch(), y = physics.ground(d.x - d.nx * 0.3, d.z - d.nz * 0.3), h = 2.02; b.frame(frameAt(d.x - d.nx * 0.42, y, d.z - d.nz * 0.42, d.nz, -d.nx)); b.quad('neon', [-0.55, 0, 0], [0.55, 0, 0], [0.55, h, 0], [-0.55, h, 0], undefined, tint.map((v) => v * (id === 'gastro' ? 0.22 : 0.55))); const g = b.build(pubMats, { castShadow: false }); g.children[0].material = pubMats.neon; add(g, d.x, d.z, 2, 60); fires.push({ x: d.x + d.nx * 0.5, y: y + 1.7, z: d.z + d.nz * 0.5, power, tint }); }
@@ -275,12 +276,14 @@ async function start() {
   canvas.addEventListener('pointerdown', () => { if (playing && player.enabled && !player.touch && !game && !document.pointerLockElement) lockMouse(); });
 
   // look at something and press the space bar
-  const actions = new Actions((a, b) => physics.lineOfSight(a, b), lent({ has: [], done: [] })); let game = null; actions.onSay = ui.note; actions.onChange = (a, says) => { player.near = !!a; ui.act(says); };
+  const actions = new Actions((a, b) => physics.lineOfSight(a, b), lent({ has: /^f/.test(TRYING) ? town.finds.slice(0, NEEDED).map((f) => `find-${f.id}`) : [], done: [] })); let game = null; actions.onSay = ui.note; actions.onChange = (a, says) => { player.near = !!a; ui.act(says); };
   const act = () => { if (playing && player.enabled && !player.held && !game) actions.press(); }; ui.onAct(act); addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat && !e.target.closest?.('input,select,button')) act(); });
 
   // the hidden finds: space adds one to the collection, and C shows what is in it while the town waits
-  const collection = new Collection(town.finds, actions, { eye: () => ({ x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: player.yaw, pitch: player.pitch }), there: (id) => !!seek?.has(id), added: (f, { size: n, finds: all }) => { sound.chime(1); tally(); const name = spoken(f), what = name[0].toUpperCase() + name.slice(1); ui.note(n === all.length ? `${what}. That is all ${n} of them.` : `${what}, ${n} of ${all.length}.${n > 1 ? '' : player.touch ? ' See your collection in the menu.' : ' Press C to see your collection.'}`); } });
-  const tally = () => ui.collected(collection.size, collection.finds.length); tally();
+  const collection = new Collection(town.finds, actions, { eye: () => ({ x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: player.yaw, pitch: player.pitch }), there: (id) => !!seek?.has(id), added: (f, { size: n, finds: all }) => { sound.chime(1); tally(); const name = spoken(f), what = name[0].toUpperCase() + name.slice(1); ui.note(n === all.length ? `${what}. That is all ${n} of them.` : n > NEEDED ? `${what}. You have found ${n}.` : n === NEEDED ? `${what}. That is ${n}, and ${n} is enough.` : `${what}, ${n} of ${NEEDED}.${n > 1 ? '' : player.touch ? ' See your collection in the menu.' : ' Press C to see your collection.'}`); } });
+  /** Which of the three endings is open now, or ''. */
+  const open = () => winning({ puzzles: quest.all, finds: collection.enough, ended: quest.saved }); ending.due = () => open() === 'lake'; ending.reset();
+  const tally = () => ui.collected(collection.size); tally();
   const showCollection = () => {
     const out = playing && player.enabled; if (game || meeting.on || (player.enabled && (!playing || player.held))) return;
     if (out) { game = {}; player.held = true; player.keys.clear(); player.vel.set(0, 0, 0); actions.look(null); if (document.pointerLockElement) document.exitPointerLock(); }
@@ -330,19 +333,19 @@ async function start() {
   // the last scene: into the light, and up. What is in it is in fx/finale.js; its times are in world/finale.js
   /** Built while you walk about in the red room, so that it is there when you step into the light. */
   const readyAscent = () => { if (ascent) return ascent.ready; const a = (ascent = new Finale({ terrain, ...wholeTown(), from: ending.at.door, low: level === 'low', calm: calm || matchMedia('(prefers-reduced-motion: reduce)').matches, renderer })); a.onShell = (s, wait, d, pan) => birdsong?.rocket(wait, d, pan); a.onBurst = (s, d, pan) => birdsong?.bang(s, d, pan); a.flyers.onDart = (p, i) => { if (i < 3) birdsong?.hum(Math.max(-1, Math.min(1, p.x / 3))); }; a.update(0, camera.aspect, canvas.height); a.t = 0; return (a.ready = renderer.compileAsync(a.scene, a.camera).then(() => { a.compiled = true; })); };
-  ending.onLight = () => { if (lifted >= 0) return; lifted = 0; player.held = true; player.keys.clear(); actions.look(null); ui.meeting(true); ui.note(''); if (sound.ctx) { sound.game(true, 0); birdsong = new FinaleSounds(sound); birdsong.light(); } readyAscent(); };
+  ending.onLight = () => { if (lifted >= 0) return; lifted = 0; player.held = true; player.keys.clear(); actions.look(null); ui.meeting(true); ui.ending('scene'); ui.note(''); if (sound.ctx) { sound.game(true, 0); birdsong = new FinaleSounds(sound); birdsong.light(); } readyAscent(); };
   const beginAscent = () => { ascent.begin(); brighten(); post.final.uniforms.uJoy.value = 1; post.final.uniforms.uFade.value = post.final.uniforms.uDread.value = 0; if (sound.ctx) { const out = sound.ctx.createGain(); out.gain.value = sound.musicVolume; out.connect(sound.cabinet); music = new FinaleMusic(sound.ctx, out); music.gain = out; music.start(); } };
   /** One moment of it. Stopping the game stops everything here, and going on goes on. */
   const ascend = (dt) => {
     if (!player.enabled) return; const u = post.final.uniforms; clock += dt; ascent.update(dt, camera.aspect, post.scene.height); const { t } = ascent; u.uWhite.value = Math.max(ascent.white, over ? (u.uWhite.value = Math.min(1, u.uWhite.value + dt / 1.6)) : 0); if (music) { music.gain.gain.value = sound.musicVolume; music.update(t); } birdsong?.update(dt, ascent.day);
-    if (!over && t > TIMES.words) quest.save(), ui.saved('You saved Newent', t > TIMES.press ? (player.touch ? 'Tap to go back to the beginning' : 'Press Space to go back to the beginning') : ''); if (over && u.uWhite.value === 1) { over = false; (SAVED ? backToStart() : wakeUp()).catch((e) => { console.error(e); location.reload(); }); }
+    if (!over && t > TIMES.words) quest.save('lake'), ui.saved('You saved Newent', t > TIMES.press ? (player.touch ? 'Tap to go back to the beginning' : 'Press Space to go back to the beginning') : ''); if (over && u.uWhite.value === 1) { over = false; (SAVED ? backToStart() : wakeUp()).catch((e) => { console.error(e); location.reload(); }); }
   };
   /** Open the page afresh, so that the town is built again for whatever has been kept. `as`: what a developer is trying. */
-  const afresh = (as, drop = []) => { const u = new URL(location); for (const k of ['ending', 'saved', ...drop]) u.searchParams.delete(k); if (as) u.searchParams.set(as, ''); const same = u.search === location.search; if (u.href !== location.href) location.replace(u); if (same) location.reload(); return new Promise(() => {}); };
+  const afresh = (as, drop = []) => { const u = new URL(location); for (const k of [...TRIALS, ...drop]) u.searchParams.delete(k); if (as) u.searchParams.set(as, ''); const same = u.search === location.search; if (u.href !== location.href) location.replace(u); if (same) location.reload(); return new Promise(() => {}); };
   /** After the last words: Newent as it is now, in the sunshine. Shown all the same in a preview, or where nothing can be kept. */
   const wakeUp = async () => { player.enabled = false; document.body.dataset.state = 'loading'; await pause('The sun is coming up'); if (!TRYING) carry(true); return afresh(TRYING && 'saved'); };
   /** Back to how things were before the light. */
-  const endAscent = () => { music?.stop(1); birdsong?.stop(1); music = birdsong = null; over = false; lifted = -1; if (ascent) { ascent.dispose(); ascent = null; } ui.saved(); sound.game(false); brighten(); Object.assign(post.final.uniforms.uJoy, { value: 0 }); post.final.uniforms.uWhite.value = 0; };
+  const endAscent = () => { music?.stop(1); birdsong?.stop(1); music = birdsong = null; over = false; lifted = -1; if (ascent) { ascent.dispose(); ascent = null; } ui.saved(); ui.ending(''); sound.game(false); brighten(); Object.assign(post.final.uniforms.uJoy, { value: 0 }); post.final.uniforms.uWhite.value = 0; };
   const enough = () => { if (ascent?.on && !over && player.enabled && ascent.t > TIMES.press) { over = true; ui.saved(); music?.stop(1.8); birdsong?.stop(1.8); music = birdsong = null; } }; addEventListener('keydown', (e) => { if (!e.repeat && /^(Space|Enter)$/.test(e.code)) enough(); }); canvas.addEventListener('pointerdown', enough);
   const portrait = new CloseUp(), voice = (s) => `${BASE}models/beast-face/voice/${s.sound}`; let speech = SPEECHES.open[0];
   /** What he says next: the opening line until the puzzles are open, then where to find one that is still to do, never the same line twice running. */
@@ -354,17 +357,17 @@ async function start() {
   ending.onSay = ui.note; ending.onRise = () => { finale.reset(); endingSounds.rise(ending.at.door, RISE); ui.note('Something is coming up out of the lake.'); }; ending.onBell = () => { endingSounds.appear(); ui.note('A door stands in the lake. Ring the bell on the jetty, under the golden light, to call the ferry.', 9); };
   ending.onToll = (d) => { if (!room) endingSounds.toll(ending.at.bell, d, CALL.heard); }; ending.onRing = () => endingSounds.bell(ending.at.bell); ending.onLeaves = (open) => endingSounds.leaves(ending.at.door, open); ending.onAsk = (yes) => endingSounds.grunt(yes);
   const seated = () => { const q = ending.seat(0, FERRY.you, FERRY.floor); q.turned = ending.boat.turned; return q; }, facing = (x, z) => Math.atan2(player.pos.x - x, player.pos.z - z);
-  ending.onEnter = () => { player.ride(null); stand(redRoom.room); player.place(ending.at.door.x, ending.at.door.z + ROOM.size / 2 - 1.5, 0, 0, ROOM.up + 1); endingSounds.curtain(); setTimeout(readyAscent, 60); };
-  ending.onLeave = () => { stand(null); player.ride(seated); player.update(0); player.yaw = ending.boat.yaw + Math.PI; player.pitch = 0; endingSounds.curtain(); cull(player.pos.x, player.pos.z); recentre(player.pos.x, player.pos.z); };
+  ending.onEnter = () => { ui.ending('room'); player.ride(null); stand(redRoom.room); player.place(ending.at.door.x, ending.at.door.z + ROOM.size / 2 - 1.5, 0, 0, ROOM.up + 1); endingSounds.curtain(); setTimeout(readyAscent, 60); };
+  ending.onLeave = () => { ui.ending(''); stand(null); player.ride(seated); player.update(0); player.yaw = ending.boat.yaw + Math.PI; player.pitch = 0; endingSounds.curtain(); cull(player.pos.x, player.pos.z); recentre(player.pos.x, player.pos.z); };
   { const { bell, shore } = ending.at, out = () => !room && !player.seat, him_ = () => beast.aboard && { x: beast.pos.x, y: beast.pos.y + 1.5, z: beast.pos.z };
     actions.add({ id: 'ferry-bell', at: { x: bell.x + Math.sin(bell.yaw) * 0.45, y: bell.y + 1.85, z: bell.z + Math.cos(bell.yaw) * 0.45 }, size: 0.95, reach: 2.8, when: () => out() && ending.up && ending.state === 'away' && him.ready, does: 'Ring the bell', run: () => ending.ring() });
     actions.add({ id: 'ferry-board', at: () => ending.boat && ending.seat(0, 2, 1.1), size: 1.8, reach: 2.6, when: () => out() && ending.state === 'waiting', does: 'Step aboard', run: () => { ending.board(); player.ride(seated); player.update(0); player.yaw = facing(beast.pos.x, beast.pos.z); player.pitch = 0; endingSounds.step(); ui.note('Ask the Beast to take you to the door.'); } });
     actions.add({ id: 'ferry-beast', at: him_, size: 0.9, reach: 3.4, when: () => !!player.seat && ending.state === 'waiting' && !ending.asking, does: 'Ask the Beast to take you to the door', run: () => ending.ask() });
     actions.add({ id: 'ferry-ashore', at: { x: shore.x, y: ending.at.y + 1, z: shore.z }, size: 1.2, reach: 3.6, when: () => !!player.seat && ending.state === 'waiting', does: 'Step ashore', run: () => { const yaw = player.yaw; ending.ashore(); player.ride(null); player.place(shore.x, shore.z, yaw, player.pitch); endingSounds.step(); } }); }
-  /** Fetched only once all five puzzles are solved. */
+  /** Fetched only once it is this ending that is open. */
   const fetchEnding = () => (finale.asked ??= Promise.all([finale.load(BASE, renderer, scene, camera), redRoom.load(BASE, renderer, scene, camera).catch((e) => console.warn('No statue in the Red Room:', e))]).catch((e) => { console.warn('The door is stuck in the mud:', e); setTimeout(() => { finale.asked = null; }, 15000); }));
   /** One moment of it. */
-  const conclude = (dt) => { if (quest.all && him.ready) fetchEnding(); const free = player.enabled && !player.held && fade < 0.3; ending.update(dt, playing && finale.ready && (!room || ending.inRoom) ? player.pos : null, free); if (pub === redRoom.room) redRoom.update(clock, canvas.height, calm); };
+  const conclude = (dt) => { if (ending.due() && him.ready) fetchEnding(); const free = player.enabled && !player.held && fade < 0.3; ending.update(dt, playing && finale.ready && (!room || ending.inRoom) ? player.pos : null, free); if (pub === redRoom.room) redRoom.update(clock, canvas.height, calm); };
 
   // before the first step outside: the whole town in its snow globe, then down through the glass to the street
   /** One moment in the four places. */

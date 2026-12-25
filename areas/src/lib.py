@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import surfaces
 
 HERE = os.path.dirname(os.path.abspath(__file__)); WORK = os.environ.get('WORK', os.path.join(HERE, '..', 'work')); OUT = os.environ.get('OUT', os.path.join(HERE, '..', 'model'))
+NEW = False   # True while fair.py makes the restored fair: nothing torn, missing or crooked
 class L: far = False; small = .22     # what counts as too small to see from afar
 rad = np.radians; TAU = 2 * np.pi
 
