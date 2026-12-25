@@ -132,7 +132,7 @@ export class Sound {
   /** Knuckles on thick glass, and the whole globe ringing after it. */
   glass() { if (!this.ctx) return; const c = this.ctx, t = c.currentTime; this.burst(this.brown, 'lowpass', 900, 200, 0.5, 0.05); for (const [f, v, d] of [[311, 0.05, 2.6], [847, 0.03, 1.9], [1672, 0.018, 1.2], [2743, 0.01, 0.7]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * (1 + Math.random() * 0.004); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(this.out); o.start(t); o.stop(t + d + 0.05); } }
 
-  /** A beak and claws in your hair, and the sting of them. */
+  /** A red onion bursting underfoot, or a beak and claws in your hair, and the sting of it. */
   sting() { if (!this.ctx) return; this.burst(this.white, 'bandpass', 2600, 500, 0.5, 0.16, 0, 0.002); this.burst(this.brown, 'lowpass', 500, 70, 1.1, 0.35); this.slide('sawtooth', 196, 82, 0.09, 0.55); this.slide('sawtooth', 208, 87, 0.07, 0.6); for (let i = 0; i < 5; i++) this.burst(this.white, 'highpass', 3800, 5200, 0.06, 0.05, Math.random() * 0.6 - 0.3, 0.002, 0.05 + i * 0.05); }
 
   /** Life coming back: a crisp bite, and three soft notes going up. `big` for the Beast's gift. */
