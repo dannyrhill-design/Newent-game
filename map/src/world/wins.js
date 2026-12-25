@@ -12,7 +12,7 @@
 export const ENDINGS = ['lake', 'fair', 'full'];
 
 /** The endings that have been built. While one has not, the player is given the best that has, so nobody is left without. */
-export const READY = { lake: true, fair: false, full: false };
+export const READY = { lake: true, fair: true, full: false };
 
 /** `puzzles`, `finds`: whether there are enough of each; `ended`: whether this game has had its ending. Returns the ending that is open, or ''. */
 export function winning({ puzzles, finds, ended = false }, ready = READY) {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Terrain } from '../src/world/terrain.js';
 import { Physics } from '../src/world/physics.js';
-import { town as layTown } from '../src/world/town.js';
+import { town as layTown, inPoly } from '../src/world/town.js';
 import { church, churchyard } from '../src/build/church.js';
 import { boundaryWalls } from '../src/build/props.js';
 import { CHURCH, VENUES } from '../src/world/layout.js';
@@ -268,6 +268,13 @@ test('each hidden find has its own clearing among the trees, and can be walked t
     assert.ok(reached(f.x, f.z, Math.ceil(f.r / S)), `${f.id} can be reached`); assert.ok(terrain.lake.signed(f.x, f.z) > 3 && terrain.offWays(f.x, f.z, 3, 2), `${f.id} stands clear`);
     for (const g of town.finds) if (g !== f) assert.ok(Math.hypot(f.x - g.x, f.z - g.z) > 20, `${f.id} and ${g.id}`);
   }
+});
+
+test('the finds are spread over the whole town, so that five cannot be had from one part of it', () => {
+  const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z); for (const f of town.finds) for (const g of town.finds) if (f !== g) assert.ok(far(f, g) > 60, `${f.id} and ${g.id}: ${far(f, g).toFixed(0)} m`);
+  assert.ok(town.finds.filter((f) => town.byLake(f.x, f.z)).length <= 3, 'most are away from the lake'); for (const f of town.finds) assert.ok(past(f.x, f.z) < -10, `${f.id} is well inside the glass`);
+  for (const f of town.finds) { const near = town.finds.map((g) => far(f, g)).sort((a, b) => a - b); assert.ok(near[4] > 110, `five round ${f.id} within ${near[4].toFixed(0)} m`); }
+  for (const g of Object.values(GROUNDS)) for (const f of town.finds) assert.ok(!inPoly(g.bounds, f.x, f.z), `${f.id} leaves ${g.name} free`);
 });
 
 test('nothing grows, lies or stands on a road or a path', () => {

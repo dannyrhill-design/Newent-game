@@ -29,14 +29,14 @@ export class Finale {
    * `buildings`: as for the snow globe, from `miniature`; `trees`: { x, z, h, fir }; `lamps`: { x, z }; `from`: the middle of the lake.
    * `low`: for phones, everything lighter; `calm`: gentler, for people who asked for steady lights or less movement.
    */
-  constructor({ terrain, buildings, trees, lamps, from, low = false, calm = false, renderer }) {
-    Object.assign(this, { low, calm, terrain, renderer }); this.on = false; this.t = 0; this.white = 1; this.onShell = null; this.onBurst = null; const { lake } = terrain, s = (this.scene = new THREE.Scene());
+  constructor({ terrain, buildings, trees, lamps, from, low = false, calm = false, renderer, times = TIMES }) {
+    Object.assign(this, { low, calm, terrain, renderer, times }); this.on = false; this.t = 0; this.white = 1; this.onShell = null; this.onBurst = null; const { lake } = terrain, s = (this.scene = new THREE.Scene());
     const middle = [0, 1].map((k) => buildings.reduce((a, b) => a + b.pts[0][k], 0) / buildings.length); this.course = { from, town: { x: middle[0], z: middle[1] }, y: lake.y }; this.camera = new THREE.PerspectiveCamera(68, 1, 0.25, 5200);
     this.sky = { uTime: { value: 0 }, uDay: { value: 1 }, uGlow: { value: 0 }, uNight: { value: 0 }, uSun: { value: SUN.clone() }, uFlash: { value: new THREE.Color(0, 0, 0) } }; this.lights();
     const dome = new THREE.Mesh(new THREE.SphereGeometry(4600, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: this.sky, vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `${SKY} varying vec3 vD; void main(){ gl_FragColor = vec4(sky_(normalize(vD), 1.), 1.); }` })); dome.renderOrder = -10; dome.frustumCulled = false; s.add((this.dome = dome));
     s.fog = new THREE.FogExp2(0x9fb9d4, 0.00042); this.ground(lamps); this.town(buildings); this.woods(trees); this.water(); this.sparks(lamps);
     this.flyers = new Flyers({ butterflies: low ? 70 : 170, birds: low ? 5 : 11, petals: low ? 900 : 3200, calm }); s.add(this.flyers.group);
-    this.fire = new Fireworks({ sparks: low ? 130 : 300, trail: low ? 8 : 16, most: low ? 14 : 26 }); s.add(this.fire.group); this.show = new Show(buildings.map((b) => ({ x: b.pts[0][0], z: b.pts[0][1] })), { calm }); this.pending = [];
+    this.fire = new Fireworks({ sparks: low ? 130 : 300, trail: low ? 8 : 16, most: low ? 14 : 26 }); s.add(this.fire.group); this.show = new Show(buildings.map((b) => ({ x: b.pts[0][0], z: b.pts[0][1] })), { calm, first: times.first }); this.pending = [];
   }
 
   lights() {
@@ -69,7 +69,7 @@ export class Finale {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vW_;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW_ = position.xz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vW_; ${FIELDS}`).replace('#include <map_fragment>', 'vec4 t_ = texture2D(map, vMapUv); float in_ = step(0., vMapUv.x) * step(vMapUv.x, 1.) * step(0., vMapUv.y) * step(vMapUv.y, 1.) * t_.a; diffuseColor.rgb = mix(fields_(vW_), t_.rgb / max(t_.a, .2), smoothstep(.1, .9, in_)); diffuseColor.rgb *= .84 + .32 * v1_(vW_ * 1.7) * .6 + .13 * v1_(vW_ * .21); diffuseColor.a = 1.;');
     };
-    const pos = [], uv = [], idx = [], put = (x, z, drop = 0) => { pos.push(x, this.height(x, z) - drop, z); uv.push((x - CX + NEAR) / W, 1 - (z - CZ + NEAR) / W); }, grid = (n, turns, at) => { const base = pos.length / 3; for (let i = 0; i <= n; i++) for (let j = 0; j <= turns; j++) at(i, j); for (let i = 0; i < n; i++) for (let j = 0; j < turns; j++) { const a = base + i * (turns + 1) + j, b = a + turns + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); } };
+    const pos = [], uv = [], idx = [], put = (x, z, drop = 0) => { pos.push(x, this.height(x, z) - drop - this.under(x, z), z); uv.push((x - CX + NEAR) / W, 1 - (z - CZ + NEAR) / W); }, grid = (n, turns, at) => { const base = pos.length / 3; for (let i = 0; i <= n; i++) for (let j = 0; j <= turns; j++) at(i, j); for (let i = 0; i < n; i++) for (let j = 0; j < turns; j++) { const a = base + i * (turns + 1) + j, b = a + turns + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); } };
     const n = this.low ? 170 : 260; grid(n, n, (j, i) => put(CX - NEAR + (i / n) * W, CZ - NEAR + (j / n) * W)); // the near ground, evenly
     grid(56, 150, (i, j) => { const r = 262 * (4700 / 262) ** (i / 56), a = (j / 150) * Math.PI * 2; put(CX + Math.cos(a) * r, CZ + Math.sin(a) * r, i < 6 ? 1.2 : 0.2); });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); const nor = g.attributes.normal; for (let i = 0; i < nor.count; i++) if (nor.getY(i) < 0) nor.setXYZ(i, -nor.getX(i), -nor.getY(i), -nor.getZ(i)); for (let i = 0; i < idx.length; i += 3) { const [a, b, c] = [idx[i], idx[i + 1], idx[i + 2]].map((q) => q * 3), up = (pos[b + 2] - pos[a + 2]) * (pos[c] - pos[a]) - (pos[b] - pos[a]) * (pos[c + 2] - pos[a + 2]); if (up < 0) [idx[i + 1], idx[i + 2]] = [idx[i + 2], idx[i + 1]]; } g.setIndex(idx);
@@ -129,20 +129,25 @@ export class Finale {
   /** The street lamps coming on. */
   sparks(lamps) { const pos = lamps.flatMap((l) => [l.x, this.height(l.x, l.z) + 4.2, l.z]), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); this.lit = { uOn: { value: 0 }, uScale: { value: 800 } }; const o = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: this.lit, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'uniform float uScale; varying float vK; void main(){ vec4 v = viewMatrix * vec4(position, 1.); float s = uScale * 2.4 / -v.z; gl_PointSize = clamp(s, 3., 60.); vK = min(1., s * s / 9.); gl_Position = projectionMatrix * v; }', fragmentShader: 'uniform float uOn; varying float vK; void main(){ float d = length(gl_PointCoord - .5) * 2.; if (d > 1.) discard; gl_FragColor = vec4(vec3(1., .62, .28) * uOn * vK * (pow(1. - d, 3.) * .9 + 1.6 * smoothstep(.25, .05, d)), 1.); }' })); o.frustumCulled = false; this.scene.add(o); }
 
+  /** Where you are at `t`: see `flight`. The Onion Fayre's scene has another way to go. */
+  way(t) { return flight(t, this.course, this.calm); }
+  /** How far below its place the painted ground lies there, under finer ground of its own. */
+  under() { return 0; }
+
   /** Begin. */
   begin() { this.on = true; this.t = 0; this.white = 1; }
 
   /** `height`: of the picture, in pixels. */
   update(dt, aspect, height) {
-    const t = (this.t += dt), c = this.camera, q = flight(t, this.course, this.calm), { day, glow, night } = light(t), u = this.sky, F = this.fire.flash; this.white = this.t < TIMES.white ? 1 - smooth(0.25, TIMES.white, t) : 0; this.night = night; this.day = day;
+    const t = (this.t += dt), c = this.camera, q = this.way(t), { day, glow, night } = light(t, this.times), T = this.times, u = this.sky, F = this.fire.flash; this.white = this.t < T.white ? 1 - smooth(0.25, T.white, t) : 0; this.night = night; this.day = day;
     c.fov = aspect < 1 ? 84 : 66; c.aspect = aspect; c.position.set(q.x, q.y, q.z); c.rotation.set(q.pitch, q.yaw, this.calm ? 0 : 0.012 * Math.sin(t * 0.31), 'YXZ'); c.updateProjectionMatrix(); c.updateMatrixWorld(); const scale = height / (2 * Math.tan((c.fov * Math.PI) / 360)); this.dome.position.set(q.x, 0, q.z);
     for (const s of this.show.update(t, c.position)) { if (!this.fire.send(s)) continue; const dx = s.x - q.x, dz = s.z - q.z, d = Math.hypot(dx, dz, s.y - q.y), pan = (dx * Math.cos(q.yaw) - dz * Math.sin(q.yaw)) / (Math.hypot(dx, dz) || 1); this.onShell?.(s, Math.max(0.1, s.at - t), d, pan); this.pending.push({ s, d, pan }); }
     this.pending = this.pending.filter((p) => { if (t < p.s.at) return true; this.onBurst?.(p.s, p.d, p.pan); return false; });
     this.fire.update(t, scale); const k = this.calm ? 0.35 : 1, soft = Math.min(1, dt * (this.calm ? 1.5 : 4)); (this.lamp ??= new THREE.Color(0, 0, 0)).lerp(F.multiplyScalar(0.8 / Math.max(0.8, F.r, F.g, F.b)), soft); // however many go off together, the town is only lit so much
-    u.uTime.value = t; u.uDay.value = day; u.uGlow.value = glow; u.uNight.value = night; u.uFlash.value.copy(this.lamp).multiplyScalar(k); u.uSun.value.copy(SUN).lerp(LOW, smooth(TIMES.dusk - 12, TIMES.dark - 3, t)).normalize(); this.sway.value = t;
+    u.uTime.value = t; u.uDay.value = day; u.uGlow.value = glow; u.uNight.value = night; u.uFlash.value.copy(this.lamp).multiplyScalar(k); u.uSun.value.copy(SUN).lerp(LOW, smooth(T.dusk - 12, T.dark - 3, t)).normalize(); this.sway.value = t;
     this.sun.color.setRGB(1, mix(0.92, 0.5, glow), mix(0.78, 0.22, glow)); this.sun.intensity = 3.4 * day * (1 - 0.3 * glow) + 0.85 * glow; this.fill.color.setRGB(mix(0.62, 1, glow * 0.5), mix(0.78, 0.6, glow * 0.6), mix(1, 0.7, glow * 0.5)); this.fill.intensity = 1.5 * day + 0.4 * glow + 0.34 * night;
     this.burst.forEach((l, i) => { l.position.copy(this.fire.where); l.position.y += i * 20; l.color.copy(this.lamp); l.intensity = i ? 0 : 130 * k * night; }); this.fill.groundColor.setRGB(0.3, 0.36, 0.2);
-    this.windows.emissiveIntensity = 0.75 * smooth(TIMES.dusk + 3, TIMES.dark - 1, t); this.land.emissiveIntensity = 0.34 * night; this.lit.uOn.value = smooth(TIMES.dusk + 4, TIMES.dark - 2, t); this.lit.uScale.value = scale;
+    this.windows.emissiveIntensity = 0.75 * smooth(T.dusk + 3, T.dark - 1, t); this.land.emissiveIntensity = 0.34 * night; this.lit.uOn.value = smooth(T.dusk + 4, T.dark - 2, t); this.lit.uScale.value = scale;
     this.scene.fog.color.setRGB(0.42 * day + 0.42 * glow + 0.015 * night, 0.57 * day + 0.2 * glow + 0.022 * night, 0.74 * day + 0.16 * glow + 0.05 * night); this.wet.uLight.value.setRGB(day + 0.5 * glow + 0.05, day + 0.3 * glow + 0.05, day + 0.3 * glow + 0.08); this.flyers.update(t, dt, c, scale, { day, glow, night, sun: this.sun });
   }
 

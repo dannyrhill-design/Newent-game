@@ -6,7 +6,7 @@ import { mirrored } from '../fx/water.js';
 const SEEN = 85, SOON = 42, CLOSE = 24; // metres: when the plain copy is fetched, when the full one is, and when it is shown
 
 /**
- * The hidden finds round the lake (see FINDS in world/lakeside.js). Each is an object of
+ * The hidden finds round the town (see FINDS in world/lakeside.js). Each is an object of
  * its own, named after its id, and nothing is fetched until somebody comes near it.
  */
 export class Finds {

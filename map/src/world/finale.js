@@ -15,14 +15,14 @@ export function flight(t, { from, town, y }, calm = false) {
 }
 
 /** How much day, sunset and night there is, 0 to 1. */
-export const light = (t) => ({ day: 1 - smooth(TIMES.dusk, TIMES.dark - 1, t), glow: smooth(TIMES.dusk - 2, TIMES.dusk + 6, t) * (1 - smooth(TIMES.dark - 4, TIMES.dark + 5, t)), night: smooth(TIMES.dusk + 5, TIMES.dark + 1, t) });
+export const light = (t, { dusk, dark } = TIMES) => ({ day: 1 - smooth(dusk, dark - 1, t), glow: smooth(dusk - 2, dusk + 6, t) * (1 - smooth(dark - 4, dark + 5, t)), night: smooth(dusk + 5, dark + 1, t) });
 
 export const KINDS = ['peony', 'willow', 'ring', 'palm', 'crackle', 'flower'], RISING = 1.7; // seconds from the ground to the burst
 export const PAINTS = [[[1, 0.72, 0.28], [1, 0.45, 0.1]], [[1, 0.16, 0.3], [1, 0.6, 0.7]], [[0.25, 0.55, 1], [0.7, 0.85, 1]], [[0.25, 1, 0.45], [0.9, 1, 0.5]], [[0.8, 0.3, 1], [1, 0.6, 0.95]], [[1, 0.35, 0.75], [1, 0.85, 0.4]], [[1, 0.98, 0.9], [0.6, 0.8, 1]], [[0.1, 0.9, 0.95], [1, 0.9, 0.5]]];
 
-/** Decides what goes up, where and when. `spots`: { x, z } over the town. The first bursts at TIMES.first exactly. */
+/** Decides what goes up, where and when. `spots`: { x, z } over the town. The first bursts at `first` exactly. */
 export class Show {
-  constructor(spots, { calm = false, random = Math.random } = {}) { Object.assign(this, { spots, calm, random }); this.next = TIMES.first; this.n = 0; this.out = []; }
+  constructor(spots, { calm = false, random = Math.random, first = TIMES.first } = {}) { Object.assign(this, { spots, calm, random }); this.next = first; this.n = 0; this.out = []; }
 
   shell(at, eye, more = {}) {
     const r = this.random, far = this.spots.filter((s) => Math.hypot(s.x - eye.x, s.z - eye.z) > 95), s = far.length ? far[Math.floor(r() * far.length)] : { x: eye.x, z: eye.z + 180 }, kind = KINDS[Math.floor(r() * KINDS.length)], [a, b] = PAINTS[Math.floor(r() * PAINTS.length)];

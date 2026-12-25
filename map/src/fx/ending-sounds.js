@@ -26,6 +26,12 @@ export class EndingSounds {
     if (!this.on || d > heard) return; const { s } = this, { k, pan } = s.from(at.x, at.z), v = (0.13 * (1 - d / heard) + 0.5 * k); for (const [r, a, t] of [[0.5, 0.05, 4.4], [1, 0.16, 3.6], [1.19, 0.06, 2.4], [2, 0.07, 1.6], [2.66, 0.03 * k, 0.9]]) s.slide('sine', 698 * r, 698 * r * 0.999, a * v, t, pan, 0, 0.003);
   }
 
+  /** A steam organ at the fair, a long way off: the clowns' march, Julius Fučík's of 1897. `d`: metres to it. */
+  circus(at, d) {
+    if (!this.on) return; const { s } = this, { k, pan } = s.from(at.x, at.z), v = 0.012 + 0.05 * k + 0.02 * Math.max(0, 1 - d / 260), S = 0.115;
+    [76, 75, 76, 75, 74, 73, 74, 73, 72, 71, 70, 71, 70, 69, 68, 67].forEach((n, i) => { const f = 440 * 2 ** ((n - 69 + (i % 5 ? 0 : 0.12)) / 12); s.slide('triangle', f, f, v, 0.2, pan, i * S, 0.012); s.slide('square', f * 2, f * 2, v * 0.12, 0.14, pan, i * S, 0.01); }); for (let i = 0; i < 8; i++) { const f = i % 2 ? 196 : 98 * [1, 0.75][(i >> 1) % 2]; s.slide('triangle', f, f, v * 1.1, 0.16, pan, i * 2 * S, 0.01); }
+  }
+
   /** The great leaves on their hinges. */
   leaves(at, open) {
     if (!this.on) return; const { s } = this, f = s.from(at.x, at.z), k = 0.25 + 0.75 * f.k; if (!open) { s.burst(s.brown, 'lowpass', 240, 45, 3 * k, 1.6, f.pan, 0.004, 2.25); s.burst(s.brown, 'lowpass', 900, 120, 1.2 * k, 0.2, f.pan, 0.002, 2.25); }
