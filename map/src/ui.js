@@ -2,6 +2,7 @@ import { flower } from './flowers.js';
 import { NEEDED } from './collection.js';
 import { PUZZLES } from './world/lobbies.js';
 import { tap } from './stick.js';
+import { bindHowTo } from './howto.js';
 
 const DEFAULTS = { quality: 'medium', weather: 'random', calm: false, volume: 0.8, music: 0.7, sensitivity: 1, brightness: 1, flip: false, swap: false, steer: true };
 const $ = (q) => document.querySelector(q);
@@ -38,12 +39,13 @@ export function bindUI() {
   };
   shelf.querySelector('button').onclick = closeShelf; for (const b of document.querySelectorAll('.finds')) tap(b, () => cb.collection?.());
   addEventListener('keydown', (e) => { if (!shut) return; e.stopPropagation(); if (e.code === 'Tab') { e.preventDefault(); shelf.querySelector('button').focus(); } if (/^(Escape|KeyC)$/.test(e.code) && !e.repeat) { e.preventDefault(); closeShelf(); } }, true); // nothing typed here reaches the town
+  const howto = bindHowTo({ base: import.meta.env?.BASE_URL, volume: () => s.volume, still: () => s.calm, onOpen: () => cb.reading?.(true), onClose: () => cb.reading?.(false) }); $('#help').onclick = howto.show;
   // a question with two answers. Escape is the same as no; asking null takes the question away unanswered
   const box = $('#ask'); let answer = null; const settle = (yes) => { if (!answer) return; const f = answer; answer = null; box.hidden = true; f(yes); }, [yes, no] = box.querySelectorAll('button'); yes.onclick = () => settle(true); no.onclick = () => settle(false);
   const ask = (title, text, y, n, f) => { if (title === null) { answer = null; box.hidden = true; return; } answer = f; box.querySelector('h2').textContent = title; box.querySelector('p').textContent = text; yes.textContent = y; no.textContent = n; box.hidden = false; no.focus({ preventScroll: true }); };
   addEventListener('keydown', (e) => { if (!answer) return; e.stopPropagation(); if (e.code === 'Tab' || /^Arrow/.test(e.code)) { e.preventDefault(); (document.activeElement === no ? yes : no).focus(); } if (e.repeat) { e.preventDefault(); return; } if (e.code === 'Escape' || e.code === 'KeyN') { e.preventDefault(); settle(false); } if (e.code === 'KeyY') { e.preventDefault(); settle(true); } }, true);
   return {
-    settings: s, on: (c) => (cb = c), pause, enter,
+    settings: s, howto, on: (c) => (cb = c), pause, enter,
     progress: (k, label) => { $('#bar').style.transform = `scaleX(${Math.min(1, k)})`; if (label) $('#status').textContent = label; },
     /** The front page. With nothing begun there is only a new game to start; otherwise it can be gone on with or started over. */
     ready: () => { const fresh = !!cb.fresh?.(); body.dataset.state = 'ready'; $('#enter').textContent = fresh ? 'New game' : 'Continue'; again.hidden = fresh; $('#enter').disabled = false; $('#enter').focus({ preventScroll: true }); },

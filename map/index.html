@@ -14,7 +14,7 @@
 <canvas aria-label="Newent at night"></canvas>
 <form id="menu">
   <header><h1 aria-label="The Newent Horror"><span>The Newent</span><span>Horror</span></h1><p>The town and its lake, some time after everyone left.</p></header>
-  <div class="go"><button id="enter" disabled>New game</button><button id="again" type="button" hidden>Start over</button><button class="finds" type="button">Collection</button><small id="lose" role="status"></small></div>
+  <div class="go"><button id="enter" disabled>New game</button><button id="again" type="button" hidden>Start over</button><button id="help" type="button">How to play</button><button class="finds" type="button">Collection</button><small id="lose" role="status"></small></div>
   <div id="load"><span id="status" role="status">Finding the way</span><i><b id="bar"></b></i></div>
   <label class="check"><input type="checkbox" name="calm"><span>Steady lights<small>Street lamps stop flickering. Turn this on if flickering lights affect you.</small></span></label>
   <label class="check touch"><input type="checkbox" name="steer"><span>One-thumb walking<small>The joystick turns you as you walk. Turn this off to sidestep with it and look with your other thumb.</small></span></label>
@@ -43,6 +43,10 @@
 <section id="over" role="dialog" aria-modal="true" aria-labelledby="ended" hidden><h2 id="ended">Game Over</h2><p id="how"></p><p>Newent keeps everything you had found. You begin again with full life, somewhere else in town.</p><button type="button">Start again</button></section>
 <div id="arcade" hidden></div>
 <section id="collection" role="dialog" aria-modal="true" aria-labelledby="collected" hidden><header><h2 id="collected">Collection</h2><p></p><button type="button">Close</button></header><ul></ul></section>
+<section id="howto" role="dialog" aria-modal="true" aria-label="How to play" hidden>
+  <div class="page" tabindex="-1"><article><i class="top"></i><div class="words"></div><i class="bottom"></i></article></div><i class="roll"></i>
+  <div class="tools"><button type="button">Read to me</button><button type="button" hidden>From the start</button><button type="button">Close</button><small></small></div>
+</section>
 <div id="saved" role="status"><p></p><small></small></div>
 <p id="caption" aria-live="assertive"></p>
 <button id="map" type="button" aria-label="Map. Press to make it bigger or smaller" aria-pressed="false"><canvas></canvas><span></span><b id="purse" hidden></b></button>
