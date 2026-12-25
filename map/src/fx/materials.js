@@ -1,6 +1,13 @@
 import * as THREE from 'three';
 import { SAVED, either } from '../world/saved.js';
 
+/**
+ * A lamp too far off to reach, one that is out, and any light behind the surface add nothing, so the shader leaves them
+ * out instead of working out nothing at length: the shadows and the shine are most of what a surface costs.
+ */
+{ const was = THREE.ShaderChunk.lights_fragment_begin, direct = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );', faces = '\n#if defined( STANDARD ) && ! defined( USE_CLEARCOAT ) && ! defined( USE_SHEEN )\ndirectLight.visible = directLight.visible && dot( geometryNormal, directLight.direction ) > 0.;\n#endif';
+  THREE.ShaderChunk.lights_fragment_begin = ['Point', 'Directional'].reduce((s, kind) => { const info = `get${kind}LightInfo( ${kind.toLowerCase()}Light, ${kind === 'Point' ? 'geometryPosition, ' : ''}directLight );`, at = s.indexOf(info), to = s.indexOf(direct, at); if (at < 0 || to < 0) throw new Error('three.js has changed how it lights things: see fx/materials.js'); return s.slice(0, at) + info + faces + s.slice(at + info.length, to) + 'if ( directLight.visible ) ' + s.slice(to); }, was); }
+
 /** Uniforms shared by every surface so weather changes reach the whole town at once. */
 export const weather = {
   uTime: { value: 0 }, uWet: { value: SAVED ? 0 : 0.35 }, uSnow: { value: 0 },
@@ -31,6 +38,14 @@ float settled(vec2 p, float nudge){
 }
 `;
 
+const patched = new Set(); let expected = false;
+/**
+ * Only the full ending turns the ruined town into the saved one, so only then do the shaders carry what it takes. Before
+ * that they are quicker, and above all never say "nothing here after all" (`discard`): a graphics card that has to allow
+ * for that must paint every wall behind every other wall. Call it before putting up anything that is there by sunshine.
+ */
+export function expectSunshine() { if (expected || SAVED) return; expected = true; for (const m of patched) m.needsUpdate = true; }
+
 /** In a shader: `a` in the ruined town, `b` in the saved one, and on the way from one to the other as the sunshine reaches it. */
 export const turning = (a, b) => (SAVED ? b : `mix(${a}, ${b}, mend_)`);
 /** A colour that differs between the two towns, for `std`: the second is worked in by the shader. */
@@ -41,16 +56,17 @@ const tone = (ruined, saved) => { const a = new THREE.Color(ruined), b = new THR
  * A shape with an `aMend` of 1 is only there until the sunshine comes, and with 2 only afterwards.
  */
 function patch(material, { ground = false, porous = 0.5, snow = 1, key = '', fresh = [1, 1, 1], gone = false, budding = false } = {}, extra) {
-  const uFresh = { value: new THREE.Vector3(...(SAVED ? [1, 1, 1] : fresh)) };
+  patched.add(material); const uFresh = { value: new THREE.Vector3(...(SAVED ? [1, 1, 1] : fresh)) };
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, weather, { uFresh });
+    if (expected) { s.vertexShader = `#define SUNSHINE\n${s.vertexShader}`; s.fragmentShader = `#define SUNSHINE\n${s.fragmentShader}`; }
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPos; attribute float aMend; varying float vMend;')
       .replace('#include <project_vertex>', `#include <project_vertex>
         vec4 wp_ = vec4(transformed, 1.);
         #ifdef USE_INSTANCING
           wp_ = instanceMatrix * wp_;
         #endif
-        vWPos = (modelMatrix * wp_).xyz; vMend = aMend;`);
+        vWPos = (modelMatrix * wp_).xyz; vMend = aMend;${SAVED ? ' if (aMend > .5 && aMend < 1.5) gl_Position = vec4(2., 2., 2., 1.); // cleared away' : ''}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uFresh; varying float vMend;\n' + COMMON)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
         reflectedLight.indirectDiffuse *= ${turning('.16', '.55')} + ${turning('.84', '.45')} * open_;
@@ -58,8 +74,16 @@ function patch(material, { ground = false, porous = 0.5, snow = 1, key = '', fre
     if (!SAVED) s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += (diffuseColor.rgb + .05) * vec3(1., .72, .34) * 5. * mend_ * (1. - mend_) * step(mend_, .999);'); // the edge of the sunshine
     if (!ground) s.fragmentShader = s.fragmentShader
       .replace('#include <map_fragment>', `#include <map_fragment>
-        ${SAVED ? 'if (vMend > .5 && vMend < 1.5) discard;' : `float mend_ = thawed(vWPos.xz); if (vMend > .5 && (vMend > 1.5) != (mend_ > .5)) discard; ${gone ? 'if (mend_ > .5) discard;' : ''}${budding ? 'if (h21(floor(vWPos.xz * 1.7) + floor(vWPos.y * 1.9) * 7.3) * .92 + .04 > mend_) discard;' : ''}`}
+        ${SAVED ? '' : `
+        #ifndef SUNSHINE
+        const float mend_ = 0.;
+        #else
+        float mend_ = thawed(vWPos.xz); if (vMend > .5 && (vMend > 1.5) != (mend_ > .5)) discard; ${gone ? 'if (mend_ > .5) discard;' : ''}${budding ? 'if (h21(floor(vWPos.xz * 1.7) + floor(vWPos.y * 1.9) * 7.3) * .92 + .04 > mend_) discard;' : ''}
+        #endif`}
         vec3 gN_ = normalize(cross(dFdx(vWPos), dFdy(vWPos)));
+        #if defined( USE_ALPHATEST ) && ! defined( ALPHA_TO_COVERAGE )
+          if (diffuseColor.a < alphaTest) discard; // the gaps between leaves: most of a leafy view, and nothing below is wanted for them
+        #endif
         float open_ = skyOpen(vWPos + gN_ * .35, 1.6);
         float wet_ = ${SAVED ? 'uWet' : 'mix(uWet, .9 * smoothstep(1., .5, mend_), mend_)'} * open_ * ${porous.toFixed(2)};
         float grime_ = vnoise(vWPos.xz * .55 + vWPos.y * .31) * .6 + vnoise(vec2(vWPos.x + vWPos.z, vWPos.y * .25) * 2.3) * .4;
@@ -70,7 +94,7 @@ function patch(material, { ground = false, porous = 0.5, snow = 1, key = '', fre
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, roughnessFactor * .42 + .04, wet_ * (.55 + .45 * abs(gN_.y))); roughnessFactor = mix(roughnessFactor, .92, lies_);');
     if (extra) extra(s);
   };
-  material.customProgramCacheKey = () => `newent-${ground}-${porous}-${snow}-${gone}-${budding}-${key}`;
+  material.customProgramCacheKey = () => `newent-${expected ? 'sunshine-' : ''}${ground}-${porous}-${snow}-${gone}-${budding}-${extra ? key : ''}`; // without `extra` the shader is the same whatever it is called, so it is built once
   return material;
 }
 export { patch as weatherise };
@@ -160,17 +184,17 @@ async function groundMaterial(loader, base, onStep, anisotropy) {
     return t;
   };
   const [diff, nor, arm] = await Promise.all([array('diff', true), array('nor_gl'), array('arm')]);
-  const mat = new THREE.MeshStandardMaterial({ roughness: 1 });
-  mat.userData.u = { gDiff: { value: diff }, gNor: { value: nor }, gArm: { value: arm }, gMask: { value: null }, gSize: { value: 260 }, gAt: { value: new THREE.Vector2() }, gLake: { value: null }, gLakeAt: { value: new THREE.Vector4() }, gLakeY: { value: -999 } };
-  return patch(mat, { ground: true }, (s) => {
-    Object.assign(s.uniforms, mat.userData.u);
+  const u = { gDiff: { value: diff }, gNor: { value: nor }, gArm: { value: arm }, gMask: { value: null }, gSize: { value: 260 }, gAt: { value: new THREE.Vector2() }, gLake: { value: null }, gLakeAt: { value: new THREE.Vector4() }, gLakeY: { value: -999 } };
+  /** `cut`: for the few triangles that are trimmed at the kerb. */
+  const make = (cut) => { const mat = new THREE.MeshStandardMaterial({ roughness: 1 }); mat.userData.u = u; return patch(mat, { ground: true, key: cut ? 'cut' : 'whole' }, (s) => {
+    Object.assign(s.uniforms, u);
     s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', /* glsl */`
-      if (vKeep < 0.) discard;
+${cut ? '      if (vKeep < 0.) discard;' : ''}
       vec2 xz_ = vWPos.xz;
       vec2 wob_ = (vec2(vnoise(xz_ * 2.7), vnoise(xz_ * 2.7 + 40.)) - .5) * .5;
       vec2 mu_ = vec2(xz_.x - gAt.x + wob_.x * .5, -(xz_.y - gAt.y + wob_.y * .5)) / gSize + .5; vec3 mk_ = texture2D(gMask, mu_).rgb;
       vec4 w_ = vec4(mk_, clamp(1. - mk_.r - mk_.g - mk_.b, 0., 1.));
-      ${SAVED ? '' : 'float mend_ = thawed(xz_);'}
+      ${SAVED ? '' : '\n#ifdef SUNSHINE\nfloat mend_ = thawed(xz_);\n#else\nconst float mend_ = 0.;\n#endif'}
       float litter_ = ${SAVED ? '0.' : 'smoothstep(.62, .82, vnoise(xz_ * .42 + 3.) * .7 + vnoise(xz_ * 2.1) * .3) * (1. - mend_)'};
       float gravel_ = smoothstep(.16, .42, min(mk_.r, mk_.g)); w_ = mix(w_, vec4(1., 0., 0., 0.), gravel_);
       w_ = mix(w_, vec4(0., 0., 0., 1.), litter_ * (.85 - .72 * gravel_)); w_ /= dot(w_, vec4(1.));
@@ -209,7 +233,8 @@ ${SAVED ? '' : `
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= arm_.r;\n#include <aomap_fragment>')
       .replace('#include <common>', '#include <common>\nuniform mediump sampler2DArray gDiff, gNor, gArm; uniform sampler2D gMask; uniform float gSize; uniform vec2 gAt; uniform sampler2D gLake; uniform vec4 gLakeAt; uniform float gLakeY; varying float vKeep;');
     s.vertexShader = 'attribute float keep; varying float vKeep;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvKeep = keep;');
-  });
+  }); };
+  const mat = make(false); mat.userData.cut = make(true); return mat;
 }
 
 /** Say when a thing is there in the full ending, by the sunshine: `when` 1 until it comes, 2 only from then on. The shapes are not copied. */

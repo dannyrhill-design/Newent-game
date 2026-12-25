@@ -3,6 +3,8 @@
  * radius and a `make` generator that builds it in small steps, so walking never
  * waits on a whole street being raised at once.
  */
+import { still } from './build/batch.js';
+
 const SPARE = 55; // metres past its reach before a patch is thrown away
 
 export class Stream {
@@ -26,7 +28,7 @@ export class Stream {
     if (!j.run) { j.run = j.make(); j.state = 'building'; }
     const { done, value } = j.run.next(); if (!done) return false;
     j.run = null; j.state = 'ready'; j.objects = (value || []).filter(Boolean);
-    for (const o of j.objects) { o.visible = j.d < Math.min(j.reach, o.userData.reach ?? Infinity) && j.d >= j.from; o.updateMatrixWorld(true); this.scene.add(o); }
+    for (const o of j.objects) { o.visible = j.d < Math.min(j.reach, o.userData.reach ?? Infinity) && j.d >= j.from; this.scene.add(o); if (o.userData.tick) o.updateMatrixWorld(true); else still(o); }
     this.live.add(j); return true;
   }
 

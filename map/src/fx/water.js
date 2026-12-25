@@ -3,6 +3,7 @@ import { weatherise } from './materials.js';
 import { SAVED, either } from '../world/saved.js';
 
 const RINGS = 8, PAD = 8, STEP = 0.5;
+const SEEN = new THREE.Frustum(), M = new THREE.Matrix4(), BOX = new THREE.Box3(), LOW = new THREE.Vector3(), HIGH = new THREE.Vector3();
 export const MIRROR = 1; // the layer that shows in the lake's reflection
 
 /** A chart of the lake: red is metres to the water's edge (-8 to 8), green the depth of the water (0 to 2.5). Shared by the water and the mud round it. */
@@ -69,7 +70,9 @@ export class LakeWater {
   /** Draw the far bank and sky upside down for the reflection. Every other frame is enough. */
   reflect(renderer, scene, camera) {
     const l = this.lake, near = this.target && this.away(camera.position) < 45 && camera.position.y > l.y + 0.2; this.u.uMirror.value += ((near ? 1 : 0) - this.u.uMirror.value) * 0.2; if (!near) { if (this.u.uMirror.value < 0.02) this.u.uMirror.value = 0; return; }
-    if ((this.odd = !this.odd) && this.u.uMirror.value > 0.9) return;
+    // no need of it with your back to the water; it is drawn afresh the moment you turn round
+    if (!SEEN.setFromProjectionMatrix(M.multiplyMatrices(camera.projectionMatrix, M.copy(camera.matrixWorld).invert())).intersectsBox(BOX.set(LOW.set(l.x0, l.y - 0.2, l.z0), HIGH.set(l.x1, l.y + 0.2, l.z1)))) { this.stale = true; return; }
+    if ((this.odd = !this.odd) && this.u.uMirror.value > 0.9 && !this.stale) return; this.stale = false;
     const e = this.eye, dir = camera.getWorldDirection(new THREE.Vector3()), up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion); e.position.copy(camera.position); e.position.y = 2 * l.y - camera.position.y; dir.y *= -1; up.y *= -1;
     e.up.copy(up); e.lookAt(e.position.clone().add(dir)); e.projectionMatrix.copy(camera.projectionMatrix); e.updateMatrixWorld(true);
     // cut off everything below the water, so the bank is not seen from inside

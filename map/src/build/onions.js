@@ -11,11 +11,14 @@ export class OnionsView {
   constructor(onions, base, { renderer, scene, camera, anisotropy = 4 }) {
     Object.assign(this, { onions, dir: `${base}models/onions/`, renderer, scene, camera }); this.shown = new Map(); this.going = []; this.kit = null;
     this.group = new THREE.Group(); this.group.name = 'onions'; scene.add(this.group);
-    this.ready = this.load(anisotropy).catch((e) => console.warn('No onions this year:', e));
+    this.anisotropy = anisotropy;
     // scraps of skin that fly when one bursts
     const g = new THREE.PlaneGeometry(0.035, 0.05, 2, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, -9 * p.getX(i) ** 2 - 5 * p.getY(i) ** 2); g.computeVertexNormals();
     this.bits = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.5 }), BITS); this.bits.frustumCulled = false; this.bits.visible = false; this.scraps = Array.from({ length: BITS }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), r: new THREE.Euler(), w: new THREE.Vector3(), age: 9 })); this.bits.setColorAt(0, new THREE.Color()); this.next = 0; scene.add(this.bits);
   }
+
+  /** Fetch the models: called once the front page is up, so that they don't hold it back. */
+  begin() { return (this.ready ??= this.load(this.anisotropy).catch((e) => console.warn('No onions this year:', e))); }
 
   async load(anisotropy) {
     const kit = new Map();

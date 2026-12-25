@@ -44,7 +44,7 @@ function paint(g, k, x0, z0, terrain, town) {
  * crosses zero there), so the step stays clean whatever the grid.
  */
 export function* groundTile(terrain, material, x0, z0, size, step) {
-  const n1 = Math.round(size / step), n = (n1 + 1) ** 2, edge = new Float32Array(n), pos = new Float32Array(n * 6), nor = new Float32Array(n * 6), keep = new Float32Array(n * 2), idx = [];
+  const n1 = Math.round(size / step), n = (n1 + 1) ** 2, edge = new Float32Array(n), pos = new Float32Array(n * 6), nor = new Float32Array(n * 6), keep = new Float32Array(n * 2), idx = [], cut = []; // whole triangles, and those the kerb runs through
   const m = n1 + 3, flat = new Float32Array(m * m); // bare heights, one step wider all round so neighbouring tiles light alike
   for (let j = 0, v = 0; j < m; j++) { for (let i = 0; i < m; i++, v++) flat[v] = terrain.bare(x0 + (i - 1) * step, z0 + (j - 1) * step); if (j % 8 === 7) yield; }
   for (let j = 0, v = 0; j <= n1; j++) {
@@ -58,10 +58,11 @@ export function* groundTile(terrain, material, x0, z0, size, step) {
   }
   for (let j = 0; j < n1; j++) for (let i = 0; i < n1; i++) {
     const a = j * (n1 + 1) + i, q = [a, a + n1 + 1, a + 1, a + 1, a + n1 + 1, a + n1 + 2], es = [edge[a], edge[a + 1], edge[a + n1 + 1], edge[a + n1 + 2]];
-    if (Math.min(...es) < 0) idx.push(...q);
-    if (Math.max(...es) > 0) idx.push(...q.map((k) => k + n));
+    const least = Math.min(...es), most = Math.max(...es);
+    if (least < 0) (most > 0 ? cut : idx).push(...q);
+    if (most > 0) (least < 0 ? cut : idx).push(...q.map((k) => k + n));
   }
-  return sheet(pos, nor, keep, idx, material);
+  return sheet(pos, nor, keep, idx, material, cut);
 }
 
 /** Rough ground for the distance, tucked just under the fine squares. */
@@ -75,9 +76,10 @@ export function* coarseTile(terrain, material, x0, z0, size, step) {
   yield; return sheet(pos, nor, keep, idx, material);
 }
 
-function sheet(pos, nor, keep, idx, material) {
+function sheet(pos, nor, keep, idx, material, cut = []) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('keep', new THREE.BufferAttribute(keep, 1)); g.setIndex(idx);
-  const m = new THREE.Mesh(g, material); m.receiveShadow = true; m.name = 'ground'; m.userData.own = true; return m;
+  if (cut.length) { g.setIndex([...idx, ...cut]); g.addGroup(0, idx.length, 0); g.addGroup(idx.length, cut.length, 1); }
+  const m = new THREE.Mesh(g, cut.length ? [material, material.userData.cut] : material); m.receiveShadow = true; m.name = 'ground'; m.userData.own = true; return m;
 }
 
 /** Kerb stones and drains along the roads inside one square. */
