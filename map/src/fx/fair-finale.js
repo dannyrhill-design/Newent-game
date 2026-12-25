@@ -18,7 +18,7 @@ const SPANS = [[0, 62], [27, 120], [35, 290]]; // seconds, and how far the sun's
 export class FairFinale extends Finale {
   constructor({ trees, items, base, ...o }) {
     super({ ...o, from: { x: GREEN.x, z: GREEN.z }, trees: trees.filter((t) => [...CLEAR, { ...GREEN, r: 12 }].every((c) => Math.hypot(t.x - c.x, t.z - c.z) > c.r)), times: TIMES }); this.level = this.height(GREEN.x, GREEN.z); this.fair = items.filter((i) => i.ground === 'fayre'); this.lawn();
-    const { low, calm } = this, seen = []; for (let t = 0; t < 20; t += 0.4) { const q = this.way(t); if (q.y - this.level < 5) seen.push(q); } this.party = new Celebration({ base, items, height: (x, z) => this.height(x, z), low, calm, free: (x, z) => seen.every((q) => Math.hypot(q.x - x, q.z - z) > 1.9) }); this.scene.add(this.party.group); this.loaded = this.party.load().catch((e) => console.warn('Nobody has come to the fair:', e)); this.span = 0; this.sinceShade = 9; this.beat = null; this.sun.shadow.normalBias = 0.05;
+    const { low, calm } = this, seen = []; for (let t = 0; t < 20; t += 0.4) { const q = this.way(t); if (q.y - this.level < 5) seen.push(q); } this.party = new Celebration({ base, items, height: (x, z) => this.height(x, z), low, calm, free: (x, z) => seen.every((q) => Math.hypot(q.x - x, q.z - z) > 3.2) }); this.scene.add(this.party.group); this.loaded = this.party.load().catch((e) => console.warn('Nobody has come to the fair:', e)); this.span = 0; this.sinceShade = 9; this.beat = null; this.sun.shadow.normalBias = 0.05;
   }
 
   way(t) { return flight(t, this.level, this.calm); }

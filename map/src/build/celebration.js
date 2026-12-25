@@ -27,7 +27,7 @@ export class Celebration {
     for (const [name, s, o, f] of MORE) { const [x, z] = MIDWAY.at(s, o); this.items.push({ name, x, z, y: height(x, z), fx: f[0], fz: f[1] }); } this.items.push({ name: 'maypole', x: GREEN.x, z: GREEN.z, y: height(GREEN.x, GREEN.z), fx: GREEN.fx, fz: GREEN.fz });
   }
 
-  load() { return (this.asked ??= Promise.all([fairKit(this.base), Crowd.load(this.base, { max: this.low ? 120 : 200, shadows: true })]).then(([of, crowd]) => { this.stand(of); this.crowd = crowd; this.group.add(crowd.group); this.gather(); this.wire(); this.ready = true; })); }
+  load() { return (this.asked ??= Promise.all([fairKit(this.base), Crowd.load(this.base, { max: this.low ? 150 : 260, shadows: true })]).then(([of, crowd]) => { this.stand(of); this.crowd = crowd; this.group.add(crowd.group); this.gather(); this.wire(); this.ready = true; })); }
 
   // --- the fair
   stand(of) {
@@ -85,15 +85,17 @@ export class Celebration {
     for (const i of of(/^stall-/)) { this.by(i, r(-0.6, 0.6), -0.35, 0, 'serve'); const toss = /hoopla/.test(i.name); for (const e of low ? [0] : [-0.8, 0.75]) this.by(i, e + r(-0.2, 0.2), toss ? 2.5 : 1.55, IN + r(-0.25, 0.25), toss ? 'throw' : 'browse'); }
     for (const i of of(/^contest-table$/)) this.by(i, r(-0.6, 0.6), 1, IN + r(-0.2, 0.2), 'browse'); for (const i of of(/^fayre-bench$/)) for (const e of [-0.55, 0.45]) this.by(i, e, 0, r(-0.15, 0.15), 'sit');
     for (const i of of(/^(onion-giant|marquee)$/)) for (let n = 0, m = some(4); n < m; n++) this.by(i, (n - (m - 1) / 2) * 0.95, i.hz + 1.3 + r(0, 0.5), IN + r(-0.3, 0.3), n % 2 ? 'awe' : 'chat');
-    // knots of people talking on the grass, facing one another
-    for (const [s, o, n] of [[20, 9.4, 3], [36, 1.6, 3], [44, -11.5, 4], [16, -10, 3], [58, 7.6, 4], [50, 9.6, 3], [64, -8, 3], [30, 10.5, 4], [71, 8.6, 3], [6, 8, 3]].slice(0, low ? 5 : 10)) for (let i = 0; i < n; i++) { const a = (i / n) * TAU + s, d = 0.62 + r(0, 0.15), [x, z] = MIDWAY.at(s + Math.cos(a) * d, o + Math.sin(a) * d), [cx, cz] = MIDWAY.at(s, o); crowd.add({ move: i ? 'chat' : ['chat', 'dance', 'wave'][Math.floor(r(0, 3))], x, z, y: this.height(x, z), face: Math.atan2(cx - x, cz - z) }); }
+    // knots of people talking on the grass, facing one another, wherever nothing else stands
+    const open = (s, o) => { const [x, z] = MIDWAY.at(s, o); return this.items.every((i) => i.name === 'bunting' || Math.hypot(i.x - x, i.z - z) > Math.max(i.hx || 0, i.hz || 0, /^(big|swing)/.test(i.name) ? 4 : 0) + 1.3); };
+    for (const [s, o, n] of [[20, 9.4, 3], [9, -8.5, 3], [28, -11.6, 4], [36, 1.6, 3], [44, -11.5, 4], [16, -10, 3], [58, 7.6, 4], [50, 9.6, 3], [64, -8, 3], [30, 10.5, 4], [71, 8.6, 3], [6, 8, 3], [74, 13, 4], [70, -11, 3], [62, 4.4, 3], [40, 8.2, 4], [26, -8.8, 3], [12, 2.6, 3]].filter(([s, o]) => open(s, o)).slice(0, low ? 9 : 16)) for (let i = 0; i < n; i++) { const a = (i / n) * TAU + s, d = 0.62 + r(0, 0.15), [x, z] = MIDWAY.at(s + Math.cos(a) * d, o + Math.sin(a) * d), [cx, cz] = MIDWAY.at(s, o); crowd.add({ move: i ? 'chat' : ['chat', 'dance', 'wave'][Math.floor(r(0, 3))], x, z, y: this.height(x, z), face: Math.atan2(cx - x, cz - z) }); }
     // up and down the midway, everybody to a side of their own, children skipping
-    this.walkers = Array.from({ length: some(26) }, (_, i) => { const e = i % 2 ? 1 : -1, w = { p: null, lane: e * (0.55 + 1.5 * r()), dir: e, move: i % 4 === 1 ? 'skip' : 'walk' }, s = 4 + r() * 60, [x, z] = MIDWAY.at(s, w.lane); w.p = crowd.add({ move: w.move, x, z, y: this.height(x, z), face: 0 }); w.wait = 0; this.stroll(w, s); return w; });
+    this.walkers = Array.from({ length: some(54) }, (_, i) => { const e = i % 2 ? 1 : -1, w = { p: null, lane: e * (0.55 + 1.5 * r()), dir: e, move: i % 4 === 1 ? 'skip' : 'walk' }, s = 4 + r() * 60, [x, z] = MIDWAY.at(s, w.lane); w.p = crowd.add({ move: w.move, x, z, y: this.height(x, z), face: 0 }); w.wait = 0; this.stroll(w, s); return w; });
     // on the rides: their places are given every frame
-    const on = new THREE.Vector3(), turn = new THREE.Vector3(), board = (node, more) => (node?.userData.seats || []).forEach(([x, y, z], i) => {
-      if (low && i % 2) return; const astride = !more && y > 1, p = crowd.add({ move: astride ? 'ride' : 'sit', x: 0, y: -50, z: 0, face: 0 }), back = more === 'facing' && z > 0 ? IN : 0, h = astride ? y : y - 0.46; // in a swing boat they sit face to face
-      this.riders.push(() => { node.updateWorldMatrix(true, false); on.set(x, h, z).applyMatrix4(node.matrixWorld); turn.set(0, 0, 1).transformDirection(node.matrixWorld); p.set({ x: on.x, y: on.y, z: on.z, face: Math.atan2(turn.x, turn.z) + back }); });
-    });
+    const R = new THREE.Matrix4(), S = new THREE.Matrix4(), board = (node, more) => (node?.userData.seats || []).forEach(([x, y, z], i) => {
+      if (low && i % 2) return; const astride = !more && y > 1, wheel = more === 'level', p = crowd.add({ move: astride ? 'ride' : 'sit', x: 0, y: -50, z: 0, face: 0 }), at = new THREE.Matrix4(); // `sit` is measured from the floor, 0.46 m under the seat
+      at.makeRotationY(more === 'facing' && z > 0 ? IN : 0).setPosition(x, astride ? y : y - (wheel ? 0.27 : 0.46), wheel ? z - 0.15 : z); // face to face in a swing boat; on a cushion on the wheel, to see over the side
+      this.riders.push(() => { node.updateWorldMatrix(true, false); R.multiplyMatrices(node.matrixWorld, at); S.makeScale(1 / V.setFromMatrixColumn(R, 0).length(), 1 / V.setFromMatrixColumn(R, 1).length(), 1 / V.setFromMatrixColumn(R, 2).length()); p.set({ matrix: (p.matrix || new THREE.Matrix4()).copy(R).multiply(S), x: R.elements[12], y: R.elements[13], z: R.elements[14] }); });
+    }), V = new THREE.Vector3();
     (this.mounts || []).forEach((m, i) => { if (!low || i % 2) board(m); }); (this.cars || []).forEach((c, i) => { if (!low || i % 2) board(c, 'level'); }); (this.boats || []).forEach((b) => board(b, 'facing'));
     const tower = of(/^helter-skelter$/)[0]; if (tower) for (let i = 0; i < some(3); i++) { const p = crowd.add({ move: 'slide', x: 0, y: -50, z: 0, face: 0 }), yaw = Math.atan2(tower.fx, tower.fz); this.riders.push((t) => { const q = slide(Math.min(1, ((t / 9 + i / 3) % 1) * 1.08) ** 1.25), c = Math.cos(yaw), s = Math.sin(yaw); p.set({ x: tower.x + q.x * c + q.z * s, y: tower.y + q.y + 0.03, z: tower.z - q.x * s + q.z * c, face: q.face + yaw }); }); }
   }
