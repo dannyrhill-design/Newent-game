@@ -18,7 +18,7 @@ const make = () => { const physics = new Physics(terrain), halls = new Halls(ent
 const wait = (halls, player, s = 1) => { for (let t = 0; t < s; t += 0.05) halls.update(0.05, player); };
 
 test('every square of the maze can be reached, and its middle is a good walk from the way in', () => {
-  const d = steps(); assert.equal(d.size, W * H); assert.ok(d.of(...GOAL) > 35, `${d.of(...GOAL)} squares`); assert.ok(d.of(...GOAL) * 2 < (TIME * 5.6) / 3, 'long enough on the clock to get lost and still do it'); assert.equal(TIME, 300);
+  const d = steps(); assert.equal(d.size, W * H); assert.ok(d.of(...GOAL) > 35, `${d.of(...GOAL)} squares`); assert.ok(d.of(...GOAL) * 2 < (TIME * 5.6) / 3, 'long enough on the clock to get lost and still do it'); assert.equal(TIME, 180);
   assert.ok(open(...ENTRY, ENTRY[0] - 1, ENTRY[1]) && open(...ENTRY, ENTRY[0] + 1, ENTRY[1]), 'left or right at once');
 });
 
@@ -61,7 +61,7 @@ const tick = async (g, s = 1) => { for (let t = 0; t < s; t += 0.05) { g.halls.u
 
 test('the maze: shut until the Beast has spoken, won in the middle, and lost when the clock runs out', async () => {
   const g = play(), p = PUZZLES[0]; g.halls.toLobby(g.player, p); g.trials.enter(); await tick(g); assert.equal(g.halls.maze, false); assert.match(g.seen.notes.at(-1), /Beast/);
-  g.quest.begin(); g.trials.enter(); await tick(g); assert.equal(g.halls.maze, true); assert.match(g.seen.notes.at(-1), /five minutes/); await tick(g, 10); assert.match(g.seen.clock, /^4:(4\d|50)$/);
+  g.quest.begin(); g.trials.enter(); await tick(g); assert.equal(g.halls.maze, true); assert.match(g.seen.notes.at(-1), /three minutes/); await tick(g, 10); assert.match(g.seen.clock, /^2:(4\d|50)$/);
   const o = g.halls.origin(p, true), [x, z] = middle(...GOAL); g.player.place(o.x + x, o.z + z + 1, 0, 0, o.y + 1); await tick(g); assert.ok(g.quest.solved.has('market')); assert.ok(!g.halls.maze && g.halls.at === p && g.player.held && g.seen.clock === null); g.seen.revived(); assert.equal(g.player.held, false); assert.match(g.seen.notes.at(-1), /sunflowers are alive.*Four puzzles to go/);
   g.trials.enter(); await tick(g); g.trials.now.left = 0.2; await tick(g, 1.5); assert.equal(g.seen.away, 1); assert.equal(g.halls.at, null); assert.equal(g.player.held, false); assert.match(g.seen.notes.at(-1), /time ran out/); assert.ok(g.quest.solved.has('market'), 'a flower once alive stays alive');
 });
@@ -81,4 +81,4 @@ test('a puzzle at a table: won, failed, quit, and one that will not open', async
   const bad = play(), e = console.error; console.error = () => {}; bad.quest.begin(); bad.halls.toLobby(bad.player, p); bad.trials.enter(); await tick(bad); console.error = e; assert.deepEqual([bad.halls.at, bad.trials.now, bad.player.held], [p, null, false]);
 });
 
-test('the clock reads as a clock', () => { assert.deepEqual([240, 239.2, 61, 60, 9.01, 0, -3].map(time), ['4:00', '4:00', '1:01', '1:00', '0:10', '0:00', '0:00']); assert.equal(MAZE.time, 300); });
+test('the clock reads as a clock', () => { assert.deepEqual([240, 239.2, 61, 60, 9.01, 0, -3].map(time), ['4:00', '4:00', '1:01', '1:00', '0:10', '0:00', '0:00']); assert.equal(MAZE.time, 180); });

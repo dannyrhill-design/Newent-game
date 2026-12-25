@@ -3,7 +3,7 @@
  * Pretend newcomers walk it with the game's own Player, physics and clock, by keyboard and by joystick in turn. They stop to
  * think where lanes meet, turn back at blind ends, have only a rough idea of where the middle is, and forget some of where
  * they have been. It prints ten walks one by one, then how many of 300 get there within each time.
- * TIME in src/world/maze.js was chosen from it.
+ * Run it after changing TIME or the lanes in src/world/maze.js.
  */
 const el = () => ({ style: {}, classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, append() {}, addEventListener() {}, firstChild: { style: {} } });
 globalThis.addEventListener = () => {}; globalThis.matchMedia = () => ({ matches: false }); globalThis.document = { createElement: el, body: el(), pointerLockElement: null };

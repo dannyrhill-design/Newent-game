@@ -537,7 +537,7 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 
 ![The purple lobby, the curtain maze, and flowers coming to life](pictures/lobbies-and-maze.jpg)
 
-**The curtain maze.** Lanes 2 m wide between blue curtains, in the manner of the hedge maze at Hampton Court: a choice of left or right at once, lanes running round one another, blind ends on both sides, and a loop that brings the careless back to where they were. It is a drawing of our own, not a copy of the real plan. Living sunflowers stand in the middle, about 94 m from the start by the shortest way. The player has 5 minutes. That was set by timing pretend newcomers with the game's own walking pace, half of them on a joystick: somebody who knows the way needs under half a minute, ten newcomers took from 0:38 to 8:28, and of 300 about three in four were there within 5 minutes (two in three within the first limit of 4). `node tools/walk_maze.mjs` in `map/` walks them again. The clock turns red for the last 30 seconds, with a heartbeat for the last 10.
+**The curtain maze.** Lanes 2 m wide between blue curtains, in the manner of the hedge maze at Hampton Court: a choice of left or right at once, lanes running round one another, blind ends on both sides, and a loop that brings the careless back to where they were. It is a drawing of our own, not a copy of the real plan. Living sunflowers stand in the middle, about 94 m from the start by the shortest way. The player has 3 minutes, the owner's choice. Pretend newcomers have been timed at the game's own walking pace, half of them on a joystick: somebody who knows the way needs about half a minute, ten newcomers took from 0:38 to 8:28, and of 300 about half were there within 3 minutes. `node tools/walk_maze.mjs` in `map/` walks them again. The clock turns red for the last 30 seconds, with a heartbeat for the last 10.
 
 **Winning** takes the player back to the lobby, where the lights sink, sparks rise from the vase, and the dead stems straighten and open into full bloom. Then the flower lights up in the row on the screen and appears on the mini map. A solved puzzle stays solved, and can be played again.
 
@@ -1125,7 +1125,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Its last scene: up over the town in daylight, then night, fireworks and "You saved Newent" |
 | | Once saved, Newent is clean and in bright sunshine. This replaces leaving the town as dark as before |
 | | The bell on the jetty made easier to find: a golden light, tolling, a bell on the map, and words that point the way |
-| **25 December** | The ending and the saved town can only be reached by playing: the buttons and addresses that opened them are gone. The curtain maze allows 5 minutes, set from timed walks |
+| **25 December** | The ending and the saved town can only be reached by playing: the buttons and addresses that opened them are gone. The curtain maze allows 3 minutes |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
