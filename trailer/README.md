@@ -4,11 +4,13 @@ A three-minute film of the game, made in Blender 5.3 from the game's own town, r
 on 25 December 2026: the map, the places, the puzzles and the people, a hint of the flowers coming to life, and at the end the
 map zooming out as the dome goes over the town. It is meant to be rendered at 4K.
 
-The film itself, the Blender file and the soundtrack are too big for GitHub. They are in the project's files, in `trailer/`.
+The film itself, the Blender files and the soundtrack are too big for GitHub. They are in the project's files, in `trailer/`.
 
 ## Rendering it
 
-Put `newent-trailer.blend`, `newent-trailer-sound.wav`, `render.py` and `render.bat` in one folder and run
+The shots are in three Blender files: `newent-trailer-rooms.blend` (puzzles, flowers, title), `newent-trailer-pubs.blend` and
+`newent-trailer-town.blend` (everything outdoors). Put them in one folder with `newent-trailer-sound.wav`, `render.py` and
+`render.bat`, and run
 
     render.bat                               4K with the fast lighting (EEVEE)
     render.bat --engine cycles               4K with the slow, exact lighting, on the graphics card
@@ -20,7 +22,7 @@ sound into one film at the end. All the choices are at the top of `render.py`.
 
 ## The film
 
-27 shots, each a scene of its own in the Blender file, named and timed in `src/shots.py`. Nothing here gives away how the game
+28 shots, each a scene of its own in the Blender file, named and timed in `src/shots.py`. Nothing here gives away how the game
 ends: the flowers are cut off before they are whole. What the Beast and the fortune teller say is the game's.
 
 | Time | What is seen |
@@ -44,12 +46,18 @@ ends: the flowers are cut off before they are whole. What the Beast and the fort
 2. The models. Copy the `.glb` files of the Beast (and his face), the tentacle, the new areas and the statues to
    `work/models/`, and the pub people to `work/models/people/`.
 3. The lettering. `work/fonts/Eater.ttf` and `work/fonts/IMFell.ttf`: Eater and IM Fell English from Google Fonts (both OFL).
-4. `python src/build_town.py`, then `python src/final.py newent-trailer.blend`. `src/look.py` renders single stills.
+4. The sharp pictures, for 4K. Run `people/get-data.sh`, put the weights of Real-ESRGAN's `realesr-general-x4v3` at
+   `work/hi/x4v3.pth`, then `K=4 python src/people_hi.py work/hi/people` (people at four times the size) and
+   `python src/hires.py` (everything else that looked soft). Needs `onnx`, `onnxruntime`. `work/hi/swap.json` pairs the game's
+   walls, floors and bark with larger ones from Poly Haven. Without this step the film still builds, with the game's pictures.
+5. `python src/build_town.py`, then `python src/final.py <folder>`. `src/look.py` renders single stills.
    Needs the `bpy` package for Blender 5.3.1, numpy, scipy.
-5. The sound. `python src/voices.py <Kokoro models> work/snd` speaks the narrator's lines (`TELL` at its top).
+6. The sound. `python src/voices.py <Kokoro models> work/snd` speaks the narrator's lines (`TELL` at its top).
    `python src/sound.py work/snd newent-trailer-sound.wav` makes everything else; it wants the game's music previews there too,
    as 48 kHz `.wav` files under the names used in the script.
 
 What the pieces are: `nlib.py` materials, mist and snow; `town.py` the town; `places.py` what stands in it; `cast.py` people,
 rooms, recorded puzzles, flowers, talking trees; `weather.py` falling snow; `globe.py` the glass and the room round it;
-`shotlib.py` cameras and lights; `sound.py` the whole soundtrack.
+`water.py` the lake and the river; `shotlib.py` cameras and lights; `sound.py` the whole soundtrack.
+
+Larger surfaces: Poly Haven (CC0). Enlarging: Real-ESRGAN (BSD 3-Clause).

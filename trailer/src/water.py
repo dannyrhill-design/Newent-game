@@ -58,9 +58,7 @@ def lake(s, c, riser=None, rows=620, columns=760):
     me = bpy.data.meshes.new('Lake surface'); me.vertices.add(len(co)); me.vertices.foreach_set('co', co.astype(np.float32).ravel()); me.loops.add(F.size); me.loops.foreach_set('vertex_index', F.astype(np.int32).ravel()); me.polygons.add(len(F)); me.polygons.foreach_set('loop_start', np.arange(0, F.size, 4, dtype=np.int32)); me.update(calc_edges=True); me.shade_smooth(); me.materials.append(lake_water()); ob = bpy.data.objects.new(f'{s.name} lake', me); c.objects.link(ob)
     md = ob.modifiers.new('Waves', 'NODES'); md.node_group = surface_group(); ids = {i.name: i.identifier for i in md.node_group.interface.items_tree if i.in_out == 'INPUT'}
     for k, val in dict(Lake=old, Riser=riser, Rings=1. if riser else 0.).items(): getattr(md.properties.inputs, ids[k]).value = val
-    ex = s.view_layers[0].layer_collection
-    def find(l): return l if l.name == 'Town lake' else next((x for x in map(find, l.children) if x), None)
-    find(ex).exclude = True; return ob
+    leave_out(s, 'Town lake'); return ob
 def cam_at(cam, f):
     """Where the camera is and which way it looks at frame `f`, out of its own curves."""
     g = {}

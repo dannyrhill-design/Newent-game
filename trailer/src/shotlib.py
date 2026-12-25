@@ -5,6 +5,9 @@ def scene(name, frames, fog=.012, fog_colour=(.030, .042, .062), fog_low=-3., sn
     s = bpy.data.scenes.get(name) or bpy.data.scenes.new(name); s.frame_start = 1; s.frame_end = frames; s.render.fps = 24; r = s.render; r.resolution_x, r.resolution_y = 3840, 2160; r.engine = 'CYCLES'; r.film_transparent = False
     s['fog'] = fog; s['fog_colour'] = list(fog_colour); s['fog_low'] = float(fog_low); s['snow'] = snow; s['sky'] = float(sky); s['rim'] = 0.; s['room'] = 0.; s['haze'] = 0.; s['moon'] = list(MOON); s['time'] = 0.; key(s, '["time"]', [(1, 0.), (frames, frames / 24)], linear=True)
     s.view_settings.view_transform = 'AgX'; s.view_settings.look = look; s.view_settings.exposure = exposure; s.world = world or night(); return s
+def leave_out(s, name):
+    """Takes one of the town's collections out of this scene."""
+    s.view_layers[0].update(); find = lambda l: l if l.name == name else next((x for x in map(find, l.children) if x), None); find(s.view_layers[0].layer_collection).exclude = True
 def key(o, path, pts, linear=False, index=-1):
     """Keyframes: [(frame, value)]."""
     for f, v in pts:

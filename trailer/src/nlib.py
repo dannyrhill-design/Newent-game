@@ -59,7 +59,7 @@ def group_fog():
     k = nt.m('MULTIPLY', k, lp.outputs['Is Camera Ray']); em = nt.add('ShaderNodeEmission', {'Color': scene_value(nt, 'fog_colour').outputs['Color']}); mx = nt.add('ShaderNodeMixShader', {0: k, 1: i.outputs[0], 2: em.outputs[0]})
     # with `rim` at 1 nothing is left of what lies outside the glass
     far = nt.add('ShaderNodeVectorMath', {0: nt.add('ShaderNodeVectorMath', {0: geo.outputs['Position'], 1: (1, 1, 0)}, operation='MULTIPLY').outputs[0], 1: (MIDDLE[0], -MIDDLE[1], 0)}, operation='DISTANCE').outputs[1]
-    gone = nt.m('MULTIPLY', nt.ss(far, REACH - 1.5, REACH), scene_value(nt, 'rim').outputs['Fac']); gone = nt.m('MAXIMUM', gone, nt.m('MULTIPLY', nt.ss(far, REACH - 6, REACH + 70), scene_value(nt, 'haze').outputs['Fac'])); out = nt.add('ShaderNodeMixShader', {0: gone, 1: mx.outputs[0], 2: nt.add('ShaderNodeBsdfTransparent').outputs[0]}); g.links.new(out.outputs[0], o.inputs[0]); return g
+    gone = nt.m('MULTIPLY', nt.ss(far, REACH - 1.5, REACH), scene_value(nt, 'rim').outputs['Fac']); gone = nt.m('MAXIMUM', gone, nt.m('MULTIPLY', nt.ss(far, REACH - 8, REACH + 8), scene_value(nt, 'haze').outputs['Fac'])); out = nt.add('ShaderNodeMixShader', {0: gone, 1: mx.outputs[0], 2: nt.add('ShaderNodeBsdfTransparent').outputs[0]}); g.links.new(out.outputs[0], o.inputs[0]); return g
 
 def pile(nt, b, coords=None):
     """The nap of velvet: brushed patches, threads too small to count, and a sheen where it turns away."""
