@@ -91,7 +91,7 @@ Twenty ordinary townspeople for the endings: eight women, eight men and four chi
 
 `src/crowd.py` dresses them and `src/crowd_moves.py` holds the movements. `all.sh` makes them too. One person: `python3 crowd.py build woman-1`, then `python3 crowd.py pack`. From `map/`, `python3 tools/pack_finds.py --whole ../people/out/crowd public/models/crowd` puts the result in the game.
 
-Each person comes in two sizes, about 5,000 and 1,200 triangles; the first is drawn within 14 m. Bone positions for every frame of every movement are worked out as the file loads and kept in one picture that the graphics card reads, so nothing but a position is sent for each person. That makes at most 40 draw calls, twice that with shadows.
+Each person comes in two sizes, about 5,300 and 1,200 triangles; the first is drawn within 14 m. Bone positions for every frame of every movement are worked out as the file loads and kept in one picture that the graphics card reads, so nothing but a position is sent for each person. That makes at most 40 draw calls, twice that with shadows.
 
 ### Using it (`map/src/build/crowd.js`)
 
