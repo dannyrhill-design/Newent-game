@@ -36,7 +36,7 @@ The pictures are from the game itself, taken on 23 and 24 December 2026.
 19. [Testing](#19-testing)
 20. [Building and hosting](#20-building-and-hosting)
 21. [History of design decisions](#21-history-of-design-decisions)
-22. [Known gaps, risks and planned work](#22-known-gaps-risks-and-planned-work)
+22. [Known gaps and risks](#22-known-gaps-and-risks)
 23. [Keeping this document up to date](#23-keeping-this-document-up-to-date)
 
 ---
@@ -92,6 +92,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | The door in the lake, the ferry and the Red Room, once all five are solved | Built |
 | The final scene, when you step into the light | Built |
 | The big top at the Onion Fayre, once five finds are collected, and a last scene of its own | Built |
+| The doorway in the town, once all five puzzles are solved and five finds collected, and the last scene that breaks the globe | Built |
 | On-screen joystick and buttons for phones | Built |
 
 ## 3. A visit to Newent, as it plays today
@@ -130,7 +131,9 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 **The other way out.** Collect five of the hidden finds before the puzzles are done, and a big top goes up in the snow beyond the Onion Fayre. Walk in between its curtains, and there is the red room again, with a different last scene behind the light.
 
-**Into the light.** Everything goes white, and then it is a spring day. You are floating up over the lake with butterflies, hummingbirds and cherry blossom all round you, and there is Newent in the sunshine, whole again. The sun sets, the windows light up, and fireworks burst over the roofs. **"You saved Newent."**
+**Or do it all.** With the flowers lit and five finds collected, neither of those opens. A stone doorway comes up out of the street instead, somewhere in town, under a column of light. Behind it is the red room, and behind the light Newent comes back to life a place at a time, until the glass over it breaks.
+
+**Into the light.** After the lake, everything goes white, and then it is a spring day. You are floating up over the lake with butterflies, hummingbirds and cherry blossom all round you, and there is Newent in the sunshine, whole again. The sun sets, the windows light up, and fireworks burst over the roofs. **"You saved Newent."**
 
 ## 4. Design aims
 
@@ -558,7 +561,7 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 |---|---|---|
 | **The lake** | All five puzzles are solved, and fewer than five finds collected | Built, below |
 | **The Onion Fayre** | Five finds are collected, and puzzles are left | Built, [below](#the-ending-at-the-onion-fayre) |
-| **Everything** | Both | In progress |
+| **Everything** | Both | Built, [below](#the-ending-for-doing-everything) |
 
 A game has one ending. Once it has been seen, none of the others opens until the player chooses Start over. If the door is already up in the lake when the last find needed is collected, it goes down again and the third ending takes its place; a crossing already begun is finished. Until an ending is in the game, the player is given the best that is. The rule is in `map/src/world/wins.js`.
 
@@ -619,6 +622,29 @@ The times are in `map/src/world/finale.js`, and the music is written to them: a 
 | 80 | Space, Enter, a click or a tap goes back to the front page, and the town is saved as after the lake |
 
 The rules of the big top are in `map/src/world/way.js`, which any ending can use for a way in that rises out of the ground, and the times and the flight in `map/src/world/fair-finale.js`. The fair with its people is one piece, `map/src/build/celebration.js`, so that another scene can show it too. On Low quality there are fewer people and lighter models.
+
+### The ending for doing everything
+
+![The doorway, a flower opening, scarecrows bursting into butterflies, the fair, Church Street, and the globe breaking](pictures/full-ending.jpg)
+
+1. **The doorway.** Once this ending is open, a stone doorway chooses a place for itself: an open stretch of a named street, at least 45 m from the player, where it can be walked up to and does not block the way. It is a different place each game. A line on the screen names the street, a red dot shows it on the map, and a column of golden light stands over it. It comes up out of the road as the player gets near, with the five flowers over its arch.
+2. **The way in.** Its doors swing open on a red curtain. Behind it is the same Red Room, and a gap in the curtains leads out to the street again.
+3. **The light.** Stepping into it begins the last scene.
+
+| Seconds | What happens |
+|---|---|
+| 0 to 15 | The five puzzle lobbies, three seconds each. The dead flowers lift their heads and open |
+| 15 to 29 | The scarecrow fields at The Butts and The Crofts. The sun comes up, the snow draws back across the grass, the trees come into leaf, and one after another the scarecrows burst into small flocks of butterflies |
+| 29 to 43 | The Onion Fayre thaws. The ruined rides become the mended ones as the sunshine reaches them, and people run in to dance round the maypole, ride and play |
+| 43 to 59 | Church Street. Snow slides from the roofs, boards and ivy go, shop signs and awnings come back, and people come out of the doors until the street is full |
+| 59 to 70 | From close over the roofs back to the whole globe, with the town inside it in full sunshine and people in its streets. Then the glass cracks, three times |
+| 70 | It shatters. The dark room round it goes, butterflies stream out, and there is open country in every direction |
+| 75.5 | "You saved Newent" |
+| 79 | Space, Enter, a click or a tap goes back to the front page, and the town is saved as after the lake |
+
+Each change of scene is hidden in a short white flash; with Steady lights on, or if the computer asks for reduced motion, the camera moves less. On a phone held upright the scarecrows are filmed from another side, so that they stand one behind another. On Low quality there are fewer people, butterflies and leaves.
+
+The places are the real ones from the game, not copies. The thaw is a circle that spreads over the ground: inside it every material shows its clean, sunny side, and things that belong only to the ruin or only to the mended town go or come as it passes. The times, the camera and the paths of the people are in `map/src/world/revival.js`, the doorway's rules in `map/src/world/doorway.js`.
 
 ### The town once it is saved
 
@@ -875,6 +901,7 @@ The game is about 15,000 lines across its source, tests and tools. The [map READ
 | The door in the lake, the bell, the ferry and the Red Room | the numbers at the top of `src/world/ending.js`; how they look is in `src/build/ending.js` and `src/build/redroom.js` |
 | How the bell calls the player | `CALL` in `src/world/ending.js`; its light is `src/fx/beacon.js` |
 | The last scene | its times, flight and fireworks in `src/world/finale.js`; the picture in `src/fx/finale.js`, the creatures and petals in `src/fx/flyers.js`, the sparks in `src/fx/fireworks.js`, the sounds in `src/fx/finale-sounds.js` and `src/fx/finale-music.js` |
+| The ending for doing everything | where the doorway may stand: `GATE` in `src/world/doorway.js`; times, camera, people: `src/world/revival.js`; the picture: `src/fx/revival.js`; the thaw: `src/fx/thaw.js` and `turning` in `src/fx/materials.js`; the breaking glass: `src/fx/shards.js` |
 | The ending at the Onion Fayre | where the big top stands: `GREEN` in `src/world/grounds.js`; how it rises and lets you in: `src/world/way.js` and `src/build/bigtop.js`; its last scene: `src/world/fair-finale.js` and `src/fx/fair-finale.js`; who does what at the fair: `gather` in `src/build/celebration.js` |
 | The saved town | whether it is saved: `src/world/saved.js`. Its sun and sky are in `src/fx/sky.js`, its restored fair in `areas/src/fair.py`, its new boards in `src/build/mended.js`; elsewhere look for `SAVED`, `either(ruined, saved)` and `worn(...)` |
 | What the trees say | the top of `tools/make_whispers.py` |
@@ -1103,6 +1130,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | The ending | The door comes only when all five are solved, and once; the bell calls until it is rung, and never after Newent is saved; the ferry meets the jetty and misses the bank; no coin, no crossing; the Red Room can be entered and left |
 | The last scene | The flight never jumps, sinks or spins; the town is in view by day and for the first firework; music and fireworks keep the same clock; fewer fireworks with Steady lights |
 | The big top | The green it stands on is level, clear and inside the glass; it comes only when its ending is open; nobody walks through its sides; the Red Room can be entered and left; its last scene never jumps or spins and keeps the fair in view |
+| The doorway and its last scene | The doorway stands where it can be reached, somewhere else each time, and nobody walks through its sides; the scenes come in order with every change hidden; the camera is never in a wall; the glass is cut into pieces with none missing |
 | The saved town | It comes only with the last scene, is remembered, and Start over ends it; the fine day stays fine; the bright music takes the place of the lonely |
 | Privacy | Nothing can ask for a microphone or camera |
 
@@ -1176,14 +1204,11 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Life is a portrait that decays to a skull, in place of a bar. Red onions are gone; time takes 1 life a minute instead, except in the puzzle rooms and the puzzles. The Beast gives back all your life at every meeting, in place of 50 |
 | | There are to be three endings, one to a game, and nothing but the picture is on the screen while one is shown |
 | | The second of them: five finds bring up a big top at the Onion Fayre, and its last scene is the fair full of people |
+| | The third: everything done brings up a doorway in the town, and its last scene brings Newent back a place at a time and breaks the globe |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
-## 22. Known gaps, risks and planned work
-
-### Planned
-
-1. **The third ending**, for a player who has solved every puzzle and collected five finds.
+## 22. Known gaps and risks
 
 ### Still to decide
 
