@@ -94,6 +94,8 @@ import { PLACES } from './world/revival.js';
 import { FairFinale } from './fx/fair-finale.js';
 import { ShowMusic } from './fx/show-music.js';
 import { ShowSounds, TownSounds } from './fx/show-sounds.js';
+import { TIMES } from './world/finale.js';
+import { FILM } from './world/film.js';
 import { Opening } from './fx/opening.js';
 import { MiniMap } from './minimap.js';
 import { foundBefore, keepFound } from './found.js';
@@ -103,7 +105,7 @@ import { SAVED, TRIALS, TRYING, carry, either } from './world/saved.js';
 
 const LANDMARK = /SHAMBLES$|CHURCH|CHAMBER|MARKET HOUSE|LOURDES|LIBRARY|HALL|SCHOOL|HOTEL|LION|DOG|ARMS|HEALTH|FIRE|COMMUNITY|CO-OP|CHAPEL/; // named first when the big map is crowded
 const BASE = import.meta.env.BASE_URL;
-const params = new URLSearchParams(location.search);
+const params = new URLSearchParams(location.search), NOFILM = 'newent-nofilm'; // kept for one opening of the page, when all that has changed is the picture quality
 if (SAVED) { document.querySelector('header p').textContent = 'The town and its lake, on the morning after you saved them.'; document.querySelector('canvas').setAttribute('aria-label', 'Newent in the sunshine'); document.querySelector('[name=weather]').closest('label').hidden = true; } // it is always fine now
 const ENDING = TRYING === 'ending', LOOKING = TRYING === 'saved', SOLVED = TRYING && TRYING !== 'fair', lent = (o) => (TRYING ? { read: () => o, write: (v) => { o = v; } } : undefined); // `?ending`, `?fair` and `?full` under `npm run dev` only: to look at one of the three last parts of the game, as if what it takes had been done. Nothing of it is kept
 export const QUALITY = {
@@ -277,7 +279,7 @@ async function start() {
   ui.on({
     enter: () => { sound.start(); player.enabled = true; if (!player.touch) lockMouse(); if (title?.on) { player.held = true; ui.meeting(true); title.enter(matchMedia('(prefers-reduced-motion: reduce)').matches); if (!TRYING && !SAVED) opening.begin(); } else playing = true; },
     leave: () => { opening.stop(); if (ascent?.on || lifted >= 0) sound.ctx?.suspend(); if (title?.on || arriving < 1) arrive(1); player.enabled = false; player.keys.clear(); if (document.pointerLockElement) document.exitPointerLock(); },
-    settings: (s) => { sound.setVolume(s.volume, s.music); calm = s.calm; if (wx.mode !== s.weather) wx.setMode(s.weather); player.sensitivity = s.sensitivity; thumbs(s); brighten(s.brightness); }, quality: () => { afresh(TRYING, ['q']); },
+    settings: (s) => { sound.setVolume(s.volume, s.music); calm = s.calm; if (wx.mode !== s.weather) wx.setMode(s.weather); player.sensitivity = s.sensitivity; thumbs(s); brighten(s.brightness); }, quality: () => { try { sessionStorage.setItem(NOFILM, '1'); } catch { /* it is only a film */ } afresh(TRYING, ['q']); },
     progress: () => ({ places: found.size, finds: collection.size, tokens: purse.tokens, coins: purse.coins, solved: quest.solved.size }), collection: () => showCollection(), again: () => startOver().catch((e) => { console.error(e); location.reload(); }),
   });
   function thumbs({ flip, swap, steer }) { player.steer = steer; player.flip = flip; player.swap = swap; document.body.classList.toggle('swapped', swap); } // whether the joystick turns you, which way a drag does, and which side the joystick is on
@@ -429,13 +431,25 @@ async function start() {
     for (const [f, back, up] of [[headlamp, -1.2, 1.9], [cab, 7.4, 2.1]]) { const z = train.at - back; Object.assign(f, train.running && z > LINE.z0 && z < LINE.z1 + 3 ? { x: LINE.put(LINE.x, z)[0], z: LINE.put(LINE.x, z)[1], y: train.y(z) + up } : { y: -50, z: 9999 }); }
   };
   let title = null, arriving = 1; const DOWN = 4.8;
-  const arrive = (k = 0) => { if (title?.on) title.dispose(); playing = true; arriving = k; fade = k < 1 ? 1 : 0; fadeTo = 0; if (k >= 1) { player.held = false; ui.meeting(false); } };
+  const arrive = (k = 0) => { quieten(1); if (title?.on) { title.dispose(); if (!SAVED) { brighten(); post.final.uniforms.uJoy.value = 0; } } playing = true; arriving = k; fade = k < 1 ? 1 : 0; fadeTo = 0; if (k >= 1) { player.held = false; ui.meeting(false); } };
+  // the film before the menu: the town as it was, the globe closing over it, and the ruin coming in. Its picture is `title`'s, its times are in world/film.js
+  let score = null;
+  /** Its music, from wherever it has got to. A browser allows none before the first click or key. */
+  const strike = () => { if (score || !title?.film || !sound.ctx) return; sound.game(true, 0); const out = sound.ctx.createGain(); out.gain.value = sound.musicVolume; out.connect(sound.cabinet); score = { t: title.film.t, music: new ShowMusic(sound.ctx, out, 'opening', FILM), sounds: new ShowSounds(sound), rung: false, frozen: false }; score.music.gain = out; score.music.start(); };
+  const quieten = (seconds) => { if (!score) return; score.music.stop(seconds); score.sounds.stop(seconds); score = null; sound.game(false); };
+  const accompany = (dt) => {
+    if (!score) return; const t = (score.t = title.film ? title.film.t : score.t + dt), { music, sounds } = score; music.update(t); sounds.crowd(0.22 * Math.max(0, 1 - Math.max(0, t - FILM.globe + 1) / 4)); sounds.update(dt);
+    if (!score.rung && t > FILM.globe) { score.rung = true; if (t < FILM.decay) sounds.globe(); } if (!score.frozen && t > FILM.decay) { score.frozen = true; if (t < FILM.menu - 2) sounds.freeze(FILM.menu - t); } if (t > FILM.menu + 5) quieten(1);
+  };
+  const showFilm = () => { title.play(matchMedia('(prefers-reduced-motion: reduce)').matches); ui.film(true, !sound.ctx); if (sound.ctx) { sound.start(); strike(); } };
+  const filmOver = () => { ui.film(false); ui.ready(); };
+  ui.onFilm({ skip: () => { if (!title?.film) return; title.finish(); quieten(1.2); filmOver(); }, hear: () => { sound.start(); strike(); } });
   const skip = () => { if (player.enabled && (title?.t > 0.5 || (!title?.on && arriving < 1))) arrive(1); }; // no need to sit through it
   addEventListener('keydown', (e) => { if (!e.repeat && /^(Space|Enter)$/.test(e.code)) skip(); }); canvas.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') skip(); });
 
   function update(dt, real = dt) {
     opening.update(); if (ascent?.on) { ascend(Math.min(real, 0.25)); return; }
-    if (title?.on) { clock += dt; wx.update(dt); stream.work(3); const there = title.update(Math.min(real, 0.1), clock, camera.aspect, camera.fov, post.scene.height); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = Math.max(fade = Math.max(0, fade - dt / 2.2), title.fade); sound.update(dt, { snow: wx.snow, covered: false, time: clock, church: toChurch(), moods: mood, fine: SAVED }); if (there) arrive(title.still ? 0.999 : 0); return; }
+    if (title?.on) { const film = title.film; clock += dt; wx.update(dt); if (!film) stream.work(3); const there = title.update(Math.min(real, 0.1), clock, camera.aspect, camera.fov, post.scene.height); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = Math.max(fade = Math.max(0, fade - dt / 2.2), title.fade); sound.update(dt, { snow: wx.snow, covered: false, time: clock, church: toChurch(), moods: mood, fine: SAVED }); accompany(real); if (film && !title.film) filmOver(); if (there) arrive(title.still ? 0.999 : 0); return; }
     if (meeting.on) meeting.update(real, playing && !player.enabled); else if (playing && player.enabled && portrait.ready && sound.takes?.has(voice(speech)) && him.ready && !beast.aboard && !ending.dark && fade < 0.05 && meeting.meets(camera.position, beast, physics)) { player.held = true; prepareSpeech(nextSpeech()); meeting.begin(); ui.meeting(true); sound.music?.duck?.(true); }
     if (meeting.face) { clock += dt; portrait.update(meeting.t, camera.aspect, clock); ui.caption(meeting.face ? caption(speech, meeting.t) : ''); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = meeting.fade; sound.update(dt, { snow: wx.snow, covered: true, time: clock, church: toChurch(), moods: mood, fine: SAVED }); return; }
     clock += dt; wx.update(dt); if (playing) { conclude(dt); player.update(dt); doors.update(dt, player); halls.update(dt, player); if (player.enabled) trials.update(dt); gates.update(dt, player.pos); if (him.ready) beast.push(player.pos); } else player.sync(0);
@@ -492,7 +506,7 @@ async function start() {
   };
   const toChurch = () => { const dx = stMary.door.x - camera.position.x, dz = stMary.door.z - camera.position.z, d = Math.hypot(dx, dz) || 1; return { near: Math.max(0, 1 - d / 160), pan: ((dx * Math.cos(player.yaw) - dz * Math.sin(player.yaw)) / d) * 0.7 }; };
   const covered = () => { if (room) return true; const c = MARKET_HOUSE, rx = camera.position.x - c.x, rz = camera.position.z - c.z; return Math.abs(rx * c.dx + rz * c.dz) < c.length / 2 && Math.abs(-rx * c.dz + rz * c.dx) < c.width / 2; };
-  const render = () => { renderer.info.reset(); if (SAVED && !ascent?.on) { brighten(); post.final.uniforms.uJoy.value = sunny() ? 1 : 0; } if (ascent?.on) { if (ascent.draw) ascent.draw(post, clock); else { ascent.reflect(renderer); post.portrait(ascent.scene, ascent.camera, clock); } } else if (title?.on) post.portrait(title.scene, title.camera, clock); else if (meeting.face) post.portrait(portrait.scene, portrait.camera, clock); else { if (!room) { lake.reflect(renderer, scene, camera); globe.reflect(renderer, scene, camera); } post.render(scene, camera); } };
+  const render = () => { renderer.info.reset(); if (SAVED && !ascent?.on) { brighten(); post.final.uniforms.uJoy.value = sunny() ? 1 : 0; } if (ascent?.on) { if (ascent.draw) ascent.draw(post, clock); else { ascent.reflect(renderer); post.portrait(ascent.scene, ascent.camera, clock); } } else if (title?.on) { post.final.uniforms.uExposure.value = title.exposure * bright; post.final.uniforms.uJoy.value = title.joy; post.portrait(title.scene, title.camera, clock); } else if (meeting.face) post.portrait(portrait.scene, portrait.camera, clock); else { if (!room) { lake.reflect(renderer, scene, camera); globe.reflect(renderer, scene, camera); } post.render(scene, camera); } };
 
   // keep it smooth: drop the picture size a little when frames run long
   let last = 0, sum = 0, n = 0, warned = false;
@@ -509,9 +523,12 @@ async function start() {
     for (const [x, z, h, fir] of [...town.lakeTrees.map((t) => [t.x, t.z, t.y1 - t.y0 + 1]), ...[...town.chunks.values()].flatMap((c) => [...c.trees.map(([x, z, k]) => [x, z, 11 * k]), ...c.evergreens.map(([x, z, , h]) => [x, z, h, true])])]) { const k = `${Math.round(x)},${Math.round(z)}`; if (!seen.has(k)) { seen.add(k); trees.push({ x, z, h: Math.min(16, Math.max(3, h)), fir }); } }
     return { buildings: miniature([...built, ...VENUES.map((v) => ({ ...v, y: terrain.height(v.x, v.z) })), ...town.buildings], box4, { pts: outlines.find((o) => o.name === 'MARKET HOUSE').pts, y: mh.base }, { at: (a, c) => cAt(a, -c), y: Math.min(...[[0, 0], [21, 0], [35, -17], [0, -23]].map(([a, c]) => terrain.height(...cAt(a, -c)))) }), trees, lamps: lamps.filter((l) => l.glow !== 'dead') };
   };
-  /** The town in its snow globe, as it is seen before going out. */
+  /** The town in its snow globe, as it is seen before going out, and first how it came to be there. */
   const openGlobe = async () => {
-    title = new Title({ terrain, ...wholeTown(), home: HOME, mats, renderer }); await renderer.compileAsync(title.scene, title.camera); clock = 0; update(0.016); render();
+    title = new Title({ terrain, ...wholeTown(), home: HOME, mats, renderer, ruin: !SAVED, low: level === 'low' }); title.u.uPetals.value = SAVED ? 1 : 0; clock = 0;
+    let film = !SAVED && (!params.has('test') || params.has('film')); try { if (sessionStorage.getItem(NOFILM)) film = false; sessionStorage.removeItem(NOFILM); } catch { /* it is only a film */ }
+    if (film) title.look(0.5, 0.5); await renderer.compileAsync(title.scene, title.camera); if (film) { title.update(0, 0, camera.aspect, camera.fov, post.scene.height); render(); title.look(0, 0); title.sun.shadow.needsUpdate = title.moon.shadow.needsUpdate = true; } // everything drawn once while nobody can see, so that nothing has to be fetched on the way
+    if (film) showFilm(); update(0.016); render(); if (!film) ui.ready();
   };
   /** Back at the snow globe, to begin from a new place with everything found and solved as it was. */
   const backToStart = async () => {
@@ -519,13 +536,13 @@ async function start() {
     if (title?.on) title.dispose(); playing = false; arriving = 1; room = null; doors.reset(); player.ride(null); ending.reset(); finale.reset(); bigTop.reset(); doorway.reset(); stand(null); meeting.reset(); sound.music?.duck?.(false); ui.caption(''); ui.note(''); player.held = false;
     beast.slipAway(camera.position); orbs.scatter(); Object.assign(HOME, pickStart(begins, physics, terrain, Math.random, player.pos)); player.place(HOME.x, HOME.z, HOME.yaw, 0.04); life.reset(); raptors.reset(); ui.drain((drinking = false)); for (const k of Object.values(onions)) k.reset(); freshOnions(HOME);
     await pause(either('Letting it rot', 'Mowing the grass')); repaint(HOME.x, HOME.z); stream.update(HOME.x, HOME.z); for (let k = 0; stream.work(60) && k < 400; k++) await new Promise((q) => setTimeout(q)); cull(HOME.x, HOME.z); recentre(HOME.x, HOME.z);
-    await pause(either('Shaking the snow', 'Opening the curtains')); await openGlobe(); ui.ready();
+    await pause(either('Shaking the snow', 'Opening the curtains')); await openGlobe();
   };
   /** Forget everything found, and begin again. */
   const startOver = async () => { opening.stop(); if (TRYING) return afresh(TRYING); /* the real game is left as it was */ found.clear(); keepFound(found); actions.forget(); tally(); purse.forget(); tokens.reset(); quest.forget(); trials.reset(); if (SAVED) { carry(false); return afresh(''); } await backToStart(); };
   await pause(either('Shaking the snow', 'Opening the curtains')); await openGlobe();
   { const eye = camera.clone(); eye.layers.set(ROOM_LAYER); for (const t of Object.values(taverns)) { t.group.visible = true; } renderer.compileAsync(scene, eye).catch(() => {}); for (const t of Object.values(taverns)) t.group.visible = false; }
-  ui.ready(); const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e)).then(() => Promise.all([portrait.load(BASE, renderer), ...Object.values(SPEECHES).flat().map((s) => sound.record(voice(s)))])).catch((e) => console.warn('The Beast has lost his tongue:', e));
+  const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e)).then(() => Promise.all([portrait.load(BASE, renderer), ...Object.values(SPEECHES).flat().map((s) => sound.record(voice(s)))])).catch((e) => console.warn('The Beast has lost his tongue:', e));
   const finds = new Finds(town.finds, BASE, { renderer, scene, camera, anisotropy: aniso }); seek = finds;
   const stirring = arms.load(BASE, renderer, scene, camera).catch((e) => console.warn('Nothing stirs in the lake:', e));
   if (params.has('test')) window.newent = { doorway, doorwayView, shared, mats, pubMats, heavens, moon, ambient, get ascent() { return ascent; }, readyAscent, enough, ending, bigTop, bigTopView, open, intoLight, finale, redRoom, fetchEnding, stand, opening, PUZZLES, quest, halls, hallView, trials, ways, gates, life, onions, onionView, startOver, actions, collection, showCollection, machines, playGame, purse, tokens, brass, get game() { return game; }, patrons, carousel, owls, crows, birds, train, raptors, grounds, haunting, mouths, taverns, shops, fronts, doors, swap, globe, found, rooms, finds, town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, lake, deep, arms, patches, cull, recentre, post, built, orbs, wisps, fires, beast, him, waking, prepareSpeech, SPEECHES, stirring, meeting, portrait, sound, HOME, get title() { return title; }, get arriving() { return arriving; }, QUALITY, level, play: () => { arrive(1); }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
