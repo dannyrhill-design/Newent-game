@@ -931,7 +931,7 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 309 MB
 | Tentacle, 30 bones, 5 movements | `tentacle` | 60,132 / 4,716 | 5.1 MB | This project |
 | 28 pub customers, 63 bones and 1 loop each | `people` | 31,914 to 60,312 / under 5,000 | 73.3 MB | This project, on MakeHuman bodies |
 | Onion Fayre | `places/fayre` | 318,495 in all | 23.9 MB | This project |
-| Onion Fair restored, with big top, maypole, big wheel and swing boats | `places/fair` | about 320,000 in all | 17.6 MB, 8.3 MB once built | This project |
+| Onion Fair restored, with big top, maypole, big wheel and swing boats | `places/fair` | 348,734 in all | 17.6 MB, 8.3 MB once built | This project |
 | Birds of Prey Centre | `places/mews` | 122,506 in all | 15.5 MB | This project |
 | Birds of prey, six kinds | `places/raptors` | 9,400 each near, about 630 to 870 far | 6.6 MB | This project |
 | Scarecrows and crow | `places/scarecrows` | 228,265 in all | 18.4 MB | This project |
