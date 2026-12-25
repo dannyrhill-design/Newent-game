@@ -40,7 +40,7 @@ def tee(f, id, pat=None, cols=(L1,), jeans=None, jk='twill', plain=True, kind='k
     cut = .42 if 'female' in id or id[-1] in '246' else .43; low = lambda u, v: (v > cut) & (u < .78)
     return wear(f, id, [(None, kind, list(cols), pat, plain, 't'), (low, jk, jeans or '#4a5f7c', None, None, 'b' if jeans else None)])
 def dress(f, id, pat=None, cols=(L1,), kind='linen', **kw): return wear(f, id, [(None, kind, list(cols), pat, True, 't')], **kw)
-def flare_skirt(f, y1, flare, pat=None, cols=(L2,), dye='b', y0=.6, kind='linen', off=.016): return skirt(f, 'skirt', cloth(kind, list(cols), pat, dye), y0, y1, flare, 48, 14, off, 8, (4, 2), sim=False)
+def flare_skirt(f, y1, flare, pat=None, cols=(L2,), dye='b', y0=.6, kind='linen', off=.028): return skirt(f, 'skirt', cloth(kind, list(cols), pat, dye), y0, y1, flare, 48, 14, off, 8, (4, 2), sim=False)
 def straw(f, band='#7a3b34', wide=1.):
     t = dict(zip(('col', 'nrm', 'rough'), paint.fabric('wool', '#d9bd80', 512, seed=4))); hat = f.part(figure.CAT['fedora01']['file'], t, 'body', .8, False, two=True, off=.006, bone='head'); hat.v[:, 1] += .02 * f.h / 1.7; c = hat.v.mean(0); hat.v = c + (hat.v - c) * 1.07 * np.array([wide, 1, wide])
 def flowers(f, seed=0):
@@ -70,7 +70,7 @@ def woman_3():
     f = person('woman-3', 1.60, 0, .64, 'middleage_asian_female', '#1a1412', hair='#1b1513', seed=3, race={'asian': 1}); tee(f, 'female_casualsuit02'); flare_skirt(f, .30, .13, 'dots', (L2, '#ffffff')); f.hair('bob01', '#1b1513', 1.3); f.shoes('shoes04', '#2f3a55'); return f
 @add(SOFT, SKIRT, 'woman')
 def woman_4():
-    f = person('woman-4', 1.57, 0, .86, 'old_caucasian_female', '#a9a39a', 'lightblue', hair='#dcd9d2', seed=4, weight=.6, cup=.6); tee(f, 'female_casualsuit02', kind='linen'); flare_skirt(f, .22, .10, 'sprig', (L2, '#ffffff', '#f6e7c8', '#ffffff')); shell(f, 'cardigan', lambda q: torso(-.2, 6.2, 4.1, .9)(q) & ~((q[:, 2] > .2) & (X(q) < .42)), fab('knit', '#efe6d6', n=512, seed=3), .017, 7, 3., .008); f.hair('short02', '#dcd9d2', 1.1); f.shoes('shoes04', '#8c6f5a'); return f
+    f = person('woman-4', 1.57, 0, .86, 'old_caucasian_female', '#a9a39a', 'lightblue', hair='#dcd9d2', seed=4, weight=.6, cup=.6); tee(f, 'female_casualsuit02', kind='linen'); flare_skirt(f, .22, .10, 'sprig', (L2, '#ffffff', '#f6e7c8', '#ffffff')); shell(f, 'cardigan', lambda q: torso(-.2, 6.2, 4.1, .9)(q) & ~((q[:, 2] > .2) & (X(q) < .42)), fab('knit', '#efe6d6', n=512, seed=3), .027, 7, 3., .008); f.hair('short02', '#dcd9d2', 1.1); f.shoes('shoes04', '#8c6f5a'); return f
 @add(BRIGHT, kind='woman')
 def woman_5():
     f = person('woman-5', 1.68, 0, .66, 'middleage_african_female', '#1a1210', hair='#2a1c16', seed=5, race={'african': 1}, weight=.62, cup=.6); dress(f, 'aethelraed_flapper_dress', 'sprig', (L1, '#ffe9a8', '#ffffff', '#f7c9a0')); f.hair('culturalibre_hair_05', '#2a1c16', 1.2); f.shoes('shoes04', '#d8b45a'); return f
@@ -165,15 +165,23 @@ def uncover(d, H):
 def join(ds): off = np.cumsum([0] + [len(d['v']) for d in ds]); return {**{k: np.vstack([d[k] for d in ds]) for k in ('v', 'n', 'uv', 'W')}, 'f': np.vstack([d['f'] + o for d, o in zip(ds, off)])}
 def dilate(img, on):
     j = nd.distance_transform_edt(~on, return_distances=False, return_indices=True); return img[j[0], j[1]]
+def eyecaps(d, n, rings):
+    """Just the front of both eyes, as a few rings round the pupil, made of corners the full eyes already have."""
+    out = []
+    for sg in (1, -1):
+        i = np.where((d['v'][:, 0] * sg > 0) & (d['n'][:, 2] > .05))[0]; v = d['v'][i]; c = (v.min(0) + v.max(0)) / 2; R = np.ptp(v[:, 0]) / 2; a = np.arange(n) * 2 * np.pi / n
+        at = np.vstack([[c[:2]]] + [c[:2] + R * .93 * np.sin(k / rings * 1.45) * np.stack([np.cos(a), np.sin(a)], 1) for k in range(1, rings + 1)]); j = i[((v[None, :, :2] - at[:, None]) ** 2).sum(2).argmin(1)]
+        f = [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)] + [t for r in range(rings - 1) for k in range(n) for p, q in [(1 + r * n + k, 1 + r * n + (k + 1) % n)] for t in ((p, p + n, q + n), (p, q + n, q))]; out.append({**{k: d[k][j] for k in ('v', 'n', 'uv', 'W')}, 'f': np.array(f)})
+    return join(out)
 EYES = __import__('body').Part(__import__('mh').CAT['eyeMesh']).id
 def build(name):
-    import crowd_moves; fn = next(q for q in W if NAME(q) == name); f = fn(); f.finish(crowd_moves.rest(f), 1024); H = f.h; y = lambda q: np.maximum(np.clip((q[:, 1] - H * .84) / (H * .03), 0, 1) * np.where((np.abs(q[:, 0]) < .065 * H / 1.7) & (q[:, 2] > .02), .985, .9), .6 * hands(q)); mo = f.at((0, 6.72, 1.6)); fine = lambda q: np.where((np.abs(q[:, 0]) < .034 * H / 1.7) & (np.abs(q[:, 1] - mo[1]) < .032 * H / 1.7) & (q[:, 2] > mo[2] - .035) | (np.abs(np.abs(q[:, 0]) - ey[0]) < .019 * H / 1.7) & (np.abs(q[:, 1] - ey[1]) < .014 * H / 1.7) & (q[:, 2] > ey[2] - .01), .9985, y(q)); ey = f.at((.31, 7.3, 1.3)); wr = f.rig.J('wrist.L'); hands = lambda q: (np.abs(q[:, 0]) > wr[0] - .01) & (q[:, 1] < wr[1] + .02)
-    f.pieces = [p for p in f.pieces if not p.name.startswith('teeth')]; eyes = next(p for p in f.pieces if p.name == EYES); eyes.group = 'eyes'; whole = lambda: curled(f, join([d for d in (export.gather(f, k, False) for k in ('head', 'body')) if d])); solid = uncover(whole(), H); ball = export.gather(f, 'eyes', False); ball['W'] = ball['W'] @ TO; none = lambda v: np.zeros(len(v)); hr = export.gather(f, 'hair', False); br = [p for p in f.pieces if p.group == 'face']; face = export.gather(f, 'face', False)
+    import crowd_moves; fn = next(q for q in W if NAME(q) == name); f = fn(); f.finish(crowd_moves.rest(f), 1024); H = f.h; y = lambda q: np.maximum(np.clip((q[:, 1] - H * .84) / (H * .03), 0, 1) * np.where((np.abs(q[:, 0]) < .065 * H / 1.7) & (q[:, 2] > .02), .985, .9), .6 * hands(q)); mo = f.at((0, 6.72, 1.6)); fine = lambda q: np.where((np.abs(q[:, 0]) < .034 * H / 1.7) & (np.abs(q[:, 1] - mo[1]) < .032 * H / 1.7) & (q[:, 2] > mo[2] - .035), 1., y(q)); wr = f.rig.J('wrist.L'); hands = lambda q: (np.abs(q[:, 0]) > wr[0] - .01) & (q[:, 1] < wr[1] + .02)
+    f.pieces = [p for p in f.pieces if not p.name.startswith('teeth')]; eyes = next(p for p in f.pieces if p.name == EYES); eyes.group = 'eyes'; whole = lambda: curled(f, join([d for d in (export.gather(f, k, False) for k in ('head', 'body')) if d])); solid = uncover(whole(), H); ball = export.gather(f, 'eyes', False); ball['W'] = ball['W'] @ TO; ball['n'] /= np.linalg.norm(ball['n'], axis=1, keepdims=True) + 1e-9; none = lambda v: np.zeros(len(v)); hr = export.gather(f, 'hair', False); br = [p for p in f.pieces if p.group == 'face']; face = export.gather(f, 'face', False)
     for d in (hr, face): d['W'] = d['W'] @ TO
-    full = [len(d['f']) for d in (solid, hr, face)]; body_ = join([thin(solid, 3700, fine), thin(ball, 120, none)]); small = join([thin(solid, 820, lambda v: .8 * y(v)), thin(ball, 16, none)]); near = join([body_, thin(hr, 1300, lambda v: np.zeros(len(v))), thin(face, 260, lambda v: np.zeros(len(v)))]); far = join([small, thin(hr, 300, lambda v: np.zeros(len(v)))]); ns = [len(body_['v']), len(small['v'])]
+    full = [len(d['f']) for d in (solid, hr, face)]; body_ = join([thin(solid, 3700, fine), eyecaps(ball, 12, 4)]); small = join([thin(solid, 820, lambda v: .8 * y(v)), eyecaps(ball, 6, 2)]); near = join([body_, thin(hr, 1300, lambda v: np.zeros(len(v))), thin(face, 260, lambda v: np.zeros(len(v)))]); far = join([small, thin(hr, 300, lambda v: np.zeros(len(v)))]); ns = [len(body_['v']), len(small['v'])]
     M, Hh = f.maps['solid'], f.maps['hair']; used = np.zeros((1024, 1024), bool)
     for p in f.pieces:
-        if p.group in ('head', 'body') and hasattr(p, 'auv'):
+        if p.group in ('head', 'body', 'eyes') and hasattr(p, 'auv'):
             for q in p.auv: a, b = (q.min(0) * 1024 - 2).astype(int).clip(0), (q.max(0) * 1024 + 3).astype(int); used[a[1]:b[1], a[0]:b[0]] = True
     hair = Hh['col'].copy(); hair[..., :3] = dilate(hair[..., :3], hair[..., 3] > 60)
     os.makedirs(f'{OUT}/crowd', exist_ok=True); pickle.dump(dict(name=name, kind=fn.kind, h=H, rig=f.rig, lods=[(near, ns[0]), (far, ns[1])], col=dilate(M['col'], used), dye=dilate(M['orm'], used)[..., [0, 2]], hair=hair, tops=fn.tops, bottoms=fn.bottoms), open(f'{OUT}/crowd/{name}.pkl', 'wb')); print(name, 'full', full, 'near', len(near['f']), len(near['v']), 'far', len(far['f']), len(far['v']))

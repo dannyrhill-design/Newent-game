@@ -1079,7 +1079,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 177 automatic tests in about half a minute. All 177 passed on 25 December 2026.
+`npm test` in `map/` runs 189 automatic tests in about half a minute. All 189 passed on 25 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1118,7 +1118,7 @@ Adding `?test` to the address gives developers a `window.newent` object for look
     npm test          # run the tests
     npm run build     # writes the finished site to dist/
 
-The result is a plain folder of files. It can go on any web server, in any sub-folder. The build also squeezes the models and ties the shops' pictures into one file. The private online copy may hold 256 MB (268 million bytes) and 512 files. The site is now 245 million bytes in 412 files, so anything large that is added needs room made for it.
+The result is a plain folder of files. It can go on any web server, in any sub-folder. The build also squeezes the models and ties the shops' pictures into one file. The private online copy may hold 256 MB (268 million bytes) and 512 files. The site is now 255 million bytes in 410 files, so anything large that is added needs room made for it.
 
 The plan is a small Proxmox container on a home network: Debian 12 or 13, one processor core, 256 MB of memory, 2 GB of disk and nginx. The steps are in [`map/deploy/README.md`](../map/deploy/README.md). They have not been tried on a real Proxmox server yet.
 
@@ -1198,7 +1198,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 |---|---|
 | Speed on real computers is not known for the current game | Heavy views may stutter on ordinary laptops |
 | Sound is mostly unheard by its makers | Levels and balance may need work |
-| 245 million bytes of files once built, close to the online copy's limit of 268 million | Slow over a poor connection |
+| 255 million bytes of files once built, close to the online copy's limit of 268 million | Slow over a poor connection |
 | The Stop button is hidden during the last scene | On a phone it cannot be paused |
 | The ending has not been tried on a real phone, nor its sounds and music listened to by ear | Both need a person |
 | The saved town has not been seen on a real phone or graphics card, nor its music heard by ear | Both need a person |
