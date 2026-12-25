@@ -1,7 +1,18 @@
 """People, creatures, machines, rooms, puzzles and flowers: everything that is not the town itself."""
 from shotlib import *
+import hires, water
 GLB = where.GLB; LIB = {}
 def yaw_of(fx, fz): return math.atan2(fx, fz)
+def sharper(m):
+    """Puts the larger picture, where hires.py made one, in place of the one in the file."""
+    for n in m.node_tree.nodes if m.node_tree else ():
+        im = n.image if n.type == 'TEX_IMAGE' else None
+        if not im or not im.packed_file: continue
+        tag = hires.digest(im.packed_file.data); p = hires.better(tag)
+        if not p: continue
+        q = bpy.data.images.get('hi ' + tag)
+        if not q: q = bpy.data.images.load(p); q.name = 'hi ' + tag; q.colorspace_settings.name = im.colorspace_settings.name; q.alpha_mode = im.alpha_mode
+        n.image = q
 class Model:
     """One imported file: its parts by name, and its movements by name."""
     def __init__(s, path):
@@ -10,7 +21,7 @@ class Model:
         for a in bpy.data.actions:
             if a not in before['actions']: s.acts[a.name.split('.')[0]] = a; a.use_fake_user = True
         for m in bpy.data.materials:
-            if m not in before['materials']: fogged(m)
+            if m not in before['materials']: sharper(m); fogged(m)
         far = lambda o: o is not None and (o.name.split('.')[0].endswith('-far') or o.name.startswith('Icosphere') or far(o.parent)); s.parts = {}
         for o in new:
             if far(o) : continue
@@ -71,7 +82,7 @@ def people(c, name, only=None):
         if not f.startswith(name) or f.endswith('-far.glb'): continue
         i = f[len(name) + 1:-4]; n += 1
         if only and i not in only: continue
-        x, y, z, face = S[i]; m = model(f'{GLB}/people/{f}'); arm = next(r for r in m.roots if r.type == 'ARMATURE'); p = put(c, arm, (o[0] + x, o[1] + y, o[2] + z), face, name=f'{name} {i}'); play(p[arm.name.split('.')[0]], m.acts['loop'], offset=n * 1.7); out[i] = p
+        x, y, z, face = S[i]; new = f'{where.WORK}/hi/people/{f}'; m = model(new if os.path.exists(new) else f'{GLB}/people/{f}'); arm = next(r for r in m.roots if r.type == 'ARMATURE'); p = put(c, arm, (o[0] + x, o[1] + y, o[2] + z), face, name=f'{name} {i}'); play(p[arm.name.split('.')[0]], m.acts['loop'], offset=n * 1.7); out[i] = p
     return out
 
 # ---------------------------------------------------------------- recorded puzzles
@@ -113,26 +124,30 @@ def recording(name, c, at=(0, 0, 0), start=1, from_=0, step=2):
                 if q.data_path == 'hide_render':
                     for kp in q.keyframe_points: kp.interpolation = 'CONSTANT'
         ob.parent = root
+        if name == 'river' and o['m'][0] == 12 and 'T' in o: ob['boat'] = 1
     for l in x['lights']:
         if l['t'] == 'SpotLight': spot(c, V(*l['p']) + V(*at), V(*(l['to'] or (0, .8, 0))) + V(*at), l['c'], max(l['I']), l['angle'], l.get('pen') or .5, .06, f'{name} spot')
         elif l['t'] == 'PointLight' and l['I'][0] > .02: lamp(c, V(*l['p']) + V(*at), l['c'], l['I'][0], .1, f'{name} lamp')
     return root, x
 
 # ---------------------------------------------------------------- flowers
+def petal(nt, b):
+    p = nt.attr('rest').outputs['Vector']; v = nt.add('ShaderNodeTexVoronoi', {'Vector': nt.add('ShaderNodeVectorMath', {0: p, 1: (1, 1, .28)}, operation='MULTIPLY').outputs[0], 'Scale': 330.}, feature='DISTANCE_TO_EDGE').outputs[0]; vein = nt.ss(v, .0, .16); spots = nt.noise(p, 75, 4, .65); fine = nt.noise(p, 900, 3, .6); k = nt.m('MULTIPLY', nt.m('ADD', .80, nt.m('MULTIPLY', vein, .20)), nt.m('ADD', .72, nt.m('ADD', nt.m('MULTIPLY', spots, .42), nt.m('MULTIPLY', fine, .16)))); c = b.inputs['Base Color']; src = c.links[0].from_socket; nt.put(c, nt.mix(1, src, nt.add('ShaderNodeCombineColor', {i: k for i in range(3)}).outputs[0], 'MULTIPLY')); bump(nt, b, nt.m('ADD', nt.m('MULTIPLY', vein, .00022), nt.m('ADD', nt.m('MULTIPLY', spots, .0008), nt.m('MULTIPLY', fine, .00012))))
 def posy(kind, c, at, steps=(0, 6, 12, 18, 24, 30, 36, 42, 48), size=1.):
     """A flower that goes from dead to alive; its own property `life`, 0 to 1."""
     S = Set('posies', snowy=False); J = json.load(open(f'{OUT}/posies/posies.json'))[kind]; idx = S.arr(J['idx']); uv = S.arr(J['uv'], 2) if J.get('uv') else None; L = J['steps']; P = [conv(S.arr(L[k][0], 3)) for k in steps]; N0 = conv(S.arr(L[steps[0]][1], 3)); cols = [S.arr(L[k][2], 3) for k in steps]
-    me = S.mesh(f'{kind}', P[0], idx, uv, None, None); me.shade_smooth()
+    me = S.mesh(f'{kind}', P[0], idx, uv, None, None); me.shade_smooth(); a = me.attributes.new('rest', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', P[-1].astype(np.float32).ravel())
     for i, k in enumerate(cols): a = me.color_attributes.new(f'c{i}', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.c_[k, np.ones(len(k))].astype(np.float32).ravel())
     mat = bpy.data.materials.get(f'Flower {len(steps)}')
     if not mat:
         mat = bpy.data.materials.new(f'Flower {len(steps)}'); mat.use_nodes = True; nt = NT(mat.node_tree); nt.n.clear(); life = nt.m('MULTIPLY', nt.attr('life', 'OBJECT').outputs['Fac'], len(steps) - 1); col = nt.attr('c0').outputs['Color']
         for i in range(1, len(steps)): col = nt.mix(nt.m('ADD', nt.m('SUBTRACT', life, i - 1), 0, clamp=True), col, nt.attr(f'c{i}').outputs['Color'])
-        b = nt.add('ShaderNodeBsdfPrincipled', {'Base Color': col, 'Roughness': .55}); tr = nt.add('ShaderNodeBsdfTranslucent', {'Color': col}); finish(nt, nt.add('ShaderNodeMixShader', {0: .25, 1: b.outputs[0], 2: tr.outputs[0]}).outputs[0], fog=False)
+        b = nt.add('ShaderNodeBsdfPrincipled', {'Base Color': col, 'Roughness': .5}); petal(nt, b); col = b.inputs['Base Color'].links[0].from_socket; tr = nt.add('ShaderNodeBsdfTranslucent', {'Color': col}); finish(nt, nt.add('ShaderNodeMixShader', {0: .25, 1: b.outputs[0], 2: tr.outputs[0]}).outputs[0], fog=False)
     me.materials.append(mat); ob = bpy.data.objects.new(kind, me); c.objects.link(ob); ob.shape_key_add(name='Basis')
     for i, p in enumerate(P[1:]): sk = ob.shape_key_add(name=f'{i + 1}', from_mix=False); sk.points.foreach_set('co', p.astype(np.float32).ravel())
     K = me.shape_keys; K.use_relative = False
     for b in K.key_blocks: b.interpolation = 'KEY_LINEAR'
+    q = ob.modifiers.new('Rounder', 'SUBSURF'); q.levels = 0; q.render_levels = 1; q.boundary_smooth = 'PRESERVE_CORNERS'
     ob['life'] = 0.; ob.location = V(*at); ob.scale = (size,) * 3; return ob
 def alive(ob, pts):
     """[(frame, life)]"""

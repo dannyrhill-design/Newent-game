@@ -40,10 +40,16 @@ def lit_tree(s, c, i, k=1.):
 def places_(): return ACTS.setdefault('places', json.load(open(where.PLACES)))
 def speak(ob, n, says, frown=.55):
     """says: [(frame, how wide)]"""
-    k = ob.data.shape_keys.key_blocks; ob.data.shape_keys.name += ''; mouth(ob, 'Open', [(1, .05)] + says + [(n, .1)]); mouth(ob, 'Frown', [(1, frown)] + [(f + 3, frown + (.35 if i % 2 else -.1)) for i, (f, w) in enumerate(says)] + [(n, frown)])
+    k = ob.data.shape_keys.key_blocks; ob.data.shape_keys.name += ''; mouth(ob, 'Open', [(1, .05)] + says + [(n, .1)]); mouth(ob, 'Frown', [(1, frown)] + [(f, frown + (.30 if i % 2 else -.1)) for i, (f, w) in enumerate(says[5::7])] + [(n, frown)])
+def whispers(n, begins):
+    """How wide the tree's mouth is, out of the loudness of the whispers themselves: a key every other frame."""
+    import soundfile as sf; w = np.zeros(n + 60)
+    for i, (at, _, _) in enumerate(json.load(open(f'{where.WORK}/snd/lines.json'))[-4:]):
+        x, fs = sf.read(f'{where.WORK}/snd/whisper{i}.wav'); x = x if x.ndim == 1 else x.mean(1); k = fs // 24; e = np.sqrt((x[:len(x) // k * k].reshape(-1, k) ** 2).mean(1)); a = int(round((at - begins) * 24)); m = min(len(e), len(w) - a); w[a:a + m] = np.maximum(w[a:a + m], np.clip(e[:m] / np.percentile(e, 92), 0, 1))
+    w = np.convolve(w, [.2, .6, .2], 'same'); return [(f, float(.06 + .94 * w[f])) for f in range(3, n - 2, 2)]
 @shot('05 living forest', 36, 46)
 def forest(s, n):
-    s = town(s, n, fog=.024, fog_colour=(.016, .032, .034), exposure=1.8, snow=.30); moonlight(s, 1.6); c = own(s); P = lit_tree(s, c, 1, .4); speak(bpy.data.objects['Tree 1'], n, [(60, .1), (72, .9), (80, .2), (90, 1.), (101, .15), (112, .8), (124, .3), (134, 1.), (150, .2), (168, .95), (186, .4), (200, 1.), (222, .3)])
+    s = town(s, n, fog=.024, fog_colour=(.016, .032, .034), exposure=1.8, snow=.30); moonlight(s, 1.6); c = own(s); P = lit_tree(s, c, 1, .4); speak(bpy.data.objects['Tree 1'], n, whispers(n, 36))
     camera(s, 'Forest', [(1, P(9.5, 2.6, .3), P(0, .3, .3)), (n * .5, P(4.4, .7, -.1), P(0, 0, .05)), (n, P(2.5, -.2, 0), P(0, 0, 0))], 28, hand=.7); snowfall(s, 5000); return s
 def scare(s, c, who, at, yaw, pose, pole=None):
     m = model('scarecrows.glb'); a = put(c, m.parts[f'scarecrow-{who}'], at, yaw, name=f'Scarecrow {who}'); play(a[f'scarecrow-{who}'], m.acts[f'{pose}-{who}'], repeat=1); return a
@@ -89,22 +95,25 @@ def halt(s, n):
 def orbs(s, c, n, about, count=26, spread=(14, 2.2, 10), seed=5, near=None, light=True):
     """The small lights of the lake, wandering like fireflies."""
     r = np.random.default_rng(seed); m = bpy.data.materials.get('Orb')
-    if not m: m = bpy.data.materials.new('Orb'); m.use_nodes = True; nt = NT(m.node_tree); nt.n.clear(); nt.put(nt.add('ShaderNodeOutputMaterial').inputs[0], nt.add('ShaderNodeEmission', {'Color': (1, .72, .3, 1), 'Strength': 9}).outputs[0])
+    if not m: m = bpy.data.materials.new('Orb'); m.use_nodes = True; nt = NT(m.node_tree); nt.n.clear(); f = nt.m('SUBTRACT', 1, nt.add('ShaderNodeLayerWeight', {'Blend': .5}).outputs['Facing']); k = nt.m('ADD', nt.m('MULTIPLY', nt.ss(f, .82, .97), 7.), nt.m('MULTIPLY', nt.m('POWER', nt.m('MAXIMUM', f, 0), 5), .9)); e = nt.add('ShaderNodeEmission', {'Color': nt.mix(nt.ss(f, .8, 1.), (1, .50, .13), (1, .80, .46)), 'Strength': k}); nt.put(nt.add('ShaderNodeOutputMaterial').inputs[0], nt.add('ShaderNodeAddShader', {0: e.outputs[0], 1: nt.add('ShaderNodeBsdfTransparent').outputs[0]}).outputs[0]); m.surface_render_method = 'BLENDED'  # a bright heart in a soft glow
     me = bpy.data.meshes.get('Orb')
-    if not me: import bmesh; me = bpy.data.meshes.new('Orb'); b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=2, radius=.045); b.to_mesh(me); b.free(); me.materials.append(m)
+    if not me: import bmesh; me = bpy.data.meshes.new('Orb'); b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=4, radius=.13); b.to_mesh(me); b.free(); me.materials.append(m); me.shade_smooth()
     f = np.arange(1, n + 1); t = f / 24
     for k in range(count):
         o = bpy.data.objects.new('Orb', me); c.objects.link(o); o.visible_shadow = False; p = np.array(about) + r.uniform(-1, 1, 3) * spread; a = r.uniform(0, 6.3, 6); w = r.uniform(.35, .9, 6); X = p[0] + 1.1 * np.sin(t * w[0] + a[0]) + .4 * np.sin(t * 2.3 * w[1] + a[1]); Y = p[1] + .45 * np.sin(t * w[2] + a[2]) + .15 * np.sin(t * 2.9 * w[3] + a[3]); Z = p[2] + 1.1 * np.sin(t * w[4] + a[4]) + .4 * np.sin(t * 2.1 * w[5] + a[5]); bake(o, f, {'location': np.c_[X, -Z, Y]})
         if light and k % 2 == 0: l = lamp(c, Vector((0, 0, 0)), (1, .66, .26), 3.2, .05, 'Orb light', 12); l.parent = o
 WATER = -4.09
+def moon_at(s, k, turn, up):
+    """The moon where the camera sees it over the water, and its light from there. Degrees: turn from east, height."""
+    a, e = math.radians(turn), math.radians(up); d = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e))); s['moon'] = list(d); return moonlight(s, k, d)
 @shot('09 lake a', 69, 75)
 def lake(s, n):
-    s = town(s, n, fog=.010, fog_colour=(.018, .030, .042), exposure=2.0); moonlight(s, 2.0, Vector((.75, .25, .45)).normalized()); c = own(s); orbs(s, c, n, (119, WATER + 1.5, -230), 34, (13, 1.1, 11)); camera(s, 'Lake', [(1, (92, WATER + .5, -238), (140, WATER + 2.4, -226)), (n, (103, WATER + .9, -233), (150, WATER + 2.6, -221))], 26, hand=.4); snowfall(s); return s
+    s = town(s, n, fog=.010, fog_colour=(.018, .030, .042), exposure=2.0); moon_at(s, 2.2, -7, 15); c = own(s); orbs(s, c, n, (119, WATER + 1.5, -230), 34, (13, 1.1, 11)); camera(s, 'Lake', [(1, (92, WATER + .5, -238), (140, WATER + 2.4, -226)), (n, (103, WATER + .9, -233), (150, WATER + 2.6, -221))], 26, hand=.4); water.lake(s, c); snowfall(s); return s
 @shot('09 lake b tentacle', 75, 83)
 def tentacle(s, n):
-    s = town(s, n, fog=.010, fog_colour=(.018, .030, .042), exposure=2.0); moonlight(s, 2.4, Vector((.6, .55, .45)).normalized()); c = own(s); m = model('lake-tentacle.glb'); at = (138, WATER, -222); e = (118, -229); a = put(c, m.parts['ArmRig'], at, yaw_of(e[0] - at[0], e[1] - at[2]) + .5, size=1.3, name='Tentacle'); rig = a['ArmRig']; r = m.acts['rise']; play(rig, r, 14, repeat=1); play(rig, m.acts['sway'], 14 + int(r.frame_range[1]), repeat=3)
+    s = town(s, n, fog=.010, fog_colour=(.018, .030, .042), exposure=2.0); moon_at(s, 2.4, -2, 17); c = own(s); m = model('lake-tentacle.glb'); at = (138, WATER, -222); e = (118, -229); a = put(c, m.parts['ArmRig'], at, yaw_of(e[0] - at[0], e[1] - at[2]) + .5, size=1.3, name='Tentacle'); rig = a['ArmRig']; r = m.acts['rise']; play(rig, r, 14, repeat=1); play(rig, m.acts['sway'], 14 + int(r.frame_range[1]), repeat=3)
     orbs(s, c, n, (128, WATER + 1.7, -226), 20, (8, 1.1, 7), 8); spot(c, V(124, WATER + 5, -206), V(138, WATER + 4, -222), (.55, .75, 1), 900, .4, .8, .5, 'Moon on the arm'); spot(c, V(122, WATER + 1.5, -238), V(138, WATER + 4, -222), (.5, .9, .75), 170, .4, .8, .5, 'Low light')
-    camera(s, 'Tentacle', [(1, (117, WATER + .7, -229.6), (138, WATER + 1.4, -222)), (70, (118, WATER + .75, -229.2), (138, WATER + 2.6, -222)), (n, (121, WATER + .7, -228.2), (138, WATER + 5.4, -222))], 24, hand=1.0); snowfall(s); return s
+    camera(s, 'Tentacle', [(1, (117, WATER + .7, -229.6), (138, WATER + 1.4, -222)), (70, (118, WATER + .75, -229.2), (138, WATER + 2.6, -222)), (n, (121, WATER + .7, -228.2), (138, WATER + 5.4, -222))], 24, hand=1.0); water.lake(s, c, a['at']); snowfall(s); return s
 
 def inside(s, n, pub, pts, lens, ex, only=None, **k):
     s = scene(s, n, fog=0, snow=0, sky=0., exposure=ex, look='AgX - Punchy', **k); 
@@ -118,7 +127,10 @@ def blackdog(s, n):
     if 'fire' not in ACTS: ACTS['fire'] = 1; flames(ACTS['tavern'], [(177.21236 + 1.2 + x, 340.42 + y, -109.55 + z, w, h) for x, y, z, w, h in ((-.45, 0, .1, .7, 1.0), (.1, 0, 0, .95, 1.35), (.6, 0, .12, .65, .9), (-.1, 0, .25, .6, .7))])
     return s
 @shot('10 the red lion', 93, 97.5)
-def redlion(s, n): return inside(s, n, 'gastro', [(1, (-5.6, 1.5, -4.2), (-9.6, 1.15, -7.4)), (n, (-6.3, 1.45, -5.4), (-9.8, 1.15, -8.0))], 28, .55)
+def redlion(s, n):
+    s = inside(s, n, 'gastro', [(1, (-5.6, 1.5, -4.2), (-9.6, 1.15, -7.4)), (n, (-6.3, 1.45, -5.4), (-9.8, 1.15, -8.0))], 28, .55); c = own(s); o = ROOM['gastro']
+    for x, z, k in ((-5.0, -3.4, 9), (-9.5, -4.0, 7)): lamp(c, V(o[0] + x, o[1] + 2.7, o[2] + z), (1, .74, .46), k, .7, 'Soft light', 9)
+    return s
 def flames(c, L):
     m = bpy.data.materials.new('Flames'); m.use_nodes = True; nt = NT(m.node_tree); nt.n.clear(); uv = nt.add('ShaderNodeSeparateXYZ', {0: nt.add('ShaderNodeUVMap', uv_map='UVMap').outputs[0]}); u, v = uv.outputs[0], uv.outputs[1]; t = nt.attr('time', 'VIEW_LAYER').outputs['Fac']; P = nt.add('ShaderNodeNewGeometry').outputs['Position']
     q = nt.add('ShaderNodeVectorMath', {0: P, 1: nt.add('ShaderNodeCombineXYZ', {2: nt.m('MULTIPLY', t, -1.9)}).outputs[0]}).outputs[0]; q = nt.add('ShaderNodeVectorMath', {0: q, 1: (3.4, 3.4, 1.7)}, operation='MULTIPLY').outputs[0]; no = nt.noise(q, 1., 4, .55); w = nt.m('ABSOLUTE', nt.m('SUBTRACT', u, .5)); sh = nt.m('SUBTRACT', nt.m('ADD', nt.m('MULTIPLY', nt.m('SUBTRACT', 1, v), .95), nt.m('MULTIPLY', nt.m('SUBTRACT', no, .5), 1.7)), nt.m('MULTIPLY', w, 1.9)); k = nt.m('MULTIPLY', nt.ss(sh, .12, .55), nt.ss(w, .5, .36))
@@ -159,8 +171,13 @@ def bloom(s, n, which, life, pts, lens, fstop=2.4, ex=.2):
     s = scene(s, n, fog=0, snow=0, sky=0., exposure=ex, look='AgX - Punchy'); c, p = lobby(which); s.collection.children.link(c); c2 = own(s); f = posy(p['flower'], c2, (0, 1.0, -4.5), size=1.); alive(f, life); camera(s, f'{p["flower"].title()}', pts, lens, fstop=fstop, hand=.2); return s
 @shot('12 lobby', 109, 112)
 def lobbyshot(s, n): return bloom(s, n, 'market', [(1, 0.)], [(1, (0, 1.65, -.7), (0, 1.35, -4.5)), (n, (0, 1.5, -1.9), (0, 1.2, -4.5))], 24, None)
+def dress(rec, root, c):
+    """What a recorded table needs beyond what the game drew."""
+    if rec != 'river': return
+    q = [o for o in root.children if o.type == 'MESH']; w = next(o for o in q if any(m and m.name.startswith('river (s)') for m in o.data.materials)); water.river_water(w.data.materials[0], next((o for o in q if o.get('boat')), None))
+    l = bpy.data.lights.new('Night over the river', 'AREA'); l.shape = 'RECTANGLE'; l.size = 1.6; l.size_y = .5; l.energy = 9; l.color = (.55, .75, 1); l.diffuse_factor = .35; o = bpy.data.objects.new(l.name, l); o.location = V(.2, 1.75, -1.5); o.rotation_euler = (V(0, .8, 0) - o.location).to_track_quat('-Z', 'Y').to_euler(); c.objects.link(o)
 def table(s, n, rec, from_, pts, lens, ex=.1, fstop=None):
-    s = scene(s, n, fog=0, snow=0, sky=.0, exposure=ex, look='AgX - Punchy'); c = own(s); recording(rec, c, from_=from_); camera(s, rec.title(), pts, lens, hand=.25, fstop=fstop); return s
+    s = scene(s, n, fog=0, snow=0, sky=.0, exposure=ex, look='AgX - Punchy'); c = own(s); root = recording(rec, c, from_=from_)[0]; dress(rec, root, c); camera(s, rec.title(), pts, lens, hand=.25, fstop=fstop); return s
 @shot('12 fortune teller', 112, 119)
 def club(s, n): return table(s, n, 'club', 6, [(1, (.35, 1.42, 1.3), (0, 1.0, -.5)), (80, (.12, 1.33, .75), (0, 1.12, -.55)), (n, (0, 1.34, .74), (0, 1.12, -.6))], 30, -.1)
 @shot('12 river', 119, 123.5)
@@ -176,6 +193,7 @@ def maze(s, n):
         for q in ob.data.materials:
             dye(q, (.03, .10, .62))
     for b in x['bulbs']: lamp(c, V(b[0], b[1] - .25, b[2]), (1, .78, .5), 15, .05, 'Maze bulb', 9)
+    for x_ in range(-14, 16, 4): lamp(c, V(x_, 2.2, -5), (.62, .74, 1), .8, .5, 'Maze glow', 7)
     camera(s, 'Maze', [(1, (13.6, 1.5, -5.0), (6, 1.45, -5.0)), (n * .6, (5.6, 1.5, -5.0), (-2, 1.4, -5.1)), (n, (-.4, 1.5, -5.0), (-8, 1.4, -5.2))], 21, hand=1.0); return s
 @shot('13 rose', 136.5, 141.5)
 def rose(s, n): return bloom(s, n, 'surgery', [(1, 0.), (26, 0.), (n + 30, .60)], [(1, (.05, 1.3, -3.45), (0, 1.05, -4.5)), (n, (-.1, 1.34, -3.7), (0, 1.12, -4.5))], 42)
@@ -183,11 +201,19 @@ def rose(s, n): return bloom(s, n, 'surgery', [(1, 0.), (26, 0.), (n + 30, .60)]
 def daffodil(s, n): return bloom(s, n, 'church', [(1, .12), (n + 20, .56)], [(1, (-.45, 1.25, -3.65), (0, 1.1, -4.5)), (n, (-.2, 1.37, -3.6), (0, 1.13, -4.5))], 42)
 @shot('13 sunflower', 144.5, 147)
 def sunflower(s, n): return bloom(s, n, 'market', [(1, .2), (n + 26, .62)], [(1, (.4, 1.25, -3.5), (0, 1.12, -4.5)), (n, (.2, 1.3, -3.45), (0, 1.16, -4.5))], 40)
-@shot('14 dome', 147, 173)
-def dome(s, n):
-    s = town(s, n, fog=.006, exposure=1.5); m1 = moonlight(s, 1.5); m1.name = 'Moonlight over the globe'; c = own(s); gl, lit = globe.build(c); F = lambda t: int(t * 24) + 1
+CUT = 9.  # seconds into the dome: from here on nobody can see grass, or which way a lamp throws a shadow
+@shot('14 dome', 147, 147 + CUT)
+def dome_near(s, n): s = dome(s); s.frame_end = n; return s
+@shot('14 dome from above', 147 + CUT, 173)
+def dome_far(s, n):
+    s = dome(s); s.frame_start = s.frame_end - n + 1; c = own(s, 'Dome lights from above'); find = lambda l, k: l if l.name == k else next((x for x in (find(q, k) for q in l.children) if x), None); L = s.view_layers[0].layer_collection
+    for k in ('Town litter', 'Town lights'): find(L, k).exclude = True
+    for o in bpy.data.collections['Town lights'].objects: q = o.copy(); q.data = o.data.copy(); q.data.use_shadow = False; c.objects.link(q)
+    return s
+def dome(s):
+    n = 26 * 24; s = town(s, n, fog=.006, exposure=1.5); s['haze'] = 1.; m1 = moonlight(s, 1.5); m1.name = 'Moonlight over the globe'; c = own(s); gl, lit = globe.build(c); F = lambda t: int(t * 24) + 1
     camera(s, 'Dome', [(1, (15, 1.8, 12), (0, 5, -4)), (F(3.2), (24, 16, 24), (14, 6, -40)), (F(7.5), (46, 88, 72), (52, 4, -90)), (F(12), (60, 205, 205), (58, 10, -125)), (F(17), (58, 330, 470), (58, 45, -142)), (F(21), (58, 325, 730), (58, 85, -142)), (n, (58, 285, 860), (58, 100, -142))], 27, ease=True)
-    key(gl, '["up"]', [(1, -40.), (F(10), -40.), (F(17), 420.)], linear=True); key(gl, '["edge"]', [(1, 1.), (F(16), 1.), (F(17.4), 0.)]); key(s, '["rim"]', [(1, 0.), (F(12), 0.), (F(15), 1.)]); key(s, '["fog"]', [(1, .006), (F(5), .0045), (F(12), .0011), (F(16), 0.)]); key(s, '["room"]', [(1, 0.), (F(12), 0.), (F(16), 1.)]); key(s, '["sky"]', [(1, 1.), (F(12), 1.), (F(17), .55)])
+    key(gl, '["up"]', [(1, -40.), (F(10), -40.), (F(17), 378.)], linear=True); key(gl, '["edge"]', [(1, 1.), (F(16.9), 1.), (F(18), 0.)]); key(s, '["rim"]', [(1, 0.), (F(12), 0.), (F(15), 1.)]); key(s, '["fog"]', [(1, .006), (F(5), .0045), (F(12), .0011), (F(16), 0.)]); key(s, '["room"]', [(1, 0.), (F(12), 0.), (F(16), 1.)]); key(s, '["sky"]', [(1, 1.), (F(12), 1.), (F(17), .55)])
     for l, e in lit: key(l, 'energy', [(1, 0.), (F(12), 0.), (F(16.5), e)])
     for x, y, z, tp, px, pz, glow, iron in places_()['lamps']:  # seen from so high up the street lamps need help
         if glow != 'dead' and tp and math.hypot(px - 58, pz + 142) < 250: q = lamp(c, V(px, tp + .8, pz), (1, .46, .16), 1, .5, 'Glow from above', 45); key(q.data, 'energy', [(1, 0.), (F(3), 0.), (F(12), 9000.), (n, 16000.)]); q.data.use_shadow = False

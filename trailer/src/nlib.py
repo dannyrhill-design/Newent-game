@@ -1,5 +1,5 @@
 """Brings what export/ writes out of the game into Blender: shapes, scattered copies and materials."""
-import bpy, hashlib, json, os, numpy as np, math, where
+import bpy, hashlib, json, os, numpy as np, math, where, hires
 from mathutils import Matrix, Quaternion, Vector
 OUT = where.OUT
 DT = {'Float32Array': np.float32, 'Uint32Array': np.uint32}
@@ -45,7 +45,7 @@ def group_snow():
     g = bpy.data.node_groups.new('Newent snow', 'ShaderNodeTree'); g.interface.new_socket('Snow', in_out='OUTPUT', socket_type='NodeSocketFloat'); nt = NT(g)
     o = nt.add('NodeGroupOutput'); geo = nt.add('ShaderNodeNewGeometry'); sep = nt.add('ShaderNodeSeparateXYZ', {0: geo.outputs['True Normal']}); up = nt.ss(nt.m('ABSOLUTE', sep.outputs[2]), .3, .75)
     p = geo.outputs['Position']; n = nt.m('ADD', nt.m('MULTIPLY', nt.noise(p, .9, 1), .45), nt.m('MULTIPLY', nt.noise(p, 5, 3, .65), .55)); t = nt.m('SUBTRACT', .92, scene_value(nt, 'snow').outputs['Fac'])
-    lies = nt.ss(nt.m('SUBTRACT', n, t), -.06, .1); g.links.new(nt.m('MULTIPLY', up, lies), o.inputs[0]); return g
+    lies = nt.ss(nt.m('SUBTRACT', n, t), -.06, .1); far = nt.ss(nt.add('ShaderNodeCameraData').outputs['View Distance'], 70, 300); wide = nt.ss(nt.m('ADD', nt.noise(p, .035, 4, .6), nt.m('MULTIPLY', scene_value(nt, 'snow').outputs['Fac'], .35)), .42, .78, .45, .8); lies = nt.m('ADD', nt.m('MULTIPLY', lies, nt.m('SUBTRACT', 1, far)), nt.m('MULTIPLY', wide, far)); g.links.new(nt.m('MULTIPLY', up, lies), o.inputs[0]); return g
 
 def group_fog():
     """Mist by distance and height, seen by the camera only. The scene's `fog`, `fog_colour`, `fog_low` steer it."""
@@ -59,7 +59,20 @@ def group_fog():
     k = nt.m('MULTIPLY', k, lp.outputs['Is Camera Ray']); em = nt.add('ShaderNodeEmission', {'Color': scene_value(nt, 'fog_colour').outputs['Color']}); mx = nt.add('ShaderNodeMixShader', {0: k, 1: i.outputs[0], 2: em.outputs[0]})
     # with `rim` at 1 nothing is left of what lies outside the glass
     far = nt.add('ShaderNodeVectorMath', {0: nt.add('ShaderNodeVectorMath', {0: geo.outputs['Position'], 1: (1, 1, 0)}, operation='MULTIPLY').outputs[0], 1: (MIDDLE[0], -MIDDLE[1], 0)}, operation='DISTANCE').outputs[1]
-    gone = nt.m('MULTIPLY', nt.ss(far, REACH - 1.5, REACH), scene_value(nt, 'rim').outputs['Fac']); out = nt.add('ShaderNodeMixShader', {0: gone, 1: mx.outputs[0], 2: nt.add('ShaderNodeBsdfTransparent').outputs[0]}); g.links.new(out.outputs[0], o.inputs[0]); return g
+    gone = nt.m('MULTIPLY', nt.ss(far, REACH - 1.5, REACH), scene_value(nt, 'rim').outputs['Fac']); gone = nt.m('MAXIMUM', gone, nt.m('MULTIPLY', nt.ss(far, REACH - 6, REACH + 70), scene_value(nt, 'haze').outputs['Fac'])); out = nt.add('ShaderNodeMixShader', {0: gone, 1: mx.outputs[0], 2: nt.add('ShaderNodeBsdfTransparent').outputs[0]}); g.links.new(out.outputs[0], o.inputs[0]); return g
+
+def pile(nt, b, coords=None):
+    """The nap of velvet: brushed patches, threads too small to count, and a sheen where it turns away."""
+    p = coords or nt.add('ShaderNodeTexCoord').outputs['Object']; up = nt.add('ShaderNodeVectorMath', {0: p, 1: (1, 1, .22)}, operation='MULTIPLY').outputs[0]; big = nt.noise(up, 7, 3, .6); fine = nt.noise(up, 420, 2, .7); k = nt.m('ADD', .62, nt.m('ADD', nt.m('MULTIPLY', big, .5), nt.m('MULTIPLY', fine, .34))); c = b.inputs['Base Color']; src = c.links[0].from_socket if c.links else tuple(c.default_value)
+    nt.put(c, nt.mix(1, src, nt.add('ShaderNodeCombineColor', {i: k for i in range(3)}).outputs[0], 'MULTIPLY')); bump(nt, b, nt.m('ADD', nt.m('MULTIPLY', fine, .0011), nt.m('MULTIPLY', nt.noise(up, 90, 2), .0016))); b.inputs['Sheen Weight'].default_value = .35; b.inputs['Sheen Roughness'].default_value = .4; b.inputs['Roughness'].default_value = .85
+def bump(nt, b, height, strength=.8):
+    n = b.inputs['Normal']; q = nt.add('ShaderNodeBump', {'Height': height, 'Strength': strength, 'Distance': 1.})
+    if n.links: nt.put(q.inputs['Normal'], n.links[0].from_socket)
+    nt.put(n, q.outputs[0])
+def grain(nt, b, coords=None, scale=1., k=1.):
+    """Fine unevenness for a surface that has no picture of its own: brush marks, dust, wear."""
+    p = coords or nt.add('ShaderNodeTexCoord').outputs['Object']; a = nt.noise(p, 260 * scale, 3, .6); w = nt.noise(p, 14 * scale, 5, .62); c = b.inputs['Base Color']; src = c.links[0].from_socket if c.links else tuple(c.default_value); v = nt.m('ADD', 1 - .22 * k, nt.m('ADD', nt.m('MULTIPLY', w, .30 * k), nt.m('MULTIPLY', a, .14 * k))); nt.put(c, nt.mix(1, src, nt.add('ShaderNodeCombineColor', {i: v for i in range(3)}).outputs[0], 'MULTIPLY'))
+    r = b.inputs['Roughness']; rs = r.links[0].from_socket if r.links else r.default_value; nt.put(r, nt.m('ADD', nt.m('MULTIPLY', rs, .86), nt.m('MULTIPLY', w, .16), clamp=True)); bump(nt, b, nt.m('ADD', nt.m('MULTIPLY', a, .00035 * k / scale), nt.m('MULTIPLY', w, .0012 * k / scale)))
 
 def finish(nt, shader, alpha=None, fog=True):
     if fog: g = nt.add('ShaderNodeGroup', node_tree=group_fog()); nt.put(g.inputs[0], shader); shader = g.outputs[0]
@@ -95,7 +108,7 @@ class Set:
         if key not in s.images:
             p = f"{s.dir}/img{t['id']}.png"
             if not os.path.exists(p): return None
-            tag = hashlib.md5(open(p, 'rb').read()).hexdigest()[:12] + ('' if colour else ' data'); im = bpy.data.images.get(tag)  # the rooms and the town share most of their pictures
+            own = hires.digest(open(p, 'rb').read()); p = hires.better(own) or p; tag = own + ('' if colour else ' data'); im = bpy.data.images.get(tag)  # the rooms and the town share most of their pictures
             if not im: im = bpy.data.images.load(p); im.name = tag; im.colorspace_settings.name = 'sRGB' if colour else 'Non-Color'
             s.images[key] = im
         return s.images[key]
@@ -131,6 +144,8 @@ class Set:
         if n: nm = nt.add('ShaderNodeNormalMap', {'Color': n.outputs[0], 'Strength': m.get('ns') or 1}, uv_map='UVMap'); nt.put(b.inputs['Normal'], nm.outputs[0])
         if m.get('emi') and max(m['emi']) > 0 and (m.get('emiI') or 0) > 0:
             e = (*m['emi'], 1); em = s.tex(nt, m.get('em')); nt.put(b.inputs['Emission Color'], nt.mix(1, e, em.outputs[0], 'MULTIPLY') if em else e); b.inputs['Emission Strength'].default_value = m['emiI']
+        if any(w in name for w in ('drape', 'velvet')) or (s.name in ('club', 'pills', 'picture') and (m.get('rough') or 0) >= .9): pile(nt, b)
+        elif not n and not s.snowy and not inst: grain(nt, b)
         finish(nt, b.outputs[0], alpha); return mat
     # shapes -------------------------------------------------------------
     def mesh(s, name, pos, idx, uv=None, col=None, nor=None, mats=(), matidx=None, extra=None):

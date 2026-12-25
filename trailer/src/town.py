@@ -12,7 +12,7 @@ def ground_material(x):
     def layer(n, size):
         uv = nt.add('ShaderNodeVectorMath', {0: p, 1: (1 / size, 1 / size, 0)}, operation='MULTIPLY').outputs[0]; o = []
         for k in ('diff', 'nor_gl', 'arm'):
-            i = bpy.data.images.load(f'{TEX}/{n}_{k}.webp', check_existing=True); i.colorspace_settings.name = 'sRGB' if k == 'diff' else 'Non-Color'; t = nt.add('ShaderNodeTexImage', {0: uv}); t.image = i; o.append(t.outputs[0])
+            big = f'{where.WORK}/hi/t/{n}_{k}_2k.jpg'; i = bpy.data.images.load(big if k != 'arm' and os.path.exists(big) else f'{TEX}/{n}_{k}.webp', check_existing=True); i.colorspace_settings.name = 'sRGB' if k == 'diff' else 'Non-Color'; t = nt.add('ShaderNodeTexImage', {0: uv}); t.image = i; o.append(t.outputs[0])
         return o
     L = [layer('concrete_pavement', 2.6), layer('asphalt_02', 3.4), layer('floor_pattern_02', 2.3), layer('forest_leaves_03', 2.4)]; out = []
     for k in range(3):
@@ -47,6 +47,6 @@ def build(places, reach=75, talking=()):
             m = bpy.data.materials.new(name); m.use_nodes = True; nt = NT(m.node_tree); nt.n.clear(); e = nt.add('ShaderNodeEmission', {'Color': (1, .5, .17, 1), 'Strength': 7 if 'bulb' in name else 1.6}); finish(nt, e.outputs[0], None if 'bulb' in name else .35); ob.data.materials[0] = m; ob.visible_shadow = False
     g = [x_ for x_ in x['ground']]; P = conv(np.concatenate([S.arr(a['pos'], 3) for a in g])); N = conv(np.concatenate([S.arr(a['nor'], 3) for a in g])); sh = np.concatenate([S.arr(a['shore']) for a in g])
     key = np.round(P * 500).astype(np.int64); _, first, inv = np.unique(key[:, 0] * 4000037 * 4000037 + key[:, 1] * 4000037 + key[:, 2], return_index=True, return_inverse=True); P, N, sh = P[first], N[first], sh[first]; me = S.mesh('Ground', P, inv.ravel(), P[:, :2] / 2.5, None, N, [ground_material(x)], extra={'shore': sh}); c = coll('Town ground', top); c.objects.link(bpy.data.objects.new('Ground', me)); print('ground', len(P), time.time() - t0)
-    lk = [o for o in O if o['tag'] == 'lake']; ob = S.plain(lk, 'Lake', c)[0]; ob.name = 'Lake'; ob.data.materials[0] = lake_material()
+    lk = [o for o in O if o['tag'] == 'lake']; ob = S.plain(lk, 'Lake', coll('Town lake', top))[0]; ob.name = 'Lake'; ob.data.materials[0] = lake_material()
     copies = [o for o in O if o.get('im')]; S.scatter([o for o in copies if o['tag'] == 'litter'], 'Leaves and grass', coll('Town litter', top), nearby); S.scatter([o for o in copies if o['tag'] == 'sedge'], 'Lakeside plants', coll('Town litter', top), lambda a, b: nearby(a, b, 90)); print('litter', time.time() - t0)
     S.scatter([o for o in copies if o['tag'] not in ('litter', 'sedge')], 'Trees and plants', coll('Town plants', top), without(S, talking) if talking else None); print('plants', time.time() - t0); return S, x

@@ -75,8 +75,8 @@ for i, m in enumerate((38, 39, 38, 44, 38, 39)): add('wet', 36.5 + i * 1.6, stri
 piece('game', 45.6, 'new-places', 82, 8, .55, 1, 1); add('fx', 46.1, backwards(3.4, .9)); add('music', 49.5, boom(1.)); add('wet', 49.5, strings(74, 1.6, .5, .01, 1.2, 5200)); add('wet', 49.5, strings(75, 1.6, .5, .01, 1.2, 5200))
 piece('game', 52.8, 'new-places', 3, 9.8, .95, .5, 1.2)
 piece('game', 61.5, 'music-tour', 134, 8, .55, 1, 1); piece('game', 68.6, 'lake-watery', 10, 9.5, .8, 1.2, 2)
-add('music', 73, rise(5.2, 1.)); add('music', 78.0, boom(1.15, 30, 5.5))
-for m in (38, 45, 50, 51): add('wet', 78, strings(m, 5.2, 1.0, .05, 1.6, 2400))
+add('music', 71.9, rise(5.2, 1.)); add('music', 77.1, boom(1.15, 30, 5.5))   # the arm breaks the water at 77.1
+for m in (38, 45, 50, 51): add('wet', 77.1, strings(m, 6.1, 1.0, .05, 1.6, 2400))
 add('music', 80.9, backwards(2.1, .8))
 piece('game', 83, 'pub-music', 16.4, 5.05, .95, .03, .05); piece('game', 88, 'pub-music', 86.1, 5.05, .95, .03, .05); piece('game', 93, 'pub-music', 166.2, 4.7, .95, .03, .25)
 add('music', 97.4, boom(.8)); add('music', 97.4, drone(D2, 13, .9))
@@ -122,24 +122,25 @@ def caw(v): t = t_(.42); f = 430 + 190 * np.sin(np.pi * t / .42) - 160 * t; x = 
 for a, p in ((46.7, -.5), (47.25, -.3), (48.2, .6), (48.7, .5), (50.8, -.7), (51.4, .7), (25.2, .8)): add('fxwet', a, caw(.34), pan=p)
 def creak(s, f0, v): t = t_(s); f = f0 * (1 + .25 * np.sin(2 * np.pi * .8 * t) + .1 * np.sin(2 * np.pi * 2.3 * t)); g = (np.cumsum(f) / FS % 1 < .06).astype(float); return sosfilt(butter(2, [300, 1800], 'bandpass', fs=FS, output='sos'), g) * env(len(t), .15, .3) * v
 for a, f, v in ((31.2, 38, .8), (34.0, 52, .6), (39.4, 24, 1.), (42.0, 28, .9), (54.0, 46, .6), (57.6, 40, .6), (49.7, 60, .7)): add('fxwet', a, creak(1.3, f, v), pan=float(rng.uniform(-.6, .6)))
-# the train: heard first, passes at about 66 s, and is gone
-tr = np.arange(int(8.6 * FS)) / FS; near = 1 / (1 + ((tr - 5.1) / 1.25) ** 2); body = cut(noise(8.6), 260) * 1.5; x = body * (.12 + near); chuff = (np.maximum(0, np.sin(2 * np.pi * 2.6 * tr)) ** 3); x += cut(cut(noise(8.6), 2600), 300, 'highpass') * chuff * (.06 + .55 * near)
+# the train: heard first, the engine passes the camera at 67.5 s, its coaches after it
+tr = np.arange(int(8.6 * FS)) / FS; near = 1 / (1 + ((tr - 6.2) / np.where(tr < 6.2, 1.35, 3.)) ** 2); body = cut(noise(8.6), 260) * 1.5; x = body * (.12 + near); chuff = (np.maximum(0, np.sin(2 * np.pi * 2.6 * tr)) ** 3); x += cut(cut(noise(8.6), 2600), 300, 'highpass') * chuff * (.06 + .55 * near)
 for a in np.arange(.2, 8.3, .405):
     for off in (0, .12): i = int((a + off) * FS); c = cut(noise(.12), 3200) * np.exp(-t_(.12) * 48); k = near[i] if i < len(near) else 0; x[i:i + len(c)] += c[:len(x) - i] * (.08 + 1.1 * k)
-pan = np.clip((tr - 5.1) / 2.2, -1, 1); x = x * env(len(x), .8, .9); add('fx', 61.3, np.stack([x * np.sqrt((1 + pan * .8) / 2), x * np.sqrt((1 - pan * .8) / 2)], 1) * 1.3, .55)
+pan = np.clip((tr - 6.2) / 2.2, -1, 1); x = x * env(len(x), .8, .9); add('fx', 61.3, np.stack([x * np.sqrt((1 + pan * .8) / 2), x * np.sqrt((1 - pan * .8) / 2)], 1) * 1.3, .55)
 def whistle(s): t = t_(s); w = 1 + .006 * np.sin(2 * np.pi * 5.5 * t); return sum(np.sin(2 * np.pi * np.cumsum(f * w * (1 - .05 * np.exp(-t * 9))) / FS) for f in (587, 698, 831)) * .12 * env(len(t), .12, .7) + cut(noise(s), 3000, 'highpass') * .015 * env(len(t), .1, .6)
 add('fxwet', 62.2, whistle(1.7), .8, .5); add('fxwet', 67.6, whistle(1.2) , .35, -.7)
 # water, and what comes out of it
 def water(s): x = cut(cut(noise(s), 1500), 200, 'highpass'); t = t_(s); return x * (.5 + .5 * np.sin(2 * np.pi * .43 * t) * np.sin(2 * np.pi * .19 * t + 1)) * env(len(t), 1, 1)
-add('fx', 68.8, water(14.4), .16); spl = cut(noise(3.2), 3800) * np.exp(-t_(3.2) * 1.6) * env(int(3.2 * FS), .12, .5); add('fxwet', 76.9, spl, .5); add('fxwet', 78.0, spl[::1], .45, .3); add('fxwet', 79.8, water(3.2), .35)
-g = t_(4.6); growl = np.tanh(3 * np.sin(2 * np.pi * np.cumsum(46 - 12 * g / 4.6 + 5 * np.sin(2 * np.pi * 3.1 * g)) / FS)) * (1 + .7 * np.sin(2 * np.pi * 21 * g)); add('fxwet', 77.6, cut(growl, 420) * env(len(g), .5, 2.2), .42)
+add('fx', 68.8, water(14.4), .16); spl = cut(noise(3.2), 3800) * np.exp(-t_(3.2) * 1.6) * env(int(3.2 * FS), .12, .5); add('fxwet', 77.02, spl, .6); add('fxwet', 78.0, spl[::1], .45, .3); add('fxwet', 79.8, water(3.2), .35)
+g = t_(4.6); growl = np.tanh(3 * np.sin(2 * np.pi * np.cumsum(46 - 12 * g / 4.6 + 5 * np.sin(2 * np.pi * 3.1 * g)) / FS)) * (1 + .7 * np.sin(2 * np.pi * 21 * g)); add('fxwet', 77.1, cut(growl, 420) * env(len(g), .5, 2.2), .42)
 fire = cut(noise(5), 900) * .06; 
 for a in rng.uniform(0, 4.9, 60): i = int(a * FS); c = cut(noise(.03), 1500, 'highpass') * np.exp(-t_(.03) * 160); fire[i:i + len(c)] += c[:len(fire) - i] * rng.uniform(.1, .6)
 add('fx', 88, fire * env(len(fire), .05, .1), .6)
-for a in np.arange(98.0, 102.9, .66): add('fx', a, thud(.4)); add('fx', a + .02, cut(noise(.3), 1200) * np.exp(-t_(.3) * 18), .14)   # his feet
-for a in (119.6, 120.9, 122.1): add('fxwet', a, water(1.2), .3)
-for a in (123.9, 125.4): add('fxwet', a, glass(79, .6, 1.5)); add('fxwet', a + .05, creak(.8, 70, .35))
-for k in range(9): add('fx', 127.25 + k * .38, cut(noise(.09), 2100) * np.exp(-t_(.09) * 60), .5); add('fxwet', 127.27 + k * .38, glass(88 + (k * 5) % 12, .28, .8))
+for a in np.arange(98.13, 102.9, .656): add('fx', a, thud(.4)); add('fx', a + .02, cut(noise(.3), 1200) * np.exp(-t_(.3) * 18), .14)   # his feet
+add('fxwet', 119.5, water(2.1), .45); add('fxwet', 121.42, thud(.35)); add('fxwet', 121.45, creak(.5, 64, .4))   # the boat goes over, and bumps the landing
+for a in (123.83, 125.71, 126.29): add('fxwet', a, glass(79, .55, 1.5))   # pills land in a pan
+add('fxwet', 124.4, creak(1.4, 70, .45))   # and the scales tip
+for k in range(11): add('fx', 127.40 + k * .3785, cut(noise(.09), 2100) * np.exp(-t_(.09) * 60), .5); add('fxwet', 127.42 + k * .3785, glass(88 + (k * 5) % 12, .28, .8))
 add('fx', 131.6, cut(noise(4.8), 1100) * .1 * env(int(4.8 * FS), .4, .5) * (.6 + .4 * np.sin(2 * np.pi * 1.5 * t_(4.8))))   # curtains brushed past
 for a in np.arange(131.8, 136.2, .36): add('fxwet', a, thud(.18))
 # ------------------------------------------------ voices
@@ -153,7 +154,7 @@ for i in range(len(L) - nt):
     a, s, _ = L[nt + i]; x = load(f'whisper{i}') * 1.3; h = hall(3.0)[:, 0]; w = fftconvolve(x[::-1], h)[::-1]; p = -.6 * (-1) ** i; add('voice', a, x, .5, p); w = w / np.abs(w).max() * .7; add('voice', a + s - len(w) / FS, w, .5, p); duck(a, a + s, .7)
 x = load('beast'); x = x[:int(5.25 * FS)] * env(int(5.25 * FS), .01, .1); add('voice', 103.375, x / np.abs(x).max(), .8); add('voicewet', 103.375, x / np.abs(x).max(), .16); duck(104, 108.6, .5)
 x = load('vesper-murder'); add('voice', 112.22, x / np.abs(x).max(), .7); add('voicewet', 112.22, x / np.abs(x).max(), .2); duck(112.4, 115, .5)
-x = load('vesper-cackle'); add('voice', 115.65, x / np.abs(x).max(), .6); add('voicewet', 115.65, x / np.abs(x).max(), .3); duck(115.7, 118.6, .6)
+x = load('vesper-cackle'); add('voice', 115.53, x / np.abs(x).max(), .6); add('voicewet', 115.53, x / np.abs(x).max(), .3); duck(115.6, 118.5, .6)
 # ------------------------------------------------ all together
 H = hall(4.2); big = hall(6., 3600); back = sub['music'] * 1.05 + sub['wet'] * .62 + room(sub['wet'], H) * .5 + sub['game'] * .8 + sub['fx'] + sub['fxwet'] * .7 + room(sub['fxwet'], H) * .45; 
 for a, s, _ in L + [[103.9, 4.6, ''], [112.4, 2.4, ''], [115.8, 2.6, '']]:   # every word has to stand clear of the music
