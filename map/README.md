@@ -66,4 +66,12 @@ A walkable, abandoned Newent at night: the centre round the Market House and St 
 - `tools/build_data.py`: makes `public/data/world.json` from Overture Maps extracts and terrain tiles.
 - `deploy/`: files for hosting it.
 
+### Keeping it fast
+- The first download is what `main.js` asks for before the front page opens. Anything not needed there is fetched afterwards: the onions by `onionView.begin()`, the arcade pictures by `fetchPictures()` in `src/arcade/machine.js`, the Beast by `him.load`. Pictures inside models are WebP, not JPG.
+- `src/fx/order.js`: solid things are drawn from near to far, those with holes in them after the whole ones, and the sky last (`renderOrder` 10), so that hidden surfaces cost little. `discard` in a shader spoils this on a Mac and on phones, so `src/fx/materials.js` only puts it where there is something to cut away. The materials that turn sunny in the full ending are made ready by `expectSunshine()`, called when that scene is built.
+- `src/fx/materials.js` also makes three.js leave out lamps that add nothing to a surface. It stops with an error if an update of three.js moves the lines it changes.
+- A thing that never moves should not work out its place in every frame: `still(object)` in `src/build/batch.js`. `Batch` does it for what it builds, `src/stream.js` for everything in a patch without a `userData.tick`. To move such a thing afterwards, call `updateMatrix()` on it.
+- `recentre` in `main.js` draws the views from above (roofs and moonlight) one a frame while you walk, and all at once after a jump.
+- `src/fx/post.js`: the mist is smoothed at half size (`tidy`) and then laid over the picture (`blend`), which smooths it again only along edges.
+
 Add `?q=low`, `?q=medium`, `?q=high` or `?q=ultra` to the address to force a picture quality. Ultra holds nothing back and is meant for a strong graphics card on the local network. The levels are `QUALITY` in `src/main.js`.

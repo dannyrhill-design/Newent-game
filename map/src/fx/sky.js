@@ -50,7 +50,7 @@ export function sky() {
       }`,
   });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(500, 48, 32), mat);
-  mesh.frustumCulled = false; mesh.renderOrder = -10;
+  mesh.frustumCulled = false; mesh.renderOrder = 10; /* last of the solid things, so only where there is nothing in front of it */
   return { mesh, u };
 }
 
@@ -61,5 +61,5 @@ export const noon = () => ({ uTime: { value: 0 }, uDay: { value: 1 }, uGlow: { v
 function day() {
   const u = { ...noon(), uCloud: { value: 0 } };
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(500, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: u, vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `${DAY_SKY} varying vec3 vD; void main(){ gl_FragColor = vec4(sky_(normalize(vD), 0.), 1.); }` }));
-  mesh.frustumCulled = false; mesh.renderOrder = -10; return { mesh, u };
+  mesh.frustumCulled = false; mesh.renderOrder = 10; /* last of the solid things, so only where there is nothing in front of it */ return { mesh, u };
 }

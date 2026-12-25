@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MeshoptDecoder } from '../vendor/meshopt_decoder.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { frameAt } from './batch.js';
+import { frameAt, still } from './batch.js';
 import { WALLS } from '../world/layout.js';
 import { rng } from '../world/rng.js';
 import { weatherise } from '../fx/materials.js';
@@ -93,12 +93,15 @@ export function boundaryWalls(b, terrain, physics) {
   }
 }
 
+/** Bytes from base64. The browser's own way where it has one: these files are megabytes long, and unpacked while you walk. */
+export function bytes(text) { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(text); const s = atob(text), out = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; }
+
 /**
  * Rebuild a binary glTF from a packed model (see tools/pack_models.py). The
  * loader would fetch() the embedded data, which strict pages do not allow.
  */
 async function glb(doc) {
-  const [head, text] = doc.buffers[0].uri.split(','); let bin = Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+  const [head, text] = doc.buffers[0].uri.split(','); let bin = bytes(text);
   if (/;deflate;/.test(head)) bin = new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()); // squeezed when the site was built (vite.config.js)
   delete doc.buffers[0].uri;
   const json = new TextEncoder().encode(JSON.stringify(doc)), pad = (n) => (n + 3) & ~3, jl = pad(json.length), bl = pad(bin.length);
@@ -114,7 +117,7 @@ const inside = (parser) => ({
   name: 'pictures-inside',
   async loadTexture(i) {
     const { json } = parser, t = json.textures[i], im = json.images[t.source]; if (!im?.webp) return parser.loadTexture(i); const w = json.samplers?.[t.sampler] || {}, wrap = { 33071: THREE.ClampToEdgeWrapping, 33648: THREE.MirroredRepeatWrapping };
-    im.bitmap ??= createImageBitmap(new Blob([Uint8Array.from(atob(im.webp), (c) => c.charCodeAt(0))], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+    im.bitmap ??= createImageBitmap(new Blob([bytes(im.webp)], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
     const out = new THREE.Texture(await im.bitmap); out.flipY = false; out.wrapS = wrap[w.wrapS] || THREE.RepeatWrapping; out.wrapT = wrap[w.wrapT] || THREE.RepeatWrapping; out.minFilter = THREE.LinearMipmapLinearFilter; out.needsUpdate = true; parser.associations.set(out, { textures: i }); return out;
   },
 });
@@ -164,7 +167,7 @@ export function car(m, terrain, c) {
 export function debris(add, m, terrain) {
   if (SAVED) return; // swept up
   const r = rng(404);
-  const drop = (n, x, z, s, tilt = 0, up = 0) => { const o = m[n].clone(); o.position.set(x, terrain.height(x, z) + up, z); o.scale.setScalar(s); o.rotation.set(tilt, r() * 6, 0); add(o, x, z, -1); };
+  const drop = (n, x, z, s, tilt = 0, up = 0) => { const o = m[n].clone(); o.position.set(x, terrain.height(x, z) + up, z); o.scale.setScalar(s); o.rotation.set(tilt, r() * 6, 0); add(still(o), x, z, -1); };
   drop('old_tyre', 12, -5.8, 1, Math.PI / 2, 0.09); drop('old_tyre', 11.6, -5.5, 1, Math.PI / 2 - 0.15, 0.24);
   for (const [x, z] of [[13.4, 0.4], [16.5, 1.2], [-9, 7.4], [9.4, 7.1], [-13.4, 4.8], [-8.6, -20], [21.6, 6], [19, -1], [90, -75.5], [84.6, -84], [97, -90], [76.5, -100], [73, -118], [110.5, -106.5], [121, -112], [105, -148], [91.6, -148], [-70.6, -19], [-101, -109], [-126, -152], [-157, -217], [-128, -222], [188, -108.5]]) drop('fern_02', x - 0.5, z - 0.5, r.range(0.7, 1.15));
   for (const [x, z] of [[7.6, 4.2], [14.2, -1.5], [-7.4, 6.4], [2, 9.4], [18, 6], [97, -79], [126, -104], [70, -124], [-131, -170], [-103, -112], [196, -110.5], [-184, -262]]) drop('dry_branches_medium_01', x, z, r.range(0.8, 1.4));

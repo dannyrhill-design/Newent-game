@@ -154,7 +154,7 @@ export class Batch {
   passing(f) { const from = new Map([...this.parts].map(([k, p]) => [k, p.pos.length / 3])), out = f(); for (const [k, p] of this.parts) { const a = from.get(k) || 0, b = p.pos.length / 3; if (b > a) (p.passing ??= []).push([a, b]); } return out; }
 
   build(materials, { castShadow = true } = {}) {
-    const group = new THREE.Group();
+    const group = new THREE.Group(); group.userData.built = true;
     for (const [key, p] of this.parts) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(p.pos, 3));
@@ -164,7 +164,7 @@ export class Batch {
       if (p.passing) { const a = new Float32Array(p.pos.length / 3); for (const [from, to] of p.passing) a.fill(1, from, to); g.setAttribute('aMend', new THREE.BufferAttribute(a, 1)); }
       g.setIndex(p.idx);
       if (!materials[key]) throw new Error(`No material called ${key}`);
-      const mesh = new THREE.Mesh(g, materials[key]); mesh.userData.own = true;
+      const mesh = new THREE.Mesh(g, materials[key]); mesh.userData.own = true; mesh.matrixAutoUpdate = false; // its shape is already where it belongs: move the group
       mesh.name = key;
       mesh.castShadow = castShadow && !/^(glass|moonglass|flame)$/.test(key);
       mesh.receiveShadow = true;
@@ -173,6 +173,9 @@ export class Batch {
     return group;
   }
 }
+
+/** For things that will never move again: works out where they are once, instead of in every frame. */
+export function still(object) { object.updateMatrixWorld(true); object.traverse((o) => { o.matrixAutoUpdate = false; }); return object; }
 
 /** Matrix with local x along (dx,dz), y up, z = to the right-hand rule. */
 export function frameAt(x, y, z, dx, dz) {

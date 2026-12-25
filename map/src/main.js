@@ -7,7 +7,7 @@ import { TERRACES, MARKET_HOUSE, CHURCH, VENUES } from './world/layout.js';
 import { town as layTown } from './world/town.js';
 import { Stream } from './stream.js';
 import { fillStream } from './build/chunks.js';
-import { Batch, frameAt } from './build/batch.js';
+import { Batch, frameAt, still } from './build/batch.js';
 import { plots, house, houseSolids } from './build/houses.js';
 import { club } from './build/interiors.js';
 import { venue, houseRoom } from './build/venues.js';
@@ -101,6 +101,7 @@ import { FILM } from './world/film.js';
 import { Opening } from './fx/opening.js';
 import { MiniMap } from './minimap.js';
 import { foundBefore, keepFound } from './found.js';
+import { nearestFirst } from './fx/order.js';
 import { NAMES } from './world/names.js';
 import { Flyers } from './fx/flyers.js';
 import { SAVED, TRIALS, TRYING, carry, either } from './world/saved.js';
@@ -124,9 +125,9 @@ async function start() {
   const canvas = document.querySelector('canvas');
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }); } catch { return ui.fail('This browser can\'t open 3D graphics (WebGL 2). Try a current version of Chrome, Edge, Firefox or Safari, with hardware acceleration switched on.'); }
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = true; renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.info.autoReset = false;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = true; renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.info.autoReset = false; renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking after each shader makes the browser stop and wait for it
   Q.samples = Math.min(Q.samples, renderer.capabilities.maxSamples); Q.moon = Math.min(Q.moon, renderer.capabilities.maxTextureSize);
-  const aniso = Math.min({ low: 2, ultra: 16 }[level] || 8, renderer.capabilities.getMaxAnisotropy());
+  renderer.setOpaqueSort(nearestFirst); const aniso = Math.min({ low: 2, ultra: 16 }[level] || 8, renderer.capabilities.getMaxAnisotropy());
 
   let done = 0; const total = 28 + 12 + 5 + 1, tick = () => ui.progress(++done / (total + 7));
   const [survey, mats, gltf] = await Promise.all([fetch(`${BASE}data/world.json`).then((r) => { if (!r.ok) throw new Error('world.json: ' + r.status); return r.json(); }).then((d) => (tick(), d)), loadMaterials(BASE, tick, aniso), models(BASE, tick)]);
@@ -137,7 +138,7 @@ async function start() {
   const names = [...new Set(TERRACES.flatMap((t) => t.plots.flatMap((p) => [p.shop, p.label, p.plate])).filter(Boolean).concat('KINGS ARMS', 'THE OLD CHAPEL', 'REDWOOD HOUSE', 'IVY HOUSE', 'The Library', 'BLACK DOG', 'Red Lion', 'BROAD STREET', 'MARKET SQUARE', 'GEORGE HOTEL', 'COMMERCIAL AND POSTING HOUSE', 'CIRCA 1649', ...SHAMBLES_SIGNS, VENUES.map((v) => v.name), NAMES.map((n) => n[2])))], signs = signAtlas(names, 'sign', 64); mats.sign = signs.material; mats.art = artSheet();
   // Everything is added in patches with a middle and a radius, so what is far off in the mist can be skipped.
   // radius -1: small things on the ground, seen only close to.
-  const patches = [], add = (o, x, z, radius, reach) => { scene.add(o); patches.push({ o, x, z, radius, reach }); };
+  const patches = [], add = (o, x, z, radius, reach) => { scene.add(o); if (o.userData.built) still(o); patches.push({ o, x, z, radius, reach }); };
   await pause('Raising the houses');
   const hung = [], fires = [], built = plots(terrain), rows = new Map();
   for (const p of built) { if (!rows.has(p.terrace)) rows.set(p.terrace, { b: Object.assign(new Batch(), { small: new Batch() }), ivy: [], plots: [] }); const t = rows.get(p.terrace); t.ivy.push(...house(t.b, p, signs)); t.plots.push(p); houseSolids(p, terrain, physics); if (p.enter) { const b = new Batch(), c = p.enter === true ? club(b, p) : houseRoom(b, p, terrain, physics, signs), x = p.x + (p.dx * p.w + p.dz * p.depth) / 2, z = p.z + (p.dz * p.w - p.dx * p.depth) / 2; add(b.build(mats), x, z, 9, 45); fires.push(...c.lights); hung.push(...b.doors, ...t.b.doors.splice(0)); } }
@@ -190,15 +191,16 @@ async function start() {
   const fromMoon = new THREE.OrthographicCamera(-VIEW, VIEW, VIEW, -VIEW, 1, 290), roofs = new DepthView(Q.views || 2048), moonward = new DepthView(Q.views || 2048), unseen = [heavens.mesh, globe.mesh, wisps.group, him.group, ...panes]; // left out of the shelter and moonbeam maps
   shared.uCoverInfo.value.set(HALF, 40, 60); const here = new THREE.Vector3(NaN, 0, 0), moonVP = new THREE.Matrix4();
   /** Keep the shadows, shelter and moonbeams centred near the player, moving them in strides. */
-  const recentre = (x, z) => {
-    if (Math.abs(x - here.x) < 15 && Math.abs(z - here.z) < 15) return;
-    here.set(Math.round(x / 12) * 12, 0, Math.round(z / 12) * 12); here.y = terrain.bare(here.x, here.z);
-    const shown = unseen.map((o) => o.visible); unseen.forEach((o) => { o.visible = false; });
-    moon.target.position.copy(here); moon.position.copy(MOON_DIR).multiplyScalar(140).add(here); moon.shadow.needsUpdate = true;
-    above.position.set(here.x, here.y + 40, here.z); above.lookAt(here); above.updateMatrixWorld(true); fromMoon.position.copy(moon.position); fromMoon.lookAt(here); fromMoon.updateMatrixWorld(true);
-    shared.uCover.value = blank; roofs.draw(renderer, scene, above); moonward.draw(renderer, scene, fromMoon);
-    shared.uCover.value = roofs.texture; shared.uCoverInfo.value.y = here.y + 40; shared.uCoverAt.value.set(here.x, here.z); moonVP.multiplyMatrices(fromMoon.projectionMatrix, fromMoon.matrixWorldInverse);
-    unseen.forEach((o, i) => { o.visible = shown[i]; });
+  const alone = (draw) => { const shown = unseen.map((o) => o.visible), was = shared.uCover.value; unseen.forEach((o) => { o.visible = false; }); shared.uCover.value = blank; draw(); shared.uCover.value = was; unseen.forEach((o, i) => { o.visible = shown[i]; }); };
+  const VIEWS = [
+    () => { moon.target.position.copy(here); moon.position.copy(MOON_DIR).multiplyScalar(140).add(here); moon.shadow.needsUpdate = true; },
+    () => { above.position.set(here.x, here.y + 40, here.z); above.lookAt(here); above.updateMatrixWorld(true); alone(() => roofs.draw(renderer, scene, above)); shared.uCover.value = roofs.texture; shared.uCoverInfo.value.y = here.y + 40; shared.uCoverAt.value.set(here.x, here.z); },
+    () => { fromMoon.position.copy(MOON_DIR).multiplyScalar(140).add(here); fromMoon.lookAt(here); fromMoon.updateMatrixWorld(true); alone(() => moonward.draw(renderer, scene, fromMoon)); moonVP.multiplyMatrices(fromMoon.projectionMatrix, fromMoon.matrixWorldInverse); },
+  ]; let undrawn = [];
+  /** `walking`: one view a frame, so that no single frame has to draw the town four times over. Each view goes with a middle of its own, so none has to wait for the others. */
+  const recentre = (x, z, walking = false) => {
+    if (!(Math.abs(x - here.x) < 15 && Math.abs(z - here.z) < 15)) { here.set(Math.round(x / 12) * 12, 0, Math.round(z / 12) * 12); here.y = terrain.bare(here.x, here.z); undrawn = [...VIEWS]; }
+    if (walking) undrawn.shift()?.(); else for (const draw of undrawn.splice(0)) draw();
   };
   const blank = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); blank.needsUpdate = true; shared.uCover.value = blank;
   const cull = (x, z) => { for (const p of patches) p.o.visible = Math.hypot(p.x - x, p.z - z) - Math.max(p.radius, 0) < (p.reach || (p.radius < 0 ? 58 : Q.far)); repaint(x, z); stream.update(x, z); };
@@ -213,7 +215,8 @@ async function start() {
   // reflections: the street as seen from where you begin
   flurry.group.visible = false;
   const cubeRT = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cube = new THREE.CubeCamera(0.3, 700, cubeRT); cube.position.set(HOME.x, terrain.height(HOME.x, HOME.z) + 3, HOME.z); scene.add(cube);
-  moon.intensity = SAVED ? 3.4 : 1.5; if (SAVED) ambient.intensity = 1.8; cube.update(renderer, scene); const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromCubemap(cubeRT.texture).texture; pm.dispose(); flurry.group.visible = !SAVED;
+  const pm = new THREE.PMREMGenerator(renderer), dark = pm.fromScene(new THREE.Scene()); scene.environment = dark.texture; // nothing to reflect yet, but the shaders are then the ones the town goes on using, and not built twice
+  moon.intensity = SAVED ? 3.4 : 1.5; if (SAVED) ambient.intensity = 1.8; cube.update(renderer, scene); scene.environment = pm.fromCubemap(cubeRT.texture).texture; pm.dispose(); dark.dispose(); flurry.group.visible = !SAVED;
 
   // --- the map in the corner
   const box4 = (p) => { const ax = p.dx * p.w, az = p.dz * p.w, bx = p.dz * p.depth, bz = -p.dx * p.depth; return [[p.x, p.z], [p.x + ax, p.z + az], [p.x + ax + bx, p.z + az + bz], [p.x + bx, p.z + bz]]; }, middle = (q) => [q.reduce((s, c) => s + c[0], 0) / 4, q.reduce((s, c) => s + c[1], 0) / 4];
@@ -383,7 +386,7 @@ async function start() {
   /** The scene for each ending, all of them made like `Finale`. */
   const SCENES = { lake: (o) => new Finale({ ...o, from: ending.at.door }), fair: (o) => new FairFinale({ ...o, items: town.grounds.items, base: BASE }), full: ({ low, calm: still, ...o }) => new Revival({ town: stage(o), items: town.grounds.items, base: BASE, low, calm: still }) };
   /** Built while you walk about in the red room, so that it is there when you step into the light. */
-  const readyAscent = () => { if (ascent) return ascent.ready; const a = (ascent = SCENES[how]({ terrain, ...wholeTown(), low: level === 'low', calm: calm || matchMedia('(prefers-reduced-motion: reduce)').matches, renderer })); a.onShell = (s, wait, d, pan) => birdsong?.rocket(wait, d, pan); a.onBurst = (s, d, pan) => birdsong?.bang(s, d, pan); a.flyers.onDart = (p, i) => { if (i < 3) birdsong?.hum(Math.max(-1, Math.min(1, p.x / 3))); }; a.update(0, camera.aspect, canvas.height); a.t = 0; return (a.ready = Promise.resolve(a.loaded).then(() => renderer.compileAsync(a.scene, a.camera)).then(() => { a.compiled = true; })); };
+  const readyAscent = () => { if (ascent) return ascent.ready; const a = (ascent = SCENES[how]({ terrain, ...wholeTown(), low: level === 'low', calm: calm || matchMedia('(prefers-reduced-motion: reduce)').matches, renderer })); a.onShell = (s, wait, d, pan) => birdsong?.rocket(wait, d, pan); a.onBurst = (s, d, pan) => birdsong?.bang(s, d, pan); a.flyers.onDart = (p, i) => { if (i < 3) birdsong?.hum(Math.max(-1, Math.min(1, p.x / 3))); }; a.update(0, camera.aspect, canvas.height); a.t = 0; return (a.ready = Promise.resolve(a.loaded).then(() => renderer.compileAsync(a.scene, a.eye || a.camera)).then(() => { a.compiled = true; })); };
   /** The light has you. `kind`: the ending this is. */
   const intoLight = (kind) => { if (lifted >= 0) return; if (ascent && how !== kind) { ascent.dispose(); ascent = null; } how = kind; lifted = 0; player.held = true; player.keys.clear(); actions.look(null); ui.meeting(true); ui.ending('scene'); ui.note(''); if (sound.ctx) { sound.game(true, 0); birdsong = new FinaleSounds(sound); birdsong.light(); } readyAscent(); };
   ending.onLight = () => intoLight('lake'); bigTop.onLight = () => intoLight('fair'); doorway.onLight = () => intoLight('full');
@@ -466,7 +469,7 @@ async function start() {
     camera.updateMatrixWorld();
     // the glass at the edge of the world
     globe.update(dt, clock, player, camera.position, wx.moon); sinceKnock += dt; if (playing && globe.near < 0.5) { if (!touched) { touched = true; sinceKnock = 0; sound.glass(); ui.note('Glass. The whole town is under it.'); } } else if (globe.near > 1.2 && sinceKnock > 1.5) touched = false;
-    recentre(player.pos.x, player.pos.z); if ((sinceCull += dt) > 0.3) { sinceCull = 0; cull(player.pos.x, player.pos.z); lit = SAVED ? [] : lamps.filter((l) => l.top !== undefined && Math.abs(l.x - player.pos.x) < Q.far && Math.abs(l.z - player.pos.z) < Q.far); }
+    recentre(player.pos.x, player.pos.z, true); if ((sinceCull += dt) > 0.3) { sinceCull = 0; cull(player.pos.x, player.pos.z); lit = SAVED ? [] : lamps.filter((l) => l.top !== undefined && Math.abs(l.x - player.pos.x) < Q.far && Math.abs(l.z - player.pos.z) < Q.far); }
     stream.work(3.5); stream.tick(clock);
     fade += Math.sign(fadeTo - fade) * Math.min(Math.abs(fadeTo - fade), dt / (fadeTo ? 1.1 : 2.2));
 
@@ -518,12 +521,13 @@ async function start() {
   const render = () => { renderer.info.reset(); if (SAVED && !ascent?.on) { brighten(); post.final.uniforms.uJoy.value = sunny() ? 1 : 0; } if (ascent?.on) { if (ascent.draw) ascent.draw(post, clock); else { ascent.reflect(renderer); post.portrait(ascent.scene, ascent.camera, clock); } } else if (title?.on) { post.final.uniforms.uExposure.value = title.exposure * bright; post.final.uniforms.uJoy.value = title.joy; post.portrait(title.scene, title.camera, clock); } else if (meeting.face) post.portrait(portrait.scene, portrait.camera, clock); else { if (!room) { lake.reflect(renderer, scene, camera); globe.reflect(renderer, scene, camera); } post.render(scene, camera); } };
 
   // keep it smooth: drop the picture size a little when frames run long
-  let last = 0, sum = 0, n = 0, warned = false;
+  let last = 0, sum = 0, warned = false; const times = [];
   const frame = (now) => {
     if (game) { last = now; return; }
+    if (now - last < 30 && document.body.dataset.state === 'paused') return; // half as often behind the menu, to spare the battery
     const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, raw || 0.016); update(dt, Math.min(0.5, raw || 0.016)); render();
-    if (raw < 0.5 && !document.hidden) { sum += raw; n++; }
-    if (sum > 2.5) { const fps = n / sum; sum = n = 0; ui.fps(fps, scaleK); if (Q.still) { if (fps < 24 && !warned && playing) { warned = true; ui.note('Ultra is heavy going here. High will run more smoothly.'); } return; } const to = fps < 42 ? scaleK * 0.88 : fps > 57 ? scaleK * 1.07 : scaleK, k = Math.min(1, Math.max(0.5, to)); if (Math.abs(k - scaleK) > 0.03) { scaleK = k; resize(); } }
+    if (raw < 0.5 && !document.hidden && document.body.dataset.state !== 'paused') { sum += raw; times.push(raw); }
+    if (sum > 2.5) { const fps = times.length / sum, usual = 1 / times.sort((a, b) => a - b)[times.length >> 1]; sum = times.length = 0; ui.fps(fps, scaleK); if (Q.still) { if (fps < 24 && !warned && playing) { warned = true; ui.note('Ultra is heavy going here. High will run more smoothly.'); } return; } const to = fps < 42 ? scaleK * Math.min(0.88, Math.max(0.65, Math.sqrt(usual / 52))) /* far too slow: get there in one step or two, not ten */ : fps > 57 ? scaleK * 1.07 : scaleK, k = Math.min(1, Math.max(0.5, to)); if (Math.abs(k - scaleK) > 0.03) { scaleK = k; resize(); } }
   };
   await pause('Listening'); await renderer.compileAsync(scene, camera); update(0.016); render();
   /** Every house, tree and lamp, for the snow globe and for the last scene. */
@@ -550,7 +554,8 @@ async function start() {
   /** Forget everything found, and begin again. */
   const startOver = async () => { opening.stop(); if (TRYING) return afresh(TRYING); /* the real game is left as it was */ found.clear(); keepFound(found); actions.forget(); tally(); purse.forget(); tokens.reset(); quest.forget(); trials.reset(); if (SAVED) { carry(false); try { sessionStorage.setItem(FILMED, '1'); } catch { /* it is only a film */ } return afresh(''); } await backToStart(true); };
   await pause(either('Shaking the snow', 'Opening the curtains')); await openGlobe();
-  { const eye = camera.clone(); eye.layers.set(ROOM_LAYER); for (const t of Object.values(taverns)) { t.group.visible = true; } renderer.compileAsync(scene, eye).catch(() => {}); for (const t of Object.values(taverns)) t.group.visible = false; }
+  { const eye = camera.clone(); eye.layers.set(ROOM_LAYER); for (const { group } of [...Object.values(taverns), hallView, redRoom]) renderer.compileAsync(group, eye, scene).catch(() => {}); } // only the rooms: the rest of the town is never seen by their light
+  onionView.begin();
   const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e)).then(() => Promise.all([portrait.load(BASE, renderer), ...Object.values(SPEECHES).flat().map((s) => sound.record(voice(s)))])).catch((e) => console.warn('The Beast has lost his tongue:', e));
   const finds = new Finds(town.finds, BASE, { renderer, scene, camera, anisotropy: aniso }); seek = finds;
   const stirring = arms.load(BASE, renderer, scene, camera).catch((e) => console.warn('Nothing stirs in the lake:', e));

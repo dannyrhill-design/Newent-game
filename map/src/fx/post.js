@@ -16,7 +16,7 @@ function mistNoise() {
 /** Depth of the streets round you seen from one direction. Redrawn only as you move on. */
 export class DepthView {
   constructor(size) {
-    this.target = new THREE.WebGLRenderTarget(size, size, { depthTexture: new THREE.DepthTexture(size, size, THREE.UnsignedIntType) });
+    this.target = new THREE.WebGLRenderTarget(size, size, { format: THREE.RedFormat, depthTexture: new THREE.DepthTexture(size, size, THREE.UnsignedIntType) });
     this.texture = this.target.depthTexture; this.texture.minFilter = this.texture.magFilter = THREE.NearestFilter;
     this.flat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
   }
@@ -72,13 +72,22 @@ export class Post {
           vec3 night = mix(vec3(.020, .028, .045), vec3(.003, .005, .012), pow(max(rd.y, 0.), .45)) + vec3(.55, .6, .68) * (pow(m, 260.) * .55 + pow(m, 28.) * .045) * .7; S += T * k * night; T *= 1. - k; }
         gl_FragColor = mix(vec4(S, T), fine_, uDawn);
       }` });
-    this.blend = new THREE.ShaderMaterial({ uniforms: { tScene: { value: null }, tFog: { value: null }, tDepth: { value: null }, uPx: { value: new THREE.Vector2() }, uNF: { value: new THREE.Vector2(0.08, 900) } }, vertexShader: VERT, depthTest: false, depthWrite: false, fragmentShader: `
+    // the mist is worked out at half size and is grainy. `tidy` averages nearby samples, but only from surfaces at a similar
+    // distance, still at half size; `blend` then lays it over the full picture, choosing in the same way among the nearest four
+    const NEARBY = `
       varying vec2 vUv; uniform sampler2D tScene, tFog, tDepth; uniform vec2 uPx, uNF;
       float lin(vec2 u){ float z = texture2D(tDepth, u).r * 2. - 1.; return 2. * uNF.x * uNF.y / (uNF.y + uNF.x - z * (uNF.y - uNF.x)); }
-      void main(){ // average nearby mist samples, but only from surfaces at a similar distance
-        vec4 f = vec4(0.); float k = 0., d = lin(vUv); vec2 base = (floor(vUv / uPx) + .5) * uPx;
+      vec4 wide(vec2 at){ vec4 f = vec4(0.); float k = 0., d = lin(at); vec2 base = (floor(at / uPx) + .5) * uPx;
         for (int x = -2; x <= 2; x++) for (int y = -2; y <= 2; y++){ vec2 u = base + vec2(x, y) * uPx; float w = exp(-abs(lin(u) - d) / (.04 * d + .02)) * exp(-dot(vec2(x, y), vec2(x, y)) * .22) + 1e-4; f += texture2D(tFog, u) * w; k += w; }
-        f /= k; gl_FragColor = vec4(min(texture2D(tScene, vUv).rgb, vec3(40.)) * f.a + f.rgb, 1.);
+        return f / k; }`;
+    const near = { tScene: { value: null }, tFog: { value: null }, tDepth: { value: null }, uPx: { value: new THREE.Vector2() }, uNF: { value: new THREE.Vector2(0.08, 900) } };
+    this.tidy = new THREE.ShaderMaterial({ uniforms: { ...near, tFog: { value: null } }, vertexShader: VERT, depthTest: false, depthWrite: false, fragmentShader: `${NEARBY} void main(){ gl_FragColor = wide(vUv); }` });
+    this.blend = new THREE.ShaderMaterial({ uniforms: near, vertexShader: VERT, depthTest: false, depthWrite: false, fragmentShader: `${NEARBY}
+      void main(){
+        vec2 p = vUv / uPx - .5, i = floor(p), t = p - i; vec4 f = vec4(0.); float k = 0., d = lin(vUv);
+        for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++){ vec2 u = (i + vec2(x, y) + .5) * uPx; float w = (x == 0 ? 1. - t.x : t.x) * (y == 0 ? 1. - t.y : t.y) * exp(-abs(lin(u) - d) / (.04 * d + .02)); f += texture2D(tFog, u) * w; k += w; }
+        if (k > .02) f /= k; else f = wide(vUv); // a twig that fell between all four: look further
+        gl_FragColor = vec4(min(texture2D(tScene, vUv).rgb, vec3(40.)) * f.a + f.rgb, 1.);
       }` });
     this.final = new THREE.ShaderMaterial({ uniforms: { tColor: { value: null }, uTime: { value: 0 }, uExposure: { value: 2.1 }, uFade: { value: 0 }, uDread: { value: 0 }, uJoy: { value: 0 }, uWhite: { value: 0 } }, vertexShader: VERT, depthTest: false, depthWrite: false, fragmentShader: `
       varying vec2 vUv; uniform sampler2D tColor; uniform float uTime, uExposure, uFade, uDread, uJoy, uWhite; // uJoy: the last scene's clear, bright colours in place of the night's grey ones
@@ -99,11 +108,11 @@ export class Post {
   configure({ steps, samples }) { this.fog.defines.STEPS = steps; this.fog.needsUpdate = true; this.samples = samples; }
 
   setSize(w, h) {
-    for (const t of [this.scene, this.half, this.mix]) t?.dispose();
+    for (const t of [this.scene, this.half, this.fine, this.mix]) t?.dispose();
     const o = { type: THREE.HalfFloatType };
     this.scene = new THREE.WebGLRenderTarget(w, h, { ...o, samples: this.samples, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) });
     const hw = Math.max(1, w >> 1), hh = Math.max(1, h >> 1);
-    this.half = new THREE.WebGLRenderTarget(hw, hh, { ...o, depthBuffer: false }); this.mix = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: false });
+    this.half = new THREE.WebGLRenderTarget(hw, hh, { ...o, depthBuffer: false }); this.fine = new THREE.WebGLRenderTarget(hw, hh, { ...o, depthBuffer: false }); this.mix = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: false });
     this.blend.uniforms.uPx.value.set(1 / hw, 1 / hh); this.bloom.setSize(w, h);
   }
 
@@ -121,7 +130,7 @@ export class Post {
     R.setRenderTarget(this.scene); R.clear(); R.render(scene, camera);
     u.tDepth.value = this.scene.depthTexture; u.uEye.value.copy(camera.position); u.uInvVP.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); u.uFrame.value++;
     this.pass(this.fog, this.half);
-    this.blend.uniforms.tDepth.value = this.scene.depthTexture; this.blend.uniforms.tScene.value = this.scene.texture; this.blend.uniforms.tFog.value = this.half.texture; this.pass(this.blend, this.mix);
+    this.blend.uniforms.tDepth.value = this.scene.depthTexture; this.blend.uniforms.tScene.value = this.scene.texture; this.tidy.uniforms.tFog.value = this.half.texture; this.pass(this.tidy, this.fine); this.blend.uniforms.tFog.value = this.fine.texture; this.pass(this.blend, this.mix);
     this.bloom.render(R, null, this.mix, 0, false);
     this.final.uniforms.tColor.value = this.mix.texture; this.final.uniforms.uTime.value = u.uTime.value; this.pass(this.final, null);
   }
