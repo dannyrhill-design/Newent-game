@@ -7,6 +7,7 @@
 #   sh wordpress.sh find              look only: where WordPress and the tunnel are
 #   sh wordpress.sh put 1NN           copy the game into container 1NN (also updates it)
 #   sh wordpress.sh address 1NN       tell that WordPress its address is https://DOMAIN
+#                                     (never on a Multisite: it would move every site)
 #   sh wordpress.sh tunnel 1NN URL    in the cloudflared container 1NN, send DOMAIN to URL
 #
 # If WordPress is in a virtual machine (VM), or not on Proxmox at all, copy both
@@ -125,11 +126,18 @@ put_here() {
     site=$new/newent/site
     [ -f "$site/index.html" ] || die "$ZIP doesn't hold the game."
     date > "$site/$MARK"
-    # Apache only; nginx ignores this file
-    cat > "$site/.htaccess" <<'HT'
+    # Apache only; nginx ignores this file. Other sites that share this WordPress
+    # folder don't get the game.
+    cat > "$site/.htaccess" <<HT
 DirectoryIndex index.html
 <IfModule mod_rewrite.c>
-RewriteEngine Off
+RewriteEngine On
+RewriteCond %{HTTP_HOST} !^(www\\.)?$(say "$DOMAIN" | sed 's/\./\\./g')(:[0-9]+)?\$ [NC]
+RewriteRule ^ - [R=404,L]
+</IfModule>
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresDefault "access"
 </IfModule>
 <IfModule mod_headers.c>
 Header set Cache-Control "no-cache"
@@ -152,6 +160,7 @@ address_here() {
     w=$(one_wordpress)
     c=$(config_of "$w")
     [ -n "$c" ] || die "can't find wp-config.php for $w."
+    ! grep -Eq "^[^#/*]*define\( *['\"]MULTISITE['\"]" "$c" || die "this WordPress runs several sites. Add https://$DOMAIN to it as a new site instead. Nothing was changed."
     if grep -q "newent: address" "$c"; then say "Already done: $c"; return; fi
     if grep -Eq "^[^#/*]*define\( *['\"]WP_(HOME|SITEURL)['\"]" "$c"; then
         die "$c already sets WP_HOME or WP_SITEURL. Change those lines to https://$DOMAIN by hand. Nothing was changed."
@@ -243,5 +252,5 @@ case $do in
     put) if command -v pct >/dev/null; then die "add the number of the WordPress container, such as: put 1NN"; fi; put_here;;
     address) if command -v pct >/dev/null; then die "add the number of the WordPress container, such as: address 1NN"; fi; address_here;;
     tunnel) if command -v pct >/dev/null; then die "add the number of the cloudflared container, such as: tunnel 1NN http://192.0.2.10:80"; fi; tunnel_here "$@";;
-    *) sed -n '2,19s/^# \{0,1\}//p' "$me"; exit 1;;
+    *) sed -n '2,20s/^# \{0,1\}//p' "$me"; exit 1;;
 esac
