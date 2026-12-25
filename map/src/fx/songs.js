@@ -4,7 +4,7 @@
  *   george    slow dream pop, for a dance hall with red curtains
  *   blackdog  dances and lute pieces for a tavern of about 1500
  *   redlion   an easy lounge trio, for a modern gastro pub
- *   glam      club funk of about 1990, for Chamber 22
+ *   glam      club funk of about 1981, for Chamber 22
  *
  * Every song is made up on the spot from the rules below, so none is a copy of a real one
  * and none comes round twice: chords are picked, a short tune is written over them, then it
@@ -129,54 +129,53 @@ function redlion(r) {
 }
 
 const GLAM = {
-  vamp: [[5, 5, 5, 3], [1, 1, 4, 4], [5, 5, 3, 4], [1, 1, 1, 3]], chorus: [[3, 4, 5, 5], [3, 0, 4, 5], [1, 4, 0, 3], [3, 4, 2, 5]], slow: [[0, 2, 3, 4], [3, 2, 1, 4], [0, 5, 3, 4]],
-  // sixteen to the bar. x is a hit, o a softer one
-  kick: ['x.....x.x.....o.', 'x..x....x.x.....', 'x.....o.x..x....', 'x...x...x...x..o'], tock: ['..o..x....x..o..', 'o..x..o...x..x..', '...x..x....x..o.', 'x..o..x..o..x.o.'],
-  scratch: ['..xo..x...xo..x.', 'x.o...xox.o...xo', '....x.xo....x.xo', 'o.x.o.x.o.xxo.x.'], stab: [[[0, 0.4], [0.75, 0.3], [2.5, 0.9]], [[1.5, 0.3], [1.75, 0.3], [3.5, 0.4]], [[0, 0.3], [0.5, 0.3], [1.25, 1.2]], [[0.75, 0.3], [1.5, 1.2], [3.25, 0.5]]],
-  // [sixteenth, steps above the root, length in sixteenths]
-  bass: [[[0, 0, 2], [3, 0, 1], [6, 7, 1], [8, 4, 2], [11, 6, 1], [14, 7, 1.5]], [[0, 0, 3], [4, 7, 1], [7, 6, 1], [10, 0, 1.5], [12, 2, 1], [14, 4, 1.5]], [[0, 0, 1], [2, 0, 1], [5, 7, 1], [8, 0, 2], [11, 4, 1], [13, 6, 1], [15, 7, 0.8]]],
-  sung: [[[0.5, 0.5], [1, 0.5], [1.5, 1.1], [3, 0.5]], [[0, 0.75], [0.75, 0.75], [1.5, 1.6]], [[0.25, 0.5], [0.75, 0.25], [1, 1.4], [2.75, 0.75]], [[0, 0.5], [0.5, 0.25], [0.75, 0.75], [2, 0.5], [2.5, 1.2]]],
-  slowly: [[[0, 1.6], [1.67, 0.33], [2, 1.7]], [[0.33, 0.67], [1, 0.67], [1.67, 2]], [[0, 0.67], [0.67, 0.67], [1.33, 2.2]]],
-  solo: [[[0, 0.5], [0.5, 0.25], [0.75, 0.25], [1, 1.5], [2.75, 0.25], [3, 0.9]], [[0, 1.6], [1.75, 0.25], [2, 0.5], [2.5, 0.5], [3, 1]], [[0, 0.25], [0.25, 0.25], [0.5, 0.25], [0.75, 0.75], [1.5, 0.5], [2, 1.9]]],
+  chorus: [[3, 3, 4, 4], [3, 4, 3, 5], [4, 4, 3, 3], [0, 0, 4, 4]], colour: [[4, 6, 8], [6, 8, 9], [2, 6, 8]],
+  // sixteen to the bar. The guitar strikes on every one: x rings, o is a lighter chord, - is only the scrape of damped strings
+  guitar: ['x--ox--x-ox--ox-', '--x-ox--x--ox-xo', 'x-x--ox--x--xo-x', '-ox--x-ox--x-ox-', 'x--x--x-ox-x--ox'],
+  // and a second one picks single strings, in steps above the root
+  picked: [[0, , 0, 0, , 7, , 6, 0, , 0, 0, , 4, , 6], [7, 7, , 6, , 4, 6, , 7, 7, , 6, , 3, 4, ], [4, , 4, 6, , 4, , 3, 4, , 4, 6, , 7, 6, ]],
+  // x is a hit, o a softer one. The bass drum always lands on all four beats
+  kick: ['x...x...x...x..o', 'x...x..ox...x...', 'x..ox...x..ox...', 'x...x...x.o.x..o'], tock: ['...o..x....o..x.', '..x..o....x..o.x', 'o..x....o..x..x.'],
+  // [sixteenth, steps above the root, length in sixteenths], and how each line turns round at the end of every second bar
+  bass: [[[0, 0, 1.6], [2, 0, 0.7], [3, 7, 0.8], [6, 0, 0.7], [7, 0, 0.8], [8, 0, 1.5]], [[0, 0, 0.8], [1, 0, 0.6], [3, 0, 0.8], [4, 7, 0.8], [6, 6, 0.8], [7, 0, 1.6]], [[0, 0, 2.4], [3, 7, 0.7], [5, 0, 0.7], [6, 3, 0.8], [7, 4, 1.6]], [[0, 0, 0.8], [2, 7, 0.7], [3, 0, 0.8], [5, 7, 0.7], [6, 0, 0.8], [8, 0, 1.4]]],
+  turn: [[[10, 6, 0.8], [11, 7, 0.8], [13, 4, 0.8], [14, 6, 1.4]], [[10, 0, 0.8], [11, 0, 0.7], [12, 3, 0.8], [14, 4, 0.7], [15, 6, 0.7]], [[10, 0, 0.7], [11, 7, 0.8], [14, 0, 0.7], [15, 0, 0.7]], [[11, 0, 0.8], [12, 2, 0.8], [13, 3, 0.8], [15, 4, 0.7]]],
+  stab: [[[0, 0.2], [0.75, 0.2], [2.5, 0.35]], [[1.5, 0.2], [1.75, 0.35]], [[0.75, 0.2], [1.5, 0.35], [3.5, 0.2]], [[2.5, 0.2], [2.75, 0.2], [3.25, 0.35]]],
+  // the crowd round the microphone: [beat, what they shout]
+  shout: [[[0.5, 'hah'], [0.75, 'hah'], [2.5, 'hey']], [[1.5, 'hey'], [3.5, 'hah'], [3.75, 'hah']], [[0, 'hah'], [1.75, 'hah'], [2.75, 'hey']], [[2.5, 'hah'], [2.75, 'hah'], [3, 'hah'], [3.5, 'hey']], [[0.75, 'hey'], [2.25, 'hah'], [2.75, 'hah']]],
+  sung: [[[0, 0.25], [0.25, 0.25], [0.5, 0.5], [1.25, 0.25], [1.5, 0.75]], [[0.5, 0.25], [0.75, 0.25], [1, 0.25], [1.25, 0.6], [2.5, 0.25], [2.75, 0.75]], [[0, 0.5], [0.75, 0.25], [1, 0.5], [1.75, 0.9]], [[0.25, 0.25], [0.5, 0.25], [0.75, 0.5], [1.5, 0.25], [1.75, 0.25], [2, 0.8]]],
+  synth: [[[0, 0.4], [0.75, 0.2], [1, 0.4], [1.75, 0.2], [2, 0.9]], [[0.5, 0.2], [0.75, 0.4], [1.5, 0.4], [2.25, 0.2], [2.5, 1]], [[0, 0.7], [1, 0.2], [1.25, 0.2], [1.5, 0.7], [2.75, 0.7]]],
 };
 
-/** A club band of about 1990: drum machine, rubber bass, clipped guitar, brassy synthesisers, a high voice with no words. Now and then a slow one. */
+/** A club band of about 1981: one chord held down hard, a guitar on every sixteenth, a stiff drum machine, thin bright synthesisers, a high voice with no words and a crowd shouting back. */
 function glam(r) {
-  const twice = (c) => [...c, ...c], bars = []; if (r() < 0.22) return slowGlam(r, twice);
-  const bpm = 108 + r() * 12, vamp = pick(r, GLAM.vamp), chorus = pick(r, GLAM.chorus), late = 0.03 + r() * 0.04, kick = pick(r, GLAM.kick), tock = pick(r, GLAM.tock), scratch = pick(r, GLAM.scratch), riff = pick(r, GLAM.bass), stabs = [pick(r, GLAM.stab), pick(r, GLAM.stab)];
-  const verse = melody(r, twice(vamp), GLAM.sung, 6, 12), hook = melody(r, twice(chorus), GLAM.sung, 9, 15), solo = melody(r, twice(vamp), GLAM.solo, 8, 17), at = (i) => i / 4 + (i % 2 ? late : 0);
-  const hits = (line, f) => [...line].forEach((h, i) => { if (h !== '.') f(at(i), h === 'x' ? 1 : 0.55, i); });
-  const part = (roots, { bass = 1, guitar = 1, sung, high, stab, wide, lead, quiet }) => roots.forEach((root, b) => {
+  const twice = (c) => [...c, ...c], bars = [], bpm = 112 + r() * 9, home = pick(r, [1, 1, 5]), vamp = [home, home, home, home], chorus = pick(r, GLAM.chorus), late = 0.008 + r() * 0.016;
+  const kick = pick(r, GLAM.kick), tock = pick(r, GLAM.tock), strum = [pick(r, GLAM.guitar), pick(r, GLAM.guitar)], colour = pick(r, GLAM.colour), picked = pick(r, GLAM.picked), riff = pick(r, GLAM.bass), turns = [pick(r, GLAM.turn), pick(r, GLAM.turn)], stabs = [pick(r, GLAM.stab), pick(r, GLAM.stab)], calls = [pick(r, GLAM.shout), pick(r, GLAM.shout)];
+  const verse = melody(r, twice(vamp), GLAM.sung, 7, 11), hook = melody(r, twice(chorus), GLAM.sung, 9, 14), line = melody(r, twice(vamp), GLAM.synth, 7, 15), at = (i) => i / 4 + (i % 2 ? late : 0);
+  const hits = (row, f) => [...row].forEach((h, i) => { if (h !== '.') f(at(i), h === 'x' ? 1 : 0.55, i); });
+  const part = (roots, { drums = 1, bass = 1, pick: second = 1, sung, high, stab, shout, lead, yow }) => roots.forEach((root, b) => {
     const bar = new Bar(4), low = above(root, -12), mid = above(root, 0), end = b % 4 === 3; bars.push(bar);
-    hits(kick, (t, v) => bar.add('boom', 36, t, 0.3, 0.8 * v)); hits(tock, (t, v, i) => bar.add('tock', i % 3 ? 62 : 57, t, 0.2, 0.42 * v, 0.45)); for (const t of [1, 3]) { bar.add('gate', 38, t, 0.3, 0.7); if (!quiet) bar.add('clap', 39, t, 0.2, 0.42, -0.1); }
-    for (let i = 0; i < 16; i++) bar.add(i % 8 === 6 ? 'open' : 'hat', 42, at(i), 0.2, [0.4, 0.14, 0.3, 0.18][i % 4], 0.25); if (end) for (const i of [13, 14, 15]) bar.add('gate', 38, at(i), 0.2, 0.2 + 0.1 * (i - 13));
-    if (bass) for (const [i, d, len] of riff) bar.add('rubber', pitch(low + d), at(i), len / 4, i ? 0.6 : 0.78);
-    if (guitar) hits(scratch, (t, v) => { for (const d of [4, 6, 8]) bar.add('scratch', pitch(mid + d), t, v > 0.9 ? 0.17 : 0.1, 0.4 * v, -0.5); });
-    if (stab) for (const [t, len] of stabs[b % 2]) for (const [i, d] of [0, 2, 4, 6].entries()) bar.add('brassy', pitch(mid + d), t, len, 0.5, (i - 1.5) * 0.3);
-    if (wide) for (const [i, d] of [0, 2, 4].entries()) bar.add('pad', pitch(mid + d), 0, 4.6, 0.5, (i - 1) * 0.6);
-    for (const [d, t, len] of sung?.[b] || []) bar.add('coo', pitch(d), t, len, 0.6, 0.05); for (const [d, t, len] of high?.[b] || []) { bar.add('coo', pitch(d), t, len, 0.56, 0.15); bar.add('coo', pitch(d - 2), t, len, 0.36, -0.4); bar.add('coo', pitch(d - 4), t, len, 0.3, 0.5); }
-    for (const [d, t, len] of lead?.[b] || []) bar.add('scream', pitch(d), t, len, 0.6, 0.15);
+    hits(kick, (t, v) => bar.add('boom', 36, t, 0.3, 0.82 * v)); for (const t of [1, 3]) bar.add('crack', 38, t, 0.3, 0.72).add('clap', 39, t, 0.2, 0.5, -0.1);
+    if (drums) { for (let i = 0; i < 16; i++) bar.add(i % 4 === 2 ? 'open' : 'hat', 42, at(i), 0.2, [0.34, 0.16, 0.3, 0.2][i % 4], 0.25); hits(tock, (t, v, i) => bar.add('tock', i % 3 ? 64 : 59, t, 0.2, 0.34 * v, 0.45)); }
+    if (end) for (const i of [14, 15]) bar.add('crack', 38, at(i), 0.2, 0.34 + 0.12 * (i - 14));
+    if (bass) for (const [i, d, len] of b % 2 ? [...riff.filter(([n, , l]) => n + l < 10), ...turns[end ? 1 : 0]] : riff) bar.add('rubber', pitch(low + d), at(i), len / 4, i ? 0.62 : 0.8);
+    // the hand never stops: down on the even sixteenths, up on the odd, brushing the strings one after another
+    [...strum[b % 2]].forEach((h, i) => { const strings = i % 2 ? [...colour].reverse() : colour; if (h === '-') bar.add('damp', pitch(mid + colour[1]), at(i), 0.13, i % 4 ? 0.34 : 0.46, -0.45); else strings.forEach((d, k) => bar.add('chank', pitch(mid + d), at(i) + k * 0.009, h === 'x' ? 0.21 : 0.13, h === 'x' ? 0.5 : 0.32, -0.45)); });
+    if (second) picked.forEach((d, i) => bar.add('chank', pitch(mid + d), at(i), 0.13, i % 4 ? 0.36 : 0.46, 0.5));
+    if (stab) for (const [t, len] of stabs[b % 2]) for (const [i, d] of [0, 2, 4, 6].entries()) bar.add('brassy', pitch(mid + d), t, len, 0.46, (i - 1.5) * 0.3);
+    if (shout && (shout > 1 || b % 2)) for (const [t, word] of calls[b % 4 > 1 ? 1 : 0]) for (const [i, d] of [0, 4, 7].entries()) bar.add(word, pitch(mid + d), t, word === 'hey' ? 0.42 : 0.2, 0.6, (i - 1) * 0.55);
+    if (yow && b === roots.length - 1) bar.add('yow', pitch(mid + 7), 2, 1.3, 0.55, 0.1);
+    for (const [d, t, len] of sung?.[b] || []) bar.add('coo', pitch(d), t, len, 0.42, 0.05); for (const [d, t, len] of high?.[b] || []) for (const [down, v, pan] of [[0, 0.4, 0.1], [2, 0.28, -0.4], [4, 0.24, 0.5]]) bar.add('coo', pitch(d - down), t, len, v, pan);
+    for (const [d, t, len] of lead?.[b] || []) bar.add('thin', pitch(d), t, len, 0.5, 0.2);
   });
-  part(vamp, { bass: 0, guitar: 0, quiet: true }); part(vamp, {}); part(twice(vamp), { sung: verse }); part(twice(chorus), { high: hook, stab: 1, wide: 1 }); part(vamp, { guitar: 0 }); part(twice(vamp), { sung: verse, stab: 1 }); part(twice(chorus), { high: hook, stab: 1, wide: 1 }); part(twice(vamp), { lead: solo, wide: 1 }); part(twice(chorus), { high: hook, stab: 1, wide: 1 });
-  const end = new Bar(4).add('boom', 36, 0, 0.3, 0.9).add('gate', 38, 0, 0.3, 0.7).add('rubber', pitch(above(vamp[0], -12)), 0, 0.6, 0.8); for (const [i, d] of [0, 2, 4, 6].entries()) end.add('brassy', pitch(above(vamp[0], 0) + d), 0, 0.7, 0.6, (i - 1.5) * 0.3); bars.push(end);
-  return { bpm, bars, gap: 0.5 };
-}
-
-/** The slow one: lamps down, big reverb, and the guitar at the end. */
-function slowGlam(r, twice) {
-  const bars = [], bpm = 63 + r() * 7, one = pick(r, GLAM.slow), two = pick(r, GLAM.slow.filter((c) => c !== one)), low = melody(r, twice(one), GLAM.slowly, 6, 12), high = melody(r, twice(two), GLAM.slowly, 9, 15), solo = melody(r, twice(two), GLAM.solo, 9, 18);
-  const part = (roots, { drums = 1, sung, high: up, lead }) => roots.forEach((root, b) => {
-    const bar = new Bar(4), mid = above(root, 0), deep = above(root, -12); bars.push(bar); for (const [i, d] of [0, 2, 4, 6].entries()) bar.add('pad', pitch(mid + d), 0, 4.8, 0.52, (i - 1.5) * 0.45);
-    [0, 4, 7, 9, 7, 4].forEach((d, i) => bar.add('keys', pitch(mid + d), (i * 2) / 3, 1.4, i ? 0.24 : 0.34, -0.3)); bar.add('rubber', pitch(deep), 0, 1.4, 0.55).add('rubber', pitch(deep + 4), 2.67, 0.9, 0.42);
-    if (drums) { bar.add('boom', 36, 0, 0.4, 0.75).add('boom', 36, 2.33, 0.4, 0.5).add('gate', 38, 1, 0.4, 0.55).add('gate', 38, 3, 0.4, 0.6); for (let i = 0; i < 12; i++) bar.add('hat', 42, i / 3, 0.2, i % 3 ? 0.16 : 0.3, 0.25); for (const t of [1.67, 3.67]) bar.add('tock', 57, t, 0.2, 0.34, 0.45); }
-    for (const [d, t, len] of sung?.[b] || []) bar.add('coo', pitch(d), t, len, 0.64); for (const [d, t, len] of up?.[b] || []) { bar.add('coo', pitch(d), t, len, 0.6, 0.1); bar.add('coo', pitch(d - 2), t, len, 0.34, -0.4); } for (const [d, t, len] of lead?.[b] || []) bar.add('scream', pitch(d), t, len, 0.62, 0.15);
-  });
-  part(one, { drums: 0 }); part(twice(one), { sung: low }); part(twice(two), { high }); part(twice(one), { sung: low }); part(twice(two), { lead: solo }); part(one, { drums: 0, sung: low }); return { bpm, bars, gap: 2 };
+  part(vamp, { drums: 0, bass: 0, pick: 0, yow: 1 }); part(vamp, { shout: 1 }); part(twice(vamp), { sung: verse, shout: 1 }); part(twice(chorus), { high: hook, stab: 1 }); part(vamp, { shout: 2, stab: 1 }); part(twice(vamp), { sung: verse, shout: 1, lead: line, yow: 1 }); part(twice(chorus), { high: hook, stab: 1 });
+  part(vamp, { drums: 0, bass: 0, pick: 0, shout: 2 }); part(vamp, { drums: 0, shout: 2, yow: 1 }); part(twice(vamp), { lead: line, shout: 2, stab: 1 }); part(twice(chorus), { high: hook, stab: 1, shout: 1 });
+  const end = new Bar(4).add('boom', 36, 0, 0.3, 0.9).add('crack', 38, 0, 0.3, 0.7).add('rubber', pitch(above(home, -12)), 0, 0.4, 0.8); for (const [i, d] of [0, 4, 7].entries()) end.add('brassy', pitch(above(home, 0) + d), 0, 0.4, 0.55, (i - 1) * 0.4).add('hah', pitch(above(home, 0) + d), 0, 0.25, 0.6, (i - 1) * 0.55); bars.push(end);
+  return { bpm, bars, gap: 0.5, tight: true };
 }
 
 export const SONGS = { george, blackdog, redlion, glam };
 /** Voices that keep time and have no note of their own. */
-export const DRUMS = new Set(['kick', 'snare', 'ride', 'tabor', 'jingle', 'rim', 'brush', 'boom', 'gate', 'clap', 'hat', 'open', 'tock']);
+export const DRUMS = new Set(['kick', 'snare', 'ride', 'tabor', 'jingle', 'rim', 'brush', 'boom', 'crack', 'clap', 'hat', 'open', 'tock']);
 
 /** Plays one song after another while anyone is there to hear it. Coming in starts a new song. */
 export class Band {
@@ -191,8 +190,8 @@ export class Band {
     if (!this.on) { this.on = true; this.song = SONGS[this.mood](this.random); this.bar = 0; this.next = start + 0.5; }
     if (this.next < start - 8) { this.next = start; this.waiting.length = 0; }
     while (this.next < until) {
-      const s = this.song, beat = 60 / s.bpm, bar = s.bars[this.bar++], r = this.random;
-      for (const n of bar.notes) this.waiting.push({ mood: this.mood, voice: n.voice, midi: n.midi, at: this.next + n.beat * beat + r() * 0.014, len: n.len * beat, vel: n.vel * (0.88 + r() * 0.24), pan: n.pan });
+      const s = this.song, beat = 60 / s.bpm, loose = s.tight ? 0.003 : 0.014, bar = s.bars[this.bar++], r = this.random;
+      for (const n of bar.notes) this.waiting.push({ mood: this.mood, voice: n.voice, midi: n.midi, at: this.next + n.beat * beat + r() * loose, len: n.len * beat, vel: n.vel * (0.88 + r() * 0.24), pan: n.pan });
       this.played.push({ from: this.next, beats: bar.beats, beat, count: this.count }); this.count += bar.beats; if (this.played.length > 4) this.played.shift();
       this.next += bar.beats * beat;
       if (this.bar === s.bars.length) { this.next += s.gap; this.song = SONGS[this.mood](r); this.bar = 0; }

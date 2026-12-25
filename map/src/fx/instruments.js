@@ -178,10 +178,8 @@ export class Instruments {
   /** A drum machine's bass drum, tight and clicking. */
   boom(f, t, len, vel, out) { this.thump(t, 190, 50, 0.34, vel * 0.7, out); this.puff(t, 'bandpass', 3200, 0.8, 0.012, vel * 0.3, out); }
 
-  /** Its snare, with the echo cut off short. */
-  gate(f, t, len, vel, out) {
-    this.thump(t, 300, 190, 0.14, vel * 0.22, out); const s = this.ctx.createBufferSource(), b = this.filter('bandpass', 2100, 0.4), g = this.ctx.createGain(); s.buffer = this.breath; g.gain.value = 0; g.gain.setValueAtTime(vel * 0.62, t); g.gain.linearRampToValueAtTime(vel * 0.24, t + 0.05); g.gain.setValueAtTime(vel * 0.24, t + 0.15); g.gain.linearRampToValueAtTime(0, t + 0.18); s.connect(b).connect(g).connect(out); s.start(t, this.random() * 3, 0.25);
-  }
+  /** Its snare: short, dry and high. */
+  crack(f, t, len, vel, out) { this.thump(t, 330, 215, 0.1, vel * 0.26, out); this.puff(t, 'bandpass', 2400, 0.4, 0.09, vel * 0.8, out); }
 
   hat(f, t, len, vel, out) { this.puff(t, 'highpass', 8200, 0.7, 0.03, vel * 0.8, out); }
 
@@ -196,8 +194,11 @@ export class Instruments {
     lid.frequency.setValueAtTime(300 + vel * 1500, t); lid.frequency.setTargetAtTime(f * 3, t + 0.01, 0.07); lid.connect(g).connect(out); this.tone('sawtooth', f, t, end + 0.2, lid, -5); this.tone('square', f, t, end + 0.2, lid, 5);
   }
 
-  /** Electric guitar strings struck with the left hand lifted: more rhythm than note. */
-  scratch(f, t, len, vel, out) { const s = this.ctx.createBufferSource(), b = this.filter('bandpass', 1500 + 900 * vel, 0.9), g = this.ctx.createGain(); s.buffer = this.string(f, 1, 0.8, 3); g.gain.value = 0; g.gain.setValueAtTime(vel * 1.5, t); g.gain.setTargetAtTime(0, t + len, 0.02); s.connect(b).connect(g).connect(out); s.start(t); s.stop(t + len + 0.2); }
+  /** A clean electric guitar, clipped short by lifting the fingers. */
+  chank(f, t, len, vel, out) { const s = this.ctx.createBufferSource(), b = this.filter('peaking', 2600, 0.8), low = this.filter('highpass', 330), g = this.ctx.createGain(); b.gain.value = 9; s.buffer = this.string(f, 1, 0.9, 3); g.gain.value = 0; g.gain.setValueAtTime(vel * 0.74, t); g.gain.setTargetAtTime(0, t + len, 0.012); s.connect(low).connect(b).connect(g).connect(out); s.start(t); s.stop(t + len + 0.12); }
+
+  /** The same strings scraped with the hand laid across them: a scratch with hardly a note in it. */
+  damp(f, t, len, vel, out) { this.puff(t, 'bandpass', 2700, 1.4, 0.022, vel * 1.15, out); this.puff(t, 'bandpass', f * 2, 6, 0.03, vel * 1.3, out); }
 
   /** Synthesiser brass: wide, and bright for a moment. */
   brassy(f, t, len, vel, out) {
@@ -212,9 +213,24 @@ export class Instruments {
     for (const d of [-5, 6]) { const o = this.tone('sawtooth', f, t, t + end, mouth, d, this.vibrato); o.frequency.setValueAtTime(f * 0.95, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.08); } const s = this.ctx.createBufferSource(), a = this.ctx.createGain(); s.buffer = this.breath; a.gain.value = 0.22; s.connect(a).connect(mouth); s.start(t, this.random() * 2, end);
   }
 
-  /** A guitar through an amplifier turned right up. */
-  scream(f, t, len, vel, out) {
-    this.bite ??= Float32Array.from({ length: 513 }, (_, i) => Math.tanh((i / 256 - 1) * 6)); const end = len + 0.1, push = this.ctx.createGain(), amp = this.ctx.createWaveShaper(), box = this.filter('lowpass', 3400), g = this.swelled(t, end, vel * 0.27, Math.min(0.2, 0.012 / end), Math.min(0.5, 0.1 / end)); amp.curve = this.bite; push.gain.value = 0.55;
-    push.connect(amp).connect(box).connect(this.filter('highpass', 220)).connect(g).connect(out); for (const [k, d] of [[1, -4], [1.001, 5]]) { const o = this.tone('sawtooth', f * k, t, t + end, push, d, this.vibrato); o.frequency.setValueAtTime(f * k * (len > 0.4 ? 0.9 : 0.985), t); o.frequency.exponentialRampToValueAtTime(f * k, t + (len > 0.4 ? 0.11 : 0.03)); }
+  /**
+   * A few people shouting one short syllable together. `from` and `to` are the shapes of the mouth, as the three
+   * resonances of the vowel it starts and ends on; `bend` is where the pitch starts, peaks and falls to.
+   */
+  shout(f, t, len, vel, out, from, to, bend = [0.94, 1.02, 0.9]) {
+    const end = len + 0.08, g = this.ctx.createGain(), mouth = this.ctx.createGain(), on = t + 0.03; g.connect(out); g.gain.value = 0; g.gain.setValueAtTime(0, on); g.gain.linearRampToValueAtTime(vel * 1.15, on + 0.012); g.gain.setTargetAtTime(vel * 0.7, on + 0.03, 0.08); g.gain.setTargetAtTime(0, t + len, 0.025);
+    from.forEach((freq, i) => { const b = this.filter('bandpass', freq, [5, 8, 9][i]), a = this.ctx.createGain(); b.frequency.setValueAtTime(freq, on + len * 0.25); b.frequency.linearRampToValueAtTime(to[i], t + len); a.gain.value = [1, 1.5, 1.1][i]; mouth.connect(b).connect(a).connect(g); });
+    for (const d of [-22, 3, 19]) { const o = this.tone('sawtooth', f, on, t + end + 0.1, mouth, d + (this.random() - 0.5) * 12, this.vibrato); o.frequency.setValueAtTime(f * bend[0], on); o.frequency.exponentialRampToValueAtTime(f * bend[1], on + 0.045); o.frequency.exponentialRampToValueAtTime(f * bend[2], t + end); }
+    this.puff(t, 'bandpass', from[1], 1, 0.035, vel * 0.5, out); // the h
   }
+
+  hah(f, t, len, vel, out) { this.shout(f, t, len, vel, out, [780, 1250, 2600], [700, 1180, 2500]); }
+
+  hey(f, t, len, vel, out) { this.shout(f, t, len, vel, out, [580, 1800, 2550], [330, 2250, 2950]); }
+
+  /** One singer's whoop, up and over. */
+  yow(f, t, len, vel, out) { this.shout(f, t, len, vel * 0.9, out, [820, 1400, 2700], [380, 850, 2400], [0.75, 1.12, 0.5]); }
+
+  /** A thin, bright synthesiser line, gliding a little. */
+  thin(f, t, len, vel, out) { const end = t + len, g = this.ctx.createGain(), lid = this.filter('lowpass', 3600, 2); g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * 0.22, t + 0.008); g.gain.setTargetAtTime(0, end, 0.03); lid.connect(g).connect(out); for (const [type, k, d] of [['square', 1, -5], ['sawtooth', 1, 6], ['square', 2, 3]]) { const o = this.tone(type, f * k, t, end + 0.2, lid, d, this.vibrato); o.frequency.setValueAtTime(f * k * 0.97, t); o.frequency.exponentialRampToValueAtTime(f * k, t + 0.03); } }
 }

@@ -99,3 +99,13 @@ test('the beat can be danced to: it only goes forward, at the tempo of the song'
   for (let t = 0; t < 400; t += 0.05) { b.advance(t, t + 0.6, true); const now = b.beatAt(t), step = now - last; assert.ok(step >= -1e-9 && step < 0.25, `${step} at ${t}`); if (step > 0.04) moving++; last = now; }
   assert.ok(moving > 7500, `${moving}`); assert.ok(last > 400 && last < 800);
 });
+
+test('the club band is funk: a guitar on every sixteenth, a drum on every beat, and people shouting', () => {
+  for (let seed = 0; seed < 30; seed++) {
+    const { bars, bpm } = SONGS.glam(rng(seed)), shouts = bars.filter((b) => b.notes.some((n) => ['hey', 'hah', 'yow'].includes(n.voice))); assert.ok(bpm >= 112 && bpm <= 121); assert.ok(shouts.length > bars.length / 3, `${shouts.length} of ${bars.length}`);
+    for (const b of bars.slice(0, -1)) {
+      const on = (voices) => new Set(b.notes.filter((n) => voices.includes(n.voice) && n.pan <= 0).map((n) => Math.floor(n.beat * 4 + 0.01)));
+      assert.equal(on(['chank', 'damp']).size, 16); for (const i of [0, 4, 8, 12]) assert.ok(on(['boom']).has(i));
+    }
+  }
+});
