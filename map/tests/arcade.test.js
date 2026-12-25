@@ -13,20 +13,38 @@ test('every arcade tune keeps time and only uses notes there are', () => {
 test('the arcade machines are silent, not broken, without a sound card', () => {
   const s = new Synth(null); s.play(songs.beast); s.tick(); s.sfx('roar'); s.drone('engine')(80, 0.1); s.close();
 });
-import { Reels, REELS, STRIP, KINDS, SPINS } from '../src/arcade/reels.js';
+import { Reels, REELS, STRIP, KINDS, SPINS, ODDS } from '../src/arcade/reels.js';
+import { registerHooks } from 'node:module';
+import { Purse } from '../src/purse.js';
 import { rng } from '../src/world/rng.js';
 
-/** One go on the fruit machine: hold a pair when there is one, and use a nudge when it helps. */
-function go(r) {
-  r.begin(); while (r.spins) { const p = r.pair; if (r.spins < SPINS && p.some(Boolean)) p.forEach((v, i) => v && !r.held[i] && r.hold(i)); r.spin(); if (r.win) return true; }
-  while (r.nudges) { const p = r.pair, odd = p.indexOf(false), want = p.some(Boolean) ? r.face(p.indexOf(true)) : null; let k = odd; for (let i = 0; i < 3 && want === null; i++) if (r.face((i + 1) % 3) === r.face(i, -1)) k = i; r.nudge(want === null && k < 0 ? 0 : k); if (r.win) return true; }
-  return false;
-}
-test('a fruit machine pays a gold coin for three alike, about one go in three', () => {
-  for (const reel of REELS) { assert.equal(reel.length, STRIP); for (let k = 0; k < KINDS; k++) assert.ok(reel.includes(k)); }
-  const r = new Reels(rng(7)); let won = 0; for (let i = 0; i < 20000; i++) won += go(r); assert.ok(won / 20000 > 0.26 && won / 20000 < 0.42, `${won / 20000}`); console.log(`# a good player wins ${((won / 20000) * 100).toFixed(1)}% of goes`);
-  const lazy = new Reels(rng(8)); let some = 0; for (let i = 0; i < 20000; i++) { lazy.begin(); let w = false; while (lazy.spins && !w) { lazy.spin(); w = lazy.win; } some += w; } assert.ok(some / 20000 < 0.15, `${some / 20000}`);
+// the machines draw with pictures, which there are none of here
+registerHooks({ load: (url, context, next) => (url.endsWith('.webp') ? { format: 'module', source: 'export default ""', shortCircuit: true } : next(url, context)) }); globalThis.Image ??= class { decode() { return Promise.resolve(); } };
+const { Cabinet } = await import('../src/arcade/cabinet.js'), { Fruit } = await import('../src/arcade/fruit.js');
+
+const HOLDERS = { // ways to play: which reels to hold before the next spin
+  never: () => [], pairs: (r) => [0, 1, 2].filter((i) => r.pair[i]), one: () => [1], anything: (r) => [0, 1, 2].filter(() => r.random() < 0.5),
+};
+test('a fruit machine pays a gold coin one go in eight, however it is played', () => {
+  assert.equal(ODDS, 8); for (const reel of REELS) { assert.equal(reel.length, STRIP); for (let k = 0; k < KINDS; k++) assert.ok(reel.includes(k)); }
+  for (const [name, holds] of Object.entries(HOLDERS)) {
+    const r = new Reels(rng(7)), N = 40000; let won = 0, nudged = 0; for (let i = 0; i < N; i++) { r.begin(); let w = false; while (r.spins && !w) { if (r.spins < SPINS) for (const q of holds(r)) if (!r.held[q]) r.hold(q); r.spin(); w = r.win; } if (r.due !== null) { assert.ok(!w); assert.ok(r.nudge() !== null && r.win); w = true; nudged++; } assert.equal(w, r.wins > 0); won += w; }
+    assert.ok(Math.abs(won / N - 1 / 8) < 0.006, `${name}: ${won / N}`); assert.ok(nudged > 0);
+  }
 });
 test('a held reel stays where it is, and all three cannot be held', () => {
-  const r = new Reels(rng(3)); r.begin(); const a = r.face(0); r.hold(0); r.spin(); assert.equal(r.face(0), a); assert.ok(!r.held.some(Boolean)); r.hold(0); r.hold(1); assert.equal(r.hold(2), false); r.nudges = 1; const above = r.face(2, -1); assert.ok(r.nudge(2)); assert.equal(r.face(2), above); assert.ok(!r.nudge(2));
+  const r = new Reels(rng(3)); r.begin(); const a = r.face(0); r.hold(0); r.spin(); assert.equal(r.face(0), a); assert.ok(!r.held.some(Boolean)); r.at = [2, 0, 3]; assert.ok(r.win); r.hold(0); r.hold(1); assert.equal(r.hold(2), false); r.held.fill(false); r.at = [0, 0, 0]; r.hold(0); r.hold(1); assert.deepEqual(r.held, [false, true, false]);
+});
+
+const quietly = { sfx() {}, play() {}, stop() {} }, press = (k) => ({ down: {}, hit: k ? { [k]: true } : {} }), pocket = (tokens) => { const p = new Purse({ read: () => ({ tokens }), write() {} }); return { p, slot: { left: () => p.tokens, pay: () => p.spend('tokens'), prize: () => p.add('coins') } }; };
+test('every game on an arcade machine takes one token, and so does going on after losing', () => {
+  const { p, slot } = pocket(3), c = Object.assign(new Cabinet(null, { id: 'x', first: [], tunes: {} }), { slot, begin() {}, resume() {}, step() {} });
+  c.update(1, press(), quietly); assert.equal(p.tokens, 3); c.update(0.1, press('start'), quietly); assert.equal(c.mode, 'play'); assert.equal(p.tokens, 2); c.update(0.1, press('a'), quietly); assert.equal(p.tokens, 2, 'playing costs nothing more');
+  for (const left of [1, 0]) { c.lost(); c.update(2, press(), quietly); c.update(0.1, press('start'), quietly); assert.equal(c.mode, 'play'); assert.equal(p.tokens, left); }
+  c.lost(); c.update(2, press(), quietly); c.update(0.1, press('start'), quietly); assert.equal(c.mode, 'continue'); assert.equal(p.tokens, 0); c.go('title'); c.update(1, press(), quietly); c.update(0.1, press('start'), quietly); assert.equal(c.mode, 'title');
+});
+test('every go on a fruit machine takes one token, and none is played without', () => {
+  const { p, slot } = pocket(400), f = Object.assign(new Fruit(null, 'tavern'), { slot }); let goes = 0, was = 'rest';
+  for (let i = 0; i < 400000 && (p.tokens || f.mode !== 'rest'); i++) { const before = p.tokens; f.update(1 / 20, press(i % 3 ? null : 'start'), quietly); if (was === 'rest' && f.mode === 'spin') { goes++; assert.equal(p.tokens, before - 1); } else assert.equal(p.tokens, before); was = f.mode; }
+  assert.equal(goes, 400); assert.equal(p.tokens, 0); assert.equal(p.coins, f.won); assert.ok(p.coins > 20 && p.coins < 85, `${p.coins}`); for (let i = 0; i < 40; i++) f.update(1 / 20, press('start'), quietly); assert.equal(f.mode, 'rest');
 });

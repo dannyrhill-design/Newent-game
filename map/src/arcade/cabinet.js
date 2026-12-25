@@ -33,8 +33,9 @@ export class Cabinet {
   go(mode) { this.mode = mode; this.t = 0; }
   /** The machine left to itself, for the screen in the pub. */
   demo(dt) { this.left = (this.left || 0) + dt; for (let n = 0; this.left >= STEP && n < 20; n++) { this.left -= STEP; this.update(STEP, this.hint, quiet); } }
-  /** A token goes in, when the machine has a `slot` for them (see index.js). Going on after a game is lost costs nothing. */
-  start(s) { if (this.slot && !this.slot.pay()) { this.short = 1.6; s.sfx('ouch'); return; } s.sfx('coin'); this.credits++; this.score = 0; this.asking = false; this.go('play'); this.begin(false); }
+  /** A token goes in, when the machine has a `slot` for them (see index.js): one for each game, and one each time to go on after losing. */
+  pay(s) { if (this.slot && !this.slot.pay()) { this.short = 1.6; s.sfx('ouch'); return false; } s.sfx('coin'); this.credits++; return true; }
+  start(s) { if (!this.pay(s)) return; this.score = 0; this.asking = false; this.go('play'); this.begin(false); }
   /** The player has no lives left. */
   lost() { this.go(this.auto ? 'best' : 'continue'); this.s.stop(); if (this.tunes.over) this.s.play(this.tunes.over); }
   won() { this.go(this.auto ? 'best' : 'end'); }
@@ -46,7 +47,7 @@ export class Cabinet {
       case 'title': s.play(this.tunes.title); if (any && this.t > 0.3) this.start(s); else if (this.t > 11) { this.go('demo'); this.begin(true); } break;
       case 'demo': if (any) { this.start(s); break; } this.ghost ??= new Pad(); this.drive(this.ghost, this.bot(dt) || {}); this.step(dt, this.ghost, quiet); if (this.t > 24 && this.mode === 'demo') this.go('best'); break;
       case 'play': this.step(dt, pad, s); break;
-      case 'continue': if (this.t > 1 && (pad.hit.start || pad.hit.a)) { s.sfx('coin'); s.stop(); this.score = 0; this.go('play'); this.resume(); } else if (this.t > 1 && pad.hit.b) this.t = Math.floor(this.t) + 1; if (Math.floor(this.t) !== this.tock) { this.tock = Math.floor(this.t); s.sfx('pick'); } if (this.mode === 'continue' && this.t > 10.9) this.tally(); break;
+      case 'continue': if (this.t > 1 && (pad.hit.start || pad.hit.a)) { if (!this.pay(s)) break; s.stop(); this.score = 0; this.go('play'); this.resume(); } else if (this.t > 1 && pad.hit.b) this.t = Math.floor(this.t) + 1; if (Math.floor(this.t) !== this.tock) { this.tock = Math.floor(this.t); s.sfx('pick'); } if (this.mode === 'continue' && this.t > 10.9) this.tally(); break;
       case 'end': if (this.t > 5 && any || this.t > 40) this.tally(); break;
       case 'name': { const n = this.letters.update(dt, pad, s); if (n) { this.best.add(n, this.score); this.mine = [n, this.score]; this.go('best'); } break; }
       case 'best': if (any && this.t > 0.6) { this.mine = null; this.go('title'); } else if (this.t > 8) { this.mine = null; this.go('title'); } break;
@@ -60,8 +61,8 @@ export class Cabinet {
       case 'title': if (this.title.ready) g.drawImage(this.title, 0, 0); else { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); }
         this.ask(g, 214, blink, says('PRESS ENTER', 'PRESS START')); this.help.forEach((l, i) => text(g, l, W / 2, 238 + i * 13, c, { to: 0.5 })); text(g, `BEST ${this.best.top}`, W / 2, 4, '#fff', { to: 0.5 }); break;
       case 'demo': this.paint(g); this.ask(g, 150, blink, says('PRESS ENTER TO PLAY', 'PRESS START TO PLAY')); break;
-      case 'play': this.paint(g); break;
-      case 'continue': { this.paint(g); g.fillStyle = 'rgba(0,0,12,.62)'; g.fillRect(0, 0, W, H); const n = Math.max(0, 9 - Math.floor(Math.max(0, this.t - 0.9))); text(g, 'CONTINUE?', W / 2, 78, c, { to: 0.5, k: 2 }); text(g, n, W / 2, 112, '#fff', { to: 0.5, k: 6 }); text(g, says('PRESS ENTER', 'PRESS START'), W / 2, 184, blink ? '#fff' : '#99a', { to: 0.5 }); break; }
+      case 'play': this.paint(g); if (this.slot && this.t < 3) text(g, `TOKENS ${this.slot.left()}`, W / 2, 272, '#ffd84a', { to: 0.5 }); break;
+      case 'continue': { this.paint(g); g.fillStyle = 'rgba(0,0,12,.62)'; g.fillRect(0, 0, W, H); const n = Math.max(0, 9 - Math.floor(Math.max(0, this.t - 0.9))); text(g, 'CONTINUE?', W / 2, 78, c, { to: 0.5, k: 2 }); text(g, n, W / 2, 112, '#fff', { to: 0.5, k: 6 }); const left = this.slot?.left(); if (left === 0) text(g, 'NO TOKENS LEFT', W / 2, 184, this.short && this.t % 0.2 < 0.1 ? '#fff' : '#ff7a6a', { to: 0.5 }); else text(g, says('PRESS ENTER', 'PRESS START'), W / 2, 184, blink ? '#fff' : '#99a', { to: 0.5 }); if (left) text(g, `ONE TOKEN, YOU HAVE ${left}`, W / 2, 202, '#ffd84a', { to: 0.5 }); break; }
       case 'end': this.ending(g, this.t); if (this.t > 5 && blink) text(g, says('PRESS ENTER', 'PRESS START'), W / 2, 270, '#fff', { to: 0.5 }); break;
       case 'name': this.back(g); text(g, 'A NAME FOR THE TABLE', W / 2, 46, c, { to: 0.5 }); text(g, this.score, W / 2, 70, '#fff', { to: 0.5, k: 2 }); this.letters.draw(g, 124, this.t, c); break;
       case 'best': this.back(g); text(g, 'BEST SCORES', W / 2, 44, '#fff', { to: 0.5, k: 2 }); this.best.draw(g, 88, c, this.mine); if (blink) text(g, says('PRESS ENTER', 'PRESS START'), W / 2, 236, '#fff', { to: 0.5 }); break;

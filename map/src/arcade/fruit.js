@@ -39,16 +39,15 @@ export class Fruit {
         if (!rolling) this.settle(s); break;
       }
       case 'hold': KEYS.forEach((k, i) => { if (pad.hit[k]) s.sfx(r.hold(i) ? 'pick' : 'dart', 0.7); }); if (press && this.t > 0.15) this.spin(s); break;
-      case 'nudge': {
-        if (this.slide) { this.slide.t += dt; const { i, t } = this.slide; this.place[i] = r.at[i] + Math.max(0, 1 - t / 0.16); if (t >= 0.16) { this.slide = null; s.sfx('land'); if (r.win) this.pay(s); else if (!r.nudges) this.go('lose'); } break; }
-        KEYS.forEach((k, i) => { if (!this.slide && pad.hit[k] && r.nudge(i)) { this.slide = { i, t: 0 }; s.sfx('pick'); } }); if (press && this.t > 0.6) this.go('lose'); break;
-      }
+      case 'nudge': // the machine gives it by itself: nothing to press, so nothing to miss
+        if (!this.slide) { if (this.t > 0.9) { const i = r.nudge(); this.slide = { i, t: 0 }; s.sfx('pick'); } break; }
+        this.slide.t += dt; this.place[this.slide.i] = r.at[this.slide.i] + Math.max(0, 1 - this.slide.t / 0.3); if (this.slide.t >= 0.3) { this.slide = null; s.sfx('land'); this.pay(s); } break;
       case 'win': if (this.t > 0.25 && this.t < 2.4 && rnd() < dt * 22) this.bits.add(rnd(60, W - 60), rnd(60, 190), 5, { c: ['#fff6c8', '#ffd84a', ...this.look.lamps], v: 70, up: 60, life: 0.8 }); if (Math.floor(this.t * 5) !== this.tick) { this.tick = Math.floor(this.t * 5); if (this.t < 1.6) s.sfx('coin', 0.5); } if (this.t > 2 && press || this.t > 9) { s.stop(); this.go('rest'); this.t = 0.1; } break;
       case 'lose': if (this.t > 1.5 || (press && this.t > 0.4)) this.go('rest'); break;
     }
   }
   /** Every reel has stopped. */
-  settle(s) { const r = this.reels; this.place = [...r.at]; if (r.win) this.pay(s); else if (r.spins) this.go('hold'); else if (r.nudges) { this.go('nudge'); s.sfx('go'); } else { this.go('lose'); s.sfx('ouch', 0.6); } }
+  settle(s) { const r = this.reels; this.place = [...r.at]; if (r.win) this.pay(s); else if (r.due !== null) { this.go('nudge'); s.sfx('go'); } else if (r.spins) this.go('hold'); else { this.go('lose'); s.sfx('ouch', 0.6); } }
   /** Three alike: the coin is the player's from this moment, even if they walk off. */
   pay(s) { this.won++; this.slot?.prize(); this.go('win'); s.stop(); s.sfx('check'); s.play(jackpot); }
 
@@ -65,10 +64,10 @@ export class Fruit {
     // lamps running round the window, and what the glass says
     const c = look.lamps; for (let i = 0; i < 22; i++) { const on = win ? (i + Math.floor(this.time * 9)) % 2 === 0 : mode === 'spin' ? (i - Math.floor(this.time * 14)) % 4 === 0 : (i - Math.floor(this.time * 3.5)) % 5 === 0; bulb(12 + i * 17.1, 75, c[i % 3], on, 2); }
     const f = win || (this.time * (mode === 'spin' ? 10 : 5)) % 14 < 8 ? Math.floor(this.time * 10) % 8 : 0; if (sheet.ready) g.drawImage(sheet, f * 48, 144, 48, 48, 16, 92, 48, 48); text(g, 'THREE', 40, 148, '#fff', { to: 0.5 }); text(g, 'ALIKE', 40, 159, '#fff', { to: 0.5 }); text(g, 'A GOLD', 40, 178, '#ffd84a', { to: 0.5 }); text(g, 'COIN', 40, 189, '#ffd84a', { to: 0.5 });
-    const busy = mode !== 'rest'; text(g, 'SPINS', 344, 92, '#fff', { to: 0.5 }); for (let i = 0; i < SPINS; i++) bulb(326 + i * 18, 112, '#5af08a', busy && i < r.spins, 5); text(g, 'NUDGES', 344, 130, '#fff', { to: 0.5 }); for (let i = 0; i < 3; i++) bulb(326 + i * 18, 150, '#ffd84a', mode === 'nudge' && i < r.nudges && (fast || !blink), 5);
+    const busy = mode !== 'rest'; text(g, 'SPINS', 344, 92, '#fff', { to: 0.5 }); for (let i = 0; i < SPINS; i++) bulb(326 + i * 18, 112, '#5af08a', busy && i < r.spins, 5); text(g, 'NUDGE', 344, 130, '#fff', { to: 0.5 }); bulb(344, 150, '#ffd84a', mode === 'nudge' && fast, 5);
     if (this.slot) { text(g, 'TOKENS', 344, 170, '#fff', { to: 0.5 }); text(g, this.slot.left(), 344, 184, '#ffd84a', { to: 0.5, k: this.slot.left() > 9999 ? 1 : 2 }); }
     // hold lamps, under each reel, with the key that works each one
-    for (let i = 0; i < 3; i++) { const x = X0 + i * (WIDE + GAP) + 4, hold = mode === 'hold', nud = mode === 'nudge', held = hold && r.held[i], hint = hold && r.pair[i] && !r.held.some(Boolean); g.fillStyle = '#0a0612'; g.fillRect(x - 1, 215, 58, 18); g.fillStyle = held ? '#ffd84a' : nud ? (fast ? '#ffd84a' : '#8a6a1a') : hint ? (blink ? '#c89a2a' : '#4a3a58') : '#4a3a58'; g.fillRect(x, 216, 56, 16); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(x, 216, 56, 2); if (busy && !win && mode !== 'lose') text(g, nud ? 'NUDGE' : held ? 'HELD' : 'HOLD', x + 33, 221, held || nud ? '#1a0c08' : '#e8e0f4', { to: 0.5, edge: null }); if (hold || nud) this.arrow(g, x + 6, 224, i, held || nud ? '#1a0c08' : '#fff'); }
+    for (let i = 0; i < 3; i++) { const x = X0 + i * (WIDE + GAP) + 4, hold = mode === 'hold', nud = mode === 'nudge' && i === (this.slide?.i ?? r.due), held = hold && r.held[i], hint = hold && r.pair[i] && !r.held.some(Boolean); g.fillStyle = '#0a0612'; g.fillRect(x - 1, 215, 58, 18); g.fillStyle = held ? '#ffd84a' : nud ? (fast ? '#ffd84a' : '#8a6a1a') : hint ? (blink ? '#c89a2a' : '#4a3a58') : '#4a3a58'; g.fillRect(x, 216, 56, 16); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(x, 216, 56, 2); if (busy && !win && mode !== 'lose' && (nud || mode !== 'nudge')) text(g, nud ? 'NUDGE' : held ? 'HELD' : 'HOLD', x + 33, 221, held || nud ? '#1a0c08' : '#e8e0f4', { to: 0.5, edge: null }); if (hold) this.arrow(g, x + 6, 224, i, held || nud ? '#1a0c08' : '#fff'); }
     this.words(g, blink, fast); this.bits.draw(g);
     if (win) { const k = Math.min(1, t / 0.5), y = 144 - Math.sin(k * 1.571) * 30 + (1 - k) * 120, z = 2; if (sheet.ready) g.drawImage(sheet, (Math.floor(this.time * 12) % 8) * 48, 144, 48, 48, Math.round(W / 2 - 24 * z), Math.round(y - 24 * z), 48 * z, 48 * z); }
   }
@@ -79,7 +78,7 @@ export class Fruit {
       case 'rest': if (none) say(this.short && !fast ? '' : 'NO TOKENS LEFT', 'MORE ARE LYING ABOUT THE TOWN', '#ff7a6a'); else say(blink ? says('PRESS ENTER', 'PRESS SPIN') : '', 'ONE TOKEN BUYS THREE SPINS'); break;
       case 'spin': say('GOOD LUCK', this.reels.spins ? `${this.reels.spins} MORE TO COME` : 'LAST SPIN'); break;
       case 'hold': say(says('HOLD ANY WITH THE ARROW KEYS', 'HOLD ANY REEL YOU LIKE'), blink ? says('ENTER TO SPIN AGAIN', 'THEN SPIN AGAIN') : ''); break;
-      case 'nudge': say(`${this.reels.nudges} NUDGE${this.reels.nudges > 1 ? 'S' : ''}`, says('AN ARROW KEY MOVES A REEL DOWN', 'A BUTTON MOVES ITS REEL DOWN')); break;
+      case 'nudge': say(fast ? 'A NUDGE' : '', 'HOLD YOUR BREATH'); break;
       case 'win': say(fast ? 'YOU WIN A GOLD COIN' : '', this.t > 2 && blink ? says('PRESS ENTER', 'PRESS SPIN') : 'KEEP IT SAFE'); break;
       case 'lose': say('NO LUCK THIS TIME', ''); break;
     }

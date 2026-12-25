@@ -26,6 +26,6 @@ Bodies and clothes: MakeHuman, CC0. Lettering (drawn into the pictures): Press S
 
 ## Fruit machines
 
-Midnight Reels (George), Harvest Gold (Black Dog) and Lemon Twist (Red Lion). A game token buys three spins. Between spins the arrow keys hold reels, and a losing go may end with one to three nudges. Three alike on the middle line wins a gold coin. The rules are in `map/src/arcade/reels.js`: good play wins about 37 goes in 100, and `NUDGES` and `REELS` change that. The test in `map/tests/arcade.test.js` checks it stays near one in three. The picture and the keys are in `fruit.js`.
+Midnight Reels (George), Harvest Gold (Black Dog) and Lemon Twist (Red Lion). A game token buys three spins. Between spins the arrow keys hold reels, and now and then the last spin is followed by a nudge that wins. Three alike on the middle line wins a gold coin. The rules are in `map/src/arcade/reels.js`: exactly one go in `ODDS` (8) wins, however it is played. `map/tests/arcade.test.js` checks it. The picture and the keys are in `fruit.js`.
 
-Every machine takes a token to start. Continuing an arcade game after losing costs nothing.
+Every game takes a token, and so does continuing an arcade game after losing.

@@ -740,18 +740,18 @@ How hard a game is can be changed at the top of its file: `FOES`, `HEROES` and `
 
 ### Game tokens
 
-Every machine in the pubs takes one token to start. Carrying on after losing an arcade game costs nothing. Thirty tokens hang just off the ground about the town: along roads and paths, on the open grounds and in the Shambles. They are brass, turn slowly and give a little light. Walking into one picks it up. Ninety seconds later another appears somewhere else, at least 45 m from the player. They are placed by rule, somewhere new on each visit, so they follow the map when it changes. Trying a machine without a token says where to find one.
+Every game on every machine in the pubs takes one token, and so does carrying on after losing an arcade game. The machine shows how many are left. Thirty tokens hang just off the ground about the town: along roads and paths, on the open grounds and in the Shambles. They are brass, turn slowly and give a little light. Walking into one picks it up. Ninety seconds later another appears somewhere else, at least 45 m from the player. They are placed by rule, somewhere new on each visit, so they follow the map when it changes. Trying a machine without a token says where to find one.
 
 ![Tokens in the town and on the map, the machines in the three pubs, and Harvest Gold being played](pictures/tokens-and-fruit-machines.jpg)
 
 ### Fruit machines and gold coins
 
-A fruit machine stands beside each arcade machine: **Midnight Reels** in the George, **Harvest Gold** in the Black Dog and **Lemon Twist** in the Red Lion. A token buys three spins. Between spins the arrow keys hold reels, and a losing go sometimes ends with one to three nudges. Three alike on the middle line wins a **gold coin**. It is chance, and good play wins a little over one go in three. The player can win more than one coin, and they are kept: the Beast wants to see one before he will ferry the player to the door in the lake.
+A fruit machine stands beside each arcade machine: **Midnight Reels** in the George, **Harvest Gold** in the Black Dog and **Lemon Twist** in the Red Lion. A token buys three spins. Between spins the arrow keys hold reels, and now and then the last spin is followed by a nudge that wins. Three alike on the middle line wins a **gold coin**. One go in eight wins, by chance and however it is played: it is settled when the token goes in. The player can win more than one coin, and they are kept: the Beast wants to see one before he will ferry the player to the door in the lake.
 
 | Button | Keys |
 |---|---|
 | Spin | Enter, Space, Z or J |
-| Hold or nudge the first, second or third reel | Left, Down or Right arrow |
+| Hold the first, second or third reel | Left, Down or Right arrow |
 | Leave | Escape |
 
 On a touch screen: **Spin**, **Reel 1**, **Reel 2**, **Reel 3** and **Leave**.
@@ -887,7 +887,7 @@ The game is about 15,000 lines across its source, tests and tools. The [map READ
 | What takes and gives life | `RULES` in `src/life.js`; where time costs nothing is `sheltered` in `src/main.js` |
 | How often birds of prey dive | `DIVE` in `src/world/raptors.js` |
 | How many tokens and onions are out, and how soon they return | `new Pickups` in `src/main.js`; where they may lie is in `src/world/pickups.js` |
-| A fruit machine's odds | `REELS` and `NUDGES` in `src/arcade/reels.js` |
+| A fruit machine's odds | `ODDS` in `src/arcade/reels.js` |
 | The twelve shops | `src/world/shops.js`; the rooms are made in [`shops/`](../shops/) |
 | What the Beast says | `beast/voice/speak.py`, then `tools/pack_speeches.py`. His face has to be remade to match |
 | A shop front in the centre | `TERRACES` in `src/world/layout.js` |
