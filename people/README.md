@@ -120,3 +120,30 @@ crowd.update(dt, camera);                                               // every
 
 Moves that follow `beat` count two beats to the bar. The paths and the maypole figure are plain numbers in `map/src/world/crowd.js`, tested in `map/tests/crowd.test.js`.
 
+## The club night (Chamber 22)
+
+Sixteen fans of Minneapolis funk dressed for about 1985 to 1992, a bartender, a DJ and a band of three. All invented; none is a likeness of a real person. They are drawn by the same `Crowd` class from a second file, `map/public/models/crowd/club.json`, with more triangles and larger pictures than the crowd of the fair because the player stands next to them.
+
+![The club's dance floor](pictures/club.jpg)
+
+```js
+const club = await Crowd.load(base, { file: 'club', max: 60, near: 9 }); scene.add(club.group);
+club.add({ who: 'fan-3', move: 'groove', x, y, z, face }); club.beat = beats; club.update(dt, camera);
+```
+
+`who`: `fan-1` to `fan-16`, or a kind: `woman` (fan-1 to 8), `man` (9 to 16), `staff` (`bartender`, `dj`), `band` (`singer`, `guitarist`, `keytar`). Always give `who` here, or the band ends up on the dance floor. fan-7, 8, 13 and 15 always hold a drink in the right hand.
+
+| Move | Who | Where |
+|---|---|---|
+| `groove`, `bounce`, `hands`, `slink`, `dance` | fans | The dance floor; they follow `beat`. The DJ has `groove` and `hands` too |
+| `cheer`, `clap` | fans | Facing the band |
+| `chat`, `drink`, `walk` | fans | Standing about; `walk` with `club.walk` |
+| `sit` | fans | Seat 0.46 m high, hips at 0 |
+| `perch` | fans | Bar stool 0.78 m high, facing a bar 1.1 m high whose edge is about 0.3 m in front |
+| `lean` | fans | The bar is on their left, its edge about 0.3 m away |
+| `rail` | fans | Rail 1.05 m high, 0.4 m in front |
+| `serve`, `shake`, `chat`, `drink` | bartender | Behind the bar |
+| `decks` | dj | Desk 1.0 m high, records about 0.4 m in front |
+| `sing` / `play`, `solo` | singer / guitarist, keytar | The stage; they carry their instruments |
+
+A move somebody does not have falls back to `chat`, or to their first move. `src/club.py` dresses them (hair, ruffles, jackets, trinkets), `src/club_moves.py` holds the movements; build and pack them like the crowd, then `python3 tools/pack_finds.py --whole ../people/out/club public/models/crowd` from `map/`.

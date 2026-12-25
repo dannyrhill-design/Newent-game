@@ -51,6 +51,12 @@ def pattern(kind, c, n=2048):
     if kind == 'sprig': # smaller flowers, closer together, for cloth seen from further off
         r = np.random.default_rng(6)
         for i in range(1000): px, py, R, k = r.integers(20, n - 20), r.integers(20, n - 20), r.uniform(9, 17), 1 + i % (len(c) - 1); Y, X = y[py - 18:py + 18, px - 18:px + 18] - py, x[py - 18:py + 18, px - 18:px + 18] - px; m = np.hypot(X, Y) < R * (.66 + .34 * np.abs(np.cos(np.arctan2(Y, X) * 2.5 + i))); out[py - 18:py + 18, px - 18:px + 18][m] = c[k]
+    if kind == 'spots': s = n / 26; mixin((((x / s + .5 * (np.floor(y / s) % 2)) % 1 - .5) ** 2 + ((y / s) % 1 - .5) ** 2 < .085).astype(np.float32), 1) # big polka dots
+    if kind == 'sequins': # each little disc catches the light its own way
+        s = n / 150; r = np.random.default_rng(9); g = r.random((152, 152)) ** 3; iy, ix = np.floor(y / s).astype(int), np.floor(x / s + .5 * (np.floor(y / s) % 2)).astype(int); d = ((x / s + .5 * (iy % 2)) % 1 - .5) ** 2 + ((y / s) % 1 - .5) ** 2; out[:] = out * ((.35 + 1.1 * g[iy, ix]) * np.clip(1.25 - d * 2.4, .3, 1))[..., None]; mixin((g[iy, ix] > .8).astype(np.float32) * .6, 1)
+    if kind == 'paisley': # curled drops, outlined and ringed with dots
+        r = np.random.default_rng(12)
+        for i in range(300): px, py, R, t0, k = r.integers(60, n - 60), r.integers(60, n - 60), r.uniform(22, 40), r.uniform(0, 6.28), 1 + i % (len(c) - 1); Y, X = y[py - 58:py + 58, px - 58:px + 58] - py, x[py - 58:py + 58, px - 58:px + 58] - px; u, v = X * np.cos(t0) + Y * np.sin(t0), -X * np.sin(t0) + Y * np.cos(t0); u2 = u + v * np.abs(v) / R * .5; q = np.hypot(u2 / (1 - np.clip(v / R, -1, .95) * .75), v) / (R * .8); o = out[py - 58:py + 58, px - 58:px + 58]; o[(q < 1)] = c[k]; o[(q < .78)] = c[0]; o[(q < .55)] = c[1 + (i + 1) % (len(c) - 1)]; o[(q > 1.1) & (q < 1.25) & (np.cos(np.arctan2(v, u2) * 14) > .2)] = c[k]
     if kind == 'floral':
         r = np.random.default_rng(5)
         for i in range(520):

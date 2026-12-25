@@ -1,7 +1,7 @@
 """The happy crowd: twenty ordinary townspeople, light enough to show a couple of hundred at once.
 python3 crowd.py build NAME   makes one person and thins them to two sizes (kept in OUT/crowd/NAME.pkl)
 python3 crowd.py pack         bakes the movements (crowd_moves.py) and ties everybody into OUT/crowd/crowd.glb"""
-import json, os, pickle, sys
+import json, os, pickle, sys, types
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -120,6 +120,8 @@ def child_3():
 @add(BRIGHT, ['#7f98b8', '#c9b48c', '#8a5a4a'], 'child')
 def child_4():
     f = person('child-4', 1.32, 1, skin='young_asian_female', brow='#16110f', hair='#1c1614', seed=24, race={'asian': 1}, **KID); tee(f, 'female_casualsuit02', None, (L1,)); shorts(f); f.hair('short01', '#1c1614', 1.3); f.shoes('shoes06', '#3d5fa8'); return f
+# what differs between one crowd and another (club.py changes these): triangles near and far, picture tiles, folder, movements, and names of small pieces that are never thinned
+SET = types.SimpleNamespace(name='crowd', near=3700, far=820, hair=1300, farhair=300, tile=512, cols=4, neck=0, lids=False, whole=(), cast=lambda: W)
 NAME = lambda fn: fn.__name__.replace('_', '-')
 # --- the reduced skeleton: no eyes, fingers in a natural curl, fewer joints in the back
 RB = ['hips', 'spine04', 'spine02', 'spine01', 'neck01', 'head'] + [f'{b}.{S}' for S in 'LR' for b in ('clavicle', 'upperarm01', 'upperarm02', 'lowerarm01', 'lowerarm02', 'wrist', 'upperleg01', 'upperleg02', 'lowerleg01', 'foot')]
@@ -138,7 +140,7 @@ def curled(fig, d, grip=(34, 38, 42, 48, 20)):
     """Bends the fingers once and for all, then hands their weights to the wrist."""
     rig = fig.rig; R = [np.eye(3)] * len(NAMES); H = rig.head.copy()
     def put(n, Rw): i = IX[n]; R[i] = Rw; H[i] = H[rg.PAR[i]] + R[rg.PAR[i]] @ (rig.head[i] - rig.head[rg.PAR[i]])
-    for S in 'LR': rig.fingers(S, grip, np.eye(3), put)
+    for S, g in zip('LR', getattr(fig, 'grips', (grip, grip))): rig.fingers(S, g or grip, np.eye(3), put)
     d['v'], M, _ = rg.skin(d['v'], d['W'], rig, np.array(R), H); n = np.einsum('vij,vj->vi', M, d['n']); d['n'] = n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-9); d['W'] = d['W'] @ TO; return d
 def thin(d, target, keep):
     """Blender takes triangles away; keep(v) from 0 to 1 says where to leave more of them."""
@@ -175,26 +177,29 @@ def eyecaps(d, n, rings):
     return join(out)
 EYES = __import__('body').Part(__import__('mh').CAT['eyeMesh']).id
 def build(name):
-    import crowd_moves; fn = next(q for q in W if NAME(q) == name); f = fn(); f.finish(crowd_moves.rest(f), 1024); H = f.h; y = lambda q: np.maximum(np.clip((q[:, 1] - H * .84) / (H * .03), 0, 1) * np.where((np.abs(q[:, 0]) < .065 * H / 1.7) & (q[:, 2] > .02), .985, .9), .6 * hands(q)); mo = f.at((0, 6.72, 1.6)); fine = lambda q: np.where((np.abs(q[:, 0]) < .034 * H / 1.7) & (np.abs(q[:, 1] - mo[1]) < .032 * H / 1.7) & (q[:, 2] > mo[2] - .035), 1., y(q)); wr = f.rig.J('wrist.L'); hands = lambda q: (np.abs(q[:, 0]) > wr[0] - .01) & (q[:, 1] < wr[1] + .02)
-    f.pieces = [p for p in f.pieces if not p.name.startswith('teeth')]; eyes = next(p for p in f.pieces if p.name == EYES); eyes.group = 'eyes'; whole = lambda: curled(f, join([d for d in (export.gather(f, k, False) for k in ('head', 'body')) if d])); solid = uncover(whole(), H); ball = export.gather(f, 'eyes', False); ball['W'] = ball['W'] @ TO; ball['n'] /= np.linalg.norm(ball['n'], axis=1, keepdims=True) + 1e-9; none = lambda v: np.zeros(len(v)); hr = export.gather(f, 'hair', False); br = [p for p in f.pieces if p.group == 'face']; face = export.gather(f, 'face', False)
+    import crowd_moves; fn = next(q for q in SET.cast() if NAME(q) == name); f = fn(); f.finish(crowd_moves.rest(f), 1024); H = f.h; nk = lambda q: SET.neck * (((q[:, 1] > H * .79) & (q[:, 1] < H * .85) & (np.abs(q[:, 0]) < .13)) | np.any([np.abs(q[:, 1] - m) < .02 for m in getattr(f, 'marks', [-9])], 0)); y = lambda q: np.maximum(np.maximum(nk(q), np.clip((q[:, 1] - H * .84) / (H * .03), 0, 1) * np.where((np.abs(q[:, 0]) < .065 * H / 1.7) & (q[:, 2] > .02), .985, .9)), .6 * hands(q)); mo = f.at((0, 6.72, 1.6)); ey = f.at((.31, 7.28, 1.35)); lid = lambda q: SET.lids & (np.hypot((np.abs(q[:, 0]) - ey[0]) / 1.35, q[:, 1] - ey[1]) < .0135 * H / 1.7) & (q[:, 2] > ey[2] - .02); fine = lambda q: np.where((np.abs(q[:, 0]) < .034 * H / 1.7) & (np.abs(q[:, 1] - mo[1]) < .032 * H / 1.7) & (q[:, 2] > mo[2] - .035) | lid(q), 1., y(q)); wr = f.rig.J('wrist.L'); hands = lambda q: (np.abs(q[:, 0]) > wr[0] - .01) & (q[:, 1] < wr[1] + .02)
+    f.pieces = [p for p in f.pieces if not p.name.startswith('teeth')]; eyes = next(p for p in f.pieces if p.name == EYES); eyes.group = 'eyes'; whole = [p for p in f.pieces if p.name.startswith(SET.whole)] if SET.whole else []
+    for p in whole: p.group = 'whole'
+    solid = uncover(curled(f, join([d for d in (export.gather(f, k, False) for k in ('head', 'body')) if d])), H); extra = [curled(f, export.gather(f, 'whole', False))] if whole else []; ball = export.gather(f, 'eyes', False); ball['W'] = ball['W'] @ TO; ball['n'] /= np.linalg.norm(ball['n'], axis=1, keepdims=True) + 1e-9; none = lambda v: np.zeros(len(v)); hr = export.gather(f, 'hair', False); br = [p for p in f.pieces if p.group == 'face']; face = export.gather(f, 'face', False)
     for d in (hr, face): d['W'] = d['W'] @ TO
-    full = [len(d['f']) for d in (solid, hr, face)]; body_ = join([thin(solid, 3700, fine), eyecaps(ball, 12, 4)]); small = join([thin(solid, 820, lambda v: .8 * y(v)), eyecaps(ball, 6, 2)]); near = join([body_, thin(hr, 1300, lambda v: np.zeros(len(v))), thin(face, 260, lambda v: np.zeros(len(v)))]); far = join([small, thin(hr, 300, lambda v: np.zeros(len(v)))]); ns = [len(body_['v']), len(small['v'])]
+    full = [len(d['f']) for d in (solid, hr, face)] + [int(lid(solid['v'][solid['f']].mean(1)).sum())]; body_ = join([thin(solid, SET.near, fine), eyecaps(ball, 12, 4), *extra]); small = join([thin(solid, SET.far, lambda v: .8 * y(v)), eyecaps(ball, 6, 2), *[thin(e, min(160, len(e['f'])), lambda v: np.zeros(len(v))) for e in extra]]); near = join([body_, thin(hr, SET.hair, lambda v: np.zeros(len(v))), thin(face, 260, lambda v: np.zeros(len(v)))]); far = join([small, thin(hr, SET.farhair, lambda v: np.zeros(len(v)))]); ns = [len(body_['v']), len(small['v'])]
     M, Hh = f.maps['solid'], f.maps['hair']; used = np.zeros((1024, 1024), bool)
     for p in f.pieces:
-        if p.group in ('head', 'body', 'eyes') and hasattr(p, 'auv'):
+        if p.group in ('head', 'body', 'eyes', 'whole') and hasattr(p, 'auv'):
             for q in p.auv: a, b = (q.min(0) * 1024 - 2).astype(int).clip(0), (q.max(0) * 1024 + 3).astype(int); used[a[1]:b[1], a[0]:b[0]] = True
     hair = Hh['col'].copy(); hair[..., :3] = dilate(hair[..., :3], hair[..., 3] > 60)
-    os.makedirs(f'{OUT}/crowd', exist_ok=True); pickle.dump(dict(name=name, kind=fn.kind, h=H, rig=f.rig, lods=[(near, ns[0]), (far, ns[1])], col=dilate(M['col'], used), dye=dilate(M['orm'], used)[..., [0, 2]], hair=hair, tops=fn.tops, bottoms=fn.bottoms), open(f'{OUT}/crowd/{name}.pkl', 'wb')); print(name, 'full', full, 'near', len(near['f']), len(near['v']), 'far', len(far['f']), len(far['v']))
+    os.makedirs(f'{OUT}/{SET.name}', exist_ok=True); pickle.dump(dict(name=name, kind=fn.kind, h=H, rig=f.rig, lods=[(near, ns[0]), (far, ns[1])], col=dilate(M['col'], used), dye=dilate(M['orm'], used)[..., [0, 2]], hair=hair, tops=fn.tops, bottoms=fn.bottoms, glass=getattr(fn, 'glass', False), slung=getattr(f, 'slung', None)), open(f'{OUT}/{SET.name}/{name}.pkl', 'wb')); print(name, 'full', full, 'near', len(near['f']), len(near['v']), 'far', len(far['f']), len(far['v']))
 def tile(i, n):
     """Where person i's two pictures sit in the shared one: x, y, size."""
-    return (i % 4 * 512, i // 4 * 512, 512), (i % 8 * 256, (n + 3) // 4 * 512 + i // 8 * 256, 256)
+    s, c = SET.tile, SET.cols; return (i % c * s, i // c * s, s), (i % (2 * c) * s // 2, (n + c - 1) // c * s + i // (2 * c) * s // 2, s // 2)
 def pack():
-    import crowd_moves; P = [pickle.load(open(f'{OUT}/crowd/{NAME(q)}.pkl', 'rb')) for q in W if os.path.exists(f'{OUT}/crowd/{NAME(q)}.pkl')]; n = len(P); g = export.Glb(); J = g.j; TW, TH = 2048, (n + 3) // 4 * 512 + (n + 7) // 8 * 256; C = np.zeros((TH, TW, 4), np.uint8); C[..., 3] = 255; D = np.zeros((TH // 2, TW // 2, 3), np.uint8); D[..., 1] = 0; kids = []
+    from crowd_moves import bake; P = [pickle.load(open(f'{OUT}/{SET.name}/{NAME(q)}.pkl', 'rb')) for q in SET.cast() if os.path.exists(f'{OUT}/{SET.name}/{NAME(q)}.pkl')]; n = len(P); g = export.Glb(); J = g.j; TW, TH = SET.cols * SET.tile, (n + SET.cols - 1) // SET.cols * SET.tile + (n + 2 * SET.cols - 1) // (2 * SET.cols) * SET.tile // 2; C = np.zeros((TH, TW, 4), np.uint8); C[..., 3] = 255; D = np.zeros((TH // 2, TW // 2, 3), np.uint8); D[..., 1] = 0; kids = []
     for i, p in enumerate(P):
         (x, y, s), (hx, hy, hs) = tile(i, n); C[y:y + s, x:x + s, :3] = export.shrink(p['col'], s); D[y // 2:(y + s) // 2, x // 2:(x + s) // 2, :2] = np.stack([export.shrink(p['dye'][..., k], s // 2) for k in (0, 1)], 2); h = export.shrink(p['hair'], hs).copy(); C[hy:hy + hs, hx:hx + hs] = h
     mat = dict(name='crowd', alphaMode='MASK', alphaCutoff=.4, doubleSided=True, pbrMetallicRoughness=dict(metallicFactor=0, roughnessFactor=.86, baseColorTexture=dict(index=g.tex(C, 80, 'crowd'))), occlusionTexture=dict(index=g.tex(D, 74, 'dye'))); J['materials'].append(mat); people = []
     from multiprocessing import Pool
-    with Pool(4) as pool: baked = pool.map(crowd_moves.bake, P)
+    for p in P: p['made'] = SET.name
+    with Pool(4) as pool: baked = pool.map(bake, P)
     for i, p in enumerate(P):
         (x, y, s), (hx, hy, hs) = tile(i, n); mesh = []
         for (d, ns), lod in zip(p['lods'], ('near', 'far')):
@@ -202,5 +207,6 @@ def pack():
             J['meshes'].append(dict(name=f"{p['name']}-{lod}", primitives=[dict(attributes=dict(POSITION=g.acc(q, 'VEC3', target=34962, mm=True, stride=8), NORMAL=g.acc(nn, 'VEC3', True, 34962, stride=4), TEXCOORD_0=g.acc(np.clip(np.round(uv * 65535), 0, 65535).astype(np.uint16), 'VEC2', True, 34962), JOINTS_0=g.acc(ji, 'VEC4', target=34962), WEIGHTS_0=g.acc(jw, 'VEC4', True, 34962)), indices=g.acc(d['f'].astype(np.uint16).reshape(-1, 1), 'SCALAR', target=34963), material=0)]))
             J['nodes'].append(dict(name=f"{p['name']}-{lod}", mesh=len(J['meshes']) - 1)); kids.append(len(J['nodes']) - 1)
         data, clips, extra = baked[i]; people.append(dict(name=p['name'], kind=p['kind'], height=p['h'], tops=p['tops'], bottoms=p['bottoms'], rest=[round(float(q), 4) for q in p['rig'].head[[IX[b] for b in RB]].ravel()], moves=g.acc(data.astype(np.int16).reshape(-1, 1), 'SCALAR'), clips=clips, **extra)); print(p['name'], data.shape)
-    J['nodes'].append(dict(name='crowd', children=kids, extras=dict(bones=RB, parents=RP, people=people))); J['scenes'][0]['nodes'] = [len(J['nodes']) - 1]; g.save(f'{OUT}/crowd/crowd.glb'); print('crowd.glb', os.path.getsize(f'{OUT}/crowd/crowd.glb') // 1024, 'KB; pictures', [J['bufferViews'][q['bufferView']]['byteLength'] // 1024 for q in J['images']])
-if __name__ == '__main__': build(sys.argv[2]) if sys.argv[1] == 'build' else pack() if sys.argv[1] == 'pack' else print('\n'.join(NAME(q) for q in W))
+    J['nodes'].append(dict(name='crowd', children=kids, extras=dict(bones=RB, parents=RP, people=people))); J['scenes'][0]['nodes'] = [len(J['nodes']) - 1]; g.save(f'{OUT}/{SET.name}/{SET.name}.glb'); print(SET.name + '.glb', os.path.getsize(f'{OUT}/{SET.name}/{SET.name}.glb') // 1024, 'KB; pictures', [J['bufferViews'][q['bufferView']]['byteLength'] // 1024 for q in J['images']])
+def main(): build(sys.argv[2]) if sys.argv[1] == 'build' else pack() if sys.argv[1] == 'pack' else print('\n'.join(NAME(q) for q in SET.cast()))
+if __name__ == '__main__': main()
