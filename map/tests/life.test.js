@@ -5,15 +5,20 @@ import { Pickups } from '../src/world/pickups.js';
 
 const shelf = (o = { told: [] }) => { const s = { o, read: () => s.o, write: (v) => (s.o = v) }; return s; };
 const pile = (x) => new Pickups({ spots: [{ x, y: 0, z: 0, room: 3 }], count: 1, back: 1e9 }), out = { x: 50, y: 0, z: 0 }, none = [];
-const patch = () => pile(20), at = (x) => ({ x, y: 0, z: 0.2 });
+const patch = () => ({ red: pile(10), green: pile(20) }), at = (x) => ({ x, y: 0, z: 0.2 });
+
+test('walking into a red onion takes 10, once, even at full life, and the last one ends the game', () => {
+  const l = new Life(shelf()), o = patch(), seen = []; l.onTake = (q, kind) => seen.push(kind); l.update(0.02, at(10), none, o); l.update(0.02, at(10), none, o); assert.equal(l.shown, 90); assert.equal(o.red.items.length, 0); assert.equal(o.green.items.length, 1); assert.deepEqual(seen, ['red']);
+  let end; l.onOver = (why) => (end = why); l.add(-82); l.update(0.02, at(10), none, patch()); assert.equal(l.shown, 0); assert.equal(end, 'red');
+});
 
 test('walking into a green onion gives 10, once', () => {
   const l = new Life(shelf()), o = patch(), seen = []; l.onChange = (n, by, why) => seen.push([n, by, why]); l.add(-30, 'raptor');
-  l.update(0.02, at(20), none, o); l.update(0.02, at(20), none, o); assert.equal(l.shown, 80); assert.equal(o.items.length, 0); assert.deepEqual(seen, [[70, -30, 'raptor'], [80, 10, 'green']]);
+  l.update(0.02, at(20), none, o); l.update(0.02, at(20), none, o); assert.equal(l.shown, 80); assert.equal(o.green.items.length, 0); assert.deepEqual(seen, [[70, -30, 'raptor'], [80, 10, 'green']]);
 });
 
 test('at full life a green onion is left for later, and life never goes over 100', () => {
-  const l = new Life(shelf()), o = patch(); l.update(0.02, at(20), none, o); assert.equal(o.items.length, 1); l.add(-5); l.update(0.02, at(20), none, o); assert.equal(l.now, 100); assert.equal(o.items.length, 0);
+  const l = new Life(shelf()), o = patch(); l.update(0.02, at(20), none, o); assert.equal(o.green.items.length, 1); l.add(-5); l.update(0.02, at(20), none, o); assert.equal(l.now, 100); assert.equal(o.green.items.length, 0);
 });
 
 test('the Beast gives all of it back, however little is left', () => {

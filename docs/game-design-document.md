@@ -84,7 +84,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Arcade machines | Built: one in each pub, each with a full game of its own |
 | Game tokens | Built: thirty about the town, needed to play any machine |
 | Fruit machines and gold coins | Built: one machine in each pub. A gold coin is the fare to the door in the lake |
-| Life, shown as a portrait that decays, green onions and game over | Built |
+| Life, shown as a portrait that decays, onions and game over | Built |
 | Space bar actions | Built. They collect the finds, start the machines, do one thing in each shop, and work the bell and the ferry |
 | Finding the Beast to open the puzzles, and going back to him for hints | Built |
 | Five curtained lobbies with flowers that come back to life, and the curtain maze | Built |
@@ -119,7 +119,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 **The lake.** The trees give way to reeds and black water. Pale lights drift along the banks and green and orange ones over the lake. They go out with a chime if they touch anything, and come back somewhere else. The Beast is out for a walk, with a few of the lights dancing round him. He stops, turns and waves. Go right up to him and the mist closes in, his face fills the screen, and he speaks; then he has gone, and is somewhere else by the lake. Narrow paths lead off to clearings in the evergreens where a candle burns in front of a statue of David, or a ruined temple, or a stone cat. Press the space bar and it joins your collection. If you stay by the water, sooner or later it begins to bubble.
 
-**Mind your face.** A portrait hangs in the corner, in an old gilt frame. It is you, and it is not well: the longer you stay out, the paler it gets, until the skin goes and the bone shows. The green onions in the street do you good, and the Beast puts you right altogether. Near a scarecrow the edges of the picture redden and a heart begins to beat. At the Birds of Prey Centre a cry overhead means it is time to step aside.
+**Mind your face.** A portrait hangs in the corner, in an old gilt frame. It is you, and it is not well: the longer you stay out, the paler it gets, until the skin goes and the bone shows. The green onions in the street do you good, the red ones that glow are poison, and the Beast puts you right altogether. Near a scarecrow the edges of the picture redden and a heart begins to beat. At the Birds of Prey Centre a cry overhead means it is time to step aside.
 
 **The edges.** In a field north of the lake a rotting carousel turns by itself to a broken organ. On the north bank fourteen owls turn their heads to keep watching you. Among the houses to the east there are scarecrows on poles, and when you look back one of the poles is empty. At the south edge of town a bell rings on an abandoned platform, the rails begin to sing, and a pale train goes through without stopping.
 
@@ -138,7 +138,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 ## 4. Design aims
 
 1. **A real place, made strange.** Streets, building positions, ground heights and names are real. The haunting is laid over the top.
-2. **Uneasy, not cruel.** Things watch, follow and pass through the player, and most of them do no harm. Time takes life, but slowly: a visit can last an hour and a half with no help at all. Beyond that only scarecrows and diving birds of prey take it. The first can be walked round, and a dive can be dodged.
+2. **Uneasy, not cruel.** Things watch, follow and pass through the player, and most of them do no harm. Time takes life, but slowly: a visit can last an hour and a half with no help at all. Beyond that only red onions, scarecrows and diving birds of prey take it. The first two can be walked round, and a dive can be dodged.
 3. **Funny as well as eerie.** The trees talk about cold custard. The monster is glad to see you.
 4. **Things happen when you are not looking.** Scarecrows, the figure in the mist, the reflection and the owls all depend on where the player looks.
 5. **The gloom is there to be lifted.** The whole game is dark, so that one minute of daylight, colour and music at the end feels earned.
@@ -527,14 +527,15 @@ The player has life, from 100 at the start of a game down to nothing. No number 
 | What | Life | How it works |
 |---|---|---|
 | **Time** | -1 a minute | Everywhere, indoors too, except in the puzzle lobbies, the curtain maze and the puzzles, on the ferry and in the Red Room. Nothing is lost while the game is paused, or at an arcade or fruit machine |
+| **Red onion** | -10 | Poison. Walk into one and it bursts. 48 are out at once, only where there is room to walk round them |
 | **Green onion** | +10 | Walk into one. 26 are out at once. At full life it is left standing for later |
 | **Bird of prey** | -5 | When a diving bird strikes. Loose feathers, a thump of wings and a red flash |
 | **Scarecrow** | -1 a second | Within 4 m of any scarecrow, however many there are. The edges of the picture redden and a heart beats |
 | **The Beast** | +50 | Given when his close-up ends |
 
-![A green onion in Court Lane, with the portrait at 45 life](pictures/life-and-onions.jpg)
+![A red onion and a green onion, with the portrait at 45 life](pictures/life-and-onions.jpg)
 
-Green onions lie along the streets, paths and haunted places, in new spots on every visit. One that is used up is replaced somewhere else, after 75 seconds and never within 45 m of the player. None lies within 12 m of where the player starts. Indoors only time takes life. The first time each danger is met, a short line explains it.
+Onions lie along the streets, paths and haunted places, in new spots on every visit. One that is used up is replaced somewhere else, after 60 seconds for a red one and 75 for a green one, and never within 45 m of the player. None lies within 12 m of where the player starts. Indoors only time takes life. The first time each danger is met, a short line explains it.
 
 At nothing the screen says **Game Over** and what did it. **Start again** does the same as Start over: rooms, finds, tokens, gold coins and solved puzzles are forgotten, and the player begins somewhere new with 100 life. All the numbers are in `RULES` in `map/src/life.js`.
 
@@ -676,7 +677,7 @@ From the moment "You saved Newent" has been read, the whole town is in bright su
 | **Fayre, birds, railway** | Rotten stalls, a fallen marquee, cages with holes | The whole fair painted and put up again (`places/fair`), fresh boards |
 | **In the air** | Glowing orbs, snow | Butterflies, hummingbirds and blossom |
 | **Trees with faces** | Watch and whisper | Look contented, and are silent |
-| **Threats** | Time, scarecrows that move and drain life, birds that dive | None, and time costs nothing. The scarecrows stand still and the birds only fly |
+| **Threats** | Time, red onions, scarecrows that move and drain life, birds that dive | None, and time costs nothing. The scarecrows stand still and the birds only fly |
 | **Also gone** | The tentacle, dark figures, howls, groans and creaks, the opening announcement | |
 | **Sound** | Lonely music, wind | A bright piece of its own in the streets and fields, birdsong and a soft breeze |
 
@@ -1000,7 +1001,7 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 309 MB
 | The Beast, 62 bones, 13 movements | `beast` | 60,619 | 11.0 MB | This project |
 | The Beast's talking face, 13 movements | `beast-face` | 86,642 | 14.8 MB with voice | This project |
 | The twelve shops of the Shambles, their doors and windows | `shops` | 33,000 to 186,000 a shop | 19.1 MB, 12.1 MB once built | This project |
-| Two clumps of green onions | `onions` | 9,000 / about 1,300 each | 3.6 MB | This project |
+| Three red onions, two green | `onions` | 9,000 / 1,100 to 1,300 each | 8.1 MB | This project |
 | Tentacle, 30 bones, 5 movements | `tentacle` | 60,132 / 4,716 | 5.1 MB | This project |
 | 28 pub customers, 63 bones and 1 loop each | `people` | 31,914 to 60,312 / under 5,000 | 73.3 MB | This project, on MakeHuman bodies |
 | Onion Fayre | `places/fayre` | 318,495 in all | 23.9 MB | This project |
@@ -1123,7 +1124,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 189 automatic tests in about half a minute. All 189 passed on 25 December 2026.
+`npm test` in `map/` runs 211 automatic tests in about half a minute. All 211 passed on 25 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1222,6 +1223,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | There are to be three endings, one to a game, and nothing but the picture is on the screen while one is shown |
 | | The second of them: five finds bring up a big top at the Onion Fayre, and its last scene is the fair full of people |
 | | The third: everything done brings up a doorway in the town, and its last scene brings Newent back a place at a time and breaks the globe |
+| | Red onions are back as poison, still taking 10. The rest of the new life rules stay |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
