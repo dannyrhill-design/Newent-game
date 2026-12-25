@@ -3,6 +3,8 @@ import { inForest } from '../world/forest.js';
 import { CHUNK } from '../world/town.js';
 import { Batch } from './batch.js';
 import { building, barrier, column, prop } from './estate.js';
+
+const JUNK = /^(bags|crates|pallets|trolley|sofa|pram|mattress|drums|cones|boxes|barrel)$/; // what is cleared away when the town is saved
 import { ironLamp, car } from './props.js';
 import { ivy } from './vegetation.js';
 import { mirrored } from '../fx/water.js';
@@ -45,7 +47,7 @@ export function fillStream(stream, { town, terrain, mats, signs, plates, gltf, f
     if (c.barriers.length || c.hedges.length || c.cars.length || c.lamps.length || c.props.length) stream.add({ x: c.x, z: c.z, radius: CHUNK * 0.72, reach: Math.min(100, far * 0.62), make: function* () {
       const b = new Batch(), out = [], small = new Batch(); let n = 0;
       for (const q of c.barriers) { barrier(b, q); if (++n % 12 === 0) yield; }
-      for (const q of c.props) { const moving = prop(small, q, terrain, plates); if (moving?.length) out.push(...moving.map(mover(rust))); if (++n % 8 === 0) yield; }
+      for (const q of c.props) { const put = () => prop(small, q, terrain, plates), moving = JUNK.test(q.kind) ? small.passing(put) : put(); if (moving?.length) out.push(...moving.map(mover(rust))); if (++n % 8 === 0) yield; }
       for (const l of c.lamps) {
         if (l.iron) { out.push(ironLamp(gltf, l)); l.top = l.y + 3.26; l.px = l.x; l.pz = l.z; continue; }
         const at = column(b, l); l.top = at.y; l.px = at.x; l.pz = at.z;

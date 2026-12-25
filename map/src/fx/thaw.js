@@ -15,11 +15,11 @@ export class Thaw {
   /** Where the sunshine is, and how far it has got: `far` in metres, 0 for none. */
   spread(x, z, far, soft = 7) { this.weather.uThaw.value.set(x, z, far, soft); }
 
-  /** `k`: how far the night has turned to day; `moonlight`: how bright the night's own moon is just now. */
-  light(k, moonlight = 1) {
+  /** `k`: how far the night has turned to day; `moonlight`: how bright the night's own moon is just now; `fill`: how much more light than usual there is in the shade by day. */
+  light(k, moonlight = 1, fill = 1) {
     this.dawn = k; const { moon, ambient, heavens, post, scene } = this;
     moon.color.copy(NIGHT.light).lerp(DAY.light, k); moon.intensity = turn(NIGHT.power * Math.max(0.1, moonlight), DAY.power, k);
-    ambient.color.copy(NIGHT.sky).lerp(DAY.sky, k); ambient.groundColor.copy(NIGHT.earth).lerp(DAY.earth, k); ambient.intensity = turn(NIGHT.fill, DAY.fill, k);
+    ambient.color.copy(NIGHT.sky).lerp(DAY.sky, k); ambient.groundColor.copy(NIGHT.earth).lerp(DAY.earth, k); ambient.intensity = turn(NIGHT.fill, DAY.fill * fill, k);
     scene.environmentIntensity = mix(NIGHT.seen, DAY.seen, k); heavens.u.uDawn.value = post.u.uDawn.value = k; post.final.uniforms.uJoy.value = k;
   }
 

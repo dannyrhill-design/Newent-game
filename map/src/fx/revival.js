@@ -52,7 +52,7 @@ export class Revival {
     const { town, low } = this, m = (this.model = mended(() => new Title({ ...town.globe(), home: { x: 0, z: 0, yaw: 0 }, renderer: town.renderer }))); this.lens = new THREE.PerspectiveCamera(30, 1, 0.02, 120); m.on = false;
     this.shards = new Shards({ ...GLOBE, blow: V(0.35, 0.55, 0.8), calm: this.calm }); m.scene.add(this.shards.mesh);
     const n = low ? 260 : 900, at = [], col = [], c = new THREE.Color(); this.folk = Array.from({ length: n }, (_, i) => { const k = noise(i, 401), off = (noise(i, 402) - 0.5) * 7; if (i % 3 === 0) { const [x, z] = MIDWAY.at(-4 + 90 * k, off * 3); return { x, z, dx: MIDWAY.on[0], dz: MIDWAY.on[1], w: noise(i, 403) }; } const [street, long] = i % 3 === 1 ? ['church', 215] : noise(i, 405) > 0.4 ? ['broad', 170] : ['high', 185], p = along(street, 4 + k * long); return { x: p.x - p.dz * off, z: p.z + p.dx * off, dx: p.dx, dz: p.dz, w: noise(i, 403) }; });
-    for (let i = 0; i < n; i++) { at.push(0, 0, 0); c.set(HATS[i % HATS.length]); col.push(c.r, c.g, c.b); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); this.dots = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.03, vertexColors: true })); this.dots.frustumCulled = false; m.scene.add(this.dots);
+    for (let i = 0; i < n; i++) { at.push(0, 0, 0); c.set(HATS[i % HATS.length]); col.push(c.r, c.g, c.b); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); this.dots = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.042, vertexColors: true })); this.dots.frustumCulled = false; m.scene.add(this.dots);
     this.free = Array.from({ length: low ? 3 : 6 }, (_, i) => { const a = i * 1.047 + 0.4, f = new Flock({ x: Math.cos(a) * 2.2, y: 0.6, z: Math.sin(a) * 2.2 }, { x: Math.cos(a), z: Math.sin(a) }, low ? 40 : 90, 1.6); m.scene.add(f.group); return f; });
   }
 
@@ -69,7 +69,7 @@ export class Revival {
     if (this.crowd) { this.crowd.group.visible = false; this.coming = []; }
     if (s.kind === 'flower') { const p = PUZZLES[s.place]; this.room = town.hallView.enter(p, false, { alive: false, open: true }); this.o = town.halls.origin(p); town.stand(this.room); this.drawn = 0; this.bloomed = town.hallView.bloom; return; }
     if (was?.kind === 'flower' || !was) town.stand(null);
-    if (s.kind === 'globe') return; this.go(SHOTS.indexOf(s)); town.settle(...PLACES[s.place].sun); this.flyers.mid = null;
+    if (s.kind === 'globe') return; this.go(SHOTS.indexOf(s)); town.settle(...PLACES[s.place].sun, PLACES[s.place].high); this.flyers.mid = null;
     if (s.kind === 'field') this.muster(s.place); else { this.coming = comers(s.place, this.low); if (this.crowd) this.crowd.group.visible = true; } if (s.kind === 'fair') this.party.group.visible = true;
   }
 
@@ -86,12 +86,12 @@ export class Revival {
     c.aspect = aspect; c.near = 0.08;
     if (s.kind === 'flower') { this.flower(dt, s, at, k, height); return; }
     const v = view(s.place, this.calm ? k * 0.5 : k), y = town.terrain.height(v.x, v.z), ty = town.terrain.height(v.tx, v.tz), { dawn, far } = sunrise(s.place, at), scale = height / (2 * Math.tan((c.fov * Math.PI) / 360));
-    c.fov = aspect < 1 ? 78 : 60; c.position.set(v.x, y + v.y, v.z); c.up.set(0, 1, 0); c.lookAt(v.tx, ty + v.ty, v.tz); c.updateProjectionMatrix(); c.updateMatrixWorld();
-    town.tick(dt, dawn); this.thaw.light(dawn, town.moonlight()); this.thaw.spread(...PLACES[s.place].sun, far); this.day = dawn; const sun = V().copy(town.moon.position).sub(town.moon.target.position).normalize();
+    c.fov = (PLACES[s.place].fov || 60) + (aspect < 1 ? 18 : 0); c.position.set(v.x, y + v.y, v.z); c.up.set(0, 1, 0); c.lookAt(v.tx, ty + v.ty, v.tz); c.updateProjectionMatrix(); c.updateMatrixWorld();
+    town.tick(dt, dawn); this.thaw.light(dawn, town.moonlight(), PLACES[s.place].fill); this.thaw.spread(...PLACES[s.place].sun, far); this.day = dawn; const sun = V().copy(town.moon.position).sub(town.moon.target.position).normalize();
     if (s.kind === 'field') for (const o of this.straw) { const age = at - o.at; o.q.gone = age > 0.12; o.f.update(age, sun, 0.4 + 0.6 * dawn); }
     if (this.crowd && s.kind !== 'field') { while (this.coming.length && this.coming.some((p) => p.at < at)) this.enter(this.coming.splice(this.coming.findIndex((p) => p.at < at), 1)[0]); this.crowd.beat = this.beat; this.crowd.update(dt, c); }
     if (s.kind === 'fair') { this.party.beat = this.beat; this.party.update(at, dt, c); }
-    this.flyers.group.visible = dawn > 0.6; if (this.flyers.group.visible) this.flyers.update(60 + t, dt, c, scale, { day: 1, glow: 0, night: 0, sun: town.moon });
+    this.flyers.group.visible = dawn > 0.6 && s.kind !== 'field'; if (this.flyers.group.visible) this.flyers.update(60 + t, dt, c, scale, { day: 1, glow: 0, night: 0, sun: town.moon });
     if ((this.shade = (this.shade || 0) + dt) > (this.low ? 0.2 : 0.045)) { this.shade = 0; town.moon.shadow.needsUpdate = true; }
   }
 
@@ -110,11 +110,11 @@ export class Revival {
 
   /** The globe: from close over the roofs, back until all of it is there, and then the glass. */
   whole(dt, t, aspect, height) {
-    const m = this.model, c = this.lens, k = pulled(t), age = t - TIMES.shatter, wide = aspect > 1.15, far = Math.min(60, Math.max(5.5, wide ? 6.0 / (aspect * 0.62) : 6.1 / aspect) / Math.tan(Math.PI / 12)) * (1 - 0.1 * smooth(0, 14, age)); m.update(0, t, aspect, 30, height);
-    const a = 0.5 - 0.3 * k + (this.calm ? 0.004 : 0.012) * (t - TIMES.globe), lift = mix(0.62, 0.3, k), d = Math.exp(mix(Math.log(2.1), Math.log(far), k)), aim = m.at(30, 0, -60).lerp(V(0, 1.75, 0), smooth(0, 0.8, k));
+    const m = this.model, c = this.lens, k = pulled(t), age = t - TIMES.shatter, wide = aspect > 1.15, close = smooth(0.8, 11, age), far = Math.min(60, Math.max(5.5, wide ? 6.0 / (aspect * 0.62) : 6.1 / aspect) / Math.tan(Math.PI / 12)) * (1 - 0.45 * close); m.update(0, t, aspect, 30, height);
+    const a = 0.5 - 0.3 * k + (this.calm ? 0.004 : 0.012) * (t - TIMES.globe), lift = mix(0.62, 0.3, k) + 0.1 * close, d = Math.exp(mix(Math.log(2.1), Math.log(far), k)), aim = m.at(30, 0, -60).lerp(V(0, 1.75 - 0.7 * close, 0), smooth(0, 0.8, k));
     c.fov = 30; c.aspect = aspect; c.near = 0.05; c.clearViewOffset(); c.position.set(Math.sin(a) * Math.cos(lift), Math.sin(lift), Math.cos(a) * Math.cos(lift)).multiplyScalar(d).add(aim); c.up.set(0, 1, 0); c.lookAt(aim); c.updateProjectionMatrix(); c.updateMatrixWorld();
     m.dots.uScale.value = height / (2 * Math.tan((c.fov * Math.PI) / 360)); const p = this.dots.geometry.attributes.position; this.folk.forEach((f, i) => { const go = 2.5 * Math.sin(t * (0.25 + 0.3 * f.w) + f.w * 40), x = f.x + f.dx * go, z = f.z + f.dz * go, q = m.at(x, m.level(x, z), z); p.setXYZ(i, q.x, q.y + 0.018 + 0.008 * Math.abs(Math.sin(t * 5 + f.w * 30)), q.z); }); p.needsUpdate = true;
-    this.shards.update(cracked(t), age); for (const o of this.panes()) o.visible = age < 0; const sun = V(6, 9, 5).normalize(); this.free.forEach((f, i) => f.update(age - 0.15 - i * 0.22, sun)); this.model.look?.(0, 1 - smooth(0.2, 6, age));
+    this.shards.update(cracked(t), age); for (const o of this.panes()) o.visible = age < 0; const sun = V(6, 9, 5).normalize(); this.free.forEach((f, i) => f.update((age - 0.15 - i * 0.5) * 0.62, sun)); this.model.look?.(0, 1 - smooth(0.2, 6, age));
     if (!m.look && m.scene.background?.isColor) m.scene.background.setRGB(0.20, 0.36, 0.52).lerp(this.open ??= new THREE.Color(0.42, 0.66, 0.95), smooth(0, 4, age));
   }
   panes() { return (this.glass ??= this.model.panes || this.model.scene.children.filter((o) => o.geometry?.type === 'SphereGeometry' && o.material.uniforms?.uBack)); }

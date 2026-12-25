@@ -150,6 +150,9 @@ export class Batch {
     this.quad('void', [x0, y0, f], [x1, y0, f], [x1, y0, b], [x0, y0, b]);
   }
 
+  /** Whatever `f` draws is only there until the sunshine comes, in the full ending (`aMend` in fx/materials.js). */
+  passing(f) { const from = new Map([...this.parts].map(([k, p]) => [k, p.pos.length / 3])), out = f(); for (const [k, p] of this.parts) { const a = from.get(k) || 0, b = p.pos.length / 3; if (b > a) (p.passing ??= []).push([a, b]); } return out; }
+
   build(materials, { castShadow = true } = {}) {
     const group = new THREE.Group();
     for (const [key, p] of this.parts) {
@@ -158,6 +161,7 @@ export class Batch {
       g.setAttribute('normal', new THREE.Float32BufferAttribute(p.nor, 3));
       g.setAttribute('uv', new THREE.Float32BufferAttribute(p.uv, 2));
       g.setAttribute('color', new THREE.Float32BufferAttribute(p.col, 3));
+      if (p.passing) { const a = new Float32Array(p.pos.length / 3); for (const [from, to] of p.passing) a.fill(1, from, to); g.setAttribute('aMend', new THREE.BufferAttribute(a, 1)); }
       g.setIndex(p.idx);
       if (!materials[key]) throw new Error(`No material called ${key}`);
       const mesh = new THREE.Mesh(g, materials[key]); mesh.userData.own = true;

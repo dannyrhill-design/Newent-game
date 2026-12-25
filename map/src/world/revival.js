@@ -23,15 +23,15 @@ export const shotAt = (t) => SHOTS.find((s) => t < s.to);
 
 /**
  * Where the sunshine first lands, and the way the camera goes: from `eye[0]` to `eye[1]`, looking from `aim[0]` to `aim[1]`.
- * Heights are metres over the ground there. The sun is in the south, so most of these look north, with the light behind them.
+ * Heights are metres over the ground there. `high`: where the sun is, if it has to be higher than usual to shine into a street; `fill`: how much more light there is in the shade. The sun is in the south, so most of these look north, with the light behind them.
  */
 const S = (s, off = 0) => { const p = along('church', s); return [p.x - p.dz * off, p.z + p.dx * off]; };
 const F = (s, y, off) => { const [x, z] = MIDWAY.at(s, off); return [x, y, z]; };
 export const PLACES = {
-  butts: { eye: [[274, 1.7, -127], [273.5, 2.1, -132]], aim: [[274, 1.9, -150], [274, 2.6, -150]], sun: [274, -146], reach: 95, burst: { from: 2.6, step: 0.45 } },
-  crofts: { eye: [[200, 1.5, 15.5], [199, 1.9, 13]], aim: [[200, 1.6, -3], [201, 2.4, -3]], sun: [199, 4], reach: 95, burst: { from: 2.3, step: 0.45 } },
+  butts: { fov: 46, eye: [[279.6, 1.5, -129.6], [278.6, 1.9, -131.6]], aim: [[281, 1.7, -143], [280, 3, -143]], sun: [274, -146], reach: 95, burst: { from: 2.6, step: 0.45 } },
+  crofts: { fov: 46, eye: [[200.6, 1.4, 12.6], [199.6, 1.8, 11.4]], aim: [[199.4, 1.6, 0], [200.4, 2.9, 0]], sun: [199, 4], reach: 95, burst: { from: 2.3, step: 0.45 } },
   fayre: { eye: [F(GREEN.s + 15, 1.9, 1.5), F(GREEN.s + 8, 4.6, 4)], aim: [F(GREEN.s - 12, 2.2, 0), F(GREEN.s - 14, 1.4, 0)], sun: [GREEN.x, GREEN.z], reach: 110 },
-  street: { eye: [[...S(22, 0.6)].toSpliced(1, 0, 2.1), [...S(40, 0)].toSpliced(1, 0, 4.4)], aim: [[...S(60, 0)].toSpliced(1, 0, 2.6), [...S(84, 0)].toSpliced(1, 0, 2.2)], sun: S(36), reach: 190 },
+  street: { eye: [[...S(22, 0.6)].toSpliced(1, 0, 2.1), [...S(40, 0)].toSpliced(1, 0, 4.4)], aim: [[...S(60, 0)].toSpliced(1, 0, 2.6), [...S(84, 0)].toSpliced(1, 0, 2.2)], sun: S(36), reach: 190, high: [-0.3, 0.72, 0.62], fill: 1.7 },
 };
 
 /** The camera, `k` of the way through a shot of a place: { x, y, z } and what it looks at, { tx, ty, tz }; y is over the ground. */

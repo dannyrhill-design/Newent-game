@@ -34,9 +34,9 @@ export class Shards {
         p = spun(p, k, a); n = spun(n, k, a); vec3 c = mid + (out_ + (way.yzx - .5) * .7) * (1. - exp(-t * 1.1)) * (2.2 + 4.2 * way.y) * (1.25 - way.w) + vec3(0., (1.2 + 1.6 * way.z) * t - 2.3 * t * t, 0.);
         c.y = max(c.y, ${(table - y + 0.03).toFixed(2)}); p += c; p.y += ${y.toFixed(2)}; vP = p; vN = n; vRim = rim; vFar = way.w; vOut = uAge; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`, fragmentShader: /* glsl */`
       varying vec3 vN, vP; varying float vRim, vFar, vOut; uniform float uCrack, uDay;
-      void main(){ vec3 V = normalize(vP - cameraPosition), N = normalize(vN); if (dot(V, N) > 0.) N = -N; float w = fwidth(vRim), line = smoothstep(1. - 1.6 * w - .012, 1. - .2 * w, vRim), f = .04 + .96 * pow(1. - abs(dot(V, N)), 4.); vec3 R = reflect(V, N);
-        float shown = smoothstep(vFar, vFar + .05, uCrack * 1.08), flash = pow(max(dot(R, normalize(vec3(.5, .75, .42))), 0.), 40.);
-        if (vOut <= 0.) { gl_FragColor = vec4(vec3(.8, .9, 1.) * line * shown * (.25 + .5 * uDay), 1.); return; }
+      void main(){ vec3 V = normalize(vP - cameraPosition), N = normalize(vN); if (dot(V, N) > 0.) N = -N; float w = fwidth(vRim), line = smoothstep(1. - 1.15 * w - .004, 1. - .1 * w, vRim), f = .04 + .96 * pow(1. - abs(dot(V, N)), 4.); vec3 R = reflect(V, N);
+        float shown = smoothstep(vFar, vFar + .04, pow(uCrack, 1.7) * 1.08), flash = pow(max(dot(R, normalize(vec3(.5, .75, .42))), 0.), 40.);
+        if (vOut <= 0.) { gl_FragColor = vec4(vec3(.8, .9, 1.) * line * shown * (.2 + .35 * uDay), 1.); return; }
         float gone = 1. - smoothstep(4.2, 6.5, vOut); gl_FragColor = vec4((vec3(.75, .88, 1.) * (line * .55 + f * .4 + .03) + vec3(1., .95, .8) * flash * 2.6) * gone, 1.); }` }));
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 9; this.mesh.visible = false;
   }
