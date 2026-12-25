@@ -98,10 +98,10 @@ check_served() {
     ports=$( { ss -ltnH 2>/dev/null || netstat -ltn 2>/dev/null; } | awk '{print $4}' | sed -n 's/.*:\([0-9][0-9]*\)$/\1/p' | sort -un)
     for port in ${ports:-80 8080}; do
         case $port in 22|25|443|3306|5432|6379) continue;; esac
-        if page "http://127.0.0.1:$port/play/index.html" | grep -q '<title>Welcome To Newent'; then
+        if page "http://127.0.0.1:$port/play/index.html" | grep -q '<title>The Newent Horror'; then
             say "The game answers at http://$ip:$port/play/"
             say "Address for the tunnel: http://$ip:$port"
-            page "http://127.0.0.1:$port/play/" | grep -q '<title>Welcome To Newent' ||
+            page "http://127.0.0.1:$port/play/" | grep -q '<title>The Newent Horror' ||
                 say "But only with index.html on the end, so link to /play/index.html, or add index.html to this web server's index setting."
             return
         fi
