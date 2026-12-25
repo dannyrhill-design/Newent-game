@@ -17,12 +17,20 @@ const SPANS = [[0, 62], [27, 120], [35, 290]]; // seconds, and how far the sun's
 
 export class FairFinale extends Finale {
   constructor({ trees, items, base, ...o }) {
-    super({ ...o, from: { x: GREEN.x, z: GREEN.z }, trees: trees.filter((t) => [...CLEAR, { ...GREEN, r: 12 }].every((c) => Math.hypot(t.x - c.x, t.z - c.z) > c.r)), times: TIMES }); this.level = this.height(GREEN.x, GREEN.z); this.lawn();
-    const { low, calm } = this; this.party = new Celebration({ base, items, height: (x, z) => this.height(x, z), low, calm }); this.scene.add(this.party.group); this.loaded = this.party.load().catch((e) => console.warn('Nobody has come to the fair:', e)); this.span = 0; this.sinceShade = 9; this.beat = null; this.sun.shadow.normalBias = 0.05;
+    super({ ...o, from: { x: GREEN.x, z: GREEN.z }, trees: trees.filter((t) => [...CLEAR, { ...GREEN, r: 12 }].every((c) => Math.hypot(t.x - c.x, t.z - c.z) > c.r)), times: TIMES }); this.level = this.height(GREEN.x, GREEN.z); this.fair = items.filter((i) => i.ground === 'fayre'); this.lawn();
+    const { low, calm } = this, seen = []; for (let t = 0; t < 20; t += 0.4) { const q = this.way(t); if (q.y - this.level < 5) seen.push(q); } this.party = new Celebration({ base, items, height: (x, z) => this.height(x, z), low, calm, free: (x, z) => seen.every((q) => Math.hypot(q.x - x, q.z - z) > 1.9) }); this.scene.add(this.party.group); this.loaded = this.party.load().catch((e) => console.warn('Nobody has come to the fair:', e)); this.span = 0; this.sinceShade = 9; this.beat = null; this.sun.shadow.normalBias = 0.05;
   }
 
   way(t) { return flight(t, this.level, this.calm); }
   under(x, z) { const [s, o] = take(x, z); return 0.5 * smooth(LAWN.edge - 2, LAWN.edge + 3, inwards(s, o)); }
+
+  /** The light that the lamps throw on the grass round them. */
+  pools() {
+    const { s0, s1, o0, o1 } = LAWN, W = s1 - s0, H = o1 - o0, k = 4; return picture(canvas(W * k, H * k, (g) => {
+      g.fillStyle = '#000'; g.fillRect(0, 0, W * k, H * k); g.globalCompositeOperation = 'lighter'; const pool = (s, o, r, a) => { const c = g.createRadialGradient((s - s0) * k, (o - o0) * k, 0, (s - s0) * k, (o - o0) * k, r * k); c.addColorStop(0, `rgba(170, 122, 50, ${a})`); c.addColorStop(0.45, `rgba(130, 92, 36, ${a * 0.45})`); c.addColorStop(1, 'rgba(90, 60, 20, 0)'); g.fillStyle = c; g.fillRect(0, 0, W * k, H * k); };
+      for (const i of this.fair) { const [s, o] = take(i.x, i.z), big = /carousel|helter|marquee/.test(i.name); if (big || /^(stall|fayre-lamp|ticket|show|fayre-arch)/.test(i.name)) pool(s, o, big ? 13 : 7, big ? 0.8 : 0.6); } for (const c of CLEAR) { const [s, o] = take(c.x, c.z); pool(s, o, 12, 0.8); } pool(GREEN.s, 0, 13, 0.9);
+    }));
+  }
 
   /** Mown grass with a trodden way down the middle, daisies and buttercups, and blades that stand up near where you are. */
   lawn() {
@@ -38,7 +46,7 @@ export class FairFinale extends Finale {
     });
     const nx = Math.round(W / 1.2), nz = Math.round(H / 1.2), pos = [], uv = [], idx = []; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const s = s0 + (W * i) / nx, o = o0 + (H * j) / nz, [x, z] = MIDWAY.at(s, o); pos.push(x, this.height(x, z) + 0.05 * (1 - smooth(LAWN.edge, LAWN.edge + 3, inwards(s, o))), z); uv.push(i / nx, 1 - j / nz); if (i < nx && j < nz) { const a = j * (nx + 1) + i, b = a + nx + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); if (g.attributes.normal.getY(0) < 0) { g.setIndex(idx.map((_, i) => idx[i - (i % 3) + [0, 2, 1][i % 3]])); g.computeVertexNormals(); }
-    const o = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: picture(paint, { anisotropy: Math.min(16, this.renderer.capabilities.getMaxAnisotropy()) }), transparent: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); o.receiveShadow = true; o.frustumCulled = false; o.renderOrder = -5; this.scene.add(o); this.turf = o;
+    const o = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: picture(paint, { anisotropy: Math.min(16, this.renderer.capabilities.getMaxAnisotropy()) }), emissive: 0xffffff, emissiveMap: this.pools(), emissiveIntensity: 0, transparent: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); o.receiveShadow = true; o.frustumCulled = false; o.renderOrder = -5; this.scene.add(o); this.turf = o;
     // tufts, thickest on the green
     const n = this.low ? 2500 : 16000, tuft = new THREE.BufferGeometry(), tp = [], tc = [], tn = []; for (let b = 0; b < 5; b++) { const a = b * 1.3, dx = Math.cos(a), dz = Math.sin(a), lean = 0.05 * (0.4 + noise(b, 9)), hi = 0.09 + 0.05 * noise(b, 8), bx = dx * 0.025, bz = dz * 0.025; tp.push(bx - dz * 0.007, 0, bz + dx * 0.007, bx + dz * 0.007, 0, bz - dx * 0.007, bx + dx * lean, hi, bz + dz * lean); tc.push(0.05, 0.11, 0.02, 0.05, 0.11, 0.02, 0.24, 0.38, 0.09); tn.push(0, 1, 0, 0, 1, 0, 0, 1, 0); }
     for (const [a, v] of [['position', tp], ['color', tc], ['normal', tn]]) tuft.setAttribute(a, new THREE.Float32BufferAttribute(v, 3)); const blades = new THREE.InstancedMesh(tuft, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), n), M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0); let c = 0;
@@ -47,7 +55,7 @@ export class FairFinale extends Finale {
   }
 
   update(dt, aspect, height) {
-    super.update(dt, aspect, height); const { t, sun } = this, span = SPANS.findLast((s) => t >= s[0])[1]; this.party.beat = this.beat; this.party.update(t, dt, this.camera); this.blades.visible = t < 40; this.sinceShade += dt;
+    super.update(dt, aspect, height); const { t, sun } = this, span = SPANS.findLast((s) => t >= s[0])[1]; const lit = smooth(TIMES.dusk + 1, TIMES.dark - 1, t); this.party.lit = lit; this.turf.material.emissiveIntensity = lit * 0.8; if (this.party.bulbs) this.party.bulbs.uniforms.uScale.value = height; this.party.beat = this.beat; this.party.update(t, dt, this.camera); this.blades.visible = t < 40; this.sinceShade += dt;
     if (span !== this.span) { this.span = span; const wide = span === 290, x = wide ? MIDDLE[0] : MIDWAY.at(50, 0)[0], z = wide ? MIDDLE[1] : MIDWAY.at(50, 0)[1], away = sun.position.clone().sub(sun.target.position); sun.target.position.set(x, 0, z); sun.position.copy(sun.target.position).add(away); sun.target.updateMatrixWorld(); Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.normalBias = wide ? 0.35 : 0.05; this.sinceShade = 9; }
     if (this.sinceShade > (span === 290 ? 1 : span === 120 ? 0.1 : this.low ? 0.06 : 0) && this.day > 0.05) { this.sinceShade = 0; sun.shadow.needsUpdate = true; }
   }

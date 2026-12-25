@@ -44,7 +44,7 @@ const touches = (b) => { const [cx, cz, nx, nz, w, d] = b; for (const u of [-0.5
  * is where the big top goes up (world/way.js), and in the last scene the maypole. It faces back down the midway.
  * `s`: metres along the midway, `r`: how big the tent is, `porch`: how far in front of its middle you go in, `half`: half as wide as that is, `clear`: out to the pegs.
  */
-export const GREEN = (() => { const s = 81, [x, z] = MIDWAY.at(s, 0), [fx, fz] = MIDWAY.back; return { s, x, z, fx, fz, r: 8, porch: 9.9, half: 1.2, clear: 11 }; })();
+export const GREEN = (() => { const s = 81, [x, z] = MIDWAY.at(s, 0), [fx, fz] = MIDWAY.back; return { s, x, z, fx, fz, r: 8, porch: 8.9, half: 1.2, clear: 11 }; })();
 
 /** The survey without the outlines that stand on these grounds. */
 export function clearGrounds(data) { return { ...data, buildings: data.buildings.filter((b) => !touches(b)) }; }

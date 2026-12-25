@@ -77,7 +77,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Spoken announcement of the quest, during the opening flight | Built |
 | The Beast: strolling, waving, close-up with twelve speeches | Built |
 | Lake orbs, tentacle | Built |
-| Eleven hidden finds to collect | Built. Collecting them does not lead to anything yet |
+| Eleven hidden finds to collect | Built. Any five of them bring up the big top at the Onion Fayre |
 | Snow, mist, moonlight, reflections | Built |
 | Generated music for 13 areas and the Red Room, pub bands, the last scene's tune, effects, tree whispers | Built |
 | Mini map that marks the rooms and finds you have found | Built |
@@ -91,6 +91,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | The four puzzles played at a table: library, health centre, Circle Club, church | Built. The fortune teller asks her questions aloud |
 | The door in the lake, the ferry and the Red Room, once all five are solved | Built |
 | The final scene, when you step into the light | Built |
+| The big top at the Onion Fayre, once five finds are collected, and a last scene of its own | Built |
 | On-screen joystick and buttons for phones | Built |
 
 ## 3. A visit to Newent, as it plays today
@@ -124,6 +125,8 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 **And then?** Find the Beast, and the puzzles are open. Five buildings hide a curtain, blue, green, purple, yellow or gold, and behind each is a lobby with a vase of dead flowers and a door to a puzzle. Solve it and the flowers come back to life in front of you. Fail, or give up, and you wake somewhere else in town.
 
 **The way out.** With all five flowers lit, go back to the lake. The water heaves and a great stone door comes up in the middle of it. A bell has appeared on the jetty. Ring it, and the Beast himself comes out through the door, punting a ferry. He wants to see a gold coin, so there is a reason to have played those fruit machines. Then he poles you across, through the red curtain, into a red room where one light falls on the middle of the floor.
+
+**The other way out.** Collect five of the hidden finds before the puzzles are done, and a big top goes up in the snow beyond the Onion Fayre. Walk in between its curtains, and there is the red room again, with a different last scene behind the light.
 
 **Into the light.** Everything goes white, and then it is a spring day. You are floating up over the lake with butterflies, hummingbirds and cherry blossom all round you, and there is Newent in the sunshine, whole again. The sun sets, the windows light up, and fireworks burst over the roofs. **"You saved Newent."**
 
@@ -550,7 +553,7 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 | Ending | Open when | Status |
 |---|---|---|
 | **The lake** | All five puzzles are solved, and fewer than five finds collected | Built, below |
-| **The Onion Fayre** | Five finds are collected, and puzzles are left | In progress |
+| **The Onion Fayre** | Five finds are collected, and puzzles are left | Built, [below](#the-ending-at-the-onion-fayre) |
 | **Everything** | Both | In progress |
 
 A game has one ending. Once it has been seen, none of the others opens until the player chooses Start over. If the door is already up in the lake when the last find needed is collected, it goes down again and the third ending takes its place; a crossing already begun is finished. Until an ending is in the game, the player is given the best that is. The rule is in `map/src/world/wins.js`.
@@ -592,6 +595,26 @@ The door, the jetty and the ferry's course are worked out from the shape of the 
 With Steady lights on, or if the computer asks for reduced motion, the turn is smaller, the fireworks are fewer and come one at a time, and their light on the town is softer. Stopping the game stops the scene and its sound, and going back out goes on from there. On Low quality there are fewer creatures, petals, trees and sparks, and the lake reflects only the sky.
 
 The times are in `map/src/world/finale.js`, and the music is written to them: a test fails if the two stop agreeing.
+
+### The ending at the Onion Fayre
+
+![The big top, the fair full of people, and the lamps at dusk](pictures/fair-ending.jpg)
+
+1. **The big top.** Once this ending is open, and the next time the player comes within about 75 m of it, a red and white circus tent is hauled up in the snow just beyond the far arch of the fayre. A column of golden light stands over it, a steam organ is heard from it every so often, louder as the player comes nearer, and a striped tent with rings spreading from it shows on the map. A line on the screen says that something is going on at the Onion Fayre, once from afar and once close by.
+2. **The way in.** The curtains of its porch draw apart as the player comes near, on a glimpse of red drapes and a zigzag floor. Walking in leads to the same Red Room as the door in the lake. A gap in the curtains leads out to the fayre again.
+3. **The light.** Stepping into it takes the big top away, and the last scene begins on the grass where it stood.
+
+| Seconds | What happens |
+|---|---|
+| 0 to 3 | The white clears. It is a bright day, and twelve dancers go round a maypole, winding its ribbons, with people clapping all round |
+| 3 to 22 | Round the dancers and up over the arch. The whole fair is mended and painted. People buy and sell at the stalls, throw hoops, sit and talk, and ride the carousel, the big wheel, the swing boats and the helter-skelter |
+| 22 to 48 | The view rises and turns with the fair in the middle of it, until the lake and the town beyond come into sight |
+| 48 to 58 | The sun goes down. Bulbs come on all over the stalls and rides |
+| 58 | The first firework |
+| 76 | "You saved Newent" |
+| 80 | Space, Enter, a click or a tap goes back to the front page, and the town is saved as after the lake |
+
+The rules of the big top are in `map/src/world/way.js`, which any ending can use for a way in that rises out of the ground, and the times and the flight in `map/src/world/fair-finale.js`. The fair with its people is one piece, `map/src/build/celebration.js`, so that another scene can show it too. On Low quality there are fewer people and lighter models.
 
 ### The town once it is saved
 
@@ -848,6 +871,7 @@ The game is about 15,000 lines across its source, tests and tools. The [map READ
 | The door in the lake, the bell, the ferry and the Red Room | the numbers at the top of `src/world/ending.js`; how they look is in `src/build/ending.js` and `src/build/redroom.js` |
 | How the bell calls the player | `CALL` in `src/world/ending.js`; its light is `src/fx/beacon.js` |
 | The last scene | its times, flight and fireworks in `src/world/finale.js`; the picture in `src/fx/finale.js`, the creatures and petals in `src/fx/flyers.js`, the sparks in `src/fx/fireworks.js`, the sounds in `src/fx/finale-sounds.js` and `src/fx/finale-music.js` |
+| The ending at the Onion Fayre | where the big top stands: `GREEN` in `src/world/grounds.js`; how it rises and lets you in: `src/world/way.js` and `src/build/bigtop.js`; its last scene: `src/world/fair-finale.js` and `src/fx/fair-finale.js`; who does what at the fair: `gather` in `src/build/celebration.js` |
 | The saved town | whether it is saved: `src/world/saved.js`. Its sun and sky are in `src/fx/sky.js`, its restored fair in `areas/src/fair.py`, its new boards in `src/build/mended.js`; elsewhere look for `SAVED`, `either(ruined, saved)` and `worn(...)` |
 | What the trees say | the top of `tools/make_whispers.py` |
 | When the tentacle comes | `src/world/deep.js` |
@@ -1071,6 +1095,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Table puzzles | Each can be solved; the scale tells the truth; 200 different questions with five different answers each; no piece starts in place |
 | The ending | The door comes only when all five are solved, and once; the bell calls until it is rung, and never after Newent is saved; the ferry meets the jetty and misses the bank; no coin, no crossing; the Red Room can be entered and left |
 | The last scene | The flight never jumps, sinks or spins; the town is in view by day and for the first firework; music and fireworks keep the same clock; fewer fireworks with Steady lights |
+| The big top | The green it stands on is level, clear and inside the glass; it comes only when its ending is open; nobody walks through its sides; the Red Room can be entered and left; its last scene never jumps or spins and keeps the fair in view |
 | The saved town | It comes only with the last scene, is remembered, and Start over ends it; the fine day stays fine; the bright music takes the place of the lonely |
 | Privacy | Nothing can ask for a microphone or camera |
 
@@ -1140,6 +1165,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | The bell on the jetty made easier to find: a golden light, tolling, a bell on the map, and words that point the way |
 | **25 December** | The ending and the saved town can only be reached by playing: the buttons and addresses that opened them are gone. The curtain maze allows 3 and a half minutes |
 | | There are to be three endings, one to a game, and nothing but the picture is on the screen while one is shown |
+| | The second of them: five finds bring up a big top at the Onion Fayre, and its last scene is the fair full of people |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
@@ -1147,11 +1173,11 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 
 ### Planned
 
-1. **Give the collection a purpose.**
+1. **The third ending**, for a player who has solved every puzzle and collected five finds.
 
 ### Still to decide
 
-- What each collected find is for, and what having all eleven is worth.
+- Whether each find should be for something of its own, beyond counting towards five.
 - Whether Game Over should go on forgetting everything found, as it does now, or only cost the player something smaller.
 - Whether 2 minutes 30 seconds is right for the church picture now that it has 25 pieces. It takes at most 24 swaps, which leaves about six seconds for each.
 - Whether the mini map should show the Beast before he has been found.

@@ -10,22 +10,24 @@ import { copy, fairKit, part } from './fair.js';
  * somebody at every stall, and a maypole on the green with dancers round it. It stands where the ruined one does, in town metres, and
  * has no light, camera or story of its own, so any scene can show it: `add` its `group`, then `update` it every frame.
  */
-const CLOSE = 30, TAU = Math.PI * 2, RIBBONS = 12, TIE = { r: 0.62, y: 6.18 }, RING = 3, HUES = [0xd8342c, 0xf6f1e4, 0x2f6fd0, 0xf2c12e, 0x3f9a4a, 0xe070a8];
+const CLOSE = 30, TAU = Math.PI * 2, RIBBONS = 12, TIE = { r: 0.62, y: 5.14 }, RING = 3, HUES = [0xd8342c, 0xf6f1e4, 0x2f6fd0, 0xf2c12e, 0x3f9a4a, 0xe070a8];
 /** Two rides of its own that the ruined fayre has lost, in metres along the midway and to its left. */
 const MORE = [['big-wheel', 53, 17.5, MIDWAY.right], ['swing-boats', 60, -12.5, MIDWAY.left]];
 /** The ground those stand on, for whoever plants trees: { x, z, r }. */
 export const CLEAR = MORE.map(([, s, o]) => { const [x, z] = MIDWAY.at(s, o); return { x, z, r: 8 }; });
+/** Where the bulbs of a mesh are, each a little ball of its own in it. */
+const bulbsOf = (m) => { const p = m.geometry.attributes.position, v = new THREE.Vector3(), at = new Map(); m.updateMatrix(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrix); const k = [v.x, v.y, v.z].map((c) => Math.round(c / 0.14)).join(), b = at.get(k); if (b) { b.add(v); b.n++; } else { at.set(k, v.clone()); at.get(k).n = 1; } } return [...at.values()].flatMap((b) => b.divideScalar(b.n).toArray()); };
 /** The slide round the helter-skelter, as its model is built (areas/src/fayre.py): how far round and down somebody is, `u` of the way. */
 const slide = (u) => { const a = 1.2 - u * 2.35 * TAU, y = 7.35 - u * 6.85, r = 1.72 - (0.6 * y) / 7.7 + 0.4; return { x: Math.cos(a) * r, y, z: -Math.sin(a) * r, face: Math.atan2(Math.sin(a), Math.cos(a)) }; };
 
 export class Celebration {
-  /** `items`: what `planGrounds` says stands at the fayre. `height(x, z)`: of the ground. `low`: for phones, fewer people and lighter copies; `calm`: gentler rides. */
-  constructor({ base, items, height, low = false, calm = false }) {
-    Object.assign(this, { base, height, low, calm }); this.items = items.filter((i) => i.ground === 'fayre'); this.group = new THREE.Group(); this.group.name = 'celebration'; this.things = []; this.riders = []; this.beat = null; this.sway = new THREE.Vector3();
+  /** `items`: what `planGrounds` says stands at the fayre. `height(x, z)`: of the ground. `low`: for phones, fewer people and lighter copies; `calm`: gentler rides; `free(x, z)`: false where nobody may stand in the way of the view. */
+  constructor({ base, items, height, low = false, calm = false, free = () => true }) {
+    Object.assign(this, { base, height, low, calm, free }); this.lit = 0; this.items = items.filter((i) => i.ground === 'fayre'); this.group = new THREE.Group(); this.group.name = 'celebration'; this.things = []; this.riders = []; this.beat = null; this.sway = new THREE.Vector3();
     for (const [name, s, o, f] of MORE) { const [x, z] = MIDWAY.at(s, o); this.items.push({ name, x, z, y: height(x, z), fx: f[0], fz: f[1] }); } this.items.push({ name: 'maypole', x: GREEN.x, z: GREEN.z, y: height(GREEN.x, GREEN.z), fx: GREEN.fx, fz: GREEN.fz });
   }
 
-  load() { return (this.asked ??= Promise.all([fairKit(this.base), Crowd.load(this.base, { max: this.low ? 90 : 200, shadows: true })]).then(([of, crowd]) => { this.stand(of); this.crowd = crowd; this.group.add(crowd.group); this.gather(); this.ready = true; })); }
+  load() { return (this.asked ??= Promise.all([fairKit(this.base), Crowd.load(this.base, { max: this.low ? 120 : 200, shadows: true })]).then(([of, crowd]) => { this.stand(of); this.crowd = crowd; this.group.add(crowd.group); this.gather(); this.wire(); this.ready = true; })); }
 
   // --- the fair
   stand(of) {
@@ -43,6 +45,16 @@ export class Celebration {
     const w = all('big-wheel')[0]; if (w) { const parts = each(w, (q) => ({ turn: part(q, 'turn'), cars: Array.from({ length: 10 }, (_, k) => part(q, `car-${k + 1}`)).filter(Boolean) })); this.cars = parts[0].cars; let a = 0; this.rides.push((dt) => { a += dt * (this.calm ? 0.12 : 0.2); for (const p of parts) { if (p.turn) p.turn.rotation.z = a; for (const k of p.cars) k.rotation.z = -a; } }); }
     const s = all('swing-boats')[0]; if (s) { const parts = each(s, (q) => [1, 2, 3].map((k) => part(q, `boat-${k}`))); this.boats = parts[0].filter(Boolean); this.rides.push((_, t) => { for (const p of parts) p.forEach((b, k) => { if (b) b.rotation.x = (this.calm ? 0.25 : 0.55 - k * 0.08) * Math.sin(t * (1.9 - k * 0.12) + k * 1.7); }); }); }
     this.tie();
+  }
+
+  /** The bulbs on the stalls and rides, and the paint and people in the light of them, for `lit` (0 to 1) to turn up as it gets dark. */
+  wire() {
+    this.bulbs = new THREE.ShaderMaterial({ uniforms: { uOn: { value: 0 }, uScale: { value: 500 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: 'uniform float uScale; varying float vFar; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; float s = 0.5 * uScale / max(1.0, -p.z); gl_PointSize = max(s, 3.0); vFar = min(1.0, s / 3.0 + 0.35); }',
+      fragmentShader: 'uniform float uOn; varying float vFar; void main() { float d = length(gl_PointCoord - 0.5) * 2.0, g = max(0.0, 1.0 - d); gl_FragColor = vec4(mix(vec3(1.0, 0.5, 0.16), vec3(1.0, 0.86, 0.6), g * g) * (g * g * 1.6 + 2.5 * pow(g, 8.0)) * uOn * vFar, 1.0); }' });
+    this.strings = []; const paint = new Set(), seen = (o) => o.traverse((m) => { if (m.isMesh) for (const q of [m.material].flat()) if (q.emissive) paint.add(q); }); for (const t of this.things) for (const q of [t.near, t.far]) if (q) seen(q); seen(this.crowd.group);
+    for (const { near, far } of this.things) near.traverse((m) => { if (!m.isMesh || m.material.name !== 'lamp') return; const p = bulbsOf(m), host = m.parent === near || !far ? far || near : part(far, m.parent.name.replace(/_\d+$/, '')) || far, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); this.strings.push([host, new THREE.Points(g, this.bulbs)]); });
+    for (const [host, o] of this.strings) { o.visible = false; o.frustumCulled = false; host.add(o); } this.paint = [...paint].filter((q) => q.name !== 'lamp').map((q) => { if (q.map && !q.emissiveMap) q.emissiveMap = q.map; q.emissive.setRGB(1, 0.66, 0.36); q.emissiveIntensity = 0; return q; });
   }
 
   /** A ribbon to each dancer. They are drawn afresh every frame, from the top of the pole to the hands. */
@@ -69,7 +81,7 @@ export class Celebration {
     const { crowd, low } = this, IN = Math.PI, of = (re) => this.items.filter((i) => re.test(i.name)), some = (n) => (low ? Math.ceil(n / 2) : n); let k = 0; const r = (a = 0, b = 1) => a + (b - a) * noise(++k, 311);
     this.ring = crowd.maypole({ x: GREEN.x, y: this.height(GREEN.x, GREEN.z), z: GREEN.z, count: RIBBONS, radius: RING });
     // round the dancers, leaving a gap on the side you see them from
-    for (let i = 0, n = some(20); i < n; i++) { const a = 0.75 + (i / (n - 1)) * (TAU - 1.5), d = 5.6 + r(0, 1.6), s = GREEN.s + Math.cos(a) * d, o = Math.sin(a) * d, [x, z] = MIDWAY.at(s, o); if (Math.abs(o) < 1.6 && s < GREEN.s) continue; crowd.add({ move: ['clap', 'cheer', 'clap', 'dance', 'wave'][i % 5], x, z, y: this.height(x, z), face: Math.atan2(GREEN.x - x, GREEN.z - z) + r(-0.2, 0.2) }); }
+    for (let i = 0, n = some(20); i < n; i++) { const a = 0.75 + (i / (n - 1)) * (TAU - 1.5), d = 5.6 + r(0, 1.6), s = GREEN.s + Math.cos(a) * d, o = Math.sin(a) * d, [x, z] = MIDWAY.at(s, o); if ((Math.abs(o) < 1.6 && s < GREEN.s) || !this.free(x, z)) continue; crowd.add({ move: ['clap', 'cheer', 'clap', 'dance', 'wave'][i % 5], x, z, y: this.height(x, z), face: Math.atan2(GREEN.x - x, GREEN.z - z) + r(-0.2, 0.2) }); }
     for (const i of of(/^stall-/)) { this.by(i, r(-0.6, 0.6), -0.35, 0, 'serve'); const toss = /hoopla/.test(i.name); for (const e of low ? [0] : [-0.8, 0.75]) this.by(i, e + r(-0.2, 0.2), toss ? 2.5 : 1.55, IN + r(-0.25, 0.25), toss ? 'throw' : 'browse'); }
     for (const i of of(/^contest-table$/)) this.by(i, r(-0.6, 0.6), 1, IN + r(-0.2, 0.2), 'browse'); for (const i of of(/^fayre-bench$/)) for (const e of [-0.55, 0.45]) this.by(i, e, 0, r(-0.15, 0.15), 'sit');
     for (const i of of(/^(onion-giant|marquee)$/)) for (let n = 0, m = some(4); n < m; n++) this.by(i, (n - (m - 1) / 2) * 0.95, i.hz + 1.3 + r(0, 0.5), IN + r(-0.3, 0.3), n % 2 ? 'awe' : 'chat');
@@ -78,23 +90,24 @@ export class Celebration {
     // up and down the midway, everybody to a side of their own, children skipping
     this.walkers = Array.from({ length: some(26) }, (_, i) => { const e = i % 2 ? 1 : -1, w = { p: null, lane: e * (0.55 + 1.5 * r()), dir: e, move: i % 4 === 1 ? 'skip' : 'walk' }, s = 4 + r() * 60, [x, z] = MIDWAY.at(s, w.lane); w.p = crowd.add({ move: w.move, x, z, y: this.height(x, z), face: 0 }); w.wait = 0; this.stroll(w, s); return w; });
     // on the rides: their places are given every frame
-    const on = new THREE.Vector3(), turn = new THREE.Vector3(), ride = (node, move, y, more = 0, side = 0) => { const p = crowd.add({ move, x: 0, y: -50, z: 0, face: 0 }); this.riders.push(() => { node.updateWorldMatrix(true, false); on.set(side, y, 0).applyMatrix4(node.matrixWorld); turn.set(0, 0, 1).transformDirection(node.matrixWorld); p.set({ x: on.x, y: on.y, z: on.z, face: Math.atan2(turn.x, turn.z) + more }); }); };
-    (this.mounts || []).forEach((m, i) => { if (!low || i % 2) ride(m, 'ride', this.saddle); }); (this.cars || []).forEach((c, i) => { if (!low || i % 3 === 0) { ride(c, i % 3 ? 'sit' : 'wave', this.bench, 0, -0.27); if (!low) ride(c, 'sit', this.bench, 0, 0.27); } });
-    (this.boats || []).forEach((b) => { ride(b, 'sit', this.plank, 0); });
+    const on = new THREE.Vector3(), turn = new THREE.Vector3(), board = (node, more) => (node?.userData.seats || []).forEach(([x, y, z], i) => {
+      if (low && i % 2) return; const astride = !more && y > 1, p = crowd.add({ move: astride ? 'ride' : 'sit', x: 0, y: -50, z: 0, face: 0 }), back = more === 'facing' && z > 0 ? IN : 0, h = astride ? y : y - 0.46; // in a swing boat they sit face to face
+      this.riders.push(() => { node.updateWorldMatrix(true, false); on.set(x, h, z).applyMatrix4(node.matrixWorld); turn.set(0, 0, 1).transformDirection(node.matrixWorld); p.set({ x: on.x, y: on.y, z: on.z, face: Math.atan2(turn.x, turn.z) + back }); });
+    });
+    (this.mounts || []).forEach((m, i) => { if (!low || i % 2) board(m); }); (this.cars || []).forEach((c, i) => { if (!low || i % 2) board(c, 'level'); }); (this.boats || []).forEach((b) => board(b, 'facing'));
     const tower = of(/^helter-skelter$/)[0]; if (tower) for (let i = 0; i < some(3); i++) { const p = crowd.add({ move: 'slide', x: 0, y: -50, z: 0, face: 0 }), yaw = Math.atan2(tower.fx, tower.fz); this.riders.push((t) => { const q = slide(Math.min(1, ((t / 9 + i / 3) % 1) * 1.08) ** 1.25), c = Math.cos(yaw), s = Math.sin(yaw); p.set({ x: tower.x + q.x * c + q.z * s, y: tower.y + q.y + 0.03, z: tower.z - q.x * s + q.z * c, face: q.face + yaw }); }); }
   }
 
   /** Walk on to the end of the midway, then back. */
   stroll(w, from) { const to = w.dir > 0 ? 65 + 2 * noise(w.lane, 5) : 3 + 2 * noise(w.lane, 6), n = Math.max(1, Math.round(Math.abs(to - from) / 6)), pts = Array.from({ length: n }, (_, i) => MIDWAY.at(from + ((to - from) * (i + 1)) / n, w.lane + 0.3 * Math.sin(i * 1.7 + w.lane * 9) * (i < n - 1))); w.at = to; this.crowd.walk(w.p, pts, { height: this.height, then: 'wave' }); w.wait = Math.abs(to - from) / (w.move === 'skip' ? 1.6 : 1.1) + 3; }
 
-  /** `t`: seconds; `camera`: whoever is looking, to choose which copies are drawn. Set `beat` first if there is music to dance to. */
+  /** `t`: seconds; `camera`: whoever is looking, to choose which copies are drawn. Set `beat` first if there is music to dance to, and `lit` for how far the lamps are up. */
   update(t, dt, camera) {
     if (!this.ready) return; const eye = camera.position; for (const o of this.things) { const near = !o.far || (!this.low && Math.hypot(o.i.x - eye.x, o.i.z - eye.z, o.i.y - eye.y) < CLOSE); o.near.visible = near; if (o.far) o.far.visible = !near; }
     for (const f of this.rides) f(dt, t); for (const f of this.riders) f(t); for (const w of this.walkers) if ((w.wait -= dt) < 0) { w.dir *= -1; w.lane *= -1; this.stroll(w, w.at); }
     this.crowd.beat = this.beat; this.crowd.update(dt, camera); this.weave(t);
+    if (this.lit !== this.was) { this.was = this.lit; this.bulbs.uniforms.uOn.value = this.lit; for (const [, o] of this.strings) o.visible = this.lit > 0; for (const q of this.paint) q.emissiveIntensity = 0.42 * this.lit; }
   }
 
   dispose() { this.crowd?.dispose?.(); this.ribbons?.geometry.dispose(); this.ribbons?.material.dispose(); }
 }
-/** Where people sit, measured on the models: over a mount's middle, and on the seats of a wheel's car and of a swing boat (from the floor under their hips). */
-Object.assign(Celebration.prototype, { saddle: 0, bench: -1.2, plank: -2 });
