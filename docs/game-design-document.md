@@ -1,8 +1,8 @@
-# Welcome To Newent: game design document
+# The Newent Horror: game design document
 
 | | |
 |---|---|
-| **Game** | Welcome To Newent (package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
+| **Game** | The Newent Horror (Danny's name, 25 December 2026; "Welcome To Newent" before that; package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration and puzzles in a web browser |
 | **Version described** | 0.1.0, as the code stood on 25 December 2026 (commit `2152da6`, with the pull request that changed this line) |
 | **Status** | The game can be played from beginning to end. The world is built, all five puzzles are built, and solving them opens a door in the lake that leads to the Red Room and the last scene. From then on the town is clean and in bright sunshine |
@@ -99,7 +99,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 **How it happened.** The front page shows the snow globe, with **New game**. Pressing it plays the intro, with its music. It begins with Newent in full daylight, whole and in blossom, with fields and hills all round and no globe. A ring of light goes round the town and the glass grows up out of it, the country beyond crumbles away, and there is the town in a globe on a table. Then the snow and the ruin creep in from the rim until the middle has gone too, and the view goes straight on down into the town. It takes 20 seconds and can be skipped. **Start over**, and **Start again** after Game Over, are new games too, so they play it again. A game already begun has **Continue** in place of **New game**, and goes in without it.
 
-**The globe.** The front page then shows a snow globe on a wooden stand in a dark room, with NEWENT on a brass plate and snow falling inside. Look closely and the model under the glass is the whole game world. The title, "Welcome To Newent", is in thorny letters, and under it: "The town and its lake, some time after everyone left." From there the view drops through the glass and down into a street. On the way a deep, echoing voice says: *"Solve the puzzles, and save Newent from eternal darkness. Seek the Beast. He can help."* It is a different street every time.
+**The globe.** The front page then shows a snow globe on a wooden stand in a dark room, with NEWENT on a brass plate and snow falling inside. Look closely and the model under the glass is the whole game world. The title, "The Newent Horror", is in thorny letters, and under it: "The town and its lake, some time after everyone left." From there the view drops through the glass and down into a street. On the way a deep, echoing voice says: *"Solve the puzzles, and save Newent from eternal darkness. Seek the Beast. He can help."* It is a different street every time.
 
 **The streets.** You stand on snow-covered tarmac under a dim moon. Terraces of brick, plaster and timber lean over you with real shop names above boarded or broken windows. Ivy climbs the walls, roofs have holes in them, a street lamp flickers, a telephone box glows. Your boots creak in the snow, wind moves over the roofs, and a felt piano plays a few slow notes that never quite repeat. Now and then, for a few seconds, somebody seems to be standing at the upper window of the Market House.
 
@@ -1189,7 +1189,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Ultra quality. Fronts redrawn from photographs. Pubs and surgery opened |
 | **24 December** | The Shambles, the Living Forest, and pubs bigger inside than out |
 | | Pub music and 28 customers |
-| | "Welcome To Newent" title and Start over |
+| | "The Newent Horror" title (first "Welcome To Newent") and Start over |
 | | Tree whispers made backwards and stranger |
 | | Onion Fayre, Birds of Prey Centre, scarecrows and ghost halt. The Foley Road and Onslow Road estates taken out so that places sit closer together |
 | | Space bar actions, and arcade machines with original games |
