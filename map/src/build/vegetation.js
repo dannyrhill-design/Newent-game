@@ -18,6 +18,7 @@ export function leafPath(g, s) { // five-lobed ivy leaf
   g.closePath();
 }
 
+const LEAFIER = [2.2, 4.2, 1.5]; // dull leaves turned to green ones, as the sunshine reaches them
 /** Ivy climbing the given wall areas, thicker towards the ground. */
 let ivyLook;
 export function ivyMat() {
@@ -31,7 +32,7 @@ export function ivyMat() {
       for (const a of [0, 0.75, -0.75, 1.6, -1.6]) { g.beginPath(); g.moveTo(0, s * 0.4); g.lineTo(Math.sin(a) * s * 0.42, s * 0.1 - Math.cos(a) * s * 0.52); g.stroke(); }
       g.restore();
     }
-  }), 0.92));
+  }), 0.92, false, { fresh: LEAFIER }));
 }
 
 export function ivy(regions, scale = 1) {
@@ -54,12 +55,12 @@ export function ivy(regions, scale = 1) {
   return list.length ? instances(new THREE.PlaneGeometry(1, 1), look, list) : null;
 }
 
-const leafy = (map, roughness, upright) => weatherise(new THREE.MeshStandardMaterial({ map, alphaTest: 0.42, side: THREE.DoubleSide, roughness }), { key: upright ? 'blade' : 'leaf', porous: 0.3 },
+const leafy = (map, roughness, upright, more) => weatherise(new THREE.MeshStandardMaterial({ map, alphaTest: 0.42, side: THREE.DoubleSide, roughness }), { key: upright ? 'blade' : 'leaf', porous: 0.3, ...more },
   // grass is lit from above whichever side of the blade you see
   (s) => { if (upright) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);'); sunlit(s); });
 
 /** Sunshine coming through leaves, so that no tree is black from underneath. Nothing by moonlight. */
-export function sunlit(s) { if (SAVED) s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(.30, .30, .24);'); }
+export function sunlit(s) { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(.30, .30, .24)${SAVED ? '' : ' * mend_'};`); }
 
 export function instances(geo, mat, list) {
   const mesh = new THREE.InstancedMesh(geo, mat, list.length / 2);
@@ -70,7 +71,7 @@ export function instances(geo, mat, list) {
 
 /** Bare winter trees, grown from a few seeds. Returns a function that makes the meshes for one patch of them. */
 export function treeKit(terrain, barkMap, renderer) {
-  const mat = weatherise(new THREE.MeshStandardMaterial({ map: barkMap.map, normalMap: barkMap.normalMap, normalScale: new THREE.Vector2(1.3, 1.3), color: SAVED ? 0xd0c0a8 : 0x9a9084, roughness: 0.95 }), { key: 'bark', porous: 0.9 });
+  const mat = weatherise(new THREE.MeshStandardMaterial({ map: barkMap.map, normalMap: barkMap.normalMap, normalScale: new THREE.Vector2(1.3, 1.3), color: SAVED ? 0xd0c0a8 : 0x9a9084, roughness: 0.95 }), { key: 'bark', porous: 0.9, fresh: [1.9, 1.85, 1.65] });
   const grow = (light) => [3, 11, 23, 42, 57, 71].map((seed, kind) => { // `light`: the same trees without their finest twigs, for a distance
     const r = rng(seed), pos = [], nor = [], uv = [], idx = [], tips = [];
     const limb = (a, dir, len, r0, depth) => {
@@ -88,7 +89,7 @@ export function treeKit(terrain, barkMap, renderer) {
           if (depth ? t > 0.1 : t > 0.45) kids.push([p.clone(), d.clone(), rad]);
         }
       }
-      if (SAVED && depth >= 2) tips.push(p.clone());
+      if (depth >= 2) tips.push(p.clone());
       if (depth >= 4) return;
       for (const [q, dd, rad] of kids) for (let c = 0; c < (depth === 1 || depth === 3 ? 2 : 1 + (depth === 0)); c++) {
         if (r.chance(0.12)) continue;
@@ -100,28 +101,30 @@ export function treeKit(terrain, barkMap, renderer) {
     if (kind < 4) limb(new THREE.Vector3(0, -0.2, 0), new THREE.Vector3(r.range(-0.1, 0.1), 1, r.range(-0.1, 0.1)).normalize(), 3.6, 0.23, 0);
     else for (let i = 0; i < 4; i++) { const a = i * 1.57 + r.range(-0.5, 0.5), k = r.range(0.12, 0.42); limb(new THREE.Vector3(Math.cos(a) * 0.17, -0.25, Math.sin(a) * 0.17), new THREE.Vector3(Math.cos(a) * k, 1, Math.sin(a) * k).normalize(), r.range(3.6, 5.2), r.range(0.1, 0.17), 1); } // an alder: several stems from one stool
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); if (SAVED) g.userData.crown = crown(tips, kind, light);
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.userData.crown = () => (g.userData.made ??= crown(tips, kind, light));
     return g;
   });
   const full = grow(false), sparse = grow(true), white = new THREE.Color(1, 1, 1), cards = renderer && portraits(renderer, sparse);
   /** `tier`: 0 for trees close by, 1 without their finest twigs, 2 as pictures on crossed cards for a distance. */
-  return (spots, tier = 0) => {
+  const make = (spots, tier = 0, only) => {
     const variants = tier === 2 && cards ? cards.shapes : tier ? sparse : full, lists = variants.map(() => []);
     for (const [x, z, s, o] of spots) {
       const r = rng(Math.floor(x * 31 + z * 977) >>> 0), y = terrain.height(x, z), pick = r.int(0, 3), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, r() * 6.3, 0));
       if (o) q.premultiply(tilt(o));
       lists[o?.kind === 'alder' ? 4 + (pick % 2) : pick].push(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s, s)), white);
     }
-    const wood = lists.map((l, i) => l.length && instances(variants[i], tier === 2 && cards ? cards.material : mat, l));
-    if (SAVED && !(tier === 2 && cards)) lists.forEach((l, i) => l.length && wood.push(instances(variants[i].userData.crown, foliage(), l))); return wood.filter(Boolean);
+    const wood = only ? [] : lists.map((l, i) => l.length && instances(variants[i], tier === 2 && cards ? cards.material : mat, l));
+    if ((SAVED || only) && !(tier === 2 && cards)) lists.forEach((l, i) => l.length && wood.push(instances(variants[i].userData.crown(), foliage(), l))); return wood.filter(Boolean);
   };
+  /** Only the leaves of these trees, which come out as the sunshine reaches them. */
+  make.leaves = (spots) => make(spots, 1, true); return make;
 }
 
 /** A sprig of leaves on a card, pale so that each tree can colour its own; shared by every tree in the saved town. */
 let sprig;
 export const foliage = () => (sprig ??= (() => {
   const r = rng(19), map = canvas(256, (g, S) => { for (let i = 0; i < 64; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * 0.4 * S, k = r.range(0.62, 1), l = r.range(24, 38); g.save(); g.translate(S / 2 + Math.cos(a) * d, S / 2 + Math.sin(a) * d); g.rotate(r() * 6.283); g.fillStyle = `rgb(${255 * k},${255 * k},${255 * k})`; g.beginPath(); g.moveTo(0, -l / 2); g.quadraticCurveTo(l * 0.42, 0, 0, l / 2); g.quadraticCurveTo(-l * 0.42, 0, 0, -l / 2); g.fill(); g.restore(); } });
-  const m = leafy(map, 0.8, true); m.vertexColors = true; return m;
+  const m = leafy(map, 0.8, true, { budding: true }); m.vertexColors = true; return m;
 })());
 
 const CROWNS = [[0.26, 0.42, 0.07], [0.20, 0.36, 0.06], [0.92, 0.50, 0.62], [0.34, 0.46, 0.08], [0.24, 0.40, 0.09], [0.30, 0.44, 0.10]]; // the third is a cherry, in blossom
@@ -142,7 +145,7 @@ function portraits(renderer, shapes) {
   const mesh = new THREE.Mesh(shapes[0], new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: 'varying vec3 vN, vP; void main(){ vN = normal; vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec3 vN, vP; void main(){ vec3 n = normalize(vN); gl_FragColor = vec4(mix(vec3(.085, .066, .048) * (.65 + .35 * n.x) * (.75 + .25 * sin(vP.y * 23.)), vec3(.34, .37, .43), .62 * smoothstep(.35, .85, n.y)), 1.); }' })), eye = new THREE.OrthographicCamera(-half, half, tall, 0, 0.1, 60); scene.add(mesh); mesh.frustumCulled = false;
   const bark = mesh.material, leaves = SAVED ? new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { map: { value: foliage().map } }, vertexShader: 'attribute vec3 color; varying vec3 vC, vN; varying vec2 vU; void main(){ vC = color; vN = normal; vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform sampler2D map; varying vec3 vC, vN; varying vec2 vU; void main(){ vec4 t = texture2D(map, vU); if (t.a < .4) discard; gl_FragColor = vec4(t.rgb * vC * (.62 + .38 * normalize(vN).y), 1.); }' }) : null;
   const auto = renderer.autoClear, colour = renderer.getClearColor(new THREE.Color()), alpha = renderer.getClearAlpha(); renderer.setRenderTarget(target); renderer.setClearColor(0x15110d, 0); renderer.clear(); renderer.autoClear = false;
-  const cells = shapes.map((g, i) => [0, 1].map((side) => { mesh.geometry = g; eye.position.set(side ? 30 : 0, 0, side ? 0 : 30); eye.lookAt(0, 0, 0); eye.updateMatrixWorld(true); target.viewport.set(i * W, side * H, W, H); target.scissor.copy(target.viewport); target.scissorTest = true; renderer.setRenderTarget(target); renderer.render(scene, eye); if (SAVED) { mesh.geometry = g.userData.crown; mesh.material = leaves; renderer.render(scene, eye); mesh.material = bark; } return [i / shapes.length, side / 2]; }));
+  const cells = shapes.map((g, i) => [0, 1].map((side) => { mesh.geometry = g; eye.position.set(side ? 30 : 0, 0, side ? 0 : 30); eye.lookAt(0, 0, 0); eye.updateMatrixWorld(true); target.viewport.set(i * W, side * H, W, H); target.scissor.copy(target.viewport); target.scissorTest = true; renderer.setRenderTarget(target); renderer.render(scene, eye); if (SAVED) { mesh.geometry = g.userData.crown(); mesh.material = leaves; renderer.render(scene, eye); mesh.material = bark; } return [i / shapes.length, side / 2]; }));
   renderer.setRenderTarget(null); renderer.autoClear = auto; renderer.setClearColor(colour, alpha); mesh.material.dispose();
   const geo = cells.map((sides) => { const p = [], u = [], n = []; sides.forEach(([u0, v0], side) => { for (const [a, b] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) { p.push(side ? 0 : a * half, b * tall, side ? -a * half : 0); u.push(u0 + (a + 1) / 2 / shapes.length, v0 + b / 2); n.push(0, 1, 0); } }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); return g; });
   const material = weatherise(new THREE.MeshStandardMaterial({ map: target.texture, alphaTest: 0.22, side: THREE.DoubleSide, roughness: 1 }), { key: 'treecard', porous: 0, snow: 0 }, (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);').replace('#include <alphatest_fragment>', 'diffuseColor.rgb /= max(diffuseColor.a, .2);\n#include <alphatest_fragment>'); });
@@ -167,7 +170,7 @@ export function evergreenKit(terrain) {
     for (const k of [0, 2, 1, 0, 3, 2]) { pos.push(...P[k]); nor.push(c * 0.85, 0.5, s * 0.85); uv.push(k === 1 || k === 2 ? 1 : 0, k > 1 ? 0 : 1); }
   }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  const mat = leafy(map, 0.95), white = new THREE.Color(1, 1, 1);
+  const mat = leafy(map, 0.95, false, { fresh: LEAFIER }), white = new THREE.Color(1, 1, 1);
   const Q = new THREE.Quaternion(), E = new THREE.Euler(), place = (x, y, z, a, sx, sy, sz) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), Q.setFromEuler(E.set(0, a, 0)), new THREE.Vector3(sx, sy, sz));
   // a hedge panel: sprays over the faces and top of a 1 m block
   const hp = [], hn = [], hu = [];
@@ -177,7 +180,7 @@ export function evergreenKit(terrain) {
     for (const k of [0, 2, 1, 0, 3, 2]) { hp.push(...P[k]); hn.push(0, top ? 0.9 : 0.4, top ? 0.3 * s : 0.9 * s); hu.push(k === 1 || k === 2 ? 1 : 0, k > 1 ? 0 : 1); }
   }
   const hedge = new THREE.BufferGeometry(); hedge.setAttribute('position', new THREE.Float32BufferAttribute(hp, 3)); hedge.setAttribute('normal', new THREE.Float32BufferAttribute(hn, 3)); hedge.setAttribute('uv', new THREE.Float32BufferAttribute(hu, 2));
-  const core = new THREE.BoxGeometry(1.02, 0.92, 0.56).translate(0, 0.44, 0), dark = weatherise(new THREE.MeshStandardMaterial({ color: either(0x0b100a, 0x1a3414), roughness: 1 }), { key: 'core' });
+  const core = new THREE.BoxGeometry(1.02, 0.92, 0.56).translate(0, 0.44, 0), dark = weatherise(new THREE.MeshStandardMaterial({ color: either(0x0b100a, 0x1a3414), roughness: 1 }), { key: 'core', fresh: [3, 10, 3] });
   return {
     trees: (spots) => { const l = []; for (const [x, z, h, w] of spots) l.push(place(x, terrain.height(x, z) - 0.2, z, (x * 7 + z * 3) % 6.3, w, h, w), white); return l.length ? [instances(geo, mat, l)] : []; },
     hedges: (spots) => { const l = []; for (const q of spots) { const t = rng(q.seed); l.push(place(q.x, q.y - 0.1, q.z, -Math.atan2(q.dz, q.dx) + t.range(-0.05, 0.05), q.w * t.range(1, 1.08), q.h * t.range(0.9, 1.12), t.range(0.9, 1.3)), new THREE.Color().setHSL(0.3, 0.1, t.range(0.45, 0.85))); } return l.length ? [instances(hedge, mat, l), instances(core, dark, l)] : []; },
@@ -202,12 +205,12 @@ export function litterKit(terrain, physics, scale) {
   const tuft = new THREE.BufferGeometry(), TP = [], U = [], N = [];
   for (const a of [0, 1.05, 2.1]) { const x = Math.cos(a) / 2, z = Math.sin(a) / 2; for (const [k, y] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) { TP.push(x * k, y, z * k); U.push((k + 1) / 2, y); N.push(0, 1, 0); } }
   tuft.setAttribute('position', new THREE.Float32BufferAttribute(TP, 3)); tuft.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); tuft.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-  const leafMat = leafy(leaf, 0.7), tuftMat = leafy(blades, 0.9, true), hue = () => c.setHSL(r.range(0.12, 0.2), 0.25, either(r.range(0.35, 0.75), r.range(0.65, 0.95))).clone();
+  const leafMat = leafy(leaf, 0.7, false, { gone: true }), tuftMat = leafy(blades, 0.9, true, { fresh: [0.95, 2.3, 0.7] }), hue = () => c.setHSL(r.range(0.12, 0.2), 0.25, either(r.range(0.35, 0.75), r.range(0.65, 0.95))).clone();
   const posy = SAVED ? posies() : null;
   /** Steps through the patch whose corner is (i, j) * 32 m, a little at a time; ends with its [leaves, tufts]. */
   return function* (i, j) {
-    r = rng((i * 7919 + j * 104729 + 31) >>> 0); const leaves = [], tufts = [], own = r; let n;
-    const grass = (x, z, k) => { m.compose(v.set(x, terrain.height(x, z) - 0.02, z), q.setFromEuler(e.set(0, r() * 6.3, 0)), s.set(k, k * r.range(0.9, 1.6), k)); const c = hue(); if (SAVED && swept(x, z)) return; if (!terrain.decked?.(x, z)) tufts.push(m.clone(), c); };
+    r = rng((i * 7919 + j * 104729 + 31) >>> 0); const leaves = [], tufts = [], cut = [], own = r; let n; // `cut`: 1 for the weeds in the paving, which the sunshine clears away
+    const grass = (x, z, k) => { m.compose(v.set(x, terrain.height(x, z) - 0.02, z), q.setFromEuler(e.set(0, r() * 6.3, 0)), s.set(k, k * r.range(0.9, 1.6), k)); const c = hue(); if (SAVED && swept(x, z)) return; if (!terrain.decked?.(x, z)) tufts.push(m.clone(), c), !SAVED && cut.push(swept(x, z) ? 1 : 0); };
     /** One tussock with smaller ones round it, so nothing grows in polka dots. */
     const tussock = (x, z, k) => { if (terrain.paved?.(x, z)) return; if (SAVED) k *= 0.45; grass(x, z, k); for (let n = r.int(1, 5); n > 0; n--) { const a = r() * 6.3, d = k * r.range(0.25, 0.8), u = x + Math.cos(a) * d, w = z + Math.sin(a) * d; if (terrain.roadEdge(u, w) > 0.3 && !(terrain.trailLines?.distance(u, w) < 0.1)) grass(u, w, k * r.range(0.35, 0.8)); } };
     const swept = (x, z) => terrain.roadEdge(x, z) < 3.5 || terrain.paved?.(x, z) || inPoly(SETTS, x, z); // no weeds in the paving once the town is saved
@@ -232,6 +235,6 @@ export function litterKit(terrain, physics, scale) {
     yield; r = own;
     const seen = new Set();
     for (let a = 4; a < P; a += 8) for (let d = 4; d < P; d += 8) for (const b of physics.near(i * P + a, j * P + d).boxes) if (b.hx > 0.8 && !seen.has(b) && !b.seeThrough && Math.floor(b.x / P) === i && Math.floor(b.z / P) === j) { seen.add(b); for (let k = 0; k < b.hx * 4; k++) { const u = r.range(-b.hx, b.hx), w = (b.hz + r.range(0.02, 0.25)) * (r.chance(0.7) ? 1 : -1), x = b.x + b.dx * u - b.dz * w, z = b.z + b.dz * u + b.dx * w; if (terrain.roadEdge(x, z) > 0 && !physics.blocked(x, z)) grass(x, z, r.range(0.12, 0.4)); } }
-    return [posy ? [tuft, posy, leaves] : [geo, leafMat, leaves], [tuft, tuftMat, tufts]].map(([g, mat, l]) => { if (!l.length) return null; const o = instances(g, mat, l); o.castShadow = false; return o; });
+    return [posy ? [tuft, posy, leaves] : [geo, leafMat, leaves], [tuft, tuftMat, tufts]].map(([g, mat, l]) => { if (!l.length) return null; const own = l === tufts && !SAVED; if (own) { g = g.clone(); g.setAttribute('aMend', new THREE.InstancedBufferAttribute(Float32Array.from(cut), 1)); } const o = instances(g, mat, l); if (own) o.addEventListener('dispose', () => g.dispose()); o.castShadow = false; return o; });
   };
 }

@@ -35,15 +35,18 @@ export class Post {
       tDepth: { value: null }, uInvVP: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() }, uTime: { value: 0 }, uFrame: { value: 0 },
       tNoise: { value: mistNoise() }, tTerrain: { value: terrainTex }, uTerrain: { value: new THREE.Vector3(terrain.cx, terrain.cz, terrain.half) }, tMoon: { value: null }, uMoonVP: { value: new THREE.Matrix4() }, uMoonDir: { value: new THREE.Vector3() },
       uMoon: { value: 1 }, uMist: { value: 1 }, uLamp: { value: [] }, uLampCol: { value: [] },
-      uFar: { value: 165 }, uHaze: { value: new THREE.Color() },
+      uDawn: { value: 0 }, uFar: { value: 165 }, uHaze: { value: new THREE.Color() },
     };
     this.fog = new THREE.ShaderMaterial({ uniforms: this.u, defines: SAVED ? { STEPS: 28, FINE: 1 } : { STEPS: 28 }, vertexShader: VERT, depthTest: false, depthWrite: false, fragmentShader: /* glsl */`
       precision highp sampler3D; varying vec2 vUv;
       uniform sampler2D tDepth, tTerrain, tMoon; uniform sampler3D tNoise; uniform mat4 uInvVP, uMoonVP; uniform vec3 uEye, uMoonDir, uTerrain;
-      uniform float uTime, uFrame, uMoon, uMist, uFar; uniform vec3 uHaze; uniform vec4 uLamp[8]; uniform vec3 uLampCol[8];
+      uniform float uTime, uFrame, uMoon, uMist, uFar, uDawn; uniform vec3 uHaze; uniform vec4 uLamp[8]; uniform vec3 uLampCol[8];
       float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
       void main(){
         float z = texture2D(tDepth, vUv).r; vec4 w = uInvVP * vec4(vUv * 2. - 1., z * 2. - 1., 1.); vec3 rd = w.xyz / w.w - uEye; float dist = length(rd); rd /= dist;
+        // uDawn: how far the night has turned to day (fx/thaw.js)
+        vec3 q_ = uEye + rd * dist; float far_ = z < 1. ? max(1. - exp(-pow(dist * .0024, 2.)), smoothstep(uFar * .55, uFar * .94, dist) * (1. - smoothstep(16., 32., q_.y - texture2D(tTerrain, (q_.xz - uTerrain.xy) / uTerrain.z * .5 + .5).r))) : 0.; vec4 fine_ = vec4(far_ * uHaze * (1. + .5 * pow(max(dot(rd, uMoonDir), 0.), 8.)), 1. - far_);
+        if (uDawn >= 1.) { gl_FragColor = fine_; return; }
         #ifdef FINE // no mist on a summer's day: only the blue of distance, deepening to hide where the town ends. uMist 0 is a room high above it
         vec3 q = uEye + rd * dist; float far = z < 1. && uMist > 0. ? max(1. - exp(-pow(dist * .0024, 2.)), smoothstep(uFar * .55, uFar * .94, dist) * (1. - smoothstep(16., 32., q.y - texture2D(tTerrain, (q.xz - uTerrain.xy) / uTerrain.z * .5 + .5).r))) : 0.;
         gl_FragColor = vec4(far * uHaze * (1. + .5 * pow(max(dot(rd, uMoonDir), 0.), 8.)), 1. - far); return;
@@ -67,7 +70,7 @@ export class Post {
         // the town is only built so far: before that, let it sink into the colour of the night behind it
         if (z < 1.) { vec3 p = uEye + rd * dist; float k = smoothstep(uFar * .5, uFar * .93, dist) * (1. - smoothstep(16., 32., p.y - texture2D(tTerrain, (p.xz - uTerrain.xy) / uTerrain.z * .5 + .5).r)), m = max(mu, 0.);
           vec3 night = mix(vec3(.020, .028, .045), vec3(.003, .005, .012), pow(max(rd.y, 0.), .45)) + vec3(.55, .6, .68) * (pow(m, 260.) * .55 + pow(m, 28.) * .045) * .7; S += T * k * night; T *= 1. - k; }
-        gl_FragColor = vec4(S, T);
+        gl_FragColor = mix(vec4(S, T), fine_, uDawn);
       }` });
     this.blend = new THREE.ShaderMaterial({ uniforms: { tScene: { value: null }, tFog: { value: null }, tDepth: { value: null }, uPx: { value: new THREE.Vector2() }, uNF: { value: new THREE.Vector2(0.08, 900) } }, vertexShader: VERT, depthTest: false, depthWrite: false, fragmentShader: `
       varying vec2 vUv; uniform sampler2D tScene, tFog, tDepth; uniform vec2 uPx, uNF;

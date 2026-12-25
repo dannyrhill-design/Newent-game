@@ -4,7 +4,7 @@
  *
  *   'lake'   all five puzzles solved, and not enough finds: the door in the lake (world/ending.js)
  *   'fair'   enough finds collected, and puzzles left to do: the big top at the Onion Fayre (world/bigtop.js)
- *   'full'   both: a door somewhere in town, in place of the other two
+ *   'full'   both: a door that comes up through a street, in place of the other two (world/doorway.js)
  *
  * It can change while the player is out: with the door up in the lake and a last find collected, 'lake' becomes 'full'.
  * An ending already under way is seen through, whatever is found or solved meanwhile. No drawing code in here.
@@ -12,7 +12,7 @@
 export const ENDINGS = ['lake', 'fair', 'full'];
 
 /** The endings that have been built. While one has not, the player is given the best that has, so nobody is left without. */
-export const READY = { lake: true, fair: true, full: false };
+export const READY = { lake: true, fair: true, full: true };
 
 /** `puzzles`, `finds`: whether there are enough of each; `ended`: whether this game has had its ending. Returns the ending that is open, or ''. */
 export function winning({ puzzles, finds, ended = false }, ready = READY) {
