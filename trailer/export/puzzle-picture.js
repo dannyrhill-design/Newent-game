@@ -1,0 +1,1 @@
+record('church','picture',8,{setup:async(p)=>{ let s=5; p.game.rules.random=()=>(s=(s*16807)%2147483647)/2147483647; },at:[[0,p=>p.game.begin()],...Array.from({length:12},(_,k)=>[3.3+k*.38,p=>{ const g=p.game,r=g.rules; const i=r.at.findIndex((t,j)=>t!==j); if(i<0) return; g.choose(i); g.choose(r.at[i]); }])]})

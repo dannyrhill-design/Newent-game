@@ -1,0 +1,22 @@
+(()=>{
+const N=window.newent||{mats:{}}, HOME=window.newent?5301:5302; 
+class Out{
+ constructor(name){this.name=name;this.geos=new Map();this.mats=new Map();this.imgs=new Map();this.objs=[];this.chunks=[];this.size=0;this.pend=[];}
+ buf(a){ const o=this.size,u=new Uint8Array(a.buffer,a.byteOffset,a.byteLength).slice(); this.chunks.push(u); this.size+=u.byteLength; const pad=(4-this.size%4)%4; if(pad){this.chunks.push(new Uint8Array(pad));this.size+=pad;} return [o,a.length,a.constructor.name]; }
+ attr(at){ if(!at) return null; const n=at.count,k=at.itemSize,o=new Float32Array(n*k); const g=['getX','getY','getZ','getW']; if(!at.isInterleavedBufferAttribute&&!at.normalized&&at.array instanceof Float32Array) o.set(at.array.subarray(0,n*k)); else for(let i=0;i<n;i++)for(let j=0;j<k;j++)o[i*k+j]=at[g[j]](i); return {d:this.buf(o),k}; }
+ geo(g){ let r=this.geos.get(g.uuid); if(r) return r.id; r={id:this.geos.size,n:g.attributes.position.count,a:{},groups:g.groups}; this.geos.set(g.uuid,r); for(const [k,v] of Object.entries(g.attributes)) if(!v.isInstancedBufferAttribute) r.a[k]=this.attr(v); if(g.index) r.i=this.buf(Uint32Array.from(g.index.array)); return r.id; }
+ img(t){ if(!t||!(t.image||t.isRenderTargetTexture)) return null; const key=t.source?.uuid||t.uuid; let id=this.imgs.get(key); if(id===undefined){ id=this.imgs.size; this.imgs.set(key,id); this.pend.push([id,t]); } return {id,repeat:t.repeat.toArray(),offset:t.offset.toArray(),flipY:t.flipY,srgb:t.colorSpace==='srgb'}; }
+ mat(m){ let r=this.mats.get(m.uuid); if(r) return r.id; const named=[...Object.entries(N.mats).map(([k,v])=>[k,v]),...Object.entries(N.pubMats||{}).map(([k,v])=>['pub-'+k,v])].find(([k,v])=>v===m);
+  r={id:this.mats.size,name:named?.[0]||m.name||'',type:m.type,key:m.customProgramCacheKey?.().slice(0,80),color:m.color?.toArray(),rough:m.roughness,metal:m.metalness,emi:m.emissive?.toArray(),emiI:m.emissiveIntensity,opacity:m.opacity,transparent:m.transparent,alphaTest:m.alphaTest,side:m.side,vc:m.vertexColors,ns:m.normalScale?.x,map:this.img(m.map),nor:this.img(m.normalMap),rou:this.img(m.roughnessMap),em:this.img(m.emissiveMap),alphaMap:this.img(m.alphaMap)}; if(m.uniforms) r.un=Object.keys(m.uniforms); this.mats.set(m.uuid,r); return r.id; }
+ add(root,tag,{hidden=true}={}){ root.updateMatrixWorld(true); const go=(o)=>{ if(!hidden&&!o.visible) return; if(o.isMesh&&o.geometry?.attributes.position){ const ms=Array.isArray(o.material)?o.material:[o.material]; const e={tag,name:o.name||o.parent?.name||'',g:this.geo(o.geometry),m:ms.map(m=>this.mat(m)),x:o.matrixWorld.toArray(),skin:!!o.isSkinnedMesh}; if(o.isInstancedMesh){ e.im=this.buf(o.instanceMatrix.array.slice(0,o.count*16)); if(o.instanceColor) e.ic=this.buf(Float32Array.from(o.instanceColor.array.slice(0,o.count*3))); e.count=o.count; } this.objs.push(e);} for(const c of o.children) go(c); }; go(root); }
+ async post(name,body,app){ await fetch(`http://127.0.0.1:${HOME}/save/`+this.name+'/'+name,{method:'POST',body,headers:app?{'x-append':'1'}:{}}); }
+ async png(t){ const im=t.image; const c=document.createElement('canvas'); 
+  if(t.isRenderTargetTexture||(!im.data&&!(im instanceof HTMLImageElement||im instanceof HTMLCanvasElement||im instanceof ImageBitmap||(window.OffscreenCanvas&&im instanceof OffscreenCanvas)))) return null;
+  c.width=im.width;c.height=im.height; const g=c.getContext('2d'); if(im.data){ const d=g.createImageData(im.width,im.height); const s=im.data; if(s.length!==d.data.length) return null; d.data.set(s); g.putImageData(d,0,0);} else g.drawImage(im,0,0); return await new Promise(r=>c.toBlob(r,'image/png')); }
+ async done(){ const bad=[]; for(const [id,t] of this.pend){ const b=await this.png(t); if(b) await this.post('img'+id+'.png',b); else bad.push(id);} 
+  await this.post('data.bin',new Uint8Array(0)); let acc=[],n=0; const fl=async()=>{ if(n){ await this.post('data.bin',new Blob(acc),true); acc=[];n=0; } }; for(const c of this.chunks){ acc.push(c); n+=c.byteLength; if(n>6e7) await fl(); } await fl();
+  await this.post('meta.json',JSON.stringify({geos:[...this.geos.values()],mats:[...this.mats.values()],objs:this.objs,bad}));
+  let tri=0,ti=0; const gs=[...this.geos.values()]; for(const o of this.objs){ const g=gs[o.g],k=(g.i?g.i[1]:g.n)/3; tri+=k; ti+=k*(o.count||1);} return {objs:this.objs.length,geos:gs.length,mats:this.mats.size,imgs:this.imgs.size,MB:this.size/1e6,tri:Math.round(tri),instTri:Math.round(ti),bad}; }
+}
+window.Out=Out; return 'ok';
+})()

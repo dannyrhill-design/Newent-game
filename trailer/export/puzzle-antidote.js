@@ -1,0 +1,1 @@
+record('surgery','pills',5.5,{setup:async(p,S)=>{ for(const [i,s] of [[0,'a'],[1,'a'],[2,'a'],[4,'b'],[5,'b'],[6,'b']]) p.game.put(i,s); for(let i=0;i<48;i++)S(1/24);},at:[[.1,p=>p.game.put(3,'a')],[.7,p=>p.game.put(7,'b')],[1.5,p=>{p.game.rules.odd=2;p.game.rules.way=1;p.game.weigh()}]]})

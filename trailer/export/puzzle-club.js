@@ -1,0 +1,5 @@
+(async()=>{ const f=await (await fetch('/models/puzzles/voice/replies.json')).json(); let out={};
+ const all=[]; for(let i=0;i<20;i++){ const a=await (await fetch(`/models/puzzles/voice/${String(i).padStart(2,'0')}.json`)).json(); a.forEach((r,k)=>all.push([i*10+k,r])); }
+ const q=all.find(([n,r])=>/murder/.test(r.ask)); out.ask=q[1].ask; out.len=q[1].length; const b=await (await fetch(`data:audio/mpeg;base64,${q[1].sound}`)).blob(); await fetch('http://127.0.0.1:5302/save/voice/vesper-murder.bin',{method:'POST',body:b}); const w=f.find(r=>r.name==='wrong1'); out.w=w.length; await fetch('http://127.0.0.1:5302/save/voice/vesper-cackle.bin',{method:'POST',body:await (await fetch(`data:audio/mpeg;base64,${w.sound}`)).blob()});
+ out.rec=await record('club','club',7.5,{setup:async(p,S)=>{ const v=p.game.voice,line=await v.get(q[0],q[1].ask),say=v.say.bind(v); let first=true; v.say=(l)=>{ if(first){first=false; say(line);} else say(l); }; for(let i=0;i<30;i++) S(1/24); }, at:[[.05,p=>p.game.begin()],[3.9,p=>{ const g=p.game,r=g.question.right; g.answer((r+1)%5); }]]});
+ return out; })()
