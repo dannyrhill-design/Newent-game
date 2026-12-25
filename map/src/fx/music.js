@@ -23,7 +23,7 @@ const CHANNELS = {
   fayre: { level: 1, hall: 0.7, echo: 0.35 }, birds: { level: 1, hall: 0.9, echo: 0.45 }, scarecrows: { level: 1, hall: 0.6, echo: 0.3 },
   redroom: { level: 1, hall: 0.8, echo: 0.3 },
   // the pubs keep a beat, so they get a small room in place of the long echoes
-  george: { level: 0.66, hall: 0.1, room: 0.6 }, blackdog: { level: 1, hall: 0.02, room: 0.3 }, redlion: { level: 1.1, hall: 0.02, room: 0.2 }, glam: { level: 0.65, hall: 0.05, room: 0.3 },
+  george: { level: 0.66, hall: 0.1, room: 0.6 }, blackdog: { level: 1, hall: 0.02, room: 0.3 }, redlion: { level: 1.1, hall: 0.02, room: 0.2 }, glam: { level: 0.65, hall: 0.02, room: 0.16 },
 };
 
 /** The pub these shares put you in, if any. */

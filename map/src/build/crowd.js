@@ -27,7 +27,7 @@ class Person {
   set({ move, x, y, z, face, yaw, rate, start }) {
     if (x !== undefined) this.x = x; if (y !== undefined) this.y = y; if (z !== undefined) this.z = z; if ((face ?? yaw) !== undefined) this.face = face ?? yaw; if (rate !== undefined) this.rate = rate; if (start !== undefined) this.start = start;
     if (move !== undefined && move !== this.move) {
-      const { clips } = this.who, clip = clips[move] ?? clips[move === 'skip' ? 'run' : move === 'maypole' ? 'maypole-l' : 'chat'];
+      const { clips } = this.who, clip = clips[move] ?? clips[move === 'skip' ? 'run' : move === 'maypole' ? 'maypole-l' : 'chat'] ?? Object.values(clips)[0];
       if (this.clip) { const [a, b, k] = this.frame; this.old = k < 0.5 ? a : b; this.fade = 0; }
       this.move = move; this.clip = clip; this.time = this.start * clip[2]; this.route = null;
     }
@@ -38,7 +38,8 @@ class Person {
 }
 
 export class Crowd {
-  static async load(base, options = {}) { const { scene, parser } = await packed(`${base}models/crowd/`, 'crowd.json'), crowd = new Crowd(options); await crowd.unpack(scene, parser); return crowd; }
+  /** file: 'crowd' for the townspeople of the endings, 'club' for the night out in Chamber 22. */
+  static async load(base, { file = 'crowd', ...options } = {}) { const { scene, parser } = await packed(`${base}models/crowd/`, `${file}.json`), crowd = new Crowd(options); await crowd.unpack(scene, parser); return crowd; }
 
   /** max: how many people can be shown at once. near: metres within which the detailed copies are drawn. */
   constructor({ max = 200, shadows = true, near = 14, seed = 7 } = {}) { this.max = max; this.shadows = shadows; this.near = near; this.r = rng(seed); this.group = new THREE.Group(); this.group.name = 'crowd'; this.people = []; this.rings = []; this.beat = null; this.clock = 0; this.order = []; this.drawn = { near: 0, far: 0 }; }

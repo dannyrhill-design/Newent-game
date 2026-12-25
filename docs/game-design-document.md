@@ -1,8 +1,8 @@
-# Welcome To Newent: game design document
+# The Newent Horror: game design document
 
 | | |
 |---|---|
-| **Game** | Welcome To Newent (package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
+| **Game** | The Newent Horror (Danny's name, 25 December 2026; "Welcome To Newent" before that; package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration and puzzles in a web browser |
 | **Version described** | 0.1.0, as the code stood on 25 December 2026 (commit `2152da6`, with the pull request that changed this line) |
 | **Status** | The game can be played from beginning to end. The world is built, all five puzzles are built, and solving them opens a door in the lake that leads to the Red Room and the last scene. From then on the town is clean and in bright sunshine |
@@ -99,7 +99,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 **How it happened.** The front page shows the snow globe, with **New game**. Pressing it plays the intro, with its music. It begins with Newent in full daylight, whole and in blossom, with fields and hills all round and no globe. A ring of light goes round the town and the glass grows up out of it, the country beyond crumbles away, and there is the town in a globe on a table. Then the snow and the ruin creep in from the rim until the middle has gone too, and the view goes straight on down into the town. It takes 20 seconds and can be skipped. **Start over**, and **Start again** after Game Over, are new games too, so they play it again. A game already begun has **Continue** in place of **New game**, and goes in without it.
 
-**The globe.** The front page then shows a snow globe on a wooden stand in a dark room, with NEWENT on a brass plate and snow falling inside. Look closely and the model under the glass is the whole game world. The title, "Welcome To Newent", is in thorny letters, and under it: "The town and its lake, some time after everyone left." From there the view drops through the glass and down into a street. On the way a deep, echoing voice says: *"Solve the puzzles, and save Newent from eternal darkness. Seek the Beast. He can help."* It is a different street every time.
+**The globe.** The front page then shows a snow globe on a wooden stand in a dark room, with NEWENT on a brass plate and snow falling inside. Look closely and the model under the glass is the whole game world. The title, "The Newent Horror", is in thorny letters, and under it: "The town and its lake, some time after everyone left." From there the view drops through the glass and down into a street. On the way a deep, echoing voice says: *"Solve the puzzles, and save Newent from eternal darkness. Seek the Beast. He can help."* It is a different street every time.
 
 **The streets.** You stand on snow-covered tarmac under a dim moon. Terraces of brick, plaster and timber lean over you with real shop names above boarded or broken windows. Ivy climbs the walls, roofs have holes in them, a street lamp flickers, a telephone box glows. Your boots creak in the snow, wind moves over the roofs, and a felt piano plays a few slow notes that never quite repeat. Now and then, for a few seconds, somebody seems to be standing at the upper window of the Market House.
 
@@ -280,7 +280,7 @@ Five of them hide the way to a [puzzle](#the-five-puzzles).
 | **The Market House** | Open below on oak posts. Steps up to a door that leads straight to the blue lobby. The council chamber behind it, with its horseshoe of tables and one candle, can now only be seen through the windows |
 | **St Mary's Church** | Tower porch, nave, gallery, chancel and south chapel, with pews, organ, pulpit, font, stands of candles, the tomb of a knight and lady, and the foot of a Saxon cross |
 | **The Circle Club** | A bar, the last nine pins of a skittle alley, and seven stools in a ring round a candle, with an eighth place left empty |
-| **Chamber 22** | The former United Reformed Church of 1846, now a near-black hall with a stage, a green bar lit with bulbs, and a dead mirror ball |
+| **Chamber 22** | The former United Reformed Church of 1846. Inside, far bigger than the building, is a night club after Prince's Glam Slam in Minneapolis as it was about 1990; see [The club in Chamber 22](#the-club-in-chamber-22) |
 | **Newent Library** | A reading room with bookcases, one of them fallen, a counter with a date stamp, a children's corner, dead computers and one book left open |
 | **Holts Health Centre** | Waiting room, reception, consulting rooms, a wheelchair left where it stopped, and chairs set out for a talk nobody gave |
 | **The George Hotel** | See below |
@@ -321,6 +321,21 @@ Each is bigger inside than out, with its own light and music that ignore the nig
 ![The George](pictures/george.jpg)
 ![The Black Dog](pictures/black-dog.jpg)
 ![The Red Lion](pictures/red-lion.jpg)
+
+### The club in Chamber 22
+
+![The dance floor of the club](pictures/club.jpg)
+
+Asked for on 25 December: the inside should resemble Prince's Glam Slam club in the early 1990s, full of the people who were his fans in the 80s and early 90s, with music to suit. It follows what people who were there remember of the Minneapolis club ([prince.org](https://prince.org/msg/7/416720), [The Current](https://www.thecurrent.org/feature/2019/04/18/sharon-smith-akinsanya-on-glam-slam)): one great dark room with steel pillars, a stage, a balcony all round, painted walls, beds to lie on and a booth kept for one guest. The diamond velvet, the wall of screens and the glittering mesh come from memories of its sister club in Los Angeles.
+
+| Part | What is there |
+|---|---|
+| Room | 30 by 30 metres and 8.4 high, 740 metres above the town. Stairs to the balcony on the left as you come in |
+| Light | 26 lamps; moving beams, a mirror ball and a wall of screens that follow the beat of the music |
+| People | 60 at most: 25 dancers who change step every sixteen beats, others at the bars, in the booths and along the balcony, three bartenders, a DJ, a singer, a guitarist and a keytar player. On Low picture quality 14 dance |
+| Left out on purpose | Prince himself, the likeness of any real person, his symbol, the club's name and its logo. The sign says CHAMBER 22, and nobody sits in the roped-off booth |
+
+The club is solid where you would expect: people can be walked round but not through, and a lane is left open from the door to the stage. Files: `src/build/club.js` (room), `src/fx/club.js` (lights, screens, walls), `src/world/clubbers.js` (who stands where), `src/build/clubbers.js` (loads and moves them).
 
 ### The Shambles
 
@@ -786,7 +801,8 @@ The music is composed as you walk, in the manner Brian Eno described for "Music 
 | Fayre | Onion Fayre | Musical box |
 | Birds | Birds of Prey Centre | Hollow pipes and air |
 | Scarecrows | The Butts and The Crofts | Dry lute, bowed wire |
-| Club | Circle Club, Chamber 22 | Worn electric piano |
+| Club | Circle Club | Worn electric piano |
+| Glam | Chamber 22 | Fast, tight early 80s funk, original songs, with a beat the lamps follow |
 | Day | The streets, railway, fields, fayre, birds and scarecrows, once Newent is saved | A bright piece of its own |
 | Red Room | The Red Room | Unhurried double bass, brushes, and something behind the curtains |
 | George | The George | Dream pop, 60 to 70 beats a minute |
@@ -907,6 +923,7 @@ The game is about 15,000 lines across its source, tests and tools. The [map READ
 | What the trees say | the top of `tools/make_whispers.py` |
 | When the tentacle comes | `src/world/deep.js` |
 | Which haunted places are open | `OPEN` in `src/world/grounds.js` |
+| Who is where in the club | `CLUBBERS` in `src/world/clubbers.js` |
 | Who sits where in the pubs | `CAST` and `SPOTS` in `src/world/regulars.js` |
 | The intro of a new game | its times in `src/world/film.js`; the picture is `look(rot, globe)` in `src/fx/title.js` |
 | The opening announcement | `LINES`, the voice and the echo at the top of `tools/make_opening.py`; how it plays is in `src/fx/opening.js` |
@@ -1172,7 +1189,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Ultra quality. Fronts redrawn from photographs. Pubs and surgery opened |
 | **24 December** | The Shambles, the Living Forest, and pubs bigger inside than out |
 | | Pub music and 28 customers |
-| | "Welcome To Newent" title and Start over |
+| | "The Newent Horror" title (first "Welcome To Newent") and Start over |
 | | Tree whispers made backwards and stranger |
 | | Onion Fayre, Birds of Prey Centre, scarecrows and ghost halt. The Foley Road and Onslow Road estates taken out so that places sit closer together |
 | | Space bar actions, and arcade machines with original games |
