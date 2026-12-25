@@ -593,7 +593,7 @@ From the moment "You saved Newent" has been read, the whole town is in bright su
 | **Buildings** | Broken and boarded windows, holes in roofs, grime, crooked signs | Whole windows with curtains, mended roofs, clean walls, straight signs, bright doors, striped awnings, flowers in pots, baskets and boxes |
 | **Streets and rooms** | Rubbish, cracks, dead leaves, fallen furniture | Swept, mended and put straight |
 | **Land and lake** | Bare trees, dead grass, dark water | Leaves and cherry blossom, mown grass with daisies and spring flowers, clear blue water |
-| **Fayre, birds, railway** | Rotten stalls, a fallen marquee, cages with holes | New stalls and marquee, boxes of onions, fresh boards |
+| **Fayre, birds, railway** | Rotten stalls, a fallen marquee, cages with holes | The whole fair painted and put up again (`places/fair`), fresh boards |
 | **In the air** | Glowing orbs, snow | Butterflies, hummingbirds and blossom |
 | **Trees with faces** | Watch and whisper | Look contented, and are silent |
 | **Threats** | Red onions, scarecrows that move and drain life, birds that dive | None. The scarecrows stand still and the birds only fly |
@@ -836,7 +836,7 @@ The game is about 15,000 lines across its source, tests and tools. The [map READ
 | The door in the lake, the bell, the ferry and the Red Room | the numbers at the top of `src/world/ending.js`; how they look is in `src/build/ending.js` and `src/build/redroom.js` |
 | How the bell calls the player | `CALL` in `src/world/ending.js`; its light is `src/fx/beacon.js` |
 | The last scene | its times, flight and fireworks in `src/world/finale.js`; the picture in `src/fx/finale.js`, the creatures and petals in `src/fx/flyers.js`, the sparks in `src/fx/fireworks.js`, the sounds in `src/fx/finale-sounds.js` and `src/fx/finale-music.js` |
-| The saved town | whether it is saved: `src/world/saved.js`. Its sun and sky are in `src/fx/sky.js`, its new stalls and boards in `src/build/mended.js`; elsewhere look for `SAVED`, `either(ruined, saved)` and `worn(...)` |
+| The saved town | whether it is saved: `src/world/saved.js`. Its sun and sky are in `src/fx/sky.js`, its restored fair in `areas/src/fair.py`, its new boards in `src/build/mended.js`; elsewhere look for `SAVED`, `either(ruined, saved)` and `worn(...)` |
 | What the trees say | the top of `tools/make_whispers.py` |
 | When the tentacle comes | `src/world/deep.js` |
 | Which haunted places are open | `OPEN` in `src/world/grounds.js` |
@@ -919,6 +919,7 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 309 MB
 | Tentacle, 30 bones, 5 movements | `tentacle` | 60,132 / 4,716 | 5.1 MB | This project |
 | 28 pub customers, 63 bones and 1 loop each | `people` | 31,914 to 60,312 / under 5,000 | 73.3 MB | This project, on MakeHuman bodies |
 | Onion Fayre | `places/fayre` | 318,495 in all | 23.9 MB | This project |
+| Onion Fair restored, with big top, maypole, big wheel and swing boats | `places/fair` | about 320,000 in all | 17.6 MB, 8.3 MB once built | This project |
 | Birds of Prey Centre | `places/mews` | 122,506 in all | 15.5 MB | This project |
 | Birds of prey, six kinds | `places/raptors` | 9,400 each near, about 630 to 870 far | 6.6 MB | This project |
 | Scarecrows and crow | `places/scarecrows` | 228,265 in all | 18.4 MB | This project |

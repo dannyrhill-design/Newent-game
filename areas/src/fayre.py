@@ -28,7 +28,7 @@ def sign(name, w, h=None, t=.03):
 def onion(r, seed=0, lie=None, green=False, n=11):
     """One onion, neck up. Some are pale, some have gone black."""
     q = np.random.default_rng(seed); k = q.uniform(.85, 1.1); pr = [(.10, -.90 * k), (.66, -.70 * k), (1., -.05), (.86, .46 * k), (.42, .82 * k), (.14, 1.08 * k), (.09, 1.42 * k)]
-    m = lathe([(a * r, z * r) for a, z in pr], n, True); m.uv = np.stack([np.arctan2(m.v[:, 0], m.v[:, 1]) / TAU * .5 + q.random(), m.v[:, 2] / r * .22 + q.random()], 1); m = m.tint(np.array([1., .95, .9]) * q.uniform(.55, 1.05) if q.random() < .8 else np.array([.22, .20, .17])); R = rot(*(q.uniform(-1, 1, 3) * (70 if lie is None else lie))); return m.at((0, 0, 0), R)
+    m = lathe([(a * r, z * r) for a, z in pr], n, True); m.uv = np.stack([np.arctan2(m.v[:, 0], m.v[:, 1]) / TAU * .5 + q.random(), m.v[:, 2] / r * .22 + q.random()], 1); m = m.tint(np.array([1., .95, .9]) * q.uniform(.55, 1.05) if q.random() < .8 or lib.NEW else np.array([.22, .20, .17])); R = rot(*(q.uniform(-1, 1, 3) * (70 if lie is None else lie))); return m.at((0, 0, 0), R)
 
 
 def onion_string(length, r=.042, seed=0):
@@ -43,8 +43,8 @@ def boards(n, w, h, t, gap=.006, seed=0, gone=0., col=None, wob=.006):
     q = np.random.default_rng(seed); s = w / n; out = []
     for i in range(n):
         g, a, b, c = q.random(), q.normal(0, wob), q.normal(0, wob), q.uniform(.82, 1.08)
-        if g < gone: continue
-        out.append(box(s - gap, t, h * (1 if g > gone * 1.6 else q.uniform(.5, .9)), .004).slide(seed * 31 + i).tint([c, c, c]).at((-w / 2 + s * (i + .5), a, h / 2 if g > gone * 1.6 else h * .4), rot(0, b * 60, 0)))
+        if g < gone and not lib.NEW: continue
+        out.append(box(s - gap, t, h * (1 if g > gone * 1.6 or lib.NEW else q.uniform(.5, .9)), .004).slide(seed * 31 + i).tint([c, c, c]).at((-w / 2 + s * (i + .5), a, h / 2 if g > gone * 1.6 or lib.NEW else h * .4), rot(0, b * 60, 0)))
     return out
 
 
@@ -58,7 +58,7 @@ def bulbs(points, r=.03):
 
 
 def torn(m, scale, level, seed, extra=0.):
-    return clip(m, noise(m.v, scale, seed, 4) + level + extra)
+    return m if lib.NEW else clip(m, noise(m.v, scale, seed, 4) + level + extra)
 
 
 # ---------- carousel ----------
@@ -70,7 +70,7 @@ def carousel():
     k = 10; ri = 1.22
     for i in range(k):
         a = i * 360 / k; R = rot(z=a); w = 2 * ri * np.tan(np.pi / k); P = lambda x, y, z: R @ np.array([x, y - ri, z]); n.add('paint', box(w, .05, .70, .01).at(P(0, .0, .72), R), col=[MAROON, BLUE][i % 2]); n.add('paint', box(w, .05, .62, .01).at(P(0, 0, 4.02), R), col=[GREEN, MAROON][i % 2])
-        if i not in (3, 7): n.add('mirror', box(w - .16, .012, 2.42, .001).slide(i).at(P(0, .01, 2.38), R))
+        if i not in (3, 7) or lib.NEW: n.add('mirror', box(w - .16, .012, 2.42, .001).slide(i).at(P(0, .01, 2.38), R))
         else: n.add('mirror', torn(sheet(lambda u, v: np.stack([(u - .5) * (w - .16), u * 0, v * 2.42], -1), 12, 30), .5, -.05, i).at(P(0, .01, 1.17), R)); n.add('timber', box(w - .1, .02, 2.5, .003).at(P(0, .04, 2.38), R))
         for s in (-1, 1): n.add('gold', tube([(s * (w / 2 - .055), -.02, z) for z in np.linspace(1.08, 3.70, 2)], .035, 8).at(P(0, 0, 0), R))
         for z in (1.12, 3.66): n.add('gold', beam((-w / 2 + .05, 0, z), (w / 2 - .05, 0, z), .06, .08, bev=.02).at(P(0, -.02, 0), R))
@@ -84,10 +84,10 @@ def carousel():
         T.add('timber', beam([1.36 * np.cos(a), 1.36 * np.sin(a), DECK - .09], [4.86 * np.cos(a), 4.86 * np.sin(a), DECK - .09], .07, .12, bev=.008, seed=i))
         for j in range(19):
             r = 1.46 + j * .181; g = q.random(); t = q.uniform(.7, 1.05)
-            if g < .035 and 3 < j < 17: continue
+            if g < .035 and 3 < j < 17 and not lib.NEW: continue
             m = box(.174, 2 * r * np.tan(h) - .012, .028, 0).slide(i * 40 + j).tint([t, t * .97, t * .93]).at((r, 0, DECK - .014 + q.normal(0, .0015)), rot(0, q.normal(0, .5), q.normal(0, .3))); T.add('timber', m.at(R=c))
         rr = 4.90; T.add('paint', box(.035, 2 * rr * np.tan(h) + .01, .20, .006).slide(i).at((rr, 0, DECK - .09)).at(R=c), col=[RED, CREAM][i % 2]); T.add('gold', beam((rr + .01, -rr * np.tan(h), DECK + .015), (rr + .01, rr * np.tan(h), DECK + .015), .05, .035, bev=.012).at(R=c))
-        if i % 24 != 5: T.add('timber', box(.27, 2 * 4.80 * np.tan(h) - .02, .035, .006).slide(i + 90).at((4.94, 0, .26)).at(R=c)); T.add('iron', *[tube([(4.86, y, DECK - .12), (4.90, y, .25), (5.02, y, .235)], .011, 6).at(R=c) for y in (-.4, .4)], col='#554a42')
+        if i % 24 != 5 or lib.NEW: T.add('timber', box(.27, 2 * 4.80 * np.tan(h) - .02, .035, .006).slide(i + 90).at((4.94, 0, .26)).at(R=c)); T.add('iron', *[tube([(4.86, y, DECK - .12), (4.90, y, .25), (5.02, y, .235)], .011, 6).at(R=c) for y in (-.4, .4)], col='#554a42')
     # roof: sweeps, tilt and rounding boards
     top, rim = 6.55, 4.62
     for i in range(24):
@@ -101,7 +101,7 @@ def carousel():
         m = tilt(i); lev = {4: -.35, 5: -.12, 13: .0, 14: -.30, 20: .1}.get(i, .42); T.add('canvas2', torn(m, .9, lev, 7), col='#b5402f' if i % 2 else '#eee6d2')
     for i in range(24):  # hanging valance
         lo = i * TAU / 24
-        if i in (4, 14, 15): continue
+        if i in (4, 14, 15) and not lib.NEW: continue
         def fn(u, v): w = lo + u * TAU / 24; return np.stack([(4.98 + .02 * np.sin(u * 19 + i)) * np.cos(w), (4.98 + .02 * np.sin(u * 19 + i)) * np.sin(w), rim + .05 - v * (.20 + .10 * np.abs(np.sin(u * np.pi * 3)))], -1)
         T.add('canvas2', sheet(fn, 18, 2), col='#eee6d2' if i % 2 else '#b5402f')
     npan = 16
@@ -111,8 +111,8 @@ def carousel():
         def face(u, v): s = (u * 2 - 1) * .985; return arc(s, v * .56 + .0)
         front = sheet(face, 10, 1, uv=lambda u, v: np.stack([x0 + (x1 - x0) * u, y0 + (y1 - y0) * v], -1)); back = grid(np.stack([arc(np.linspace(-1, 1, 11) * .985, np.full(11, z), -.03) for z in (.56, .0)])); s = np.linspace(-1, 1, 33); crest = .60 + .20 * np.exp(-(s / .30) ** 2) + .07 * np.exp(-((np.abs(s) - .82) / .12) ** 2) - .03 * np.cos(s * 14); scr = grid(np.stack([arc(s * .985, np.full(33, .55), .015), arc(s * .985, crest, .015)])); scb = grid(np.stack([arc(s * .985, crest, -.03), arc(s * .985, np.full(33, .55), -.03)])); edge = grid(np.stack([arc(s * .985, crest, .015), arc(s * .985, crest, -.03)]))
         fin = [front]; gilt = [scr, scb, edge] + [tube(arc(s[::4] * .985, np.full(9, z), .012), .024, 6) for z in (.0, .56)]; lp = bulbs([arc(np.array(q_), np.array(.615), .06) for q_ in (-.6, -.3, .0, .3, .6)] + [arc(np.array(q_), np.array(-.03), .05) for q_ in (-.75, -.25, .25, .75)], .034)
-        if i == 11: continue
-        R0 = rot(z=np.degrees(a) + 90); base = np.array([rr * np.cos(a), rr * np.sin(a), rim - .10]); Rl = R0 @ rot(y=-24) if i == 5 else R0; base = base + [0, 0, -.22] if i == 5 else base; put = lambda m: m.at(base, Rl)
+        if i == 11 and not lib.NEW: continue
+        R0 = rot(z=np.degrees(a) + 90); base = np.array([rr * np.cos(a), rr * np.sin(a), rim - .10]); Rl = R0 @ rot(y=-24) if i == 5 and not lib.NEW else R0; base = base + [0, 0, -.22] if i == 5 and not lib.NEW else base; put = lambda m: m.at(base, Rl)
         T.add('signs', *map(put, fin)); T.add('paint', put(back), col=MAROON); T.add('gold', *map(put, gilt)); T.add('lamp', *map(put, lp))
     # crown and onion finial
     T.add('paint', lathe([(.62, top - .28), (.66, top - .16), (.40, top + .02), (.30, top + .16), (.36, top + .22), (.20, top + .30)], 24), col=RED); T.add('gold', lathe([(.66, top - .19), (.70, top - .15), (.66, top - .11)], 24, True), lathe([(.36, top + .18), (.40, top + .22), (.36, top + .26)], 20, True))
@@ -124,6 +124,7 @@ def carousel():
     for i, (r, deg, (what, how)) in enumerate(places):
         s = rides.load(what)[how]; p = np.array([r * np.cos(rad(deg)), r * np.sin(rad(deg)), DECK]); R = rot(z=deg); z = np.linspace(0, 3.95, 34); w = z * 11; tw = lathe([(.052, 0), (.052, .03), (.030, .05), (.023, .06)], 10); pole = grid(np.stack([np.stack([(.021 + .005 * np.cos(2 * (b - w_))) * np.cos(b), (.021 + .005 * np.cos(2 * (b - w_))) * np.sin(b), np.full(8, z_)], 1) for z_, w_ in zip(z, w) for b in [np.linspace(0, TAU, 8, endpoint=False)]]), True) if not L.far else rod((0, 0, 0), (0, 0, 3.95), .023)
         T.add('gold', pole.at(p), tw.at(p)); name = what.replace('_', '-'); m = T.kid(Node(f'mount-{i + 1:02d}', p + [0, 0, .02], R, ride=how if 'horse' in what else what)); keep = None
+        if lib.NEW: m.x['seats'] = [[0, .72, .40], [0, .72, -.40]] if what == 'coach' else [[0, 1.17, 0]]; i = 99
         if i == 9: keep = lambda c: ~((c[:, 1] < -.445 - (c[:, 2] - 1.35) * .55) & (c[:, 2] > 1.18))
         if i == 4: keep = lambda c: ~((c[:, 2] < .60) & (c[:, 1] > .45) & (c[:, 0] > 0))
         if i == 6: keep = lambda c: ~((c[:, 2] < .62) & (c[:, 1] < -.60))
@@ -157,8 +158,8 @@ def stall(name, seed, board_name, cols, front, side):
     n.add('paint', *[m.at((0, -d / 2, .02)) for m in boards(17, w - .08, .90, .022, seed=seed, gone=.07)], col=front); n.add('gold', beam((-w / 2, -d / 2 - .02, .93), (w / 2, -d / 2 - .02, .93), .03, .05, bev=.012))
     for j in range(4): t = q.uniform(.8, 1.05); n.add('timber', box(w + .1, .142, .035, .006).slide(seed * 9 + j).tint([t] * 3).at((0, -d / 2 - .06 + j * .148, .965 + q.normal(0, .003)), rot(0, q.normal(0, .3), 0)))
     n.add('canvas2', *[]); [n.add('canvas2', m, col=c) for m, c in awning(w + .16, d, 2.50, 2.90, seed, cols)]
-    back = sheet(lambda u, v: np.stack([(u - .5) * w, d / 2 + .02 + .05 * np.sin(u * 17 + v * 3) * (1 - v) + .03 * np.sin(u * 31), .1 + v * 2.72], -1), 26, 24); n.add('canvas2', torn(back, 1.0, .28, seed + 3), col='#b9b09a')
-    for x in (-1, 1): side_ = sheet(lambda u, v: np.stack([x * (w / 2 + .015 + .03 * np.sin(u * 13) * (1 - v)), -d / 2 + .5 + u * (d - .5), .95 + v * 1.7], -1), 12, 14); n.add('canvas2', torn(side_, .8, .02, seed + 5 + x), col='#b9b09a')
+    back = sheet(lambda u, v: np.stack([(u - .5) * w, d / 2 + .02 + .05 * np.sin(u * 17 + v * 3) * (1 - v) + .03 * np.sin(u * 31), .1 + v * 2.72], -1), 26, 24); n.add('canvas2', torn(back, 1.0, .28, seed + 3), col=CREAM if lib.NEW else '#b9b09a')
+    for x in (-1, 1): side_ = sheet(lambda u, v: np.stack([x * (w / 2 + .015 + .03 * np.sin(u * 13) * (1 - v)), -d / 2 + .5 + u * (d - .5), .95 + v * 1.7], -1), 12, 14); n.add('canvas2', torn(side_, .8, .02, seed + 5 + x), col=CREAM if lib.NEW else '#b9b09a')
     s = sign(board_name, 2.6); R = rot(0, q.uniform(-4, 4), 0); at = (0, -d / 2 - .30, 2.62); n.add('paint', box(2.66, .03, .37, .01).at(at, R), col=cols[0]); n.add('signs', s.at((0, 0, -.165)).at(at, R)); n.add('gold', *[beam((-1.35, -.022, z), (1.35, -.022, z), .02, .03, bev=.008).at(at, R) for z in (-.185, .185)]); n.add('lamp', *bulbs([(x, -d / 2 - .22, 2.30) for x in (-1.2, -.4, .4, 1.2)], .035)); n.add('iron', *[rod((x, -d / 2 - .22, 2.33), (x, -d / 2 - .16, 2.52), .006, 5) for x in (-1.2, -.4, .4, 1.2)]); return n
 
 
@@ -220,11 +221,12 @@ def arch():
             for y in (-.34, .34): n.add('paint', beam((s * 2.85 + x, y, -.25), (s * 2.85 + x * .92, y * .92, 3.62), .11, .11, (0, 1, 0), bev=.012, seed=int(x * 4 + y * 9 + s + 20)), col=RED)
         for z in (.25, 1.4, 2.5, 3.55): n.add('paint', *[beam((s * 2.85 - .5, y, z), (s * 2.85 + .5, y, z), .06, .09, seed=int(z * 7)) for y in (-.33, .33)], *[beam((s * 2.85 + x, -.33, z), (s * 2.85 + x, .33, z), .06, .09, seed=int(z * 9)) for x in (-.48, .48)], col=CREAM)
         for a, b in ((.25, 1.4), (1.4, 2.5), (2.5, 3.55)): n.add('timber', *[beam((s * 2.85 - k * .46, -.36, a), (s * 2.85 + k * .46, -.36, b), .05, .025, (0, 1, 0), seed=int(a * 9 + k)) for k in (-1, 1)])
-        n.add('paint', *[m.at((s * 2.85, -.30, .28)) for m in boards(8, .92, 1.05, .02, seed=9 + s, gone=.08)], col=GREEN); o = onion(.30, 4 + s, 4, n=18); n.add('onion', o.at((s * 2.85, 0, 4.35))); n.add('paint', lathe([(.0, 3.62), (.50, 3.62), (.50, 3.72), (.38, 3.80), (.26, 3.98), (.30, 4.06), (.18, 4.12), (0, 4.12)], 20).at((s * 2.85, 0, 0)), col=RED)
+        n.add('paint', *[m.at((s * 2.85, -.30, .28)) for m in boards(8, .92, 1.05, .02, seed=9 + s, gone=.08)], col=GREEN); o = onion(.30, 4 + s, 4, n=18); n.add('onion', o.at((s * 2.85, 0, 4.35))); n.add('paint', lathe([(.0, 3.62), (.50 - .16 * lib.NEW, 3.62), (.50 - .16 * lib.NEW, 3.72), (.38, 3.80), (.26, 3.98), (.30, 4.06), (.18, 4.12), (0, 4.12)], 20).at((s * 2.85, 0, 0)), col=RED)
         c, os = onion_string(1.3, .055, 60 + s); n.add('hessian', c.at((s * 2.25, -.30, 3.35))); n.add('onion', *[m.at((s * 2.25, -.30, 3.35)) for m in os])
     n.add('paint', *[beam((-3.35, y, z), (3.35, y, z), .08, .14, bev=.012, seed=int(z)) for y in (-.28, .28) for z in (3.55, 4.32)], col=CREAM); R = rot(0, -1.2, 0)
     x = np.linspace(-3.4, 3.4, 61); top = 4.40 + .22 * np.cos(x / 3.4 * np.pi / 2) + .10 * np.exp(-(x / .8) ** 2); out = np.r_[np.stack([x, x * 0 + 3.46], 1), np.stack([x, top], 1)[::-1]]; n.add('paint', board(out, .05, .012).at((0, -.36, 0)), col=MAROON); n.add('gold', tube(np.stack([x, x * 0 - .40, top], 1), .032, 8), tube([(-3.4, -.40, 3.46), (3.4, -.40, 3.46)], .032, 8))
     n.add('signs', sign('arch', 6.5).at((0, -.375, 3.555))); n.add('lamp', *bulbs([(x_, -.43, 3.40) for x_ in np.linspace(-3.2, 3.2, 17)] + [(x_, -.43, 4.475 + .22 * np.cos(x_ / 3.4 * np.pi / 2) + .10 * np.exp(-(x_ / .8) ** 2)) for x_ in np.linspace(-3.2, 3.2, 17)], .036)); o = lathe([(.05, 0), (.30, .06), (.47, .26), (.50, .44), (.40, .70), (.20, .88), (.09, 1.02), (.07, 1.22), (0, 1.25)], 26, True); o.uv = np.stack([np.arctan2(o.v[:, 0], o.v[:, 1]) / TAU, o.v[:, 2] * .7], 1); n.add('onion', o.at((0, -.05, 4.62), rot(0, -9, 0)).at(k=(1, 1, 1)))
+    if lib.NEW: return n
     n.add('paint', box(1.05, .03, .46, .008).at((1.6, -.42, 3.05), rot(0, 14, 0)), col=CREAM); n.add('signs', sign('closed', 1.0).at((0, -.02, -.14)).at((1.6, -.42, 3.05), rot(0, 14, 0))); n.add('hessian', rod((1.2, -.42, 3.46), (1.22, -.42, 3.32), .008, 5), rod((2.05, -.42, 3.46), (2.02, -.42, 3.12), .008, 5)); return n
 
 
@@ -281,23 +283,23 @@ def helter():
         a = i * TAU / k; R = rot(z=np.degrees(a) + 90)
         for j in range(5):
             za, zb = H_ * j / 5, H_ * (j + 1) / 5; ra, rb = r0 + (r1 - r0) * j / 5, r0 + (r1 - r0) * (j + 1) / 5; wa, wb = ra * np.tan(np.pi / k), rb * np.tan(np.pi / k)
-            if i in (3, 4, 5) and j == 0: continue
-            if q.random() < .05: continue
+            if i in ((11, 12, 13) if lib.NEW else (3, 4, 5)) and j == 0: continue
+            if q.random() < .05 and not lib.NEW: continue
             out = [(-wa + .006, za - (.2 if j == 0 else 0)), (wa - .006, za - (.2 if j == 0 else 0)), (wb - .006, zb - .008), (-wb + .006, zb - .008)]; tl = np.degrees(np.arctan((r0 - r1) / H_)); m = board(out, .035, .006); m = m.bend(lambda v: np.c_[v[:, 0], v[:, 1] + v[:, 2] * (r0 - r1) / H_, v[:, 2]]).slide(i * 9 + j); n.add('paint', m.at(np.array([0, -r0, 0])).at(R=R), col=[RED, CREAM][(i + j) % 2] if (i // 2 + j) % 5 else BLUE)
         d = np.array([np.cos(a + np.pi / k), np.sin(a + np.pi / k), 0]); n.add('timber', beam(d * (r0 - .02) + [0, 0, -.2], d * (r1 - .02) + [0, 0, H_], .06, .06, d, seed=i))
     n.add('dark', lathe([(r0 - .12, 0), (r1 - .12, H_)], 16)); a = np.linspace(0, TAU * 2.35, 150 if not L.far else 54); z = 7.35 - a / a[-1] * 6.85; ri = r0 + (r1 - r0) * z / H_ + .04; ro = ri + .72; a = -a + 1.2; e = np.stack([np.cos(a), np.sin(a)], 1)
     P = lambda r, dz: np.c_[e * r[:, None], z + dz]; gap = (np.arange(len(a)) / len(a) > .56) & (np.arange(len(a)) / len(a) < .60); parts = np.split(np.arange(len(a)), [np.argmax(gap), np.argmax(gap) + gap.sum()])
-    for ix in (parts[0], parts[2]):
+    for ix in ([np.arange(len(a))] if lib.NEW else (parts[0], parts[2])):
         tr = [(ri, .0), (ri + .12, -.05), (ri + .36, -.075), (ro - .12, -.05), (ro, .0)]; g = grid(np.stack([P(r, dz)[ix] for r, dz in tr], 1)); n.add('timber', g, M(g.v - [0, 0, .035], -g.n, g.uv, g.f[:, ::-1])); L_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P(ro, 0)[ix], axis=0), axis=1))]
         wall = grid(np.stack([P(ro, 0)[ix] - [0, 0, .06], P(ro + .02, .0)[ix] + [0, 0, .30]], 1), uv=np.stack([np.tile([0, .36], (len(ix), 1)), np.repeat(L_[:, None], 2, 1)], -1)); n.add('paint', wall, wall.at(e.mean() * 0 + np.zeros(3)).both() if False else M(wall.v - np.c_[e[ix].repeat(2, 0) * .03, np.zeros(len(ix) * 2)], -wall.n, wall.uv, wall.f[:, ::-1]), col=CREAM); n.add('gold', tube(P(ro + .005, .31)[ix], .026, 6))
     st_ = range(4, len(a), 9) if not L.far else range(2, len(a), 6)
     for i in st_:
-        if gap[i]: continue
+        if gap[i] and not lib.NEW: continue
         o = np.r_[e[i] * (ro[i] - .05), z[i] - .08]; b = np.r_[e[i] * (ri[i] - .05), max(z[i] - .75, .1)]; n.add('timber', beam(o, b, .05, .07, seed=i)); n.add('timber', beam(np.r_[e[i] * (ri[i] - .05), z[i] - .09], o, .05, .06, seed=i))
         if i % 2 == 0 and not L.far: n.add('lamp', *bulbs([np.r_[e[i] * (ro[i] + .05), z[i] + .20]], .036))
     # look-out: floor, rail, posts, striped cone
     n.add('timber', lathe([(0, H_ - .08), (1.55, H_ - .08), (1.55, H_ + .02), (0, H_ + .02)], 16)); n.add('gold', lathe([(1.55, H_ - .07), (1.60, H_ - .03), (1.55, H_ + .01)], 16))
-    for i in range(8): a_ = i * TAU / 8; d = np.array([np.cos(a_), np.sin(a_), 0]); n.add('paint', beam(d * 1.42 + [0, 0, H_], d * 1.40 + [0, 0, 9.45], .075, .075, d, seed=i), col=[RED, CREAM][i % 2]); f = d * 0; g_ = i + 1; d2 = np.array([np.cos(g_ * TAU / 8), np.sin(g_ * TAU / 8), 0]); n.add('timber', *([] if i in (0, 3) else [beam(d * 1.42 + [0, 0, H_ + h], d2 * 1.42 + [0, 0, H_ + h], .04, .06, seed=i) for h in (.45, .95)]))
+    for i in range(8): a_ = i * TAU / 8; d = np.array([np.cos(a_), np.sin(a_), 0]); n.add('paint', beam(d * 1.42 + [0, 0, H_], d * 1.40 + [0, 0, 9.45], .075, .075, d, seed=i), col=[RED, CREAM][i % 2]); f = d * 0; g_ = i + 1; d2 = np.array([np.cos(g_ * TAU / 8), np.sin(g_ * TAU / 8), 0]); n.add('timber', *([] if i in (0, 3) and not lib.NEW else [beam(d * 1.42 + [0, 0, H_ + h], d2 * 1.42 + [0, 0, H_ + h], .04, .06, seed=i) for h in (.45, .95)]))
     for i in range(16):
         lo = i * TAU / 16
         def fn(u, v): r = 1.72 * (1 - v) + .05 * v; w = lo + u * TAU / 16; return np.stack([r * np.cos(w), r * np.sin(w), 9.35 + 1.35 * v ** 1.15 - .05 * np.sin(u * np.pi) * np.sin(v * np.pi)], -1)
@@ -327,7 +329,7 @@ def wagon():
         for x in wins:
             out += [('dark', None, box(.60, .02, .74).at((x, -.013, 1.12))), ('glass', None, card(.60, .74).at((x, -.028, .75)))]; out += [('paint', CREAM, beam(p, r_, .055, .05, (0, 1, 0), bev=.01)) for p, r_ in (((x - .32, -.045, .73), (x - .32, -.045, 1.51)), ((x + .32, -.045, .73), (x + .32, -.045, 1.51)))] + [('paint', CREAM, beam((x - .34, -.045, z), (x + .34, -.045, z), .05, .055, bev=.01)) for z in (.74, 1.50)] + [('paint', CREAM, beam((x, -.045, .74), (x, -.045, 1.5), .025, .025, (0, 1, 0))), ('paint', CREAM, beam((x - .3, -.045, 1.2), (x + .3, -.045, 1.2), .025, .025))]
             t = np.linspace(0, np.pi, 11); out.append(('gold', None, board(np.r_[np.stack([np.cos(t) * .30, np.sin(t) * .15 + .02], 1), [(-.36, -.02), (.36, -.02)]], .03, .008).at((x, -.05, 1.54))))
-            for s in (-1, 1): out.append(('paint', GREEN, box(.27, .022, .78, .006).at((x + s * .50, -.055, 1.12), rot(z=s * 6) if (x, s) != (wins[0], 1) else rot(0, 11, -20))))
+            for s in (-1, 1): out.append(('paint', GREEN, box(.27, .022, .78, .006).at((x + s * .50, -.055, 1.12), rot(z=s * 6) if (x, s) != (wins[0], 1) or lib.NEW else rot(0, 11, -20))))
         return out
     for R, off, L_, side, wins in ((np.eye(3), (0, -w / 2, z0), l, 1, (-1.17, 1.17)), (rot(z=180), (0, w / 2, z0), l, 2, (0.,)), (rot(z=-90), (-l / 2, 0, z0), w, 3, ())): [n.add(k, m.at(off, R), col=c) for k, c, m in wall(L_, side, wins)]
     e = l / 2; n.add('paint', *[box(.03, .62, h, .006).slide(i).at((e, s * .71, z0 + h / 2)) for i, s in enumerate((-1, 1))], box(.03, .8, .16).at((e, 0, z0 + h - .08)), col=MAROON); n.add('paint', *[beam((e + .03, y, z0), (e + .03, y, z0 + h), .05, .06, (1, 0, 0), bev=.012) for y in (-1.0, -.42, .42, 1.0)], col='#d9a53f'); n.add('dark', box(l - .2, w - .2, h - .1).at((-.05, 0, z0 + h / 2)))
@@ -378,7 +380,7 @@ def bunting():
     """Six metres of flags on a cord, from x = -3 to 3, hung at z = 0 and sagging half a metre."""
     n = Node('bunting', hang=.5); x = np.linspace(-3, 3, 25); sag = lambda x: -.5 * (1 - (x / 3) ** 2); n.add('hessian', tube(np.stack([x, x * 0, sag(x)], 1), .007, 5)); q = np.random.default_rng(16)
     for i, c in enumerate(np.arange(-2.8, 2.9, .28)):
-        if q.random() < .16: continue
+        if q.random() < .16 and not lib.NEW: continue
         t = q.normal(0, 14); m = sheet(lambda u, v: np.stack([(u - .5) * .22 * v, .03 * np.sin(v * 5 + i) * (1 - v), -(1 - v) * .30], -1), 3, 5); n.add('canvas2', m.at((c, 0, sag(c)), rot(t, 0, 0)), col=[RED, CREAM, BLUE, '#d9a53f', GREEN][i % 5])
     if L.far: n.add('canvas2', sheet(lambda u, v: np.stack([(u - .5) * 6, u * 0, sag((u - .5) * 6) - (1 - v) * .16], -1), 24, 1), col='#b89a80')
     return n
