@@ -7,14 +7,15 @@ import { mirrored } from '../fx/water.js';
 import { LINE, GROUNDS } from '../world/grounds.js';
 import { CANDLE, TRAIN } from '../world/haunts.js';
 import { drawRaptors } from './raptors.js';
-import { SAVED } from '../world/saved.js';
+import { SAVED, either } from '../world/saved.js';
 import { mend } from './mended.js';
 
 /** Scrubbed and painted: the old colours brought back up, for the saved town. */
 const fresh = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 c = pow(max(diffuseColor.rgb, 0.), vec3(.62)); float l = dot(c, vec3(.3, .59, .11)); diffuseColor.rgb = MIXED; }'.replace('MIXED', turning('diffuseColor.rgb', 'clamp(mix(vec3(l), c, 1.35) * 1.05, 0., 1.)'))); };
 
 const CLOSE = 24, SOON = 150, CELL = 22; // metres: when the full copies are shown, when a place is fetched, and how big a piece of it is drawn at once
-const FILE = { fayre: 'fayre', mews: 'mews', butts: 'scarecrows', crofts: 'scarecrows', halt: 'halt' };
+const FILE = { fayre: either('fayre', 'fair'), // `fair` is the same place put right, by the same names
+  mews: 'mews', butts: 'scarecrows', crofts: 'scarecrows', halt: 'halt' };
 const POSES = { hung: 'cross', stepping: 'stand', pointing: 'reach', reaching: 'reach', crouched: 'stoop', turned: 'peer' }, ALIVE = /^(carousel|halt-signal|crow)$/; // drawn on their own, because parts of them move
 
 const END = 114; // where the line meets the glass
@@ -42,14 +43,14 @@ export class GroundsView {
   file(name) {
     return (this.files[name] ??= packed(this.dir, `${name}.json`).then(({ scene: body, animations }) => {
       body.updateMatrixWorld(true); const kit = { animations, of: new Map() };
-      body.traverse((o) => { if (o.name) kit.of.set(o.name, o); if (!o.isMesh) return; for (const m of [o.material].flat()) if (name !== 'raptors') name === 'train' ? this.haunted(m) : this.weather(m, name === 'scarecrows' ? 0.11 : 0); }); if (SAVED) mend(kit); return kit;
+      body.traverse((o) => { if (o.name) kit.of.set(o.name, o); if (!o.isMesh) return; for (const m of [o.material].flat()) if (name !== 'raptors') name === 'train' ? this.haunted(m) : this.weather(m, name === 'scarecrows' ? 0.11 : 0, name !== 'fair'); }); if (name !== 'fair') mend(kit); return kit;
     }));
   }
 
-  weather(m, lift = 0) {
+  weather(m, lift = 0, scrub = true) {
     if (m.userData.seen) return; m.userData.seen = true; for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k]) m[k].anisotropy = this.anisotropy;
     if (m.alphaTest > 0 || m.transparent && m.map) { m.alphaTest = m.alphaTest || 0.45; m.transparent = false; } m.shadowSide = THREE.DoubleSide;
-    if (!/lamp|eyes|window|fire|glow|ghost/i.test(m.name)) weatherise(m, { key: `place-${m.alphaTest > 0 ? 'cut' : 'solid'}`, porous: 0.5, snow: 0.75 }, fresh);
+    if (!/lamp|eyes|window|fire|glow|ghost/i.test(m.name)) weatherise(m, { key: `place-${m.alphaTest > 0 ? 'cut' : 'solid'}${scrub ? '-scrubbed' : ''}`, porous: 0.5, snow: 0.75 }, scrub && fresh);
     if (lift) { // a little of its own colour, so that a face can be made out against the moon
       const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.customProgramCacheKey = () => `${key}-lift`;
       m.onBeforeCompile = (s, r) => { was.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(.9, 1., 1.15) * ${lift.toFixed(3)};`); };
@@ -91,7 +92,7 @@ export class GroundsView {
   async build(id) {
     if (this.places[id]) return this.places[id].ready; const at = GROUNDS[id].at, here = (this.places[id] = { at, still: [] });
     return (here.ready = (async () => {
-      const kit = await this.file(FILE[id]), items = this.plan.items.filter((i) => i.ground === id).map((i) => ({ ...i, model: this.called(i, kit) })), o = new THREE.Group(); this.group.add(o);
+      const kit = await this.file(FILE[id]), items = this.plan.items.filter((i) => i.ground === id).map((i) => ({ ...i, model: this.called(i, kit) })), o = new THREE.Group(); o.userData.place = id; this.group.add(o);
       for (const far of [true, false]) for (const c of this.settle(kit, items.filter((i) => !ALIVE.test(i.name) && i.model), far)) { here.still.push(c); o.add(c.o); }
       await this.populate(id, kit, items, o); mirrored(o); o.traverse((q) => { if (q.isMesh) q.visible = true; }); await this.renderer.compileAsync(o, this.camera, this.scene); this.moved = true;
     })().catch((e) => console.warn(`${GROUNDS[id].name} could not be fetched:`, e)));
@@ -149,7 +150,7 @@ export class GroundsView {
     const look = q.look + 1, body = clone(kit.of.get(`scarecrow-${look}`)), mix = new THREE.AnimationMixer(body), near = [], light = []; body.matrixAutoUpdate = false; o.add(body);
     body.traverse((m) => { if (!m.isMesh) return; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; let p = m; while (p && !/-(near|far)/.test(p.name)) p = p.parent; (/-far/.test(p?.name) ? light : near).push(m); }); let held = '';
     this.walkers.push((eye, far) => {
-      const d = Math.hypot(q.x - eye.x, q.z - eye.z), on = d < far + 5, close = d < CLOSE; body.visible = on; if (!on) return; for (const m of near) m.visible = close; for (const m of light) m.visible = !close;
+      const d = Math.hypot(q.x - eye.x, q.z - eye.z), on = d < far + 5 && !q.gone, close = d < CLOSE; body.visible = on; if (!on) return; for (const m of near) m.visible = close; for (const m of light) m.visible = !close;
       if (held !== q.pose) { held = q.pose; mix.stopAllAction(); const clip = kit.animations.find((a) => a.name === `${POSES[held]}-${look}`); if (clip) { mix.clipAction(clip).play(); mix.setTime((q.home.x * 7.3) % (clip.duration || 1)); } this.moved = true; }
       if (body.userData.x !== q.x || body.userData.z !== q.z || body.userData.a !== q.yaw) { Object.assign(body.userData, { x: q.x, z: q.z, a: q.yaw }); body.matrix.makeRotationY(q.yaw).setPosition(q.x, q.y, q.z); body.matrixWorldNeedsUpdate = true; this.moved = true; }
     });

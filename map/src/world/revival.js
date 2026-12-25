@@ -1,4 +1,5 @@
-import { along } from './streets.js';
+import { GREEN, MIDWAY } from './grounds.js';
+import { along, beside } from './streets.js';
 
 /**
  * The full ending: what is seen after the light, and when. The flowers wake in their five rooms, the sun comes back to
@@ -25,10 +26,11 @@ export const shotAt = (t) => SHOTS.find((s) => t < s.to);
  * Heights are metres over the ground there. The sun is in the south, so most of these look north, with the light behind them.
  */
 const S = (s, off = 0) => { const p = along('church', s); return [p.x - p.dz * off, p.z + p.dx * off]; };
+const F = (s, y, off) => { const [x, z] = MIDWAY.at(s, off); return [x, y, z]; };
 export const PLACES = {
   butts: { eye: [[274, 1.7, -127], [273.5, 2.1, -132]], aim: [[274, 1.9, -150], [274, 2.6, -150]], sun: [274, -146], reach: 95, burst: { from: 2.6, step: 0.45 } },
   crofts: { eye: [[200, 1.5, 15.5], [199, 1.9, 13]], aim: [[200, 1.6, -3], [201, 2.4, -3]], sun: [199, 4], reach: 95, burst: { from: 2.3, step: 0.45 } },
-  fayre: { eye: [[118, 2, -316], [118, 6, -322]], aim: [[118, 2, -345], [118, 1.5, -346]], sun: [118, -340], reach: 110 },
+  fayre: { eye: [F(GREEN.s + 15, 1.9, 1.5), F(GREEN.s + 8, 4.6, 4)], aim: [F(GREEN.s - 12, 2.2, 0), F(GREEN.s - 14, 1.4, 0)], sun: [GREEN.x, GREEN.z], reach: 110 },
   street: { eye: [[...S(22, 0.6)].toSpliced(1, 0, 2.1), [...S(40, 0)].toSpliced(1, 0, 4.4)], aim: [[...S(60, 0)].toSpliced(1, 0, 2.6), [...S(84, 0)].toSpliced(1, 0, 2.2)], sun: S(36), reach: 190 },
 };
 
@@ -56,3 +58,18 @@ export function white(t) {
 export const pulled = (t) => smooth(TIMES.globe, TIMES.globe + 6.4, t);
 /** How far the cracks have run, 0 to 1. */
 export const cracked = (t) => CRACKS.reduce((k, at) => k + (1 / CRACKS.length) * (1 - Math.exp(-Math.max(0, t - at) * 7)), 0);
+
+/**
+ * The people who fill the two places: { at, move, from, path, then }. `at`: seconds into the shot when they set off; `from` and
+ * `path`: points in the town. In Church Street they come out of the houses, starting behind the fronts; at the fair they run in from
+ * behind you. `low`: fewer of them, for phones.
+ */
+export function comers(place, low = false) {
+  const out = [], hash = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
+  if (place === 'fayre') { for (let i = 0, n = low ? 14 : 34; i < n; i++) { const o = (i % 2 ? 1 : -1) * (1.4 + 5.5 * hash(i)), s = GREEN.s + 17 + 9 * hash(i + 50), end = GREEN.s + 4.5 - 4 * hash(i + 90), out_ = Math.sign(o) * (4 + 5 * hash(i + 70)); out.push({ at: 3 + 4.6 * (i / n), move: i % 3 ? 'skip' : 'walk', from: MIDWAY.at(s, o), path: [MIDWAY.at((s + end) / 2, (o + out_) / 2), MIDWAY.at(end, out_)], then: ['dance', 'cheer', 'clap', 'dance', 'wave'][i % 5] }); } return out; }
+  for (let i = 0, n = low ? 26 : 78; i < n; i++) {
+    const side = i % 2 ? 1 : -1, s = 26 + 62 * ((i + 0.6 * hash(i)) / n), far = 1.2 + 2.9 * hash(i + 20), way = hash(i + 40) > 0.45 ? 1 : -1, go = 5 + 16 * hash(i + 60), stay = i % 3 === 0;
+    out.push({ at: 3.4 + 0.055 * (s - 26) + 2.6 * hash(i + 10), move: i % 6 === 4 ? 'skip' : 'walk', from: beside('church', s, side, 7.6), path: [beside('church', s, side, 5), beside('church', s, side, far), ...(stay ? [] : [beside('church', s + way * go * 0.5, side, far * 0.8), beside('church', s + way * go, side, far)])], then: ['chat', 'cheer', 'dance', 'wave', 'clap'][i % 5] });
+  }
+  return out;
+}

@@ -211,3 +211,17 @@ ${SAVED ? '' : `
     s.vertexShader = 'attribute float keep; varying float vKeep;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvKeep = keep;');
   });
 }
+
+/** Say when a thing is there in the full ending, by the sunshine: `when` 1 until it comes, 2 only from then on. The shapes are not copied. */
+export function mark(object, when) {
+  object.traverse((o) => { if (!o.geometry?.attributes.position) return; const was = o.geometry, g = o.isInstancedMesh || o.isSkinnedMesh || o.userData.own ? was : Object.assign(new THREE.BufferGeometry(), { index: was.index, attributes: { ...was.attributes }, groups: was.groups, boundingSphere: was.boundingSphere, boundingBox: was.boundingBox }); g.setAttribute('aMend', new THREE.BufferAttribute(new Float32Array(was.attributes.position.count).fill(when), 1)); o.geometry = g; }); return object;
+}
+
+/** For a material that knows nothing of the weather: only there once the sunshine has reached it. */
+export function appears(m) {
+  if (m.userData.appears) return m; m.userData.appears = true; const was = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.customProgramCacheKey = () => `${key}-appears`; m.onBeforeCompile = function (s, r) {
+    was.call(this, s, r); s.uniforms.uThaw = weather.uThaw; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vThaw_;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 q_ = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nq_ = instanceMatrix * q_;\n#endif\nvThaw_ = (modelMatrix * q_).xz; }');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vThaw_; uniform vec4 uThaw;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (uThaw.z - distance(vThaw_, uThaw.xy) < uThaw.w * .9) discard;');
+  }; m.needsUpdate = true; return m;
+}

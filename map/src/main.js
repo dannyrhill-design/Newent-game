@@ -86,6 +86,8 @@ import { FinaleSounds } from './fx/finale-sounds.js';
 import { winning } from './world/wins.js';
 import { Way } from './world/way.js';
 import { BigTopView } from './build/bigtop.js';
+import { Revival } from './fx/revival.js';
+import { mended } from './world/saved.js';
 import { FairFinale } from './fx/fair-finale.js';
 import { ShowMusic } from './fx/show-music.js';
 import { ShowSounds, TownSounds } from './fx/show-sounds.js';
@@ -146,12 +148,13 @@ async function start() {
   hung.push(...hall.doors, ...minster.doors); const gates = new StreetDoors(hung, mats); for (const d of gates.list) add(d.group, d.place.x, d.place.z, 2, 110);
   const nave = minster.build(mats), panes = nave.children.filter((o) => o.name === 'moonglass'); add(nave, 88, -118, 30, 320); add(yard.build(mats), 97, -112, 48);
   for (const t of rows.values()) {
+    const from = patches.length;
     const mid = t.plots.map((p) => [p.x + (p.dx * p.w) / 2, p.z + (p.dz * p.w) / 2]), n = mid.length || 1, x = mid.reduce((s, m) => s + m[0], 0) / n, z = mid.reduce((s, m) => s + m[1], 0) / n, radius = 12 + Math.max(0, ...mid.map((m) => Math.hypot(m[0] - x, m[1] - z)));
-    if (t.b.small) add(t.b.small.build(mats, { castShadow: false }), x, z, radius, 32); add(t.b.build(mats), x, z, radius); t.b = null; const green = ivy(t.ivy, Q.plants); if (green) add(green, x, z, radius);
+    if (t.b.small) add(t.b.small.build(mats, { castShadow: false }), x, z, radius, 32); add(t.b.build(mats), x, z, radius); t.b = null; const green = ivy(t.ivy, Q.plants); if (green) add(green, x, z, radius); Object.assign(t, { x, z, radius, stands: patches.slice(from, green ? -1 : undefined).map((p) => p.o) });
   }
   await pause('Laying out the streets');
   const town = layTown(data, terrain, physics), plates = signAtlas([...town.plates, 'NEWENT', 'NEWENT LAKE', 'DEEP WATER', 'NO SWIMMING'], 'plates', 48); mats.plates = plates.material; const lamps = town.lamps;
-  debris(add, gltf, terrain); water(terrain, mats.water, add); const chart = lakeChart(terrain), lake = new LakeWater(terrain, chart, Q.mirror); Object.assign(mats.ground.userData.u, chart); add(lake.mesh, (terrain.lake.x0 + terrain.lake.x1) / 2, (terrain.lake.z0 + terrain.lake.z1) / 2, 180);
+  const strewn = patches.length; debris(add, gltf, terrain); const rubbish = patches.slice(strewn).map((p) => p.o); water(terrain, mats.water, add); const chart = lakeChart(terrain), lake = new LakeWater(terrain, chart, Q.mirror); Object.assign(mats.ground.userData.u, chart); add(lake.mesh, (terrain.lake.x0 + terrain.lake.x1) / 2, (terrain.lake.z0 + terrain.lake.z1) / 2, 180);
   const mask = groundMask(terrain, town), gu = mats.ground.userData.u; gu.gMask.value = Object.assign(new THREE.CanvasTexture(mask.canvas), { colorSpace: THREE.NoColorSpace, anisotropy: 4 }); gu.gSize.value = MASK_SPAN; gu.gAt.value.set(NaN, 0);
   /** Repaint the ground map when the player nears the edge of the last one. */
   const repaint = (x, z) => { const at = gu.gAt.value, room = MASK_SPAN / 2 - Q.far - 12; if (Math.max(Math.abs(at.x - x), Math.abs(at.y - z)) < room) return; at.set(Math.round(x), Math.round(z)); mask.draw(at.x, at.y); gu.gMask.value.needsUpdate = true; };
@@ -276,7 +279,7 @@ async function start() {
   player.sensitivity = saved.sensitivity; thumbs(saved); player.stick.onPush = ({ held }) => { if (held) foldMap(); };
   /** Out in the sunshine, or in one of the rooms it comes into: not the pubs, the lobbies and the Beast's close-up, which keep lights of their own. */
   function sunny() { return SAVED && !pub && !meeting.face; }
-  let glow = 1, bright = saved.brightness ?? 1; function brighten(k = bright) { bright = k; post.final.uniforms.uExposure.value = (ascent?.on || sunny() ? SAVED ? 1.9 * glow : 1.55 : 4.4) * k; }
+  let glow = 1, bright = saved.brightness ?? 1; function brighten(k = bright) { bright = k; post.final.uniforms.uExposure.value = (ascent?.on && ascent.exposure ? ascent.exposure : ascent?.on || sunny() ? SAVED ? 1.9 * glow : 1.55 : 4.4) * k; }
   if (!SAVED) brighten();
   addEventListener('keydown', (e) => { if (!player.enabled || e.repeat) return; if (e.code === 'KeyM') map.toggle(); if (e.code === 'KeyC') showCollection(); });
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && player.enabled && !player.touch && !game) ui.pause(); });
@@ -337,18 +340,40 @@ async function start() {
   // walking up to the Beast: he fills the screen, says his piece, and is somewhere else by the lake when it clears
   const opening = new Opening(sound, `${BASE}sounds/opening.json`, ui.caption); opening.loading = opening.load(); opening.loading.catch(() => { opening.loading = null; }); // `begin` asks for it again
   // the last scene: into the light, and up. What is in it is in fx/finale.js; its times are in world/finale.js
+  /** Church Street as it is once saved, put up beside the ruined one, house by house. `mark` says which is there, by the sunshine. */
+  function* raise(mark) {
+    if (raise.done) return; raise.done = true; const fresh = mended(() => signAtlas(names, 'sign', 64)), own = { ...mats, sign: fresh.material };
+    for (const id of ['church-street-north', 'opposite-apse', 'church-street-south', 'church-street-mid-north', 'george-row', 'church-street-mid-south', 'black-dog', 'church-street-east-north', 'church-street-end']) {
+      const t = rows.get(id), b = Object.assign(new Batch(), { small: new Batch() }); if (!t) continue; for (const p of t.plots) { mended(() => house(b, p, fresh)); yield; }
+      const large = mended(() => b.build(own)), small = mended(() => b.small.build(own, { castShadow: false })); for (const o of t.stands) mark(o, 1); for (const [o, reach] of [[large], [small, 32]]) { mark(o, 2); o.updateMatrixWorld(true); add(o, t.x, t.z, t.radius, reach); } yield;
+    }
+    for (const o of rubbish) mark(o, 1);
+  }
+  /** What the full ending plays with: the town itself (fx/revival.js). */
+  const stage = ({ buildings, trees, lamps: lit_ }) => ({ scene, camera, renderer, terrain, post, weather: shared, moon, ambient, heavens, grounds, crows, halls, hallView, stand, raise, moonlight: () => wx.moon, globe: () => ({ terrain, buildings, trees, lamps: lit_, mats }),
+    go: (x, z) => stream.update(x, z), settle: (x, z) => { for (const o of [him.group, wisps.group, onionView.group, brass.mesh, watcher.roamer, globe.mesh]) if (o) o.visible = false; cull(x, z); while (stream.work(1000)); recentre(x, z); moon.shadow.needsUpdate = true; lit = lamps.filter((l) => l.top !== undefined && Math.hypot(l.x - x, l.z - z) < Q.far); },
+    /** The town by itself for a moment, with nobody in it: snow, clouds, crows and lamps. `dawn`: how much of the night has gone. */
+    tick: (dt, dawn) => {
+      const T = (shared.uTime.value = clock), night = 1 - dawn, at = camera.position, sources = []; wx.update(dt); shared.uWet.value = wx.wet; shared.uSnow.value = Math.max(0.6, wx.lie); stream.work(3.5); stream.tick(clock); grounds.update(dt, at, Q.far); owls.update(dt, at); birds.update(dt, at);
+      heavens.u.uTime.value = T; heavens.u.uCloud.value = wx.cloud * night; heavens.mesh.position.copy(at); post.u.uTime.value = T; post.u.uMoon.value = wx.moon; post.u.uMist.value = 1.15 - 0.2 * wx.snow; mats.moonglass.emissiveIntensity = 0.12 + 0.78 * dawn; booth.intensity = 0;
+      for (const l of lit) { l.k = l.glow === 'dead' ? 0 : 0.92 * night; l.bulb?.material.color.setRGB(26 * l.k + 0.6, (l.iron ? 13 : 11) * l.k + 0.6, (l.iron ? 4.6 : 2.2) * l.k + 0.55); if (l.glass) l.glass.material.emissiveIntensity = l.k * 0.55; if (l.k > 0.01) sources.push({ x: l.px, y: l.top - 0.2, z: l.pz, colour: lampGlow, haze: lampCol, reach: 24, power: l.k * (l.iron ? 26 : 42), halo: l.k, weight: 1 }); }
+      if (night > 0.01) for (const f of fires) if (!f.room && Math.hypot(f.x - at.x, f.z - at.z) < 60) sources.push({ ...f, power: f.base * 1.4 * night, halo: 0.12 * night }); share(sources, at, pool, uL, uC); candle.intensity = 4.2 * night; for (const i of [6, 7]) uL[i].w = 0;
+      flurry.u.uEye.value.copy(at); flurry.u.uMoon.value = wx.moon; flurry.update(wx.snow * Math.max(0, 1 - 1.4 * dawn), T, 2 * Math.tan((camera.fov * Math.PI) / 360) / canvas.height);
+    },
+    /** The same in one of the lobbies. */
+    inside: (dt) => { stream.work(6); pubMats.time.value = clock; hallView.update(dt, camera.position, canvas.height); pubLight.update(clock, calm, uL, uC); post.u.uTime.value = clock; post.u.uMoon.value = 0; post.u.uMist.value = pub.haze; scene.environmentIntensity = 0.12; } });
   let how = 'lake'; // which of the three it is
   /** The scene for each ending, all of them made like `Finale`. */
-  const SCENES = { lake: (o) => new Finale({ ...o, from: ending.at.door }), fair: (o) => new FairFinale({ ...o, items: town.grounds.items, base: BASE }) };
+  const SCENES = { lake: (o) => new Finale({ ...o, from: ending.at.door }), fair: (o) => new FairFinale({ ...o, items: town.grounds.items, base: BASE }), full: ({ low, calm: still, ...o }) => new Revival({ town: stage(o), items: town.grounds.items, base: BASE, low, calm: still }) };
   /** Built while you walk about in the red room, so that it is there when you step into the light. */
   const readyAscent = () => { if (ascent) return ascent.ready; const a = (ascent = SCENES[how]({ terrain, ...wholeTown(), low: level === 'low', calm: calm || matchMedia('(prefers-reduced-motion: reduce)').matches, renderer })); a.onShell = (s, wait, d, pan) => birdsong?.rocket(wait, d, pan); a.onBurst = (s, d, pan) => birdsong?.bang(s, d, pan); a.flyers.onDart = (p, i) => { if (i < 3) birdsong?.hum(Math.max(-1, Math.min(1, p.x / 3))); }; a.update(0, camera.aspect, canvas.height); a.t = 0; return (a.ready = Promise.resolve(a.loaded).then(() => renderer.compileAsync(a.scene, a.camera)).then(() => { a.compiled = true; })); };
   /** The light has you. `kind`: the ending this is. */
   const intoLight = (kind) => { if (lifted >= 0) return; if (ascent && how !== kind) { ascent.dispose(); ascent = null; } how = kind; lifted = 0; player.held = true; player.keys.clear(); actions.look(null); ui.meeting(true); ui.ending('scene'); ui.note(''); if (sound.ctx) { sound.game(true, 0); birdsong = new FinaleSounds(sound); birdsong.light(); } readyAscent(); };
   ending.onLight = () => intoLight('lake'); bigTop.onLight = () => intoLight('fair');
-  const beginAscent = () => { ascent.begin(); brighten(); post.final.uniforms.uJoy.value = 1; post.final.uniforms.uFade.value = post.final.uniforms.uDread.value = 0; if (sound.ctx) { const out = sound.ctx.createGain(); out.gain.value = sound.musicVolume; out.connect(sound.cabinet); music = how === 'lake' ? new FinaleMusic(sound.ctx, out) : new ShowMusic(sound.ctx, out, how, { dance: ascent.times.dance, rise: ascent.times.rise, dusk: ascent.times.dusk, fireworks: ascent.times.first, words: ascent.times.words }); music.gain = out; music.start(); if (how !== 'lake') people = new ShowSounds(sound); } };
+  const beginAscent = () => { ascent.begin(); brighten(); post.final.uniforms.uJoy.value = 1; post.final.uniforms.uFade.value = post.final.uniforms.uDread.value = 0; if (sound.ctx) { const out = sound.ctx.createGain(); out.gain.value = sound.musicVolume; out.connect(sound.cabinet); music = how === 'lake' ? new FinaleMusic(sound.ctx, out) : new ShowMusic(sound.ctx, out, how, how === 'full' ? ascent.times : { dance: ascent.times.dance, rise: ascent.times.rise, dusk: ascent.times.dusk, fireworks: ascent.times.first, words: ascent.times.words }); music.gain = out; music.start(); if (how !== 'lake') people = new ShowSounds(sound); } if (how === 'full') ascent.onSound = (what, ...more) => people?.[what](...more); };
   /** One moment of it. Stopping the game stops everything here, and going on goes on. */
   const ascend = (dt) => {
-    if (!player.enabled) return; const u = post.final.uniforms; clock += dt; ascent.beat = music?.beat ?? null; ascent.update(dt, camera.aspect, post.scene.height); const { t } = ascent, T = ascent.times; u.uWhite.value = Math.max(ascent.white, over ? (u.uWhite.value = Math.min(1, u.uWhite.value + dt / 1.6)) : 0); if (music) { music.gain.gain.value = sound.musicVolume; music.update(t); } birdsong?.update(dt, ascent.day); if (people) { people.crowd(Math.max(0.25, 1 - Math.max(0, t - T.rise) / 45)); people.update(dt); if (t > nextCheer) { nextCheer = t + 5 + Math.random() * 7; if (t > 2 && t < T.dusk) people.cheer(Math.random() * 1.4 - 0.7); } }
+    if (!player.enabled) return; const u = post.final.uniforms; clock += dt; ascent.beat = music?.beat ?? null; ascent.update(dt, camera.aspect, post.scene.height); if (ascent.draw) brighten(); const { t } = ascent, T = ascent.times; u.uWhite.value = Math.max(ascent.white, over ? (u.uWhite.value = Math.min(1, u.uWhite.value + dt / 1.6)) : 0); if (music) { music.gain.gain.value = sound.musicVolume; music.update(t); } birdsong?.update(dt, ascent.day); if (people && how === 'full') { people.crowd(ascent.level.crowd); people.thaw(ascent.level.thaw); people.update(dt); } else if (people) { people.crowd(Math.max(0.25, 1 - Math.max(0, t - T.rise) / 45)); people.update(dt); if (t > nextCheer) { nextCheer = t + 5 + Math.random() * 7; if (t > 2 && t < T.dusk) people.cheer(Math.random() * 1.4 - 0.7); } }
     if (!over && t > T.words) quest.save(how), ui.saved('You saved Newent', t > T.press ? (player.touch ? 'Tap to go back to the beginning' : 'Press Space to go back to the beginning') : ''); if (over && u.uWhite.value === 1) { over = false; (SAVED ? backToStart() : wakeUp()).catch((e) => { console.error(e); location.reload(); }); }
   };
   /** Open the page afresh, so that the town is built again for whatever has been kept. `as`: what a developer is trying. */
@@ -457,7 +482,7 @@ async function start() {
   };
   const toChurch = () => { const dx = stMary.door.x - camera.position.x, dz = stMary.door.z - camera.position.z, d = Math.hypot(dx, dz) || 1; return { near: Math.max(0, 1 - d / 160), pan: ((dx * Math.cos(player.yaw) - dz * Math.sin(player.yaw)) / d) * 0.7 }; };
   const covered = () => { if (room) return true; const c = MARKET_HOUSE, rx = camera.position.x - c.x, rz = camera.position.z - c.z; return Math.abs(rx * c.dx + rz * c.dz) < c.length / 2 && Math.abs(-rx * c.dz + rz * c.dx) < c.width / 2; };
-  const render = () => { renderer.info.reset(); if (SAVED && !ascent?.on) { brighten(); post.final.uniforms.uJoy.value = sunny() ? 1 : 0; } if (ascent?.on) { ascent.reflect(renderer); post.portrait(ascent.scene, ascent.camera, clock); } else if (title?.on) post.portrait(title.scene, title.camera, clock); else if (meeting.face) post.portrait(portrait.scene, portrait.camera, clock); else { if (!room) { lake.reflect(renderer, scene, camera); globe.reflect(renderer, scene, camera); } post.render(scene, camera); } };
+  const render = () => { renderer.info.reset(); if (SAVED && !ascent?.on) { brighten(); post.final.uniforms.uJoy.value = sunny() ? 1 : 0; } if (ascent?.on) { if (ascent.draw) ascent.draw(post, clock); else { ascent.reflect(renderer); post.portrait(ascent.scene, ascent.camera, clock); } } else if (title?.on) post.portrait(title.scene, title.camera, clock); else if (meeting.face) post.portrait(portrait.scene, portrait.camera, clock); else { if (!room) { lake.reflect(renderer, scene, camera); globe.reflect(renderer, scene, camera); } post.render(scene, camera); } };
 
   // keep it smooth: drop the picture size a little when frames run long
   let last = 0, sum = 0, n = 0, warned = false;
