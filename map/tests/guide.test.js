@@ -15,8 +15,12 @@ function walker(boxes, doorways = []) {
 
 test('the joystick walks you ahead, turns you as you go, turns you on the spot, and steps back', () => {
   assert.deepEqual(steering({ x: 0.05, y: 1 }), { walk: 1, turn: -0 }); assert.equal(steering({ x: 0.05, y: 0.05 }).walk, 0); const right = steering({ x: 0.7, y: 0.7 }); assert.ok(right.walk === 1 && right.turn < 0);
-  const spot = steering({ x: -1, y: 0 }); assert.ok(spot.walk === 0 && spot.turn > 2); assert.deepEqual(steering({ x: 0.1, y: -1 }), { walk: -1, turn: 0 });
+  const spot = steering({ x: -1, y: 0 }); assert.ok(spot.walk === 0 && spot.turn > 1.5 && spot.turn < 2); assert.deepEqual(steering({ x: 0.1, y: -1 }), { walk: -1, turn: 0 });
   const p = walker([]); p.pitch = 0.8; const a = p.push(0, 1, 1); assert.ok(a.z < -4.5 && Math.abs(a.x) < 0.01); p.push(0, 1, 2); assert.ok(Math.abs(p.pitch) < 0.02, 'the view comes level'); p.push(0.7, 0.7, 1); assert.ok(p.yaw < -0.5);
+});
+test('the joystick is calm: a thumb that wavers does not turn you, and a gentle lean turns you gently', () => {
+  assert.equal(steering({ x: 0.18, y: 0.95 }).turn, -0); assert.equal(steering({ x: 0.1, y: 0.15 }).walk, 0);
+  const lean = Math.abs(steering({ x: 0.4, y: 0.9 }).turn), most = Math.abs(steering({ x: 0.97, y: 0.24 }).turn); assert.ok(lean < 0.2 && most > 1.1 && most < 1.4, `${lean} ${most}`);
 });
 test('a post in the way is walked round, and a wall is walked along', () => {
   const a = walker([[0.05, -4, 0.15, 0.15]]).push(0, 1, 1.5); assert.ok(a.z < -6, `${a.z}`);
