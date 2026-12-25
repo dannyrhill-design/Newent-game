@@ -280,7 +280,7 @@ Five of them hide the way to a [puzzle](#the-five-puzzles).
 | **The Market House** | Open below on oak posts. Steps up to a door that leads straight to the blue lobby. The council chamber behind it, with its horseshoe of tables and one candle, can now only be seen through the windows |
 | **St Mary's Church** | Tower porch, nave, gallery, chancel and south chapel, with pews, organ, pulpit, font, stands of candles, the tomb of a knight and lady, and the foot of a Saxon cross |
 | **The Circle Club** | A bar, the last nine pins of a skittle alley, and seven stools in a ring round a candle, with an eighth place left empty |
-| **Chamber 22** | The former United Reformed Church of 1846, now a near-black hall with a stage, a green bar lit with bulbs, and a dead mirror ball |
+| **Chamber 22** | The former United Reformed Church of 1846. Inside, far bigger than the building, is a night club after Prince's Glam Slam in Minneapolis as it was about 1990; see [The club in Chamber 22](#the-club-in-chamber-22) |
 | **Newent Library** | A reading room with bookcases, one of them fallen, a counter with a date stamp, a children's corner, dead computers and one book left open |
 | **Holts Health Centre** | Waiting room, reception, consulting rooms, a wheelchair left where it stopped, and chairs set out for a talk nobody gave |
 | **The George Hotel** | See below |
@@ -786,7 +786,8 @@ The music is composed as you walk, in the manner Brian Eno described for "Music 
 | Fayre | Onion Fayre | Musical box |
 | Birds | Birds of Prey Centre | Hollow pipes and air |
 | Scarecrows | The Butts and The Crofts | Dry lute, bowed wire |
-| Club | Circle Club, Chamber 22 | Worn electric piano |
+| Club | Circle Club | Worn electric piano |
+| Glam | Chamber 22 | Fast, tight early 80s funk, original songs, with a beat the lamps follow |
 | Day | The streets, railway, fields, fayre, birds and scarecrows, once Newent is saved | A bright piece of its own |
 | Red Room | The Red Room | Unhurried double bass, brushes, and something behind the curtains |
 | George | The George | Dream pop, 60 to 70 beats a minute |
