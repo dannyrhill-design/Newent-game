@@ -167,6 +167,7 @@ class Figure:
             lo, hi = 10., 20000.
             for _ in range(26): mid = (lo * hi) ** .5; lo, hi = (mid, hi) if packit(mid) else (lo, mid)
             packit(lo); C = np.zeros((n, n, 4 if kind == 'hair' else 3), np.uint8); N = np.full((n, n, 3), 128, np.uint8); N[..., 2] = 255; O = np.full((n, n, 3), 255, np.uint8); O[..., 2] = 0
+            if getattr(s, 'dyes', False): O[..., 0] = 0
             for i in isl:
                 p = i['p']; x, y, w, h = i['at']; tx = p.tex; sx, sy = w / (i['hi'][0] - i['lo'][0]), h / (i['hi'][1] - i['lo'][1])
                 def cut(img):
@@ -176,8 +177,7 @@ class Figure:
                 sl = np.s_[y - pad:y + h + pad, x - pad:x + w + pad]; c = tx['col']; C[sl] = cut(c if kind == 'hair' else c[..., :3]) if kind != 'hair' or c.shape[2] == 4 else np.dstack([cut(c), np.full((h + 2 * pad, w + 2 * pad), 255, np.uint8)])
                 if tx.get('nrm') is not None: N[sl] = cut(tx['nrm'])
                 r = tx.get('rough', .8); O[sl][..., 1] = cut((np.clip(r, 0, 1) * 255).astype(np.uint8)) if isinstance(r, np.ndarray) else int(r * 255); O[sl][..., 2] = int(tx.get('metal', 0.) * 255)
-                for q in np.unique(p.t[i['m']]):
-                    pass
+                if tx.get('dye') is not None: d = cut(tx['dye']); O[sl][..., 0], O[sl][..., 2] = d[..., 0], d[..., 1] # which parts of the cloth may be given another colour: tops in red, trousers and skirts in blue
                 idx = p.t[i['m']]; nu = p.uv[idx]; nu = np.stack([(x + (nu[..., 0] - i['lo'][0]) * sx) / n, (y + (i['hi'][1] - nu[..., 1]) * sy) / n], -1)
                 if not hasattr(p, 'auv'): p.auv = np.zeros(p.f.shape + (2,))
                 p.auv[i['m']] = nu
