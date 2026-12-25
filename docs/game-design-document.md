@@ -4,7 +4,7 @@
 |---|---|
 | **Game** | Welcome To Newent (package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration and puzzles in a web browser |
-| **Version described** | 0.1.0, as the code stood on 25 December 2026 (commit `8118338`, with the pull request that changed this line) |
+| **Version described** | 0.1.0, as the code stood on 25 December 2026 (commit `2152da6`, with the pull request that changed this line) |
 | **Status** | The game can be played from beginning to end. The world is built, all five puzzles are built, and solving them opens a door in the lake that leads to the Red Room and the last scene. From then on the town is clean and in bright sunshine |
 
 This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
@@ -45,7 +45,7 @@ The pictures are from the game itself, taken on 23 and 24 December 2026.
 
 Newent is a real market town in Gloucestershire. In the game it is night, it is snowing, and everyone has gone. You walk its real streets, go into its buildings, and find that not everything has left: trees with faces whisper nonsense, scarecrows come closer when you look away, a train passes through a station that never existed, and something very large lives in the lake.
 
-**The story's secret is that the whole town is inside a snow globe.** The game opens on the globe, and anyone who walks far enough meets the glass.
+**The town is shut inside a snow globe, and that is its curse.** The game opens with the globe closing over it, and anyone who walks far enough meets the glass.
 
 The one friendly face belongs to the **Beast of Newent**, a seven-foot, winged, pig-headed creature who strolls round the lake and waves. Walk up to him and he tells you what the game is about: *"Solve the puzzles! Save Newent! The puzzles are open! GO!"*
 
@@ -54,7 +54,7 @@ The one friendly face belongs to the **Beast of Newent**, a seven-foot, winged, 
 | **View** | First person |
 | **Players** | One |
 | **Runs on** | A desktop web browser with WebGL 2. There are touch controls for phones and tablets |
-| **Mood** | Haunted, beautiful and slightly absurd. Uneasy, but never cruel: a few things take life, and all of them can be avoided. The last scene is pure joy |
+| **Mood** | Haunted, beautiful and slightly absurd. Uneasy, but never cruel: the town drains life slowly, and a few things take it faster, but there is always a way to get it back. The last scene is pure joy |
 | **Goal** | Find the Beast, solve five puzzles, win a gold coin, let the Beast ferry you to the door in the lake, and step into the light. After that, Newent is sunny and clean |
 | **Size of the world** | A circle 510 metres across: about 20 hectares of town, woods and lake |
 
@@ -77,14 +77,14 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Spoken announcement of the quest, during the opening flight | Built |
 | The Beast: strolling, waving, close-up with twelve speeches | Built |
 | Lake orbs, tentacle | Built |
-| Eleven hidden finds to collect | Built. Collecting them does not lead to anything yet |
+| Eleven hidden finds to collect, any five of which are enough | Built |
 | Snow, mist, moonlight, reflections | Built |
 | Generated music for 13 areas and the Red Room, pub bands, the last scene's tune, effects, tree whispers | Built |
 | Mini map that marks the rooms and finds you have found | Built |
 | Arcade machines | Built: one in each pub, each with a full game of its own |
 | Game tokens | Built: thirty about the town, needed to play any machine |
 | Fruit machines and gold coins | Built: one machine in each pub. A gold coin is the fare to the door in the lake |
-| Life, onions and game over | Built |
+| Life, shown as a portrait that decays, green onions and game over | Built |
 | Space bar actions | Built. They collect the finds, start the machines, do one thing in each shop, and work the bell and the ferry |
 | Finding the Beast to open the puzzles, and going back to him for hints | Built |
 | Five curtained lobbies with flowers that come back to life, and the curtain maze | Built |
@@ -95,7 +95,9 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 ## 3. A visit to Newent, as it plays today
 
-**The globe.** The front page shows a snow globe on a wooden stand in a dark room, with NEWENT on a brass plate and snow falling inside. Look closely and the model under the glass is the whole game world. The title, "Welcome To Newent", is in thorny letters, and under it: "The town and its lake, some time after everyone left." You press **Go out**, and the view drops through the glass and down into a street. On the way a deep, echoing voice says: *"Solve the puzzles, and save Newent from eternal darkness. Seek the Beast. He can help."* It is a different street every time.
+**How it happened.** Every opening begins with Newent in full daylight, whole and in blossom, with fields and hills all round and no globe. A ring of light goes round the town and the glass grows up out of it, the country beyond crumbles away, and there is the town in a globe on a table. Then the snow and the ruin creep in from the rim until the middle has gone too, and the menu comes up. It takes 20 seconds and can be skipped. **Start over** shows it again. A town that has been saved opens on its sunny globe instead.
+
+**The globe.** The front page then shows a snow globe on a wooden stand in a dark room, with NEWENT on a brass plate and snow falling inside. Look closely and the model under the glass is the whole game world. The title, "Welcome To Newent", is in thorny letters, and under it: "The town and its lake, some time after everyone left." You press **Go out**, and the view drops through the glass and down into a street. On the way a deep, echoing voice says: *"Solve the puzzles, and save Newent from eternal darkness. Seek the Beast. He can help."* It is a different street every time.
 
 **The streets.** You stand on snow-covered tarmac under a dim moon. Terraces of brick, plaster and timber lean over you with real shop names above boarded or broken windows. Ivy climbs the walls, roofs have holes in them, a street lamp flickers, a telephone box glows. Your boots creak in the snow, wind moves over the roofs, and a felt piano plays a few slow notes that never quite repeat. Now and then, for a few seconds, somebody seems to be standing at the upper window of the Market House.
 
@@ -115,7 +117,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 **The lake.** The trees give way to reeds and black water. Pale lights drift along the banks and green and orange ones over the lake. They go out with a chime if they touch anything, and come back somewhere else. The Beast is out for a walk, with a few of the lights dancing round him. He stops, turns and waves. Go right up to him and the mist closes in, his face fills the screen, and he speaks; then he has gone, and is somewhere else by the lake. Narrow paths lead off to clearings in the evergreens where a candle burns in front of a statue of David, or a ruined temple, or a stone cat. Press the space bar and it joins your collection. If you stay by the water, sooner or later it begins to bubble.
 
-**Mind the onions.** Something red glows on the path. Walk into it and it bursts, and your life drops by ten. The green ones do you good. Near a scarecrow the edges of the picture redden and a heart begins to beat. At the Birds of Prey Centre a cry overhead means it is time to step aside.
+**Mind your face.** A portrait hangs in the corner, in an old gilt frame. It is you, and it is not well: the longer you stay out, the paler it gets, until the skin goes and the bone shows. The green onions in the street do you good, and the Beast puts you right altogether. Near a scarecrow the edges of the picture redden and a heart begins to beat. At the Birds of Prey Centre a cry overhead means it is time to step aside.
 
 **The edges.** In a field north of the lake a rotting carousel turns by itself to a broken organ. On the north bank fourteen owls turn their heads to keep watching you. Among the houses to the east there are scarecrows on poles, and when you look back one of the poles is empty. At the south edge of town a bell rings on an abandoned platform, the rails begin to sing, and a pale train goes through without stopping.
 
@@ -130,7 +132,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 ## 4. Design aims
 
 1. **A real place, made strange.** Streets, building positions, ground heights and names are real. The haunting is laid over the top.
-2. **Uneasy, not cruel.** Things watch, follow and pass through the player, and most of them do no harm. Only red onions, scarecrows and diving birds of prey take life. The first two can be walked round, and a dive can be dodged.
+2. **Uneasy, not cruel.** Things watch, follow and pass through the player, and most of them do no harm. Time takes life, but slowly: a visit can last an hour and a half with no help at all. Beyond that only scarecrows and diving birds of prey take it. The first can be walked round, and a dive can be dodged.
 3. **Funny as well as eerie.** The trees talk about cold custard. The monster is glad to see you.
 4. **Things happen when you are not looking.** Scarecrows, the figure in the mist, the reflection and the owls all depend on where the player looks.
 5. **The gloom is there to be lifted.** The whole game is dark, so that one minute of daylight, colour and music at the end feels earned.
@@ -164,7 +166,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | **M** | Bigger map |
 | **Q** | Quit a puzzle. It asks first |
 | **Esc** or **P** | Pause |
-| **Space** or **Enter** during the opening flight | Skip it |
+| **Space** or **Enter** during the opening flight, and also **Escape** during the film before the menu | Skip it |
 | **Space** or **Enter** once the last words are up | Back to the front page |
 
 **On a phone or tablet** a joystick waits in the bottom left corner. Push it up to walk and to a side to turn, so one thumb is enough. The view comes back level by itself as you walk. A thumb put down beside the joystick brings it along. A finger anywhere else looks round, and both work at once. Walk into a post, a wall corner or a tree and you are turned gently round it; walk nearly at a doorway and you are lined up with it. **One-thumb walking** in the menu can be switched off, and then the joystick steps sideways instead of turning. What can be done appears as a button at the bottom right, under the other thumb. The map is in the top right corner: a tap makes it big, and walking on folds it away. Beside it, ☰ stops the game and opens the menu, where the **Collection** is. A puzzle has a **Quit** button, and a tap skips the opening flight. The arcade machines get a joystick and named buttons, and the fruit machines a button for each reel. It all works with the phone upright or sideways.
@@ -173,7 +175,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 - **Front page.** Title, **Go out** (it becomes **Go back out** when paused), **Start over**, **Collection** with how many have been found, settings, key list, sources and credits.
 - **The flight in.** From **Go out** to the street takes about ten seconds, as long as the announcement, with its words shown as a caption. It can be skipped, and the voice then carries on over the street. Opening the menu, starting over or meeting the Beast ends it.
-- **In the game.** The life bar with a row of five flowers under it once the puzzles are open, grey until each is solved; the round mini map with the name of the street, the count of tokens and gold coins under it once there are any, short notes at the bottom, and the space bar prompt when there is one.
+- **In the game.** The portrait that shows how much life is left, with a row of five flowers by it once the puzzles are open, grey until each is solved; the round mini map with the name of the street, the count of tokens and gold coins under it once there are any, short notes at the bottom, and the space bar prompt when there is one.
 - **Collection.** A picture, name and line for each find collected, and an empty frame for each one still hidden. The town waits while it is open. **C** or Escape closes it.
 - **In a puzzle.** The time left, if there is a limit, and a way to quit. The question before quitting covers the screen and stops the clock.
 - **Close-up.** The Beast's face, with a caption.
@@ -198,7 +200,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 Round, see-through, north at the top, 230 m across. **M** opens the whole round town with names. It shows the player as an arrow, the Beast as a small pair of green-yellow wings (with a pointer at the rim when he is further off), every building the player has been inside as a lit doorway, every find collected as a small pale gem, the flower of each puzzle solved in place of its building's doorway, the game tokens lying about as small gold dots, and, once they are there, the door in the lake and the ferry bell in red.
 
-![The bigger map, with the life bar](pictures/round-map.jpg)
+![The bigger map, taken when life was still a bar](pictures/round-map.jpg)
 
 ### What is remembered
 
@@ -355,7 +357,7 @@ The mapped outline and paths, with a wandering water's edge, mud, small beaches,
 
 ### Eleven hidden finds
 
-Each has its own clearing ringed with evergreens and one winding path to it. Several are lit by a candle. Those on plinths have a blank panel, meant for an inscription or a clue.
+They are spread over the whole town, so that looking for them means exploring it: only three are by the lake or in the forest, and the rest are off the streets in every direction. Several are lit by a candle. **Any five are enough** for the endings that ask for the collection. Those on plinths have a blank panel, meant for an inscription or a clue.
 
 | Find | Id in the code | What the collection says |
 |---|---|---|
@@ -371,7 +373,7 @@ Each has its own clearing ringed with evergreens and one winding path to it. Sev
 | Shell bird bath | `bird-bath-2` | A stone shell, with the sea nowhere near. |
 | Staddle stone bird bath | `bird-bath-3` | It once kept rats out of a grain store. |
 
-**Collecting.** Look at any part of a find from close by and the screen offers "Collect David", or "Collect the bird bath". The space bar adds it, with a chime and a note such as "David, 1 of 11. Press C to see your collection." The thing itself stays where it stands, so a puzzle can still use it. The last one says "That is all 11 of them."
+**Collecting.** Look at any part of a find from close by and the screen offers "Collect David", or "Collect the bird bath". The space bar adds it, with a chime and a note such as "David, 1 of 5. Press C to see your collection." The thing itself stays where it stands, so a puzzle can still use it. The fifth says that you have enough, and the last that you have them all.
 
 ![The collection](pictures/collection.jpg)
 
@@ -413,7 +415,7 @@ Seven feet tall and heavily muscled, with matted, oily, black-brown fur, a head 
 | Rests | Every 22 to 50 seconds he stops and looks about |
 | Notices you | Within 17 m and in plain sight. He turns and waves; once you have met he may wave as he walks. His eyes follow you |
 | Company | Up to three orbs at a time circle him for 11 to 20 seconds each, then drift off so others can have a turn |
-| Speaks | Within 2.7 m: mist, then his face for about 7 seconds, then he is somewhere else by the lake. The first time he opens the puzzles. After that he hints at where to find one still to be solved, never the same line twice running. When all five are solved he gives his thanks. Meeting him gives 50 life |
+| Speaks | Within 2.7 m: mist, then his face for about 7 seconds, then he is somewhere else by the lake. The first time he opens the puzzles. After that he hints at where to find one still to be solved, never the same line twice running. When all five are solved he gives his thanks. Every meeting gives back all your life |
 | Ferries | Once the door has risen, the bell on the jetty brings him with the ferry. See [The ending](#the-ending) |
 
 #### What he says
@@ -497,26 +499,28 @@ If two things are in reach, the one nearer the middle of the view wins. Walls bl
 
 ### Life and game over
 
-The player has life, shown as a bar at the top left. The most is 100, and that is what a new game starts with.
+The player has life, from 100 at the start of a game down to nothing. No number is shown. Instead a portrait hangs at the top left in an old gilt frame with an onion on top: a head in the red scarf that the reflection in the glass wears. At 100 it is well. As life goes it pales, its eyes cloud and sink, its hair falls out and its flesh is eaten away, and at nothing it is a bare skull. It is drawn in eleven stages, each fading into the next, so every point lost shows a little. Below 30 the frame glows red.
+
+![The portrait, from 100 life down to none](pictures/portrait-stages.jpg)
 
 | What | Life | How it works |
 |---|---|---|
-| **Red onion** | -10 | Walk into one and it bursts. 48 are out at once, only where there is room to walk round them |
+| **Time** | -1 a minute | Everywhere, indoors too, except in the puzzle lobbies, the curtain maze and the puzzles, on the ferry and in the Red Room. Nothing is lost while the game is paused, or at an arcade or fruit machine |
 | **Green onion** | +10 | Walk into one. 26 are out at once. At full life it is left standing for later |
 | **Bird of prey** | -5 | When a diving bird strikes. Loose feathers, a thump of wings and a red flash |
 | **Scarecrow** | -1 a second | Within 4 m of any scarecrow, however many there are. The edges of the picture redden and a heart beats |
 | **The Beast** | +50 | Given when his close-up ends |
 
-![A red onion, a green onion, and Game Over](pictures/life-and-onions.jpg)
+![A green onion in Court Lane, with the portrait at 45 life](pictures/life-and-onions.jpg)
 
-Onions lie along the streets, paths and haunted places, in new spots on every visit. One that is used up is replaced somewhere else, after 60 seconds for a red one and 75 for a green one, and never within 45 m of the player. None lies within 12 m of where the player starts. Nothing takes life indoors, or while the game is paused. The first time each danger is met, a short line explains it.
+Green onions lie along the streets, paths and haunted places, in new spots on every visit. One that is used up is replaced somewhere else, after 75 seconds and never within 45 m of the player. None lies within 12 m of where the player starts. Indoors only time takes life. The first time each danger is met, a short line explains it.
 
 At nothing the screen says **Game Over** and what did it. **Start again** does the same as Start over: rooms, finds, tokens, gold coins and solved puzzles are forgotten, and the player begins somewhere new with 100 life. All the numbers are in `RULES` in `map/src/life.js`.
 
 ### Progress today
 
 - **Rooms found** are remembered and shown on the map: nine to find.
-- **Finds collected** are remembered, shown in the collection and marked on the map: eleven to find.
+- **Finds collected** are remembered, shown in the collection and marked on the map: eleven to find, five needed.
 - **Items.** Each find collected counts as something the player has, so an action can ask for it, for example with `needs: 'find-david'`. Nothing asks for one yet.
 - **Tokens and gold coins** are counted under the mini map.
 - **Puzzles solved** are remembered, and shown as flowers on the screen and the map: five to solve. The fifth brings up [the door in the lake](#the-ending).
@@ -608,7 +612,7 @@ From the moment "You saved Newent" has been read, the whole town is in bright su
 | **Fayre, birds, railway** | Rotten stalls, a fallen marquee, cages with holes | The whole fair painted and put up again (`places/fair`), fresh boards |
 | **In the air** | Glowing orbs, snow | Butterflies, hummingbirds and blossom |
 | **Trees with faces** | Watch and whisper | Look contented, and are silent |
-| **Threats** | Red onions, scarecrows that move and drain life, birds that dive | None. The scarecrows stand still and the birds only fly |
+| **Threats** | Time, scarecrows that move and drain life, birds that dive | None, and time costs nothing. The scarecrows stand still and the birds only fly |
 | **Also gone** | The tentacle, dark figures, howls, groans and creaks, the opening announcement | |
 | **Sound** | Lonely music, wind | A bright piece of its own in the streets and fields, birdsong and a soft breeze |
 
@@ -821,7 +825,7 @@ Metres, with x to the east, z to the south and y up. The origin is the Market Ho
 | `map/tools/` | Scripts that prepare data, models and voices |
 | `map/map-extracts/` | The open map data the town is made from |
 | `map/deploy/` | Hosting on a Proxmox server |
-| [`beast/`](../beast/), [`tentacle/`](../tentacle/), [`statues/`](../statues/), [`people/`](../people/), [`areas/`](../areas/), [`arcade/`](../arcade/), [`onions/`](../onions/), [`shops/`](../shops/), [`puzzles/`](../puzzles/), [`ending/`](../ending/) | The scripts for each family of models |
+| [`beast/`](../beast/), [`tentacle/`](../tentacle/), [`statues/`](../statues/), [`people/`](../people/), [`areas/`](../areas/), [`arcade/`](../arcade/), [`onions/`](../onions/), [`portrait/`](../portrait/), [`shops/`](../shops/), [`puzzles/`](../puzzles/), [`ending/`](../ending/) | The scripts for each family of models |
 
 The game is about 15,000 lines across its source, tests and tools. The [map README](../map/README.md) explains each file.
 
@@ -831,7 +835,7 @@ The game is about 15,000 lines across its source, tests and tools. The [map READ
 |---|---|
 | The size of the circle, and what is moved or left out | `CIRCLE`, `LAKE`, `GONE` and `JOINS` in `src/world/arrange.js` |
 | The street doors of the nine places | `STYLES` in `src/build/doors.js` |
-| What takes and gives life | `RULES` in `src/life.js` |
+| What takes and gives life | `RULES` in `src/life.js`; where time costs nothing is `sheltered` in `src/main.js` |
 | How often birds of prey dive | `DIVE` in `src/world/raptors.js` |
 | How many tokens and onions are out, and how soon they return | `new Pickups` in `src/main.js`; where they may lie is in `src/world/pickups.js` |
 | A fruit machine's odds | `REELS` and `NUDGES` in `src/arcade/reels.js` |
@@ -853,6 +857,7 @@ The game is about 15,000 lines across its source, tests and tools. The [map READ
 | When the tentacle comes | `src/world/deep.js` |
 | Which haunted places are open | `OPEN` in `src/world/grounds.js` |
 | Who sits where in the pubs | `CAST` and `SPOTS` in `src/world/regulars.js` |
+| The film before the menu | its times in `src/world/film.js`; the picture is `look(rot, globe)` in `src/fx/title.js` |
 | The opening announcement | `LINES`, the voice and the echo at the top of `tools/make_opening.py`; how it plays is in `src/fx/opening.js` |
 | The fortune teller's questions | `src/puzzles/questions.js`, then record them with `puzzles/voice/speak.py` |
 | Her cheers, claps and cackles | `puzzles/voice/replies.py`. When each clap and laugh comes is in `timing.json` beside it; remake her with `people/src/fortune.py` after changing that |
@@ -927,7 +932,7 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 309 MB
 | The Beast, 62 bones, 13 movements | `beast` | 60,619 | 11.0 MB | This project |
 | The Beast's talking face, 13 movements | `beast-face` | 86,642 | 14.8 MB with voice | This project |
 | The twelve shops of the Shambles, their doors and windows | `shops` | 33,000 to 186,000 a shop | 19.1 MB, 12.1 MB once built | This project |
-| Three red onions, two green | `onions` | 9,000 / 1,100 to 1,300 each | 8.1 MB | This project |
+| Two clumps of green onions | `onions` | 9,000 / about 1,300 each | 3.6 MB | This project |
 | Tentacle, 30 bones, 5 movements | `tentacle` | 60,132 / 4,716 | 5.1 MB | This project |
 | 28 pub customers, 63 bones and 1 loop each | `people` | 31,914 to 60,312 / under 5,000 | 73.3 MB | This project, on MakeHuman bodies |
 | Onion Fayre | `places/fayre` | 318,495 in all | 23.9 MB | This project |
@@ -1007,6 +1012,7 @@ The survey covers a 2 km square with a height every 4 m. Only the part inside th
 | Haunted places | `areas/all.sh` | Uses Blender's cloth simulation. Not yet run from a clean start |
 | Birds of prey | `areas/src/raptors.py` | Drawn a quarter larger than life in the game |
 | Onions | `onions/all.sh` | About a minute |
+| The life portrait and its frame | `portrait/all.sh` | About eight minutes, once `people/get-data.sh` has been run |
 | The twelve shops | `shops/all.sh` | A few minutes. It packs them for the game as well |
 | Fruit machines | `arcade/src/fruit.py` | |
 | River crossing figures | `python3 figures.py` in `puzzles/src/` | Carved from solid shapes in code |
@@ -1034,7 +1040,8 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Scan the World | David and Venus de Milo | **CC BY-SA 4.0. Credit needed, and our versions carry the same licence** |
 | Three D Scans | Nymph | No copyright |
 | Poly Haven | Textures and models | CC0 |
-| MakeHuman and its community | Bodies, some clothes and hair, for the pub customers, arcade characters and fortune teller | CC0 |
+| MakeHuman and its community | Bodies, some clothes and hair, for the pub customers, arcade characters fortune teller and life portrait | CC0 |
+| BodyParts3D, © The Database Center for Life Science | The skull inside the life portrait, fitted to the head and coloured | CC BY 4.0 |
 | Eater, Rye, Sancreek, Smokum, Cabin, IM Fell English, Press Start 2P, Metal Mania, Uncial Antiqua, Yellowtail, UnifrakturCook | Lettering | SIL Open Font Licence |
 | Wikipedia | Checking the answers to the fortune teller's questions | Facts only; no text is copied |
 | Three.js | Drawing | MIT |
@@ -1048,7 +1055,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 160 automatic tests in about half a minute. All 160 passed on 25 December 2026.
+`npm test` in `map/` runs 177 automatic tests in about half a minute. All 177 passed on 25 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1059,7 +1066,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Music | Moods add up and never jump; any two share a scale; every pub song is new |
 | Whispers and actions | Never more than two voices; actions are offered only in sight and in reach |
 | Collection | Every find can be reached and collected once, is remembered, and is forgotten by Start over |
-| Life | Each rule gives or takes the right amount, once; it never passes 100; the game ends once at nothing; it is remembered |
+| Life | Each rule gives or takes the right amount, once; time takes 1 a minute; the Beast gives back all of it; it never passes 100; the game ends once at nothing; it is remembered |
 | Birds of prey | There is always a warning, never two dives at once, stepping aside works, and nobody is hunted under a roof |
 | Doors and shops | Each place has one door; every shop has its own room, door, window and model |
 | Speeches | Every line has its movement, voice and captions; each puzzle has two hints; the opening announcement says the right words and lets the music back once |
@@ -1131,6 +1138,8 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Menu options to reverse the touch controls: the way a drag turns the view, and the side the joystick is on |
 | | Simpler walking on a phone: the joystick turns as well as walks, you are steered round what you bump into and through doorways, and fewer buttons are on the screen |
 | | A voice announces the quest during the opening flight |
+| | The game opens with the town in daylight, the globe closing over it and the ruin coming in |
+| | The finds are spread all over the town, and any five are enough |
 | | Madame Vesper asks her questions aloud, with a face that moves to the words |
 | | She claps and cheers at a right answer, and cackles at a wrong one |
 | | The church picture is cut 5 by 5 instead of 10 by 10, in the same time |
@@ -1139,6 +1148,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Once saved, Newent is clean and in bright sunshine. This replaces leaving the town as dark as before |
 | | The bell on the jetty made easier to find: a golden light, tolling, a bell on the map, and words that point the way |
 | **25 December** | The ending and the saved town can only be reached by playing: the buttons and addresses that opened them are gone. The curtain maze allows 3 and a half minutes |
+| | Life is a portrait that decays to a skull, in place of a bar. Red onions are gone; time takes 1 life a minute instead, except in the puzzle rooms and the puzzles. The Beast gives back all your life at every meeting, in place of 50 |
 | | There are to be three endings, one to a game, and nothing but the picture is on the screen while one is shown |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.

@@ -5,16 +5,25 @@ import { Pickups } from '../src/world/pickups.js';
 
 const shelf = (o = { told: [] }) => { const s = { o, read: () => s.o, write: (v) => (s.o = v) }; return s; };
 const pile = (x) => new Pickups({ spots: [{ x, y: 0, z: 0, room: 3 }], count: 1, back: 1e9 }), out = { x: 50, y: 0, z: 0 }, none = [];
-const patch = () => ({ red: pile(10), green: pile(20) }), at = (x) => ({ x, y: 0, z: 0.2 });
+const patch = () => pile(20), at = (x) => ({ x, y: 0, z: 0.2 });
 
-test('walking into a red onion takes 10 once, and a green one gives 10', () => {
-  const l = new Life(shelf()), o = patch(), seen = []; l.onChange = (n, by, why) => seen.push([n, by, why]); assert.equal(l.shown, 100);
-  l.update(0.02, at(10), none, o); l.update(0.02, at(10), none, o); assert.equal(l.shown, 90); assert.equal(o.red.items.length, 0);
-  l.update(0.02, at(20), none, o); assert.equal(l.shown, 100); assert.equal(o.green.items.length, 0); assert.deepEqual(seen, [[90, -10, 'red'], [100, 10, 'green']]);
+test('walking into a green onion gives 10, once', () => {
+  const l = new Life(shelf()), o = patch(), seen = []; l.onChange = (n, by, why) => seen.push([n, by, why]); l.add(-30, 'raptor');
+  l.update(0.02, at(20), none, o); l.update(0.02, at(20), none, o); assert.equal(l.shown, 80); assert.equal(o.items.length, 0); assert.deepEqual(seen, [[70, -30, 'raptor'], [80, 10, 'green']]);
 });
 
 test('at full life a green onion is left for later, and life never goes over 100', () => {
-  const l = new Life(shelf()), o = patch(); l.update(0.02, at(20), none, o); assert.equal(o.green.items.length, 1); l.add(-5); l.update(0.02, at(20), none, o); assert.equal(l.now, 100); assert.equal(l.add(RULES.beast), 0); l.add(-70); assert.equal(l.add(RULES.beast), 50); assert.equal(l.shown, 80);
+  const l = new Life(shelf()), o = patch(); l.update(0.02, at(20), none, o); assert.equal(o.items.length, 1); l.add(-5); l.update(0.02, at(20), none, o); assert.equal(l.now, 100); assert.equal(o.items.length, 0);
+});
+
+test('the Beast gives all of it back, however little is left', () => {
+  const l = new Life(shelf()); assert.equal(l.add(RULES.beast), 0); for (const lost of [1, 50, 99]) { l.add(-lost); l.add(RULES.beast, 'beast'); assert.equal(l.now, 100); }
+});
+
+test('time takes one a minute, a whole game of it 100 minutes, and nothing else does while you stand still', () => {
+  const l = new Life(shelf()), minute = () => { for (let i = 0; i < 3600; i++) l.ebb(1 / 60); }, causes = []; l.onChange = (n, by, why) => causes.push([n, by, why]);
+  minute(); minute(); minute(); assert.ok(Math.abs(l.now - 97) < 1e-6); l.ebb(0.1); assert.equal(l.shown, 97); assert.deepEqual(causes[0], [99, -1, 'ebb']); assert.ok(causes.every(([, by, why]) => by === -1 && why === 'ebb'));
+  const now = l.now; for (let i = 0; i < 600; i++) l.update(1 / 60, out, none, patch()); assert.equal(l.now, now); let end; l.onOver = (why) => (end = why); l.ebb(100 * 60); assert.equal(end, 'ebb'); assert.equal(l.shown, 0);
 });
 
 test('scarecrows take one a second between them, only while you are near', () => {
@@ -28,5 +37,5 @@ test('at nothing the game is over, once, and nothing more happens until a new on
 });
 
 test('life is remembered between visits, and each lesson is given once', () => {
-  const s = shelf(), l = new Life(s); l.add(-30); assert.ok(l.first('red')); assert.ok(!l.first('red')); const again = new Life(s); assert.equal(again.shown, 70); assert.ok(!again.first('red'));
+  const s = shelf(), l = new Life(s); l.add(-30); assert.ok(l.first('green')); assert.ok(!l.first('green')); const again = new Life(s); assert.equal(again.shown, 70); assert.ok(!again.first('green'));
 });
