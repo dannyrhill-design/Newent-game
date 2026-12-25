@@ -1,5 +1,5 @@
 import { CHURCH, MARKET_HOUSE, VENUES } from './layout.js';
-import { DEPTH, ENTRY, GOAL, HALF, TIME, curtains, middle } from './maze.js';
+import { DEPTH, ENTRY, GOAL, HALF, TIME, curtains, middle, wayOn } from './maze.js';
 
 /**
  * The five puzzles: where each lobby is entered, its colours and its flowers, and getting in and out.
@@ -65,6 +65,8 @@ export class Halls {
   /** Anywhere else: whoever calls this says where. */
   leave() { this.at = null; this.maze = false; this.onSwap?.(); }
 
+  /** Which way to the middle from a junction of the maze: { x, z }, or null anywhere else. */
+  wayOn(pos) { if (!this.maze) return null; const o = this.origin(this.at, true); return wayOn(pos.x - o.x, pos.z - o.z); }
   /** Has the middle of the maze been reached? */
   home(pos) { if (!this.maze) return false; const o = this.origin(this.at, true), [x, z] = middle(...GOAL); return Math.hypot(pos.x - o.x - x, pos.z - o.z - z) < 1.7; }
 

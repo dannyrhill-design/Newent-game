@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { LOBBY, MAZE, PUZZLES, TABLE } from '../world/lobbies.js';
-import { DEPTH, ENTRY, GOAL, H as DEEP, HALF, W as WIDE, curtains, middle } from '../world/maze.js';
+import { DEPTH, ENTRY, GOAL, H as DEEP, HALF, W as WIDE, curtains, hall, middle } from '../world/maze.js';
 import { ROOM_LAYER, MOST, lit } from '../fx/pub.js';
 import { Batch, frameAt, TILE } from './batch.js';
+import { GhostHand } from './hand.js';
 import { Posy, petalMaterial } from './posy.js';
 import { drape, turned } from './pubs.js';
 
@@ -89,7 +90,7 @@ export class HallsView {
     const b = new Batch(), H = MAZE.h, [gx, gz] = middle(...GOAL); paving(b, -HALF, HALF, -DEPTH, 0); b.quad('void', [-HALF, H + 1.1, -DEPTH], [HALF, H + 1.1, -DEPTH], [HALF, H + 1.1, 0], [-HALF, H + 1.1, 0]);
     curtains().forEach(([[ax, az], [bx, bz]], i) => { const l = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / l, dz = (bz - az) / l; b.frame(frameAt((ax + bx) / 2, 0, (az + bz) / 2, dx, dz)); drape(b, -l / 2 - 0.05, l / 2 + 0.05, 0, H, 0, WHITE, { fold: 0.36, deep: 0.1, seed: i * 1.7, fine: 9, rows: 9 }); b.beam('brass', [-l / 2, H, 0], [l / 2, H, 0], 0.035, 0.035, BRASS); });
     b.frame(new THREE.Matrix4()); this.bulbs = []; const lampAt = (x, y) => { const [X, Z] = middle(x, y); b.beam('iron', [X, H - 0.42, Z], [X, H + 1.1, Z], 0.012); turned(b, 'brass', X, H - 0.56, Z, [[0.16, 0], [0.13, 0.05], [0.05, 0.1], [0.02, 0.15]], 16, BRASS); turned(b, 'neon', X, H - 0.6, Z, [[0.001, 0], [0.045, 0.02], [0.05, 0.06], [0.02, 0.1]], 12, [8, 4.6, 2]); this.bulbs.push([X, H - 0.62, Z]); };
-    lampAt(...ENTRY); for (let y = 1; y < DEEP; y += 2) for (let x = 1; x < WIDE; x += 2) if (x !== GOAL[0] || y !== GOAL[1]) lampAt(x, y);
+    lampAt(...ENTRY); for (let y = 1; y < DEEP; y += 2) for (let x = 1; x < WIDE; x += 2) if (!hall(x, y) || x !== GOAL[0]) lampAt(x, y);
     turned(b, 'china', gx, 0, gz, [[0.26, 0], [0.26, 0.05], [0.2, 0.08], [0.16, 0.12], [0.145, 0.6], [0.16, 0.66], [0.21, 0.7], [0.24, 0.74], [0.24, 0.78], [0.001, 0.78]], 32, [0.7, 0.67, 0.6]); vase(b, gx, 0.78, gz); return b.build(mats);
   }
 
@@ -100,6 +101,7 @@ export class HallsView {
     const o = this.halls.origin(p, maze); this.p = p; this.inMaze = maze; this.stop(); this.lobby.visible = !maze; this.maze.visible = maze; (maze ? this.maze : this.lobby).position.set(o.x, o.y, o.z);
     this.cloth.color.setRGB(...p.tint); this.band.color.setRGB(...p.tint); const at = (x, y, z) => [o.x + x, o.y + y, o.z + z], lamp = (x, y, z, colour, power, reach, more) => ({ x: o.x + x, y: o.y + y, z: o.z + z, colour, power, reach, base: power, ...more }), h = LOBBY.size / 2, posy = this.posy(p.flower); for (const q of Object.values(this.posies)) q.mesh.removeFromParent(); posy.mesh.layers.set(ROOM_LAYER);
     if (maze) {
+      if (!this.hand) { this.hand = new GhostHand(); this.hand.group.traverse((q) => q.layers.set(ROOM_LAYER)); this.group.add(this.hand.group); }
       const [x, z] = middle(...GOAL); posy.set(1); posy.mesh.position.set(x, 0.78 + VASE, z); this.maze.add(posy.mesh); this.all = this.bulbs.map((q) => lamp(...q, WARM, 5.2, 6.4, { halo: 0.1 })); this.goal = lamp(x, 1.9, z, [1, 0.78, 0.34], 2.4, 8, { halo: 0.16 });
       this.room = { group: this.group, lamps: [this.goal], fill: [0.05, 0.055, 0.085], haze: 0.55, key: { at: at(x, 4.2, z + 0.4), to: at(x, 1, z), angle: 0.7, colour: [1, 0.86, 0.5], power: 6, reach: 9 } }; this.pick(null); return this.room;
     }
@@ -113,11 +115,14 @@ export class HallsView {
 
   /** Bring the flowers in this lobby to life; `then` is called when it is over. */
   revive(then) { this.playing = 0; this.drawn = -1; this.done = then; this.posy(this.p.flower).set(0); }
-  stop() { this.playing = null; this.done = null; this.zoom = 0; const u = this.motes.material.uniforms; u.uRise.value = u.uBurst.value = 0; }
+  /** The ghostly finger in the maze: which way it points and where you are looking, or null when there is none. */
+  point(way, yaw, pitch) { this.hand?.point(way, yaw, pitch); }
+
+  stop() { this.hand?.hide(); this.playing = null; this.done = null; this.zoom = 0; const u = this.motes.material.uniforms; u.uRise.value = u.uBurst.value = 0; }
 
   update(dt, eye, tall) {
     this.time += dt; const u = this.motes.material.uniforms; u.uTime.value = this.time; u.uSize.value = tall; if (!this.room) return;
-    if (this.inMaze) { if ((this.sincePick = (this.sincePick || 0) + dt) > 0.12) { this.sincePick = 0; this.pick(eye); this.light.place(); } return; }
+    if (this.inMaze) { if (eye) this.hand.update(dt, eye); if ((this.sincePick = (this.sincePick || 0) + dt) > 0.12) { this.sincePick = 0; this.pick(eye); this.light.place(); } return; }
     if (this.playing === null) return; const t = (this.playing += dt), life = smooth(1.2, 6.2, t), over = smooth(6.4, 8.2, t), lift = smooth(0.2, 1.6, t);
     if (life !== this.drawn && (life === 1 || (this.sinceDrawn = (this.sinceDrawn || 0) + dt) > 0.03)) { this.drawn = life; this.sinceDrawn = 0; this.posy(this.p.flower).set(life); this.light.key.shadow.needsUpdate = true; }
     u.uRise.value = lift; u.uBurst.value = over; this.bloom.power = 0.5 * lift * (1 - 0.8 * over) + 0.9 * Math.exp(-(((t - 6.3) / 0.5) ** 2)); this.zoom = smooth(0, 2.4, t) * (1 - smooth(LENGTH - 1.3, LENGTH, t));

@@ -565,7 +565,11 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 
 ![The purple lobby, the curtain maze, and flowers coming to life](pictures/lobbies-and-maze.jpg)
 
-**The curtain maze.** Lanes 2 m wide between blue curtains, in the manner of the hedge maze at Hampton Court: a choice of left or right at once, lanes running round one another, blind ends on both sides, and a loop that brings the careless back to where they were. It is a drawing of our own, not a copy of the real plan. Living sunflowers stand in the middle, about 94 m from the start by the shortest way. The player has 3 and a half minutes, the owner's choice. Pretend newcomers have been timed at the game's own walking pace, half of them on a joystick: somebody who knows the way needs about half a minute, ten newcomers took from 0:38 to 8:28, and of 300 about three in five were there within 3:30. `node tools/walk_maze.mjs` in `map/` walks them again. The clock turns red for the last 30 seconds, with a heartbeat for the last 10.
+**The curtain maze.** A simple maze of blue curtains, in the manner of the hedge maze at Hampton Court: three lanes, about 2 m wide, one inside another round an open middle, with a choice of left or right at once. Both get there; right is shorter. There are six places with a choice to make and two blind ends. Lanes only stop at corners: no curtain hangs across a straight walkway, and a test keeps it so. It is a drawing of our own, not a copy of the real plan. Living sunflowers stand in the middle, about 55 m from the start by the shortest way.
+
+**The ghostly finger.** Stand still for 3 seconds where lanes meet, or at the start, and a pale, see-through hand comes out of the air in front of you with one long finger pointing the way to the sunflowers. Looking about does not disturb it, and it stays in view as you turn. Take a step and it fades. It can be called as often as you like and costs only the time spent waiting. It is worked out in code from bones up (`src/build/hand.js`), with nothing to download.
+
+The player has 3 and a half minutes, the owner's choice. Pretend newcomers have been timed at the game's own walking pace, half of them on a joystick and none of them helped by the finger: somebody who knows the way needs 12 to 24 seconds, ten newcomers took from 0:32 to 3:57, and of 300 about 85 in 100 were there within 3:30. `node tools/walk_maze.mjs` in `map/` walks them again. The clock turns red for the last 30 seconds, with a heartbeat for the last 10.
 
 **Winning** takes the player back to the lobby, where the lights sink, sparks rise from the vase, and the dead stems straighten and open into full bloom. Then the flower lights up in the row on the screen and appears on the mini map. A solved puzzle stays solved, and can be played again.
 
@@ -1128,7 +1132,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 220 automatic tests in about half a minute. All 220 passed on 25 December 2026.
+`npm test` in `map/` runs 222 automatic tests in about half a minute. All 222 passed on 25 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1223,7 +1227,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Its last scene: up over the town in daylight, then night, fireworks and "You saved Newent" |
 | | Once saved, Newent is clean and in bright sunshine. This replaces leaving the town as dark as before |
 | | The bell on the jetty made easier to find: a golden light, tolling, a bell on the map, and words that point the way |
-| **25 December** | The ending and the saved town can only be reached by playing: the buttons and addresses that opened them are gone. The curtain maze allows 3 and a half minutes |
+| **25 December** | The ending and the saved town can only be reached by playing: the buttons and addresses that opened them are gone. The curtain maze allows 3 and a half minutes. Later the same day it became a simpler maze, with no curtain across a straight walkway, and a ghostly finger that points the way |
 | | The church picture allows 5 minutes instead of 2 minutes 30 |
 | | Life is a portrait that decays to a skull, in place of a bar. Red onions are gone; time takes 1 life a minute instead, except in the puzzle rooms and the puzzles. The Beast gives back all your life at every meeting, in place of 50 |
 | | There are to be three endings, one to a game, and nothing but the picture is on the screen while one is shown |
