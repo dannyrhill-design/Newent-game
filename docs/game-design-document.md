@@ -4,7 +4,7 @@
 |---|---|
 | **Game** | Welcome To Newent (package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration and puzzles in a web browser |
-| **Version described** | 0.1.0, as the code stood on 25 December 2026 (commit `2953243`, with the pull request that changed this line) |
+| **Version described** | 0.1.0, as the code stood on 25 December 2026 (commit `16551e4`, with the pull request that changed this line) |
 | **Status** | The game can be played from beginning to end. The world is built, all five puzzles are built, and solving them opens a door in the lake that leads to the Red Room and the last scene. From then on the town is clean and in bright sunshine |
 
 This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
@@ -1035,7 +1035,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 160 automatic tests in about half a minute. All 160 passed on 24 December 2026.
+`npm test` in `map/` runs 160 automatic tests in about half a minute. All 160 passed on 25 December 2026.
 
 | Covers | Examples |
 |---|---|
