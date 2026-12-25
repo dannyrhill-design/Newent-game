@@ -322,6 +322,21 @@ Each is bigger inside than out, with its own light and music that ignore the nig
 ![The Black Dog](pictures/black-dog.jpg)
 ![The Red Lion](pictures/red-lion.jpg)
 
+### The club in Chamber 22
+
+![The dance floor of the club](pictures/club.jpg)
+
+Asked for on 25 December: the inside should resemble Prince's Glam Slam club in the early 1990s, full of the people who were his fans in the 80s and early 90s, with music to suit. It follows what people who were there remember of the Minneapolis club ([prince.org](https://prince.org/msg/7/416720), [The Current](https://www.thecurrent.org/feature/2019/04/18/sharon-smith-akinsanya-on-glam-slam)): one great dark room with steel pillars, a stage, a balcony all round, painted walls, beds to lie on and a booth kept for one guest. The diamond velvet, the wall of screens and the glittering mesh come from memories of its sister club in Los Angeles.
+
+| Part | What is there |
+|---|---|
+| Room | 30 by 30 metres and 8.4 high, 740 metres above the town. Stairs to the balcony on the left as you come in |
+| Light | 26 lamps; moving beams, a mirror ball and a wall of screens that follow the beat of the music |
+| People | 60 at most: 25 dancers who change step every sixteen beats, others at the bars, in the booths and along the balcony, three bartenders, a DJ, a singer, a guitarist and a keytar player. On Low picture quality 14 dance |
+| Left out on purpose | Prince himself, the likeness of any real person, his symbol, the club's name and its logo. The sign says CHAMBER 22, and nobody sits in the roped-off booth |
+
+The club is solid where you would expect: people can be walked round but not through, and a lane is left open from the door to the stage. Files: `src/build/club.js` (room), `src/fx/club.js` (lights, screens, walls), `src/world/clubbers.js` (who stands where), `src/build/clubbers.js` (loads and moves them).
+
 ### The Shambles
 
 It stands where the real one does, between Church Street and Court Lane. No public photograph of the real lanes could be found, so this is an invented maze after the Shambles in York: 31 leaning houses, lanes about two metres wide, four rooms bridging overhead and twelve lanterns. There are three ways in, from Church Street through a timbered passage, from the west, and from Court Lane. Some signs carry the names of real units there; the rest are invented trades. Every sign belongs to a shop you can enter; the other houses are shut or boarded up. A small mission chapel and a dead glasshouse are hidden in it.
@@ -908,6 +923,7 @@ The game is about 15,000 lines across its source, tests and tools. The [map READ
 | What the trees say | the top of `tools/make_whispers.py` |
 | When the tentacle comes | `src/world/deep.js` |
 | Which haunted places are open | `OPEN` in `src/world/grounds.js` |
+| Who is where in the club | `CLUBBERS` in `src/world/clubbers.js` |
 | Who sits where in the pubs | `CAST` and `SPOTS` in `src/world/regulars.js` |
 | The intro of a new game | its times in `src/world/film.js`; the picture is `look(rot, globe)` in `src/fx/title.js` |
 | The opening announcement | `LINES`, the voice and the echo at the top of `tools/make_opening.py`; how it plays is in `src/fx/opening.js` |
