@@ -101,7 +101,7 @@ export class Ending {
   /** Go dark, do `then`, and come back. */
   fade(then) { if (!this.dark) this.dark = then; }
   /** Out through the gap in the curtains, and into the light in the middle. `pos` is where you stand, in town metres. */
-  inside(pos) { const x = pos.x - this.at.door.x, z = pos.z - this.at.door.z; if (Math.hypot(x, z) < ROOM.light) { if (!this.lit) { this.lit = true; this.onLight?.(); } } else if (Math.hypot(x, z) > ROOM.light + 0.6) this.lit = false; if (z > ROOM.size / 2 - 0.35 && Math.abs(x) < ROOM.gap) this.fade(() => { this.set('back'); this.aboard = true; this.open = 1; this.ajar = true; this.move(0); this.onLeave?.(); }); }
+  inside(pos) { const w = whereIn(this.at.door, pos); if (w === 'light') { if (!this.lit) { this.lit = true; this.onLight?.(); } } else if (w) this.lit = false; if (w === 'out') this.fade(() => { this.set('back'); this.aboard = true; this.open = 1; this.ajar = true; this.move(0); this.onLeave?.(); }); }
 
   /** Put the boat where it should be by now, and everybody on it. */
   move(dt) {
@@ -143,6 +143,9 @@ export class Ending {
   /** He is off the boat, and back somewhere on the lake paths. */
   free(eye) { if (this.beast?.aboard) { this.beast.aboard = null; this.beast.slipAway(eye ? { x: eye.x, y: eye.y + 1.7, z: eye.z } : this.at.shore); } }
 }
+
+/** Where somebody at `pos` is in the Red Room over `at`: 'light', 'clear' of the light, 'out' through the gap in the curtains, or ''. */
+export function whereIn({ x: X, z: Z }, pos) { const x = pos.x - X, z = pos.z - Z, d = Math.hypot(x, z); return d < ROOM.light ? 'light' : z > ROOM.size / 2 - 0.35 && Math.abs(x) < ROOM.gap ? 'out' : d > ROOM.light + 0.6 ? 'clear' : ''; }
 
 /** Files the walls and the floor of the Red Room. `stands`: what there is to walk round in it, as [x, z, half its width, height]. */
 export function roomSolids(physics, { door }, stands = []) {
