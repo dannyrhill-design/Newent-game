@@ -14,13 +14,13 @@
   { "is": "text", "picture": "vase", "text": "Five places in the town hide a curtain: the Market House, the library, the health centre, the Circle Club, and the church. Behind each curtain stands a vase of dead flowers, and a door to a puzzle. Solve it, and the flowers will live again. Fail, and you will wake somewhere else in town, free to walk back and try once more." },
 
   { "is": "head", "text": "Of Hidden Treasures" },
-  { "is": "text", "picture": "cat", "text": "Eleven strange and lovely things lie hidden about the town, far from the busy streets. Go close to one, and you may take it for your collection. Any five will be enough." },
+  { "is": "text", "picture": "cat", "text": "Eleven strange and lovely things lie hidden about the town, far from the busy streets. Small dots on your map show where. Go close to one, and you may take it for your collection. Any five will be enough." },
 
   { "is": "head", "text": "Of Tokens and Gold" },
   { "is": "text", "picture": "coin", "text": "Gather the brass tokens that hang in the air. Small gold dots mark them on your map. Each token buys one turn on a machine in the George, the Black Dog or the Red Lion. The arcade games are for your pleasure, but the fruit machines may pay you a coin of real gold. Keep one safe. You may yet meet a ferryman who will not work for nothing." },
 
   { "is": "head", "text": "Of Staying Alive" },
-  { "is": "text", "picture": "skull", "text": "Mind the portrait in the corner. It is you, and it fades a little with every minute. Walk into a green onion, and you will feel better. Meet the Beast, and you will be quite well again. But keep away from the scarecrows, who move when you are not looking, and beware of the birds that dive from the sky. If your portrait becomes a bare skull, the game is over, and all that you have found is lost." },
+  { "is": "text", "picture": "skull", "text": "Mind the portrait in the corner. It is you, and it fades a little with every minute. Walk into a green onion, and you will feel better, but never touch a red one, for it is poison. Meet the Beast, and you will be quite well again. But keep away from the scarecrows, who move when you are not looking, and beware of the birds that dive from the sky. If your portrait becomes a bare skull, the game is over, and all that you have found is lost." },
 
   { "is": "head", "text": "Of the Three Endings" },
   { "is": "text", "picture": "globe", "text": "There are three ways to save Newent. Solve all five puzzles. Or find five treasures. Or, if you are very brave, do both. Then a strange new door will open somewhere. Find it, and step into the light. Each way has an ending of its own, and you may see only one in each game. To see another, you must start over." },
