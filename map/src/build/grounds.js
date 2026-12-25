@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { packed } from './props.js';
-import { weatherise } from '../fx/materials.js';
+import { turning, weatherise } from '../fx/materials.js';
 import { mirrored } from '../fx/water.js';
 import { LINE, GROUNDS } from '../world/grounds.js';
 import { CANDLE, TRAIN } from '../world/haunts.js';
@@ -11,7 +11,7 @@ import { SAVED } from '../world/saved.js';
 import { mend } from './mended.js';
 
 /** Scrubbed and painted: the old colours brought back up, for the saved town. */
-const fresh = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 c = pow(max(diffuseColor.rgb, 0.), vec3(.62)); float l = dot(c, vec3(.3, .59, .11)); diffuseColor.rgb = clamp(mix(vec3(l), c, 1.35) * 1.05, 0., 1.); }'); };
+const fresh = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 c = pow(max(diffuseColor.rgb, 0.), vec3(.62)); float l = dot(c, vec3(.3, .59, .11)); diffuseColor.rgb = MIXED; }'.replace('MIXED', turning('diffuseColor.rgb', 'clamp(mix(vec3(l), c, 1.35) * 1.05, 0., 1.)'))); };
 
 const CLOSE = 24, SOON = 150, CELL = 22; // metres: when the full copies are shown, when a place is fetched, and how big a piece of it is drawn at once
 const FILE = { fayre: 'fayre', mews: 'mews', butts: 'scarecrows', crofts: 'scarecrows', halt: 'halt' };
@@ -49,7 +49,7 @@ export class GroundsView {
   weather(m, lift = 0) {
     if (m.userData.seen) return; m.userData.seen = true; for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k]) m[k].anisotropy = this.anisotropy;
     if (m.alphaTest > 0 || m.transparent && m.map) { m.alphaTest = m.alphaTest || 0.45; m.transparent = false; } m.shadowSide = THREE.DoubleSide;
-    if (!/lamp|eyes|window|fire|glow|ghost/i.test(m.name)) weatherise(m, { key: `place-${m.alphaTest > 0 ? 'cut' : 'solid'}`, porous: 0.5, snow: 0.75 }, SAVED && fresh);
+    if (!/lamp|eyes|window|fire|glow|ghost/i.test(m.name)) weatherise(m, { key: `place-${m.alphaTest > 0 ? 'cut' : 'solid'}`, porous: 0.5, snow: 0.75 }, fresh);
     if (lift) { // a little of its own colour, so that a face can be made out against the moon
       const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.customProgramCacheKey = () => `${key}-lift`;
       m.onBeforeCompile = (s, r) => { was.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(.9, 1., 1.15) * ${lift.toFixed(3)};`); };

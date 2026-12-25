@@ -10,9 +10,9 @@ import { frameAt } from './batch.js';
 import { CLUB_DOOR, clubSolids } from './interiors.js';
 
 const STOREY = { ground: 2.9, upper: 2.55 };
-const GRIME = either([[1, 1, 1], [0.86, 0.84, 0.8], [0.95, 0.9, 0.84], [0.75, 0.76, 0.74], [0.9, 0.82, 0.76]], [[1.15, 1.13, 1.1], [1.2, 1.12, 1.02], [1.1, 1.1, 1.1], [1.2, 1.14, 1.06], [1.12, 1.04, 0.96]]);
-const DOORS = either([[0.5, 0.55, 0.5], [0.6, 0.42, 0.4], [0.42, 0.45, 0.55], [0.7, 0.68, 0.62]], [[0.25, 0.8, 0.5], [1.3, 0.3, 0.25], [0.3, 0.55, 1.2], [1.5, 1.15, 0.35]]);
-const FRONTS = either([[0.32, 0.4, 0.34], [0.42, 0.25, 0.22], [0.28, 0.33, 0.42], [0.5, 0.46, 0.38], [0.2, 0.2, 0.2]], [[0.25, 0.5, 0.36], [0.62, 0.2, 0.18], [0.2, 0.38, 0.62], [0.85, 0.72, 0.42], [0.36, 0.56, 0.62]]);
+const GRIME = () => either([[1, 1, 1], [0.86, 0.84, 0.8], [0.95, 0.9, 0.84], [0.75, 0.76, 0.74], [0.9, 0.82, 0.76]], [[1.15, 1.13, 1.1], [1.2, 1.12, 1.02], [1.1, 1.1, 1.1], [1.2, 1.14, 1.06], [1.12, 1.04, 0.96]]);
+const DOORS = () => either([[0.5, 0.55, 0.5], [0.6, 0.42, 0.4], [0.42, 0.45, 0.55], [0.7, 0.68, 0.62]], [[0.25, 0.8, 0.5], [1.3, 0.3, 0.25], [0.3, 0.55, 1.2], [1.5, 1.15, 0.35]]);
+const FRONTS = () => either([[0.32, 0.4, 0.34], [0.42, 0.25, 0.22], [0.28, 0.33, 0.42], [0.5, 0.46, 0.38], [0.2, 0.2, 0.2]], [[0.25, 0.5, 0.36], [0.62, 0.2, 0.18], [0.2, 0.38, 0.62], [0.85, 0.72, 0.42], [0.36, 0.56, 0.62]]);
 const CLOTH = [[1, 0.97, 0.9], [0.95, 0.72, 0.68], [0.66, 0.8, 0.95], [0.98, 0.88, 0.6], [0.74, 0.88, 0.7]];
 
 /** Curtains drawn back behind a window, in the saved town: somebody lives here. */
@@ -82,14 +82,14 @@ function doorInto(b, o, z, r, wallMat, tint, colour) {
   b.reveal(wallMat, o, z, 0.2, tint);
   if (o.x0 === CLUB_DOOR.x0 && o.y0 === CLUB_DOOR.y0) { b.door('club', (x0 + x1) / 2, y0, z - 0.1, w, h); return; } // one you can walk through
   b.darkness(o, z - 0.05, 1.2);
-  const ajar = worn(r, 0.35) ? r.range(0.25, 0.9) : 0, c = colour || r.pick(DOORS);
+  const ajar = worn(r, 0.35) ? r.range(0.25, 0.9) : 0, c = colour || r.pick(DOORS());
   b.box('door', x0 + (Math.cos(ajar) * w) / 2, y0 + h / 2, z - 0.15 - (Math.sin(ajar) * w) / 2, w, h, 0.05, [0, ajar, 0], c);
   if (!ajar && worn(r, 0.5)) for (const a of [0.5, -0.42]) b.box('wood', (x0 + x1) / 2, y0 + h * 0.55, z + 0.04, w * 1.5, 0.16, 0.03, [0, 0, a]);
   b.box('stone', (x0 + x1) / 2, y0 - 0.06, z + 0.1, w + 0.3, 0.14, 0.5);
 }
 
 function shopfront(b, x0, x1, top, z, r, p, signs) {
-  const paint = p.front || r.pick(FRONTS);
+  const paint = p.front || r.pick(FRONTS());
   const fasciaH = 0.52, head = top - 0.32 - fasciaH, door = r.chance(0.5) ? 'left' : 'right', dw = 1.0;
   const l = x0 + 0.3, rr = x1 - 0.3, dx0 = door === 'left' ? l + 0.12 : rr - dw - 0.12, dx1 = dx0 + dw;
   const wx0 = door === 'left' ? dx1 + 0.18 : l + 0.1, wx1 = door === 'left' ? rr - 0.1 : dx0 - 0.18;
@@ -214,7 +214,7 @@ export function chimney(b, x, y, z, h, r, tint) {
 
 /** One whole building. Returns the wall areas where ivy can climb. */
 export function house(b, p, signs) {
-  const r = rng(p.seed), W = p.w, D = p.depth, wallMat = WALL_OF[p.wall], tint = p.paint ? (wallMat === 'plaster' ? p.paint.map((v, i) => v * WASH[i]) : p.paint) : r.pick(GRIME);
+  const r = rng(p.seed), W = p.w, D = p.depth, wallMat = WALL_OF[p.wall], tint = p.paint ? (wallMat === 'plaster' ? p.paint.map((v, i) => v * WASH[i]) : p.paint) : r.pick(GRIME());
   b.frame(frameAt(p.x, p.y, p.z, p.dx, p.dz));
   const top0 = STOREY.ground, H = top0 + (p.storeys - 1) * STOREY.upper + (p.storeys === 3 ? -0.15 : 0.15) + (p.tall || 0);
   const jet = p.jetty || 0, fancy = p.dist < 45 || !!p.listed;

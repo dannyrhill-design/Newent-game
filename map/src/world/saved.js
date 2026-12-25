@@ -25,10 +25,16 @@ export const kept = () => { try { return JSON.parse(localStorage.getItem(KEY)); 
 const page = typeof location === 'undefined' ? null : location; // the tests have none: they see the town as it was
 /** 'ending' or 'saved' while a part of the game is only being tried, when nothing is kept, and '' in the real one. */
 export const TRYING = page ? asked(page, import.meta.env?.DEV === true) : '';
-export const SAVED = !!page && isSaved(TRYING, kept(), globalThis.name);
+export let SAVED = !!page && isSaved(TRYING, kept(), globalThis.name);
 
 /** Something gone wrong with `p` chance in the ruined town, and never in the saved one. The same numbers are drawn either way. */
 export const worn = (r, p) => r.chance(p) && !SAVED;
+
+/**
+ * Makes something as it is in the saved town, whatever state the town is in: for the full ending, where the ruined town mends
+ * before your eyes (fx/thaw.js). Only for what is made there and then: `f` must not wait for anything.
+ */
+export function mended(f) { const was = SAVED; SAVED = true; try { return f(); } finally { SAVED = was; } }
 
 /** One thing for the ruined town, another for the saved one. */
 export const either = (ruined, saved) => (SAVED ? saved : ruined);
