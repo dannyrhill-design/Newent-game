@@ -27,11 +27,12 @@ export const shotAt = (t) => SHOTS.find((s) => t < s.to);
  */
 const S = (s, off = 0) => { const p = along('church', s); return [p.x - p.dz * off, p.z + p.dx * off]; };
 const F = (s, y, off) => { const [x, z] = MIDWAY.at(s, off); return [x, y, z]; };
+// The street begins past the car left at the kerb outside the sports shop, whose roof would fill the picture on a phone.
 export const PLACES = {
   butts: { fov: 46, eye: [[279.6, 1.5, -129.6], [278.6, 1.9, -131.6]], aim: [[281, 1.7, -143], [280, 3, -143]], tall: { eye: [[286.2, 1.5, -130.2], [285.4, 1.9, -131.6]], aim: [[279.2, 2.1, -142.3], [278.6, 4.2, -142.6]] }, sun: [274, -146], reach: 95, burst: { from: 2.6, step: 0.45 } },
   crofts: { fov: 46, eye: [[200.6, 1.4, 12.6], [199.6, 1.8, 11.4]], aim: [[199.4, 1.6, 0], [200.4, 2.9, 0]], tall: { eye: [[201.6, 1.4, 11.5], [201, 1.8, 10.6]], aim: [[193.6, 2, -0.8], [193.4, 4.2, -0.8]] }, sun: [199, 4], reach: 95, burst: { from: 2.3, step: 0.45 } },
   fayre: { eye: [F(GREEN.s + 15, 1.9, 1.5), F(GREEN.s + 8, 4.6, 4)], aim: [F(GREEN.s - 12, 2.2, 0), F(GREEN.s - 14, 1.4, 0)], sun: [GREEN.x, GREEN.z], reach: 110 },
-  street: { eye: [[...S(22, 0.6)].toSpliced(1, 0, 2.1), [...S(40, 0)].toSpliced(1, 0, 4.4)], aim: [[...S(60, 0)].toSpliced(1, 0, 2.6), [...S(84, 0)].toSpliced(1, 0, 2.2)], sun: S(36), reach: 190, high: [-0.3, 0.72, 0.62], fill: 1.25 },
+  street: { eye: [[...S(29.6, 0)].toSpliced(1, 0, 2.1), [...S(44, 0)].toSpliced(1, 0, 4.4)], aim: [[...S(60, 0)].toSpliced(1, 0, 2.6), [...S(84, 0)].toSpliced(1, 0, 2.2)], sun: S(36), reach: 190, high: [-0.3, 0.72, 0.62], fill: 1.25 },
 };
 
 /** The camera, `k` of the way through a shot of a place: { x, y, z } and what it looks at, { tx, ty, tz }; y is over the ground. `tall`: on a phone held upright, which has room for less to the sides, so the scarecrows are seen one behind another. */
