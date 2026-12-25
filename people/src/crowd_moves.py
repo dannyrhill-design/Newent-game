@@ -115,7 +115,7 @@ def make(p):
     return M, X
 def bake(p):
     """Every frame of every move as whole numbers: hips (metres x 8192), then a turn for each bone (three of the four numbers of a quaternion, the fourth being positive)."""
-    from crowd import RB; M, X = make(p); rig, ii = p['rig'], [IX[b] for b in RB]; rows, clips = [], {}
+    from crowd import RB; M, X = (__import__(p['made'] + '_moves') if p.get('made') else __import__('crowd_moves')).make(p); rig, ii = p['rig'], [IX[b] for b in RB]; rows, clips = [], {}
     for name, (dur, fps, beats, fn) in M.items():
         n = max(6, int(round(dur * fps))); rig.tw = {}; clips[name] = [len(rows), n, round(dur, 4), beats or 0]; fr = []
         for lap in range(2): # the second time round, forearms start as they ended

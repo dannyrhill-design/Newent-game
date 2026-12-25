@@ -23,6 +23,7 @@ import * as THREE from 'three';
 import { Machines } from '../src/build/machines.js';
 import { FRUITS, FRUIT_SIZE, MACHINES, SIZE as ARCADE } from '../src/world/machines.js';
 import { MOST } from '../src/fx/pub.js';
+import { CLUB } from '../src/build/club.js';
 
 const terrain = new Terrain(JSON.parse(fs.readFileSync(new URL('../public/data/world.json', import.meta.url))));
 const physics = new Physics(terrain), houses = plots(terrain); houses.forEach((p) => houseSolids(p, terrain, physics)); const plan = planShambles(terrain, physics);
@@ -71,6 +72,13 @@ for (const p of POCKETS) test(`${p.name}: through the street door into a room bi
   assert.ok(rooms[p.id].lamps.length > 8 && rooms[p.id].lamps.length <= 28, `${rooms[p.id].lamps.length} lamps`); assert.ok(ROOM_MOODS[p.name], 'has its own music');
 });
 
+test('the club: its stairs lead to the balcony, which can be walked from end to end, and nobody falls off it or gets on to the stage', () => {
+  const p = POCKETS.find((q) => q.id === 'glam'), { x, z } = street.glam, inside = (a, c) => Math.abs(a - x) < p.w && Math.abs(c - z) < p.d + 3, below = reach(x, z - 1.5, inside, p.up), top = below.find((q) => q.y > p.up + CLUB.balcony - 0.01); assert.ok(top, 'the stairs can be climbed'); const all = [...below, ...reach(top.x, top.z, inside, top.y)], high = all.filter((q) => q.y > p.up + CLUB.balcony - 0.01), low = all.filter((q) => q.y < p.up + 0.01), near = (list, a, c) => list.some((q) => Math.hypot(q.x - x - a, q.z - z - c) < 0.6);
+  for (const [a, c] of [[-11.4, -23], [11.4, -23], [14, -8], [3.4, -8.2], [2, -3.2], [-4, -3]]) assert.ok(near(high, a, c), `upstairs at ${a}, ${c}`); for (const [a, c] of [[0, -17], [-5, -12], [5, -22], [-9.5, -23], [9.5, -23], [-14, -11], [7, -10]]) assert.ok(near(low, a, c), `downstairs at ${a}, ${c}`);
+  assert.ok(high.every((q) => q.z - z > CLUB.over.z || Math.abs(q.x - x) > CLUB.over.x)); assert.ok(all.every((q) => q.z - z > CLUB.stage.z || q.x - x > CLUB.stage.x || q.x - x < -CLUB.stage.x));
+  for (const q of all.filter((o) => o.y > p.up + 0.3 && o.y < p.up + CLUB.balcony - 0.3)) assert.ok(q.x - x < CLUB.stairs.x1, 'only the stairs lie between');
+});
+
 test('rooms far above the town do not count when things are planted or built in it', () => {
   const d = street.gastro; assert.equal(physics.boxes.filter((b) => b.pocket).every((b) => b.y0 > 200), true); const x = d.x + d.nx * 6, z = d.z + d.nz * 6; assert.ok(physics.ground(x, z) < 100); assert.equal(physics.blocked(x, z, 0.3), false);
 });
@@ -79,9 +87,10 @@ test('starting over drops a meeting that was under way', () => { let hushed = 0;
 
 test('each pub has an arcade machine and a fruit machine in a corner, clear of everything, with room to stand at it', () => {
   const list = new Doors(street, terrain).list, box = (m, u, v) => ({ x: m.x + Math.cos(m.face) * u + Math.sin(m.face) * v, z: m.z - Math.sin(m.face) * u + Math.cos(m.face) * v });
-  for (const p of list) for (const [spots, SIZE] of [[MACHINES, ARCADE], [FRUITS, FRUIT_SIZE]]) {
+  const inns = list.filter((p) => MACHINES[p.id]); assert.equal(inns.length, 3);
+  for (const p of inns) for (const [spots, SIZE] of [[MACHINES, ARCADE], [FRUITS, FRUIT_SIZE]]) {
     const m = spots[p.id]; assert.ok(m, p.name); for (const u of [-SIZE.w / 2, 0, SIZE.w / 2]) for (const v of [0, SIZE.d / 2, SIZE.d]) { const c = box(m, u, v); assert.ok(Math.abs(c.x) < p.w / 2 - 0.05 && c.z < -0.05 && c.z > -p.d + 0.05, `${p.name}: ${c.x.toFixed(2)}, ${c.z.toFixed(2)}`); const q = { x: p.x + c.x, y: p.y, z: p.z + c.z }, was = { ...q }; physics.resolve(q, 0.02); assert.ok(Math.hypot(q.x - was.x, q.z - was.z) < 0.01, `${p.name} machine is inside something at ${c.x.toFixed(2)}, ${c.z.toFixed(2)}`); }
   }
   const { all, fruits } = new Machines(rooms, list, physics, null, '', {}); for (const m of [...Object.values(all), ...Object.values(fruits)]) physics.addBox(m.box);
-  for (const p of list) for (const m of [all[p.id], fruits[p.id]]) { const q = { ...m.stand }; physics.resolve(q); assert.ok(Math.hypot(q.x - m.stand.x, q.z - m.stand.z) < 0.01, `room to stand in ${p.name}`); assert.ok(rooms[p.id].lamps.length <= MOST); }
+  for (const p of inns) for (const m of [all[p.id], fruits[p.id]]) { const q = { ...m.stand }; physics.resolve(q); assert.ok(Math.hypot(q.x - m.stand.x, q.z - m.stand.z) < 0.01, `room to stand in ${p.name}`); assert.ok(rooms[p.id].lamps.length <= MOST); }
 });

@@ -9,20 +9,19 @@ export const ROOM_LAYER = 5, MOST = 28;
 const u = { pkPos: { value: Array.from({ length: MOST }, () => new THREE.Vector4()) }, pkCol: { value: Array.from({ length: MOST }, () => new THREE.Vector3()) }, pkDir: { value: Array.from({ length: MOST }, () => new THREE.Vector4(0, -1, 0, -2)) }, pkFill: { value: new THREE.Vector3() }, pkN: { value: 0 } };
 
 /** A copy of a material, lit by the lamps of the pub it is in. */
-export function lit(material, extra = {}) {
-  const m = material.clone(); Object.assign(m, extra); m.shadowSide = THREE.DoubleSide;
-  m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, u);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec4 pkPos[${MOST}], pkDir[${MOST}]; uniform vec3 pkCol[${MOST}], pkFill; uniform int pkN;`)
-      .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>
-      for (int i = 0; i < ${MOST}; i++) { if (i >= pkN) break;
-        vec3 l_ = (viewMatrix * vec4(pkPos[i].xyz, 1.)).xyz - geometryPosition; float d_ = length(l_), r_ = d_ / pkPos[i].w; if (r_ >= 1.) continue; l_ /= d_;
-        float a_ = pow(1. - r_ * r_ * r_ * r_, 2.) / (d_ * d_ + .3); if (pkDir[i].w > -1.5) a_ *= smoothstep(pkDir[i].w, mix(pkDir[i].w, 1., .55), dot(-l_, (viewMatrix * vec4(pkDir[i].xyz, 0.)).xyz));
-        if (a_ < 1e-5) continue; directLight.direction = l_; directLight.color = pkCol[i] * a_; directLight.visible = true;
-        RE_Direct(directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight); }
-      reflectedLight.indirectDiffuse += pkFill * material.diffuseColor * (.75 + .25 * dot(geometryNormal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz));`);
-  };
-  m.customProgramCacheKey = () => 'newent-pub'; return m;
+export function lit(material, extra = {}) { const m = material.clone(); Object.assign(m, extra); m.shadowSide = THREE.DoubleSide; m.onBeforeCompile = lamplight; m.customProgramCacheKey = () => 'newent-pub'; return m; }
+/** The same for a material that already has changes of its own to its shader, which it keeps: the crowd's. */
+export function litToo(m) { const own = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (s) => { own(s); lamplight(s); }; m.customProgramCacheKey = () => `${key}-pub`; m.needsUpdate = true; return m; }
+function lamplight(s) {
+  Object.assign(s.uniforms, u);
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec4 pkPos[${MOST}], pkDir[${MOST}]; uniform vec3 pkCol[${MOST}], pkFill; uniform int pkN;`)
+    .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>
+    for (int i = 0; i < ${MOST}; i++) { if (i >= pkN) break;
+      vec3 l_ = (viewMatrix * vec4(pkPos[i].xyz, 1.)).xyz - geometryPosition; float d_ = length(l_), r_ = d_ / pkPos[i].w; if (r_ >= 1.) continue; l_ /= d_;
+      float a_ = pow(1. - r_ * r_ * r_ * r_, 2.) / (d_ * d_ + .3); if (pkDir[i].w > -1.5) a_ *= smoothstep(pkDir[i].w, mix(pkDir[i].w, 1., .55), dot(-l_, (viewMatrix * vec4(pkDir[i].xyz, 0.)).xyz));
+      if (a_ < 1e-5) continue; directLight.direction = l_; directLight.color = pkCol[i] * a_; directLight.visible = true;
+      RE_Direct(directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight); }
+    reflectedLight.indirectDiffuse += pkFill * material.diffuseColor * (.75 + .25 * dot(geometryNormal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz));`);
 }
 
 const FLAMES = /* glsl */`

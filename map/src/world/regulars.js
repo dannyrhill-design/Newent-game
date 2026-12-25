@@ -24,6 +24,12 @@ export const SPOTS = {
   ],
 };
 
+/** The same for the club in Chamber 22, whose crowd is drawn by build/crowd.js. The balcony is 3.6 up; bars are 1.1 high, stools 0.78. */
+SPOTS.glam = [
+  { id: 'bar-east', kind: 'stand', x: 13.5, z: -17.5, y: 0, face: L }, { id: 'bar-west', kind: 'stand', x: -13.5, z: -17.5, y: 0, face: R }, { id: 'bar-up', kind: 'stand', x: 7.5, z: -1.3, y: 3.6, face: IN },
+  { id: 'dj', kind: 'stand', x: 11.4, z: -26.95, y: 0.5, face: OUT },
+];
+
 /** Who is in tonight: the places that have somebody in them, one model each in public/models/people. */
 export const CAST = {
   roadhouse: ['singer', 'guitar', 'keys', 'drums', 'booth-1', 'booth-2', 'stool-1', 'table-1', 'floor', 'barman'],

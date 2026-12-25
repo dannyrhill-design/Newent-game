@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { PER_BEAT, Route, dancer, turn } from '../src/world/crowd.js';
 
@@ -38,4 +39,11 @@ test('walkers follow their path, turn the short way and stop at the end', () => 
 
 test('a looped path comes round again', () => {
   const r = new Route([[0, 0], [2, 0], [2, 2], [0, 2]], true); r.go(8 * 3 + 1); const p = r.go(0); assert.ok(Math.abs(p.x - 1) < 1e-9 && Math.abs(p.z) < 1e-9);
+});
+
+test('everybody in the club has the movements their place needs', () => {
+  const { nodes } = JSON.parse(readFileSync(new URL('../public/models/crowd/club.json', import.meta.url))), { people } = nodes.find((n) => n.extras?.people).extras, has = (p, ...moves) => moves.every((m) => p.clips[m]?.[1] > 5);
+  const fans = people.filter((p) => p.name.startsWith('fan-')), one = (name) => people.find((p) => p.name === name); assert.equal(fans.length, 16);
+  for (const p of fans) assert.ok(has(p, 'groove', 'bounce', 'hands', 'slink', 'dance', 'cheer', 'clap', 'chat', 'walk', 'drink', 'lean', 'sit', 'perch', 'rail') && p.speed.walk > 0.8, p.name);
+  assert.ok(has(one('bartender'), 'serve', 'shake') && has(one('dj'), 'decks') && has(one('singer'), 'sing') && has(one('guitarist'), 'play', 'solo') && has(one('keytar'), 'play', 'solo'));
 });
