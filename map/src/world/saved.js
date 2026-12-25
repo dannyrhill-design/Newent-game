@@ -4,13 +4,14 @@
  * the other as the page opens, so finishing the last scene, and starting over, open the page afresh.
  * No drawing code in here.
  *
- * Neither the saved town nor the ending can be reached without playing for it. Only while the game is being worked on, under
- * `npm run dev`, do `?ending` and `?saved` open them; the built game takes no notice of either.
+ * Neither the saved town nor the endings can be reached without playing for them. Only while the game is being worked on, under
+ * `npm run dev`, do `?ending`, `?fair`, `?full` and `?saved` open them; the built game takes no notice of any.
  */
 export const KEY = 'newent-puzzles'; // where quest.js keeps how far the player has got
 
-/** What the page's address asks to be shown: 'ending', 'saved' or nothing. `dev`: whether anybody may ask. */
-export const asked = ({ search = '' } = {}, dev = false) => (dev && ['ending', 'saved'].find((k) => new URLSearchParams(search).has(k))) || '';
+export const TRIALS = ['ending', 'fair', 'full', 'saved'];
+/** What the page's address asks to be shown: one of TRIALS or nothing. `dev`: whether anybody may ask. */
+export const asked = ({ search = '' } = {}, dev = false) => (dev && TRIALS.find((k) => new URLSearchParams(search).has(k))) || '';
 
 /** True if the town should be the saved one: what is being tried, what has been kept, and the window's name. */
 export const isSaved = (trying, kept, name = '') => trying === 'saved' || (trying === '' && (kept?.saved === true || name === NAME));
@@ -23,7 +24,7 @@ export const carry = (yes) => { if (yes) window.name = NAME; else if (window.nam
 export const kept = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 
 const page = typeof location === 'undefined' ? null : location; // the tests have none: they see the town as it was
-/** 'ending' or 'saved' while a part of the game is only being tried, when nothing is kept, and '' in the real one. */
+/** One of TRIALS while a part of the game is only being tried, when nothing is kept, and '' in the real one. */
 export const TRYING = page ? asked(page, import.meta.env?.DEV === true) : '';
 export const SAVED = !!page && isSaved(TRYING, kept(), globalThis.name);
 
