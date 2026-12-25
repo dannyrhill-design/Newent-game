@@ -28,7 +28,7 @@ export class Trials {
     this.halls.go(this.player, () => (p.id === 'market' ? this.maze(p) : this.table(p)));
   }
 
-  maze(p) { this.halls.toMaze(this.player, p); this.now = { p, left: MAZE.time, beat: 0 }; this.ui.clock(time(MAZE.time)); this.ui.note('Find the sunflowers in the middle. You have three minutes.'); }
+  maze(p) { this.halls.toMaze(this.player, p); this.now = { p, left: MAZE.time, beat: 0 }; this.ui.clock(time(MAZE.time)); this.ui.note('Find the sunflowers in the middle. You have three and a half minutes.'); }
 
   async table(p) {
     const mine = (this.now = { p, game: null });
