@@ -545,11 +545,23 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 
 **Start over and Game Over** forget which puzzles are solved and shut the doors again.
 
+### Three ways to save Newent
+
+| Ending | Open when | Status |
+|---|---|---|
+| **The lake** | All five puzzles are solved, and fewer than five finds collected | Built, below |
+| **The Onion Fayre** | Five finds are collected, and puzzles are left | In progress |
+| **Everything** | Both | In progress |
+
+A game has one ending. Once it has been seen, none of the others opens until the player chooses Start over. If the door is already up in the lake when the last find needed is collected, it goes down again and the third ending takes its place; a crossing already begun is finished. Until an ending is in the game, the player is given the best that is. The rule is in `map/src/world/wins.js`.
+
+During an ending everything is taken off the screen: in the Red Room only the way to walk and the action prompt are left, and in the last scene only the last words.
+
 ### The ending
 
 ![The Beast on his ferry, the door in the lake, and the Red Room](pictures/ending.jpg)
 
-1. **The door.** Once all five puzzles are solved, and the next time the player is within about 60 m of the middle of the lake, a stone door ten metres high rises out of the water, streaming and grinding. Five glowing flowers over it stand for the five puzzles. It stays up from then on.
+1. **The door.** Once this ending is open, and the next time the player is within about 60 m of the middle of the lake, a stone door ten metres high rises out of the water, streaming and grinding. Five glowing flowers over it stand for the five puzzles. It stays up from then on.
 2. **The bell.** As it settles, a bell on a post comes up beside the end of the nearest jetty. The action key rings it. It is made easy to find:
    - from the moment the fifth puzzle is solved, a gold bell with rings spreading from it shows on the map, at the rim if the lake is out of view. The door is a red dot;
    - a column of golden light stands over it, seen above the trees and across the lake, with sparks drifting up;
@@ -562,7 +574,7 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 5. **The Red Room.** Red curtains on every side, a zigzag floor, two black chairs, the Venus, and one light falling from above on the middle of the floor. A gap in the curtains behind leads back to the ferry, which takes the player ashore again.
 6. **The light.** Stepping into it turns everything white, and the last scene begins.
 
-The door, the jetty and the ferry's course are worked out from the shape of the lake, so they follow the map if it changes. The rules are in `map/src/world/ending.js`. The ending has to be played for: the published game has no button or address that opens it. Only while working on the code, under `npm run dev`, does `?ending` at the end of the address begin by the jetty with the door up, the puzzles solved and a coin in the purse. Nothing done there is kept.
+The door, the jetty and the ferry's course are worked out from the shape of the lake, so they follow the map if it changes. The rules are in `map/src/world/ending.js`. The ending has to be played for: the published game has no button or address that opens it. Only while working on the code, under `npm run dev`, does `?ending` at the end of the address begin by the jetty with the door up, the puzzles solved and a coin in the purse. `?fair` and `?full` start with what the other two endings ask for. Nothing done there is kept.
 
 ![The last scene: the lake and the town by day, then the fireworks and the words](pictures/finale.jpg)
 
@@ -1127,6 +1139,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Once saved, Newent is clean and in bright sunshine. This replaces leaving the town as dark as before |
 | | The bell on the jetty made easier to find: a golden light, tolling, a bell on the map, and words that point the way |
 | **25 December** | The ending and the saved town can only be reached by playing: the buttons and addresses that opened them are gone. The curtain maze allows 3 and a half minutes |
+| | There are to be three endings, one to a game, and nothing but the picture is on the screen while one is shown |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 

@@ -8,18 +8,18 @@ import { Instruments, hertz } from './instruments.js';
  * tune's second half, bar 8, just as the words appear. Bars before 0 are the daylight. From 0 it goes round for ever.
  */
 export const BAR = 2.25, FIREWORK = 44, FIRST = -19, DUSK = -4, ROUND = 24;
-const BEAT = BAR / 4, AHEAD = 0.7; // seconds a bar is handed over before it begins, so a slow frame can't be heard
+export const AHEAD = 0.7; // seconds a bar is handed over before it begins, so a slow frame can't be heard
 
 /** Each chord: its bass, then its notes in the middle of the piano. */
-const CHORDS = {
+export const CHORDS = {
   F: [41, 60, 65, 69, 72], 'F/A': [45, 60, 65, 69, 72], 'F/C': [48, 60, 65, 69, 72], Fadd9: [41, 60, 65, 67, 69], Bb: [46, 58, 62, 65, 70], Bbmaj7: [46, 57, 62, 65, 69], Gm7: [43, 58, 62, 65, 70],
   C: [48, 60, 64, 67, 72], 'C/E': [40, 60, 64, 67, 72], C7: [36, 58, 64, 67, 72], Csus: [36, 60, 65, 67, 70], Dm: [38, 57, 62, 65, 69], Dm7: [38, 60, 62, 65, 69],
 };
 const DAY = ['Fadd9', 'Fadd9', 'Bbmaj7', 'Bbmaj7', 'F/A', 'Dm7', 'Bbmaj7', 'Csus', 'F', 'F/A', 'Bb', 'Dm7', 'Gm7', 'Bb', 'F/C'], GATHER = ['Gm7', 'Bb', 'Csus', 'C7'];
-const TUNE = ['F', 'C/E', 'Dm', 'Bb', 'F/A', 'Gm7', 'Bb', 'C', /* the words */ 'F', 'Bb', 'F/A', 'C', 'Dm', 'Gm7', 'F/C', 'C7', /* a breath */ 'Dm', 'Bb', 'F/A', 'C/E', 'Gm7', 'Dm', 'Bb', 'C7'];
+export const TUNE = ['F', 'C/E', 'Dm', 'Bb', 'F/A', 'Gm7', 'Bb', 'C', /* the words */ 'F', 'Bb', 'F/A', 'C', 'Dm', 'Gm7', 'F/C', 'C7', /* a breath */ 'Dm', 'Bb', 'F/A', 'C/E', 'Gm7', 'Dm', 'Bb', 'C7'];
 
 /** The tune, bar by bar: [beat, note, beats]. */
-const MELODY = [
+export const MELODY = [
   [[0, 72, 1], [1, 77, 1], [2, 81, 1.5], [3.5, 79, 0.5]], [[0, 79, 1.5], [1.5, 77, 0.5], [2, 76, 1], [3, 72, 1]], [[0, 74, 1], [1, 77, 1], [2, 81, 1.5], [3.5, 82, 0.5]], [[0, 82, 1], [1, 81, 0.5], [1.5, 79, 0.5], [2, 77, 2]],
   [[0, 81, 1], [1, 84, 1], [2, 84, 1.5], [3.5, 82, 0.5]], [[0, 82, 1.5], [1.5, 81, 0.5], [2, 79, 1], [3, 77, 1]], [[0, 74, 1], [1, 77, 1], [2, 79, 1], [3, 81, 1]], [[0, 79, 3], [3, 76, 0.5], [3.5, 79, 0.5]],
   [[0, 84, 2], [2, 81, 1], [3, 84, 1]], [[0, 86, 2], [2, 82, 1], [3, 86, 1]], [[0, 84, 1.5], [1.5, 82, 0.5], [2, 81, 2]], [[0, 79, 1], [1, 81, 1], [2, 82, 1], [3, 84, 1]],

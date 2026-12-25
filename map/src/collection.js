@@ -1,10 +1,13 @@
 /**
- * What the player has collected: the hidden finds round the lake. Pressing space on one
+ * What the player has collected: the hidden finds round the town. Pressing space on one
  * adds it; the thing itself stays where it stands, for a puzzle to use later. A rule can
  * ask for one with `needs: 'find-david'` (see actions.js), which is also where it is all
  * kept between visits and forgotten by "Start over". No drawing code in here.
  */
 const REACH = 2.6, CHEST = 1.3; // metres from its edge; how high up the smallest things can still be looked at, so nobody has to stare at the ground
+
+/** How many are enough, for every ending that asks for them. Any of them will do. */
+export const NEEDED = 5;
 
 /** "David", but "the bird bath". */
 export const called = (f) => (f.proper ? f.name : `the ${f.name[0].toLowerCase()}${f.name.slice(1)}`);
@@ -30,4 +33,5 @@ export class Collection {
   has(id) { return this.actions.has.has(`find-${id}`); }
   get got() { return this.finds.filter((f) => this.has(f.id)); }
   get size() { return this.got.length; }
+  get enough() { return this.size >= NEEDED; }
 }

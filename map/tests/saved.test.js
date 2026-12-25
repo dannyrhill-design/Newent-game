@@ -28,7 +28,7 @@ test('the window remembers the last scene until the game is started over, and ke
 
 test('being saved is kept between visits, and starting over brings the dark town back', () => {
   const store = memory({ open: true, solved: ['a', 'b'], risen: true }), q = new Quest(['a', 'b'], store); assert.equal(q.saved, false);
-  q.save(); assert.deepEqual(store.o, { open: true, solved: ['a', 'b'], risen: true, saved: true }); assert.equal(new Quest(['a', 'b'], store).saved, true); assert.equal(isSaved('', store.o), true);
+  q.save(); assert.deepEqual(store.o, { open: true, solved: ['a', 'b'], risen: true, saved: true, ended: 'lake' }); assert.equal(new Quest(['a', 'b'], store).saved, true); assert.equal(isSaved('', store.o), true);
   q.forget(); assert.equal(q.saved, false); assert.equal(isSaved('', store.o), false);
 });
 
