@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Actions } from '../src/actions.js';
-import { Collection, called } from '../src/collection.js';
+import { Collection, NEEDED, called } from '../src/collection.js';
 import { FINDS } from '../src/world/lakeside.js';
 
 const store = () => { const s = { o: { has: [], done: [] }, read: () => s.o, write: (o) => (s.o = o) }; return s; };
@@ -23,4 +23,9 @@ test('nothing can be collected before it can be seen', () => {
 test('every find has a picture, a line about it and a name that reads well', () => {
   for (const f of FINDS) { assert.ok(fs.existsSync(new URL(`../public/finds/${f.id}.webp`, import.meta.url)), f.id); assert.ok(f.about, f.id); }
   assert.equal(called(FINDS.find((f) => f.id === 'david')), 'David'); assert.equal(called(FINDS.find((f) => f.id === 'statue-3')), 'the stone cat');
+});
+
+test('any five are enough', () => {
+  assert.equal(NEEDED, 5); let at; const actions = new Actions(undefined, store()), c = new Collection(FINDS.map((f, i) => ({ ...f, ...stand, x: i * 40 })), actions, { eye: () => at });
+  [9, 2, 7, 4, 0].forEach((k, i) => { assert.equal(c.size, i); assert.equal(c.enough, false); at = facing({ x: k * 40 }); actions.look(at); actions.press(); }); assert.equal(c.size, 5); assert.equal(c.enough, true);
 });

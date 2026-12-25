@@ -10,7 +10,7 @@ import { noise } from './lake.js';
  * rest is what other town lakes have. No rendering code in here.
  */
 
-/** The hidden things to look for among the trees: each is an object of its own, so a puzzle can use it by its id. `r` is the size of its clearing; `about` is what the collection says of it, beside `public/finds/<id>.webp`; `tall` is given where the solid part is only its plinth. */
+/** The hidden things to look for, all round the town: each is an object of its own, so a puzzle can use it by its id. `r` is the size of its clearing; `about` is what the collection says of it, beside `public/finds/<id>.webp`; `tall` is given where the solid part is only its plinth. */
 export const FINDS = [
   { id: 'david', name: 'David', proper: true, tall: 6.3, about: 'Full height, on his plinth, a very long way from Florence.', r: 4, model: 'david', solid: { box: [1.98, 1.15, 1.8] }, light: [1.3, 0.6, 1.5] }, { id: 'venus', name: 'Venus de Milo', proper: true, tall: 2.95, about: 'She lost her arms long before she came here.', r: 3.2, model: 'venus', solid: { box: [0.86, 0.95, 0.84] }, light: [0.75, 0.5, 0.95] },
   { id: 'pergola-1', name: 'Timber pergola', about: 'Half fallen, and still holding up its ivy.', r: 4.4, model: 'pergola-timber', solid: { posts: [-1.15, 1.15].flatMap((x) => [-2.25, -0.75, 0.75, 2.25].map((z) => [x, z])), radius: 0.18, height: 2.6 } }, { id: 'pergola-2', name: 'Stone temple', about: 'A ring of columns under an iron dome. One has come down.', r: 5, level: 0.5, model: 'pergola-temple', light: [-1.5, 0.6, 2.6],
@@ -18,8 +18,18 @@ export const FINDS = [
   { id: 'statue-1', name: 'Veiled figure', about: 'A crown, a book and a chain. No face to be seen.', r: 4, model: 'statue-veiled', solid: { box: [2.1, 2.29, 2.1] }, light: [0.8, 0.62, 1.35] }, { id: 'statue-2', name: 'Nymph', about: 'She heard something, and has been listening ever since.', r: 2.8, model: 'statue-nymph', solid: { box: [0.92, 1.92, 0.92] }, light: [-0.7, 0.5, 0.9] }, { id: 'statue-3', name: 'Stone cat', about: 'It was facing the other way a moment ago.', r: 2.8, model: 'statue-cat', solid: { box: [0.44, 0.82, 0.44] } }, { id: 'statue-4', name: 'Gnome with a lantern', about: 'Somebody still lights his lantern.', r: 2.8, model: 'statue-gnome', solid: { box: [0.24, 0.6, 0.24] }, light: [-0.1, 0.25, 0.05], glow: 0.3 },
   { id: 'bird-bath-1', name: 'Bird bath', about: 'The birds stopped coming.', r: 2.2, model: 'bath-classic', solid: { box: [0.6, 0.94, 0.6] } }, { id: 'bird-bath-2', name: 'Shell bird bath', about: 'A stone shell, with the sea nowhere near.', r: 2.2, model: 'bath-shell', solid: { box: [0.64, 0.86, 0.6] } }, { id: 'bird-bath-3', name: 'Staddle stone bird bath', about: 'It once kept rats out of a grain store.', r: 2.2, model: 'bath-staddle', solid: { box: [0.64, 0.73, 0.64] } },
 ];
-/** Where each is hidden, and where on a path the way to it begins. Take one out and the game finds it a new place. */
-const HIDDEN = { david: [95.8, -314.6, 92.9, -299.9], venus: [222.5, -282.6, 219.7, -259.3], 'pergola-1': [-83.2, -214.2, -69.3, -200.4], 'pergola-2': [268.5, -198.2, 255.1, -186.7], 'statue-1': [92.8, -165.9, 114.3, -163], 'statue-2': [-76.1, -314.9, -66.9, -299.9], 'statue-3': [39.1, -211.9, 45.1, -203.6], 'statue-4': [158.6, -146.9, 172, -158], 'bird-bath-1': [-27.3, -231.3, -26.5, -243.3], 'bird-bath-2': [21.4, -290.2, 20.9, -282.6], 'bird-bath-3': [-137.3, -263.3, -121.5, -265.1] };
+/**
+ * Where each is hidden, and where on a road or a path the way to it begins: one to each part of the town, so that nobody finds
+ * many without walking all of it. Take one out and the game finds it a new place, but only by the lake.
+ */
+const HIDDEN = {
+  david: [171, 41, 151.4, 22.4], // on the hill, below the Crofts
+  venus: [18.5, -117.5, 26.7, -117.5], // the yard between the Shambles and the church
+  'pergola-1': [-134.5, -61.5, -114.7, -36.5], 'pergola-2': [-37.5, 34.5, -10.8, 42.8], // the western fields; behind Broad Street
+  'statue-1': [92.8, -165.9, 114.3, -163], 'statue-2': [-76.1, -314.9, -66.9, -299.9], // the edge of the forest; the woods over the lake
+  'statue-3': [-64.5, -170, -56.7, -170], 'statue-4': [200.5, -97.5, 220.3, -97.5], // the close behind Culver Street; a back garden off Church Street
+  'bird-bath-1': [20.5, 84.5, -12, 84], 'bird-bath-2': [288.5, -107.5, 302.5, -83], 'bird-bath-3': [-169.5, -191.5, -157.7, -161], // beyond the railway; past the scarecrow field; the north-west corner
+};
 export const PATCH = 32;
 
 /** Decide where everything built goes, before anything is planted. `clear(x, z, pad)` then says where to leave room. */
