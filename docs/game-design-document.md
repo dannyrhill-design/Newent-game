@@ -45,7 +45,7 @@ The pictures are from the game itself, taken on 23 and 24 December 2026.
 
 Newent is a real market town in Gloucestershire. In the game it is night, it is snowing, and everyone has gone. You walk its real streets, go into its buildings, and find that not everything has left: trees with faces whisper nonsense, scarecrows come closer when you look away, a train passes through a station that never existed, and something very large lives in the lake.
 
-**The story's secret is that the whole town is inside a snow globe.** The game opens on the globe, and anyone who walks far enough meets the glass.
+**The town is shut inside a snow globe, and that is its curse.** The game opens with the globe closing over it, and anyone who walks far enough meets the glass.
 
 The one friendly face belongs to the **Beast of Newent**, a seven-foot, winged, pig-headed creature who strolls round the lake and waves. Walk up to him and he tells you what the game is about: *"Solve the puzzles! Save Newent! The puzzles are open! GO!"*
 
@@ -77,7 +77,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Spoken announcement of the quest, during the opening flight | Built |
 | The Beast: strolling, waving, close-up with twelve speeches | Built |
 | Lake orbs, tentacle | Built |
-| Eleven hidden finds to collect | Built. Collecting them does not lead to anything yet |
+| Eleven hidden finds to collect, any five of which are enough | Built |
 | Snow, mist, moonlight, reflections | Built |
 | Generated music for 13 areas and the Red Room, pub bands, the last scene's tune, effects, tree whispers | Built |
 | Mini map that marks the rooms and finds you have found | Built |
@@ -95,7 +95,9 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 ## 3. A visit to Newent, as it plays today
 
-**The globe.** The front page shows a snow globe on a wooden stand in a dark room, with NEWENT on a brass plate and snow falling inside. Look closely and the model under the glass is the whole game world. The title, "Welcome To Newent", is in thorny letters, and under it: "The town and its lake, some time after everyone left." You press **Go out**, and the view drops through the glass and down into a street. On the way a deep, echoing voice says: *"Solve the puzzles, and save Newent from eternal darkness. Seek the Beast. He can help."* It is a different street every time.
+**How it happened.** Every opening begins with Newent in full daylight, whole and in blossom, with fields and hills all round and no globe. A ring of light goes round the town and the glass grows up out of it, the country beyond crumbles away, and there is the town in a globe on a table. Then the snow and the ruin creep in from the rim until the middle has gone too, and the menu comes up. It takes 20 seconds and can be skipped. **Start over** shows it again. A town that has been saved opens on its sunny globe instead.
+
+**The globe.** The front page then shows a snow globe on a wooden stand in a dark room, with NEWENT on a brass plate and snow falling inside. Look closely and the model under the glass is the whole game world. The title, "Welcome To Newent", is in thorny letters, and under it: "The town and its lake, some time after everyone left." You press **Go out**, and the view drops through the glass and down into a street. On the way a deep, echoing voice says: *"Solve the puzzles, and save Newent from eternal darkness. Seek the Beast. He can help."* It is a different street every time.
 
 **The streets.** You stand on snow-covered tarmac under a dim moon. Terraces of brick, plaster and timber lean over you with real shop names above boarded or broken windows. Ivy climbs the walls, roofs have holes in them, a street lamp flickers, a telephone box glows. Your boots creak in the snow, wind moves over the roofs, and a felt piano plays a few slow notes that never quite repeat. Now and then, for a few seconds, somebody seems to be standing at the upper window of the Market House.
 
@@ -164,7 +166,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | **M** | Bigger map |
 | **Q** | Quit a puzzle. It asks first |
 | **Esc** or **P** | Pause |
-| **Space** or **Enter** during the opening flight | Skip it |
+| **Space** or **Enter** during the opening flight, and also **Escape** during the film before the menu | Skip it |
 | **Space** or **Enter** once the last words are up | Back to the front page |
 
 **On a phone or tablet** a joystick waits in the bottom left corner. Push it up to walk and to a side to turn, so one thumb is enough. The view comes back level by itself as you walk. A thumb put down beside the joystick brings it along. A finger anywhere else looks round, and both work at once. Walk into a post, a wall corner or a tree and you are turned gently round it; walk nearly at a doorway and you are lined up with it. **One-thumb walking** in the menu can be switched off, and then the joystick steps sideways instead of turning. What can be done appears as a button at the bottom right, under the other thumb. The map is in the top right corner: a tap makes it big, and walking on folds it away. Beside it, ☰ stops the game and opens the menu, where the **Collection** is. A puzzle has a **Quit** button, and a tap skips the opening flight. The arcade machines get a joystick and named buttons, and the fruit machines a button for each reel. It all works with the phone upright or sideways.
@@ -355,7 +357,7 @@ The mapped outline and paths, with a wandering water's edge, mud, small beaches,
 
 ### Eleven hidden finds
 
-Each has its own clearing ringed with evergreens and one winding path to it. Several are lit by a candle. Those on plinths have a blank panel, meant for an inscription or a clue.
+They are spread over the whole town, so that looking for them means exploring it: only three are by the lake or in the forest, and the rest are off the streets in every direction. Several are lit by a candle. **Any five are enough** for the endings that ask for the collection. Those on plinths have a blank panel, meant for an inscription or a clue.
 
 | Find | Id in the code | What the collection says |
 |---|---|---|
@@ -371,7 +373,7 @@ Each has its own clearing ringed with evergreens and one winding path to it. Sev
 | Shell bird bath | `bird-bath-2` | A stone shell, with the sea nowhere near. |
 | Staddle stone bird bath | `bird-bath-3` | It once kept rats out of a grain store. |
 
-**Collecting.** Look at any part of a find from close by and the screen offers "Collect David", or "Collect the bird bath". The space bar adds it, with a chime and a note such as "David, 1 of 11. Press C to see your collection." The thing itself stays where it stands, so a puzzle can still use it. The last one says "That is all 11 of them."
+**Collecting.** Look at any part of a find from close by and the screen offers "Collect David", or "Collect the bird bath". The space bar adds it, with a chime and a note such as "David, 1 of 5. Press C to see your collection." The thing itself stays where it stands, so a puzzle can still use it. The fifth says that you have enough, and the last that you have them all.
 
 ![The collection](pictures/collection.jpg)
 
@@ -516,7 +518,7 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 ### Progress today
 
 - **Rooms found** are remembered and shown on the map: nine to find.
-- **Finds collected** are remembered, shown in the collection and marked on the map: eleven to find.
+- **Finds collected** are remembered, shown in the collection and marked on the map: eleven to find, five needed.
 - **Items.** Each find collected counts as something the player has, so an action can ask for it, for example with `needs: 'find-david'`. Nothing asks for one yet.
 - **Tokens and gold coins** are counted under the mini map.
 - **Puzzles solved** are remembered, and shown as flowers on the screen and the map: five to solve. The fifth brings up [the door in the lake](#the-ending).
@@ -853,6 +855,7 @@ The game is about 15,000 lines across its source, tests and tools. The [map READ
 | When the tentacle comes | `src/world/deep.js` |
 | Which haunted places are open | `OPEN` in `src/world/grounds.js` |
 | Who sits where in the pubs | `CAST` and `SPOTS` in `src/world/regulars.js` |
+| The film before the menu | its times in `src/world/film.js`; the picture is `look(rot, globe)` in `src/fx/title.js` |
 | The opening announcement | `LINES`, the voice and the echo at the top of `tools/make_opening.py`; how it plays is in `src/fx/opening.js` |
 | The fortune teller's questions | `src/puzzles/questions.js`, then record them with `puzzles/voice/speak.py` |
 | Her cheers, claps and cackles | `puzzles/voice/replies.py`. When each clap and laugh comes is in `timing.json` beside it; remake her with `people/src/fortune.py` after changing that |
@@ -1130,6 +1133,8 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Menu options to reverse the touch controls: the way a drag turns the view, and the side the joystick is on |
 | | Simpler walking on a phone: the joystick turns as well as walks, you are steered round what you bump into and through doorways, and fewer buttons are on the screen |
 | | A voice announces the quest during the opening flight |
+| | The game opens with the town in daylight, the globe closing over it and the ruin coming in |
+| | The finds are spread all over the town, and any five are enough |
 | | Madame Vesper asks her questions aloud, with a face that moves to the words |
 | | She claps and cheers at a right answer, and cackles at a wrong one |
 | | The church picture is cut 5 by 5 instead of 10 by 10, in the same time |

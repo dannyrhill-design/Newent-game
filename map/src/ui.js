@@ -42,6 +42,9 @@ export function bindUI() {
     settings: s, on: (c) => (cb = c), pause,
     progress: (k, label) => { $('#bar').style.transform = `scaleX(${Math.min(1, k)})`; if (label) $('#status').textContent = label; },
     ready: () => { body.dataset.state = 'ready'; $('#enter').disabled = false; $('#enter').focus({ preventScroll: true }); },
+    /** While the film before the menu is on. `mute`: the browser allows no sound yet, so there is a button that starts it. */
+    film: (on, mute = false) => { if (on) body.dataset.state = 'film'; $('#film').hidden = !on; $('#hear').hidden = !mute; },
+    onFilm: ({ skip, hear }) => { const listen = () => { $('#hear').hidden = true; hear(); }; $('#skip').onclick = skip; $('#hear').onclick = listen; addEventListener('keydown', (e) => { if (body.dataset.state !== 'film' || e.repeat || !/^(Space|Enter|Escape)$/.test(e.code)) return; e.preventDefault(); e.stopPropagation(); if (e.target.id === 'hear' && e.code !== 'Escape') listen(); else skip(); }, true); },
     fail: (m) => { body.dataset.state = 'failed'; $('#status').textContent = m; },
     note: (t, seconds = 4.2) => { const n = $('#note'); n.textContent = t; n.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), seconds * 1000); },
     caption: (t) => { if ($('#caption').textContent !== t) $('#caption').textContent = t; }, meeting: (on) => body.classList.toggle('meeting', on),
