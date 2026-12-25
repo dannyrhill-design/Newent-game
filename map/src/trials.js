@@ -16,6 +16,8 @@ import { MAZE, PUZZLES } from './world/lobbies.js';
 const NUMBER = ['No', 'One', 'Two', 'Three', 'Four'];
 export const time = (s) => { const t = Math.max(0, Math.ceil(s)); return `${Math.floor(t / 60)}:${`${t % 60}`.padStart(2, '0')}`; };
 
+export const STILL = 3; // seconds of standing still at a junction of the maze before the ghostly finger comes
+
 export class Trials {
   constructor(o) { Object.assign(this, o); this.now = null; this.asking = false; this.blooming = null; this.quest.onChange = () => this.show(); this.show(); }
 
@@ -28,7 +30,7 @@ export class Trials {
     this.halls.go(this.player, () => (p.id === 'market' ? this.maze(p) : this.table(p)));
   }
 
-  maze(p) { this.halls.toMaze(this.player, p); this.now = { p, left: MAZE.time, beat: 0 }; this.ui.clock(time(MAZE.time)); this.ui.note('Find the sunflowers in the middle. You have three and a half minutes.'); }
+  maze(p) { this.halls.toMaze(this.player, p); this.now = { p, left: MAZE.time, beat: 0, rest: { x: 0, z: 0, t: 0 } }; this.ui.clock(time(MAZE.time)); this.ui.note('Find the sunflowers in the middle. You have three and a half minutes.'); }
 
   async table(p) {
     const mine = (this.now = { p, game: null });
@@ -70,6 +72,8 @@ export class Trials {
     const n = this.now; if (!n || !this.halls.maze || this.halls.going || this.player.held) return;
     if (this.halls.home(this.player.pos)) { this.now = null; this.ui.clock(null); return this.win(n.p); }
     n.left -= dt; if (n.left <= 0) { this.now = null; this.ui.clock(null); this.sound.gong(); return this.lose(n.p, 'time'); }
+    const { pos, yaw, pitch } = this.player, r = n.rest; if (Math.hypot(pos.x - r.x, pos.z - r.z) > 0.12) n.rest = { x: pos.x, z: pos.z, t: 0 }; else r.t += dt; // looking about still counts as standing still
+    this.view.point(n.rest.t >= STILL ? this.halls.wayOn(pos) : null, yaw, pitch);
     this.ui.clock(time(n.left), n.left <= 30); const s = Math.ceil(n.left); if (n.left <= 10 && s !== n.beat) { n.beat = s; this.sound.heartbeat(); }
   }
 
