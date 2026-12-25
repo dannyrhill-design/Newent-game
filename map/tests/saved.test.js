@@ -1,7 +1,7 @@
 // The town once Newent has been saved: how it is remembered, asked for and cleared, and what goes quiet in it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { asked, isSaved, SAVED, worn, either } from '../src/world/saved.js';
+import { asked, isSaved, takeTry, SAVED, worn, either } from '../src/world/saved.js';
 import { Quest } from '../src/quest.js';
 import { sunny, MOOD_NAMES } from '../src/world/moods.js';
 import { Weather } from '../src/fx/weather.js';
@@ -35,4 +35,9 @@ test('the bright mood takes the place of the lonely outdoor ones, and nothing is
 
 test('a fine day stays fine', () => {
   const w = new Weather(rng(5), true); for (let i = 0; i < 4000; i++) { w.update(0.5); assert.ok(w.snow === 0 && w.lie === 0 && w.wet === 0, `snow after ${i / 2} s`); }
+});
+
+test('a look asked for on the front page lasts for one opening of the page', () => {
+  const store = (o) => ({ getItem: (k) => o[k] ?? null, removeItem: (k) => { delete o[k]; } }), o = { 'newent-try': 'ending', other: 'x' }; assert.equal(takeTry(store(o)), 'ending'); assert.equal(takeTry(store(o)), ''); assert.deepEqual(o, { other: 'x' });
+  assert.equal(takeTry(store({ 'newent-try': 'nonsense' })), ''); assert.equal(takeTry(undefined), '', 'where nothing can be kept');
 });
