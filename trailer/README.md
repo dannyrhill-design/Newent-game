@@ -8,8 +8,8 @@ The film itself, the Blender files and the soundtrack are too big for GitHub. Th
 
 ## Rendering it
 
-The shots are in three Blender files: `newent-trailer-rooms.blend` (puzzles, flowers, title), `newent-trailer-pubs.blend` and
-`newent-trailer-town.blend` (everything outdoors). Put them in one folder with `newent-trailer-sound.wav`, `render.py` and
+The shots are in four Blender files: `newent-trailer-rooms.blend` (puzzles, flowers, title), `newent-trailer-pubs.blend`,
+`newent-trailer-dome.blend` (the end, over the town) and `newent-trailer-town.blend` (everything else outdoors). Put them in one folder with `newent-trailer-sound.wav`, `render.py` and
 `render.bat`, and run
 
     render.bat                               4K with the fast lighting (EEVEE)

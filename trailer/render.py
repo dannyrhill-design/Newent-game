@@ -2,8 +2,8 @@
 
     blender -b newent-trailer-town.blend -P render.py -- [choices]
 
-The shots are in three files: newent-trailer-rooms (puzzles, flowers, title), -pubs and -town (everything outdoors).
-render.bat goes through all three. The film is joined as soon as the last frame of any of them is there.
+The shots are in four files: newent-trailer-rooms (puzzles, flowers, title), -pubs, -dome (the end, over the town) and
+-town (everything else outdoors). render.bat goes through all of them. The film is joined as soon as the last frame of any of them is there.
 
     --engine eevee     the fast lighting (default); `cycles` is the slow, exact one, on the graphics card
     --width 3840       3840 is 4K; 1920 or 1280 for a try-out

@@ -1,7 +1,7 @@
 """Every shot of the trailer, in order. Times are seconds of the finished film; each shot is a scene of its own."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cast import *
-from weather import snowfall
+from weather import snowfall, resize
 import globe
 FPS = 24; SHOTS = {}; ORDER = []
 def shot(name, a, b):
@@ -217,7 +217,8 @@ def dome(s):
     for l, e in lit: key(l, 'energy', [(1, 0.), (F(12), 0.), (F(16.5), e)])
     for x, y, z, tp, px, pz, glow, iron in places_()['lamps']:  # seen from so high up the street lamps need help
         if glow != 'dead' and tp and math.hypot(px - 58, pz + 142) < 250: q = lamp(c, V(px, tp + .8, pz), (1, .46, .16), 1, .5, 'Glow from above', 45); key(q.data, 'energy', [(1, 0.), (F(3), 0.), (F(12), 9000.), (n, 16000.)]); q.data.use_shadow = False
-    f = snowfall(s); f.hide_render = False; f.keyframe_insert('hide_render', frame=1); f.hide_render = True; f.keyframe_insert('hide_render', frame=F(14)); e = bpy.data.objects.new('Middle of the globe', None); e.location = V(globe.MX, globe.LIFT, globe.MZ); c.objects.link(e); b = snowfall(s, 9000, (560, 560, 560), (9, 5, -14), .75, 7, e, globe.BALL - 6, 70.); b.name = 'Snow in the globe'; return s
+    f = snowfall(s, follow=.85); resize(f, [(1, .009), (F(3.5), .009), (F(7.5), 0.)]); f.hide_render = False; f.keyframe_insert('hide_render', frame=1); f.hide_render = True; f.keyframe_insert('hide_render', frame=F(7.6)); e = bpy.data.objects.new('Middle of the globe', None); e.location = V(globe.MX, globe.LIFT, globe.MZ); c.objects.link(e); b = snowfall(s, 9000, (560, 560, 560), (9, 5, -14), .75, 7, e, globe.BALL - 6, 70.); b.name = 'Snow in the globe'; resize(b, [(1, .05), (F(3), .07), (F(7.5), .22), (F(12), .36), (F(17), .75)])  # flakes as big as snow looks from the street, then as big as they are in a globe
+    return s
 @shot('15 title', 173, 180)
 def title(s, n):
     s = scene(s, n, fog=0, snow=0, sky=0., exposure=.4); s['room'] = 1.; c = own(s)
