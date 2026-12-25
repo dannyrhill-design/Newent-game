@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { linesFor, wordAt, rest, Reader } from '../src/howto.js';
 import { RULES } from '../src/life.js';
+import { FARE } from '../src/teleport.js';
 import { NEEDED } from '../src/collection.js';
 import { FINDS } from '../src/world/lakeside.js';
 import { PUZZLES } from '../src/world/lobbies.js';
@@ -16,11 +17,11 @@ test('the reader has a recording of every line, with a time for every word', () 
 
 test('keys are told of keys and fingers of fingers, and both of everything else', () => {
   assert.match(said(false), /W, A, S and D/); assert.doesNotMatch(said(false), /joystick|\btap\b/i); assert.match(said(true), /joystick/); assert.doesNotMatch(said(true), /space bar|Escape|mouse/);
-  assert.equal(linesFor(true).length, linesFor(false).length); assert.equal(linesFor(true).length, all.length - 1);
+  assert.equal(linesFor(true).length, linesFor(false).length); assert.equal(linesFor(true).length, all.length - 2);
 });
 
 test('what it says is what the game does', () => {
-  const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'], text = said(false);
+  for (const touch of [false, true]) assert.match(said(touch), new RegExp(`When you hold ${['none', 'one', 'two', 'three', 'four', 'five'][FARE]}, `)); const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'], text = said(false);
   assert.match(text, new RegExp(`${words[FINDS.length]} strange and lovely things`, 'i')); assert.match(text, new RegExp(`any ${words[NEEDED]} will be enough`, 'i')); assert.match(text, new RegExp(`all ${words[PUZZLES.length]} puzzles`, 'i')); assert.ok(RULES.ebb < 0 && RULES.green > 0 && RULES.scarecrow < 0 && RULES.raptor < 0 && RULES.beast === RULES.most);
 });
 

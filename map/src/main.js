@@ -100,6 +100,8 @@ import { ShowSounds, TownSounds } from './fx/show-sounds.js';
 import { FILM } from './world/film.js';
 import { Opening } from './fx/opening.js';
 import { MiniMap } from './minimap.js';
+import { FARE, bindTeleport } from './teleport.js';
+import { Landing } from './world/landing.js';
 import { foundBefore, keepFound } from './found.js';
 import { nearestFirst } from './fx/order.js';
 import { NAMES } from './world/names.js';
@@ -318,8 +320,10 @@ async function start() {
 
   // the five puzzles. The four at a table have the whole screen, like the arcade machines; the maze is walked, and only stops while you are asked if you mean to quit
   const freeze = (on) => { if (on) { game = {}; player.held = true; player.keys.clear(); player.vel.set(0, 0, 0); actions.look(null); if (document.pointerLockElement) document.exitPointerLock(); } else { game = null; player.keys.clear(); player.held = false; last = performance.now(); if (player.enabled && !player.touch) lockMouse(); } };
+  /** Put the player down somewhere else in town, { x, z, yaw }, once it has been built there. */
+  const travel = async (to) => { repaint(to.x, to.z); stream.update(to.x, to.z); for (let k = 0; stream.work(30) && k < 400; k++) await new Promise((q) => setTimeout(q)); player.place(to.x, to.z, to.yaw, 0.04, to.y); cull(to.x, to.z); recentre(to.x, to.z); };
   const trials = new Trials({ quest, halls, view: hallView, player, ui, sound, freeze, load: async () => (await import('./puzzles/index.js')).openPuzzle, stage: (on) => { sound.game(on); freeze(on); return ui.arcade(on); }, settings: () => ({ ctx: sound.ctx, out: sound.cabinet, base: BASE, calm, quality: level }),
-    away: async (p) => { const to = pickStart(begins, physics, terrain, Math.random, halls.ways[p.id]); repaint(to.x, to.z); stream.update(to.x, to.z); for (let k = 0; stream.work(30) && k < 400; k++) await new Promise((q) => setTimeout(q)); player.place(to.x, to.z, to.yaw, 0.04); cull(to.x, to.z); recentre(to.x, to.z); } });
+    away: (p) => travel(pickStart(begins, physics, terrain, Math.random, halls.ways[p.id])) });
   ui.onQuit(() => trials.quit()); addEventListener('keydown', (e) => { if (!trials.now || trials.asking || e.repeat || !player.enabled) return; if (e.code === 'KeyQ' || (e.code === 'Escape' && trials.now.game)) { e.preventDefault(); e.stopPropagation(); trials.quit(); } }, true);
   for (const p of PUZZLES) { const o = halls.origin(p); actions.add({ id: `puzzle-${p.id}`, at: { x: o.x, y: o.y + 1.25, z: o.z - LOBBY.size + 0.1 }, size: 0.75, reach: 1.7, when: () => halls.at === p && !halls.maze && !halls.going, does: () => (quest.solved.has(p.id) ? 'Play the puzzle again' : 'Enter the puzzle'), run: () => trials.enter() }); }
   const blooms = () => PUZZLES.filter((p) => quest.solved.has(p.id) && p.id !== trials.blooming).map((p) => ({ x: ways[p.id].x, z: ways[p.id].z, flower: p.flower, place: p.place }));
@@ -350,6 +354,22 @@ async function start() {
     if (!room && fade < 0.3) life.update(dt, player.pos, either(crows.list, NOBODY), onions); const now = !room && life.drained && !life.over; if (now !== drinking) { ui.drain((drinking = now)); sinceBeat = 1; if (now && life.first('scarecrow')) ui.note(LESSON.scarecrow); }
     if (drinking && (sinceBeat += dt) >= 1) { sinceBeat = 0; sound.heartbeat(); } for (const k of Object.values(onions)) k.update(dt, player.pos);
   };
+
+  // teleporting: five tokens, and you are anywhere on the map you like. Not out of a puzzle, off the ferry or out of the Red Room
+  const landing = new Landing({ terrain, physics, town }), atWill = () => playing && player.enabled && !player.held && !player.seat && !game && !meeting.on && !life.over && arriving >= 1 && lifted < 0 && !trials.now && !halls.maze && !halls.going && !doors.going && !ending.inRoom && !bigTop.inRoom && !doorway.inRoom;
+  const fillMap = (m, dt) => { const at = halls.at ? ways[halls.at.id] : doors.inside || player.pos; m.update(dt, at.x, at.z, player.yaw, him.ready ? beast.pos : null, rooms.filter((r) => found.has(r.name)), collection.got, dots, blooms()); };
+  const whereabouts = (x, z) => streetAt(x, z) || (terrain.lake.signed(x, z) < 15 ? 'Newent Lake' : 'Newent');
+  const teleport = bindTeleport({ map, draw: (m) => fillMap(m, 1), find: (x, z) => landing.near(x, z), name: whereabouts, from: () => (halls.at ? ways[halls.at.id] : doors.inside || player.pos) });
+  const jump = () => {
+    if (!atWill()) return; if (purse.tokens < FARE) return ui.note(`Teleporting takes ${FARE} game tokens. You have ${purse.tokens || 'none'}.`);
+    freeze(true); teleport.open(purse.tokens, player.touch, async (to) => {
+      try {
+        if (!to) return; doors.reset(); halls.reset(); if (pub) stand(null); room = null; await travel({ ...to, yaw: landing.facing(to) }); purse.spend('tokens', FARE); foldMap();
+        for (const k of Object.values(onions)) k.clear(to, 3); /* never straight onto a poisonous one */ fade = 1; fadeTo = 0; sound.whisper(); sound.chime(1); ui.note(`${whereabouts(to.x, to.z)}. ${purse.tokens ? `You have ${purse.tokens} game ${purse.tokens === 1 ? 'token' : 'tokens'} left.` : 'That was the last of your tokens.'}`);
+      } finally { freeze(false); }
+    });
+  };
+  ui.onJump(jump); addEventListener('keydown', (e) => { if (e.code === 'KeyT' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) jump(); });
 
   for (const s of Object.values(shops.all)) { const a = s.fit.act; if (a) actions.add({ id: `shop-${s.id}`, at: () => shops.at(s.id), size: a.size, reach: 1.9, when: () => doors.inside?.id === s.id, does: a.does, says: a.says, run: () => { if (a.opens) s.movers.toggle(a.opens); if (sound.ctx) sound.close(() => (a.sound === 'rumble' ? sound.burst(sound.brown, 'lowpass', 140, 40, 1.4, 2.6, 0, 0.5) : a.sound === 'tick' ? [...Array(14).keys()].forEach((i) => sound.tick(i % 3, i * 0.11))  : sound.creak(0.05))); } }); }
   const flick = (t, s) => { const a = Math.sin(t * 7.1 + s) * Math.sin(t * 3.3 + s * 2) + Math.sin(t * 23.7 + s * 3) * 0.35; const cut = Math.sin(t * 0.37 + s) * Math.sin(t * 0.91 + s * 1.7); return cut > 0.62 ? (a > 0.3 ? 0.5 : 0.04) : 0.86 + a * 0.1; };
@@ -461,7 +481,7 @@ async function start() {
   addEventListener('keydown', (e) => { if (!e.repeat && /^(Space|Enter)$/.test(e.code)) skip(); }); canvas.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') skip(); });
 
   function update(dt, real = dt) {
-    opening.update(); if (ascent?.on) { ascend(Math.min(real, 0.25)); return; }
+    ui.jump(purse.tokens >= FARE && atWill()); opening.update(); if (ascent?.on) { ascend(Math.min(real, 0.25)); return; }
     if (title?.on) { const film = title.film; clock += dt; wx.update(dt); if (!film) stream.work(3); const there = title.update(Math.min(real, 0.1), clock, camera.aspect, camera.fov, post.scene.height); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = Math.max(fade = Math.max(0, fade - dt / 2.2), title.fade); sound.update(dt, { snow: wx.snow, covered: false, time: clock, church: toChurch(), moods: mood, fine: SAVED }); accompany(real); if (film && !title.film) filmOver(); if (there) arrive(title.still ? 0.999 : 0); return; }
     if (meeting.on) meeting.update(real, playing && !player.enabled); else if (playing && player.enabled && portrait.ready && sound.takes?.has(voice(speech)) && him.ready && !beast.aboard && !ending.dark && fade < 0.05 && meeting.meets(camera.position, beast, physics)) { player.held = true; prepareSpeech(nextSpeech()); meeting.begin(); ui.meeting(true); sound.music?.duck?.(true); }
     if (meeting.face) { clock += dt; portrait.update(meeting.t, camera.aspect, clock); ui.caption(meeting.face ? caption(speech, meeting.t) : ''); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = meeting.fade; sound.update(dt, { snow: wx.snow, covered: true, time: clock, church: toChurch(), moods: mood, fine: SAVED }); return; }
@@ -497,7 +517,7 @@ async function start() {
     booth.intensity = SAVED ? 0 : 1.6 * (calm ? 1 : flick(T * 1.3, 40)); mats.opal.emissiveIntensity = booth.intensity * 0.55;
     uL[6].set(mh.candle.x, mh.candle.y, mh.candle.z, Math.hypot(camera.position.x - mh.candle.x, camera.position.z - mh.candle.z) < 7 && camera.position.y > mh.hall.y ? cf : 0); uC[6].setRGB(0.35, 0.16, 0.05); uL[7].set(box.x, booth.position.y, box.z, booth.intensity * 0.25); uC[7].setRGB(0.9, 0.8, 0.6);
     post.u.uTime.value = T; post.u.uMoon.value = wx.moon; mist += ((room && !room.over ? 0.4 : 1) - mist) * Math.min(1, dt * 1.5); post.u.uMist.value = (1.15 - 0.2 * wx.snow) * mist; mats.moonglass.emissiveIntensity = SAVED ? 0.9 : 0.05 + 0.12 * wx.moon; flurry.u.uEye.value.copy(camera.position); flurry.u.uMoon.value = wx.moon; flurry.update(wx.snow, T, 2 * Math.tan((camera.fov * Math.PI) / 360) / canvas.height);
-    watching.value.copy(camera.position); lake.update(dt, camera.position); sound.ear = { x: camera.position.x, z: camera.position.z, yaw: player.yaw }; if (playing && !room && !SAVED) groans.update(T, camera.position); if (playing && !meeting.on) sound.trees.update(dt, camera.position, player.yaw, room || SAVED ? NOBODY : mouths); mutter(sound.trees.faces()); deep.update(dt, !SAVED && playing && arms.ready && !room ? player.pos : null, player.yaw); arms.update(dt, camera.position, canvas.height, wx.moon); const spot = halls.at ? ways[halls.at.id] : doors.inside || player.pos; if (playing) map.update(dt, spot.x, spot.z, player.yaw, him.ready ? beast.pos : null, rooms.filter((r) => found.has(r.name)), collection.got, dots, blooms());
+    watching.value.copy(camera.position); lake.update(dt, camera.position); sound.ear = { x: camera.position.x, z: camera.position.z, yaw: player.yaw }; if (playing && !room && !SAVED) groans.update(T, camera.position); if (playing && !meeting.on) sound.trees.update(dt, camera.position, player.yaw, room || SAVED ? NOBODY : mouths); mutter(sound.trees.faces()); deep.update(dt, !SAVED && playing && arms.ready && !room ? player.pos : null, player.yaw); arms.update(dt, camera.position, canvas.height, wx.moon); if (playing) fillMap(map, dt);
     if (pub) { // the pub's own light, and none of the night's
       pubMats.time.value = T; hallView.update(dt, camera.position, canvas.height); { const f = wide * (1 - 0.55 * hallView.zoom); if (Math.abs(f - camera.fov) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); } } if (pub === taverns.glam) { clubShow.update(dt, sound.music?.beat ?? null, calm); clubbers.update(dt, clubShow.beat); pubLight.place(); } pubLight.update(T, calm, uL, uC); if (doors.inside) { patrons.update(dt, doors.inside.id, camera.position); machines.update(T, doors.inside.id, camera.position); shops.update(T, dt, doors.inside.id, camera.position, player.yaw); if (doors.inside.id === 'clocks' && playing && sound.ctx && Math.floor(T) !== ticked) { ticked = Math.floor(T); sound.close(() => sound.tick(ticked % 2)); } } post.u.uMoon.value = 0; post.u.uMist.value = pub.haze; scene.environmentIntensity = 0.12;
       if (pub === taverns.tavern && (crackle -= dt) < 0) { crackle = 0.04 + Math.random() ** 3 * 0.5; const f = pub.lamps.find((l) => l.reach === 17); sound.crackle(Math.hypot(f.x - camera.position.x, f.z - camera.position.z)); }
@@ -560,7 +580,7 @@ async function start() {
   const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e)).then(() => Promise.all([portrait.load(BASE, renderer), ...Object.values(SPEECHES).flat().map((s) => sound.record(voice(s)))])).catch((e) => console.warn('The Beast has lost his tongue:', e));
   const finds = new Finds(town.finds, BASE, { renderer, scene, camera, anisotropy: aniso }); seek = finds;
   const stirring = arms.load(BASE, renderer, scene, camera).catch((e) => console.warn('Nothing stirs in the lake:', e));
-  if (params.has('test')) window.newent = { doorway, doorwayView, shared, mats, pubMats, heavens, moon, ambient, get ascent() { return ascent; }, readyAscent, enough, ending, bigTop, bigTopView, open, intoLight, finale, redRoom, fetchEnding, stand, opening, PUZZLES, quest, halls, hallView, trials, ways, gates, life, onions, onionView, startOver, actions, collection, showCollection, machines, playGame, purse, tokens, brass, get game() { return game; }, patrons, carousel, owls, crows, birds, train, raptors, grounds, haunting, mouths, taverns, clubbers, clubShow, shops, fronts, doors, swap, globe, found, rooms, finds, town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, lake, deep, arms, patches, cull, recentre, post, built, orbs, wisps, fires, beast, him, waking, prepareSpeech, SPEECHES, stirring, meeting, portrait, sound, HOME, get title() { return title; }, get arriving() { return arriving; }, QUALITY, level, play: () => { arrive(1); }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
+  if (params.has('test')) window.newent = { teleport, jump, landing, doorway, doorwayView, shared, mats, pubMats, heavens, moon, ambient, get ascent() { return ascent; }, readyAscent, enough, ending, bigTop, bigTopView, open, intoLight, finale, redRoom, fetchEnding, stand, opening, PUZZLES, quest, halls, hallView, trials, ways, gates, life, onions, onionView, startOver, actions, collection, showCollection, machines, playGame, purse, tokens, brass, get game() { return game; }, patrons, carousel, owls, crows, birds, train, raptors, grounds, haunting, mouths, taverns, clubbers, clubShow, shops, fronts, doors, swap, globe, found, rooms, finds, town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, lake, deep, arms, patches, cull, recentre, post, built, orbs, wisps, fires, beast, him, waking, prepareSpeech, SPEECHES, stirring, meeting, portrait, sound, HOME, get title() { return title; }, get arriving() { return arriving; }, QUALITY, level, play: () => { arrive(1); }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
   else renderer.setAnimationLoop(frame);
 }
 
