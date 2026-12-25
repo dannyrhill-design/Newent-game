@@ -558,7 +558,7 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 | **Newent Library** | Past the bookcases, on the end wall | Green | Carnations of many colours | A river crossing, 5 attempts | Built |
 | **Holts Health Centre** | In the last treatment room | Purple | Roses | Twelve pills and a balance, 5 attempts | Built |
 | **The Circle Club** | On the back wall, behind the stools | Yellow | Tulips of many colours | A fortune teller's trivia | Built |
-| **St Mary's Church** | Behind the altar, under the great window | Gold | Daffodils | A picture cut into 25 squares, 5 by 5, 2 minutes 30 seconds | Built |
+| **St Mary's Church** | Behind the altar, under the great window | Gold | Daffodils | A picture cut into 25 squares, 5 by 5, 5 minutes | Built |
 
 ![The purple lobby, the curtain maze, and flowers coming to life](pictures/lobbies-and-maze.jpg)
 
@@ -696,7 +696,7 @@ Each is played at a table in a curtained room with a zigzag floor. The view walk
 | **Curtains** | Green | Purple | Yellow | Gold |
 | **What you do** | Row a wolf, a goat and a cabbage over, one at a time. The wolf eats the goat and the goat eats the cabbage if left alone | Find which of twelve capsules is too heavy or too light, and which way, with three weighings on a balance | Answer Madame Vesper's questions, five answers to each | Swap 25 pieces, two at a time, to put back a picture of the Beast holding flowers |
 | **You win with** | All three across | The right capsule and the right way | Five right | Every piece in place |
-| **You fail with** | Five attempts used | Five attempts used | Three wrong | 2 minutes 30 seconds gone |
+| **You fail with** | Five attempts used | Five attempts used | Three wrong | 5 minutes gone |
 | **Controls** | Click a passenger, then row | Drag, or click a capsule and then a pan. The numbers below keep notes | Click, or keys 1 to 5 | Click two pieces |
 
 - The river can be crossed in seven trips. The odd capsule can always be found in three weighings. Both are tested.
@@ -1218,6 +1218,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Once saved, Newent is clean and in bright sunshine. This replaces leaving the town as dark as before |
 | | The bell on the jetty made easier to find: a golden light, tolling, a bell on the map, and words that point the way |
 | **25 December** | The ending and the saved town can only be reached by playing: the buttons and addresses that opened them are gone. The curtain maze allows 3 and a half minutes |
+| | The church picture allows 5 minutes instead of 2 minutes 30 |
 | | Life is a portrait that decays to a skull, in place of a bar. Red onions are gone; time takes 1 life a minute instead, except in the puzzle rooms and the puzzles. The Beast gives back all your life at every meeting, in place of 50 |
 | | There are to be three endings, one to a game, and nothing but the picture is on the screen while one is shown |
 | | The second of them: five finds bring up a big top at the Onion Fayre, and its last scene is the fair full of people |
@@ -1231,7 +1232,6 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 
 - Whether each find should be for something of its own, beyond counting towards five.
 - Whether Game Over should go on forgetting everything found, as it does now, or only cost the player something smaller.
-- Whether 2 minutes 30 seconds is right for the church picture now that it has 25 pieces. It takes at most 24 swaps, which leaves about six seconds for each.
 - Whether the mini map should show the Beast before he has been found.
 
 ### Gaps and risks
