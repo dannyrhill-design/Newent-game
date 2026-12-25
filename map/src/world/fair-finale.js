@@ -9,11 +9,11 @@ import { GREEN, MIDWAY } from './grounds.js';
 export const TIMES = { white: 3.2, dance: 0, rise: 22, dusk: 48, first: 58, dark: 59, words: 76, press: 80 }; // as in world/finale.js; `rise`: when you leave the fair for the sky
 export const HEART = 38; // metres along the midway to the middle of it all
 
-const [, , SPOT] = [0, 0, (() => { const [ax, az] = MIDWAY.at(0, 0), [dx, dz] = MIDWAY.on; return (GREEN.x - ax) * dx + (GREEN.z - az) * dz; })()]; // the green, in metres along the midway
+const SPOT = GREEN.s;
 /** On the ground: seconds; then metres along the midway, to its left and above the green; then what you look at, the same way. */
 const WALK = [[0, SPOT + 9.2, 0, 1.75, SPOT - 6, 0, 2.6], [4.5, SPOT + 8.6, 0.6, 1.8, SPOT - 6, 0.2, 2.6], [10, SPOT + 3.8, 7.4, 2.9, SPOT - 14, -2, 1.9], [16, SPOT - 11, 5.2, 6.4, 40, -2, 0.8], [22, 57, 1.6, 8.2, 30, -3, 0]];
 /** In the air: seconds; then metres from the heart of the fair, the way round from the line of the midway, and metres up. */
-const FLY = [[22, 19, 0.085, 8.2], [30, 26, 0.36, 14], [40, 44, 0.78, 30], [50, 64, 1.12, 50], [62, 84, 1.38, 72], [76, 98, 1.55, 90], [96, 106, 1.72, 104], [140, 110, 1.95, 110]];
+const FLY = [[22, 19, 0.085, 8.2], [30, 26, 0.36, 14], [40, 44, 0.78, 30], [50, 63, 1.12, 43], [62, 88, 1.38, 58], [76, 108, 1.55, 70], [96, 116, 1.72, 78], [140, 122, 1.95, 84]];
 
 /** A smooth way through a table of numbers by its first column, never overshooting between two of them. */
 export function through(table, t) {
@@ -29,5 +29,5 @@ export function flight(t, y, calm = false) {
   const walk = () => { const [s, o, h, a, b, c] = through(WALK, t); return { p: [s, o, h], q: [a, b, c] }; };
   const fly = () => { const [r, turn, h] = through(FLY, t), a = turn * (calm ? 0.45 : 1); return { p: [HEART + r * Math.cos(a), r * Math.sin(a), h], q: [HEART - 8 * (1 - ease(22, 40, t)), -3 * (1 - ease(22, 40, t)), 0] }; };
   const k = ease(TIMES.rise - JOIN, TIMES.rise + JOIN, t), A = k < 1 ? walk() : null, B = k > 0 ? fly() : null, mix = (u, v) => u.map((e, i) => e + (v[i] - e) * k), { p, q } = !B ? A : !A ? B : { p: mix(A.p, B.p), q: mix(A.q, B.q) };
-  const [x, z] = MIDWAY.at(p[0], p[1]), [X, Z] = MIDWAY.at(q[0], q[1]), dx = X - x, dz = Z - z; return { x, z, y: y + p[2] + 0.04 * Math.sin(t * 0.6), yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(q[2] - p[2], Math.hypot(dx, dz)) + 0.13 * ease(40, 62, t) };
+  const [x, z] = MIDWAY.at(p[0], p[1]), [X, Z] = MIDWAY.at(q[0], q[1]), dx = X - x, dz = Z - z; return { x, z, y: y + p[2] + 0.04 * Math.sin(t * 0.6), yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(q[2] - p[2], Math.hypot(dx, dz)) + 0.3 * ease(46, 66, t) };
 }

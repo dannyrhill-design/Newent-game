@@ -42,9 +42,9 @@ const touches = (b) => { const [cx, cz, nx, nz, w, d] = b; for (const u of [-0.5
 /**
  * The round green beyond the far arch, kept level and clear. Nothing stands on it until the finds have been collected; then it
  * is where the big top goes up (world/way.js), and in the last scene the maypole. It faces back down the midway.
- * `r`: how big the tent is, `porch`: how far in front of its middle you go in, `half`: half as wide as that is, `clear`: out to the pegs.
+ * `s`: metres along the midway, `r`: how big the tent is, `porch`: how far in front of its middle you go in, `half`: half as wide as that is, `clear`: out to the pegs.
  */
-export const GREEN = (() => { const [x, z] = MIDWAY.at(81, 0), [fx, fz] = MIDWAY.back; return { x, z, fx, fz, r: 8, porch: 9.9, half: 1.2, clear: 11 }; })();
+export const GREEN = (() => { const s = 81, [x, z] = MIDWAY.at(s, 0), [fx, fz] = MIDWAY.back; return { s, x, z, fx, fz, r: 8, porch: 9.9, half: 1.2, clear: 11 }; })();
 
 /** The survey without the outlines that stand on these grounds. */
 export function clearGrounds(data) { return { ...data, buildings: data.buildings.filter((b) => !touches(b)) }; }
