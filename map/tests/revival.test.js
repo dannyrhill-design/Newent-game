@@ -31,7 +31,7 @@ test('flowers open, the sun comes, the snow goes, and the globe is whole until i
 });
 
 test('the camera is never inside a wall, and the people do not end up in one', () => {
-  for (const p of Object.keys(PLACES)) for (let k = 0; k <= 1; k += 0.05) { const v = view(p, k); assert.ok(terrain.beyond(v.x, v.z) < 0, `${p}: outside the glass`); if (p !== 'fayre') assert.ok(!physics.blocked(v.x, v.z, 0.2) || v.y > 2, `${p} at ${k}`); }
+  for (const tall of [false, true]) for (const p of Object.keys(PLACES)) for (let k = 0; k <= 1; k += 0.05) { const v = view(p, k, tall); assert.ok(terrain.beyond(v.x, v.z) < 0, `${p}: outside the glass`); if (p !== 'fayre') assert.ok(!physics.blocked(v.x, v.z, 0.2) || v.y > 2, `${p} at ${k}`); }
   for (const p of comers('street')) { const [x, z] = p.path.at(-1); assert.ok(!physics.blocked(x, z, 0.1) || terrain.roadEdge(x, z) < 2, `${x}, ${z}`); } assert.ok(comers('street').length > 100 && comers('street', true).length < 60 && comers('fayre').length > 30);
 });
 

@@ -84,7 +84,7 @@ export class Revival {
     this.sounds(t, s, at); if (s.kind === 'globe') { this.whole(dt, t, aspect, height); return; }
     c.aspect = aspect; c.near = 0.08;
     if (s.kind === 'flower') { this.flower(dt, s, at, k, height); return; }
-    const v = view(s.place, this.calm ? k * 0.5 : k), y = town.terrain.height(v.x, v.z), ty = town.terrain.height(v.tx, v.tz), { dawn, far } = sunrise(s.place, at), scale = height / (2 * Math.tan((c.fov * Math.PI) / 360));
+    const v = view(s.place, this.calm ? k * 0.5 : k, aspect < 0.8), y = town.terrain.height(v.x, v.z), ty = town.terrain.height(v.tx, v.tz), { dawn, far } = sunrise(s.place, at), scale = height / (2 * Math.tan((c.fov * Math.PI) / 360));
     c.fov = (PLACES[s.place].fov || 60) + (aspect < 1 ? 18 : 0); c.position.set(v.x, y + v.y, v.z); c.up.set(0, 1, 0); c.lookAt(v.tx, ty + v.ty, v.tz); c.updateProjectionMatrix(); c.updateMatrixWorld();
     town.tick(dt, dawn); this.thaw.light(dawn, town.moonlight(), PLACES[s.place].fill); this.thaw.spread(...PLACES[s.place].sun, far); this.day = dawn; const sun = V().copy(town.moon.position).sub(town.moon.target.position).normalize();
     if (s.kind === 'field') for (const o of this.straw) { const age = at - o.at; o.q.gone = age > 0.12; o.f.update(age, sun, 0.4 + 0.6 * dawn); }
@@ -109,7 +109,7 @@ export class Revival {
 
   /** The globe: from close over the roofs, back until all of it is there, and then the glass. */
   whole(dt, t, aspect, height) {
-    const m = this.model, c = this.lens, k = pulled(t), age = t - TIMES.shatter, wide = aspect > 1.15, close = smooth(0.8, 11, age), far = Math.min(60, Math.max(5.5, wide ? 6.0 / (aspect * 0.62) : 6.1 / aspect) / Math.tan(Math.PI / 12)) * (1 - 0.45 * close); m.update(0, t, aspect, 30, height);
+    const m = this.model, c = this.lens, k = pulled(t), age = t - TIMES.shatter, wide = aspect > 1.15, close = smooth(0.8, 11, age), far = Math.min(60, Math.max(5.5, wide ? 6.0 / (aspect * 0.62) : 6.1 / aspect) / Math.tan(Math.PI / 12)) * (1 - (wide ? 0.45 : 0.7) * close); m.update(0, t, aspect, 30, height);
     const a = 0.5 - 0.3 * k + (this.calm ? 0.004 : 0.012) * (t - TIMES.globe), lift = mix(0.62, 0.3, k) + 0.1 * close, d = Math.exp(mix(Math.log(2.1), Math.log(far), k)), aim = m.at(30, 0, -60).lerp(V(0, 1.75 - 0.7 * close, 0), smooth(0, 0.8, k));
     c.fov = 30; c.aspect = aspect; c.near = 0.05; c.clearViewOffset(); c.position.set(Math.sin(a) * Math.cos(lift), Math.sin(lift), Math.cos(a) * Math.cos(lift)).multiplyScalar(d).add(aim); c.up.set(0, 1, 0); c.lookAt(aim); c.updateProjectionMatrix(); c.updateMatrixWorld();
     const p = this.dots.geometry.attributes.position; this.folk.forEach((f, i) => { const go = 2.5 * Math.sin(t * (0.25 + 0.3 * f.w) + f.w * 40), x = f.x + f.dx * go, z = f.z + f.dz * go, q = m.at(x, m.level(x, z), z); p.setXYZ(i, q.x, q.y + 0.018 + 0.008 * Math.abs(Math.sin(t * 5 + f.w * 30)), q.z); }); p.needsUpdate = true;
