@@ -86,10 +86,16 @@ test('the organ always has a waltz ready: three beats to the bar, bass on the fi
 
 test('you are in a pub in each of the three, and nowhere else', () => {
   assert.equal(pubIn(moods.at(40, -25, 'The George Hotel')), 'george'); assert.equal(pubIn(moods.at(40, -25, 'The Black Dog')), 'blackdog'); assert.equal(pubIn(moods.at(40, -25, 'The Red Lion')), 'redlion');
-  for (const room of [undefined, 'The Circle Club', "St Mary's Church"]) assert.equal(pubIn(moods.at(40, -25, room)), null); assert.equal(pubIn({}), null);
+  assert.equal(pubIn(moods.at(40, -25, 'Chamber 22')), 'glam'); for (const room of [undefined, 'The Circle Club', "St Mary's Church"]) assert.equal(pubIn(moods.at(40, -25, room)), null); assert.equal(pubIn({}), null);
 });
 
 test('every voice written for is an instrument that exists', () => {
   const voices = new Set(Object.values(SCORE).flatMap((m) => m.loops.map((l) => l.voice))); for (const mood of Object.keys(SONGS)) for (let seed = 0; seed < 10; seed++) for (const b of SONGS[mood](rng(seed)).bars) for (const n of b.notes) voices.add(n.voice);
   for (const v of voices) assert.equal(typeof Music.prototype[v], 'function', v);
+});
+
+test('the beat can be danced to: it only goes forward, at the tempo of the song', () => {
+  const b = new Band('glam', rng(3)); let last = 0, moving = 0; assert.equal(b.beatAt(0), 0);
+  for (let t = 0; t < 400; t += 0.05) { b.advance(t, t + 0.6, true); const now = b.beatAt(t), step = now - last; assert.ok(step >= -1e-9 && step < 0.25, `${step} at ${t}`); if (step > 0.04) moving++; last = now; }
+  assert.ok(moving > 7500, `${moving}`); assert.ok(last > 400 && last < 800);
 });

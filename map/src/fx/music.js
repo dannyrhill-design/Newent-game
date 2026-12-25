@@ -23,7 +23,7 @@ const CHANNELS = {
   fayre: { level: 1, hall: 0.7, echo: 0.35 }, birds: { level: 1, hall: 0.9, echo: 0.45 }, scarecrows: { level: 1, hall: 0.6, echo: 0.3 },
   redroom: { level: 1, hall: 0.8, echo: 0.3 },
   // the pubs keep a beat, so they get a small room in place of the long echoes
-  george: { level: 0.66, hall: 0.1, room: 0.6 }, blackdog: { level: 1, hall: 0.02, room: 0.3 }, redlion: { level: 1.1, hall: 0.02, room: 0.2 },
+  george: { level: 0.66, hall: 0.1, room: 0.6 }, blackdog: { level: 1, hall: 0.02, room: 0.3 }, redlion: { level: 1.1, hall: 0.02, room: 0.2 }, glam: { level: 0.65, hall: 0.05, room: 0.3 },
 };
 
 /** The pub these shares put you in, if any. */
@@ -87,6 +87,9 @@ export class Music extends Instruments {
     }
     for (const note of this.score.advance(t + LOOKAHEAD, planned)) this.play(note);
   }
+
+  /** Beats gone by in the pub or club you are in, for dancers and lights; null anywhere else. */
+  get beat() { return this.pub ? this.score.bands.find((b) => b.mood === this.pub).beatAt(this.ctx.currentTime) : null; }
 
   play({ mood, voice, midi, at, len, vel, pan }) {
     const c = this.ctx, t = Math.max(at, c.currentTime + 0.01), p = c.createStereoPanner(); p.pan.value = pan; p.connect(voice === 'choir' ? this.mouth : voice === 'twang' ? this.amp : voice === 'croon' ? this.throat : mood === 'lake' && voice !== 'lapping' ? this.water : this.channels[mood].input);

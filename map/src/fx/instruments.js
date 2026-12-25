@@ -170,4 +170,51 @@ export class Instruments {
     s.connect(b1).connect(g); s.connect(b2).connect(q).connect(g); g.connect(out); s.start(t, this.random() * 4); s.stop(t + len);
     const h = this.swelled(t, len, vel * 0.08); h.connect(out); this.tone('sine', f, t, t + len, h, -3); this.tone('triangle', f, t, t + len, h, 4);
   }
+
+  // ---- the club band
+
+  clap(f, t, len, vel, out) { for (const late of [0, 0.011, 0.024]) this.puff(t + late, 'bandpass', 1500, 1.2, 0.05, vel * 0.5, out); }
+
+  /** A drum machine's bass drum, tight and clicking. */
+  boom(f, t, len, vel, out) { this.thump(t, 190, 50, 0.34, vel * 0.7, out); this.puff(t, 'bandpass', 3200, 0.8, 0.012, vel * 0.3, out); }
+
+  /** Its snare, with the echo cut off short. */
+  gate(f, t, len, vel, out) {
+    this.thump(t, 300, 190, 0.14, vel * 0.22, out); const s = this.ctx.createBufferSource(), b = this.filter('bandpass', 2100, 0.4), g = this.ctx.createGain(); s.buffer = this.breath; g.gain.value = 0; g.gain.setValueAtTime(vel * 0.62, t); g.gain.linearRampToValueAtTime(vel * 0.24, t + 0.05); g.gain.setValueAtTime(vel * 0.24, t + 0.15); g.gain.linearRampToValueAtTime(0, t + 0.18); s.connect(b).connect(g).connect(out); s.start(t, this.random() * 3, 0.25);
+  }
+
+  hat(f, t, len, vel, out) { this.puff(t, 'highpass', 8200, 0.7, 0.03, vel * 0.8, out); }
+
+  open(f, t, len, vel, out) { this.puff(t, 'highpass', 7400, 0.7, 0.16, vel * 0.55, out); }
+
+  /** A knock on wood, tuned down until it nearly sings. */
+  tock(f, t, len, vel, out) { const g = this.struck(t, 0.001, 0.13, vel * 0.34), o = this.tone('triangle', f, t, t + 0.25, g); o.frequency.setValueAtTime(f * 1.9, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.025); g.connect(out); this.puff(t, 'bandpass', 1300, 2, 0.02, vel * 0.5, out); }
+
+  /** A synthesiser bass that opens with a quack and closes at once. */
+  rubber(f, t, len, vel, out) {
+    const g = this.ctx.createGain(), lid = this.filter('lowpass', 200, 7), end = t + Math.max(0.07, len); g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * 0.22, t + 0.006); g.gain.setTargetAtTime(vel * 0.15, t + 0.02, 0.12); g.gain.setTargetAtTime(0, end, 0.025);
+    lid.frequency.setValueAtTime(300 + vel * 1500, t); lid.frequency.setTargetAtTime(f * 3, t + 0.01, 0.07); lid.connect(g).connect(out); this.tone('sawtooth', f, t, end + 0.2, lid, -5); this.tone('square', f, t, end + 0.2, lid, 5);
+  }
+
+  /** Electric guitar strings struck with the left hand lifted: more rhythm than note. */
+  scratch(f, t, len, vel, out) { const s = this.ctx.createBufferSource(), b = this.filter('bandpass', 1500 + 900 * vel, 0.9), g = this.ctx.createGain(); s.buffer = this.string(f, 1, 0.8, 3); g.gain.value = 0; g.gain.setValueAtTime(vel * 1.5, t); g.gain.setTargetAtTime(0, t + len, 0.02); s.connect(b).connect(g).connect(out); s.start(t); s.stop(t + len + 0.2); }
+
+  /** Synthesiser brass: wide, and bright for a moment. */
+  brassy(f, t, len, vel, out) {
+    const g = this.ctx.createGain(), lid = this.filter('lowpass', 800, 1.5), end = t + len; g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * 0.19, t + 0.012); g.gain.setTargetAtTime(vel * 0.13, t + 0.05, 0.15); g.gain.setTargetAtTime(0, end, 0.05);
+    lid.frequency.setValueAtTime(700, t); lid.frequency.linearRampToValueAtTime(4200 + vel * 2500, t + 0.03); lid.frequency.setTargetAtTime(1900, t + 0.06, 0.16); lid.connect(g).connect(out); for (const d of [-14, -3, 12]) this.tone('sawtooth', f, t, end + 0.35, lid, d);
+  }
+
+  /** A high, breathy voice singing "ooh", sliding up into each note. */
+  coo(f, t, len, vel, out) {
+    const end = len + 0.12, g = this.swelled(t, end, vel * 0.55, Math.min(0.35, 0.06 / end), Math.min(0.55, 0.16 / end)), mouth = this.ctx.createGain(); g.connect(out);
+    for (const [freq, q, v] of [[Math.max(430, f), 3, 1], [1250, 4, 0.8], [2900, 4, 0.5]]) { const b = this.filter('bandpass', freq, q), a = this.ctx.createGain(); a.gain.value = v; mouth.connect(b).connect(a).connect(g); }
+    for (const d of [-5, 6]) { const o = this.tone('sawtooth', f, t, t + end, mouth, d, this.vibrato); o.frequency.setValueAtTime(f * 0.95, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.08); } const s = this.ctx.createBufferSource(), a = this.ctx.createGain(); s.buffer = this.breath; a.gain.value = 0.22; s.connect(a).connect(mouth); s.start(t, this.random() * 2, end);
+  }
+
+  /** A guitar through an amplifier turned right up. */
+  scream(f, t, len, vel, out) {
+    this.bite ??= Float32Array.from({ length: 513 }, (_, i) => Math.tanh((i / 256 - 1) * 6)); const end = len + 0.1, push = this.ctx.createGain(), amp = this.ctx.createWaveShaper(), box = this.filter('lowpass', 3400), g = this.swelled(t, end, vel * 0.27, Math.min(0.2, 0.012 / end), Math.min(0.5, 0.1 / end)); amp.curve = this.bite; push.gain.value = 0.55;
+    push.connect(amp).connect(box).connect(this.filter('highpass', 220)).connect(g).connect(out); for (const [k, d] of [[1, -4], [1.001, 5]]) { const o = this.tone('sawtooth', f * k, t, t + end, push, d, this.vibrato); o.frequency.setValueAtTime(f * k * (len > 0.4 ? 0.9 : 0.985), t); o.frequency.exponentialRampToValueAtTime(f * k, t + (len > 0.4 ? 0.11 : 0.03)); }
+  }
 }
