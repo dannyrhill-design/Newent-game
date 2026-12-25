@@ -289,7 +289,7 @@ async function start() {
     fresh, enter: () => { if (title?.on && fresh() && !watched && !noFilm) return showFilm(true); sound.start(); player.enabled = true; if (!player.touch) lockMouse(); if (title?.on) { player.held = true; ui.meeting(true); title.enter(matchMedia('(prefers-reduced-motion: reduce)').matches); if (!TRYING && !SAVED) opening.begin(); } else playing = true; },
     leave: () => { opening.stop(); if (ascent?.on || lifted >= 0) sound.ctx?.suspend(); if (title?.on || arriving < 1) arrive(1); player.enabled = false; player.keys.clear(); if (document.pointerLockElement) document.exitPointerLock(); },
     settings: (s) => { sound.setVolume(s.volume, s.music); calm = s.calm; if (wx.mode !== s.weather) wx.setMode(s.weather); player.sensitivity = s.sensitivity; thumbs(s); brighten(s.brightness); }, quality: () => afresh(TRYING, ['q']),
-    progress: () => ({ places: found.size, finds: collection.size, tokens: purse.tokens, coins: purse.coins, solved: quest.solved.size }), collection: () => showCollection(), again: () => { sound.start(); startOver().catch((e) => { console.error(e); location.reload(); }); },
+    progress: () => ({ places: found.size, finds: collection.size, tokens: purse.tokens, coins: purse.coins, solved: quest.solved.size }), collection: () => showCollection(), reading: (on) => sound.game(on, 0), /* the town holds its breath while the old document is read out */ again: () => { sound.start(); startOver().catch((e) => { console.error(e); location.reload(); }); },
   });
   function thumbs({ flip, swap, steer }) { player.steer = steer; player.flip = flip; player.swap = swap; document.body.classList.toggle('swapped', swap); } // whether the joystick turns you, which way a drag does, and which side the joystick is on
   player.sensitivity = saved.sensitivity; thumbs(saved); player.stick.onPush = ({ held }) => { if (held) foldMap(); };
@@ -523,7 +523,7 @@ async function start() {
   // keep it smooth: drop the picture size a little when frames run long
   let last = 0, sum = 0, warned = false; const times = [];
   const frame = (now) => {
-    if (game) { last = now; return; }
+    if (game || ui.howto.open) { last = now; return; }
     if (now - last < 30 && document.body.dataset.state === 'paused') return; // half as often behind the menu, to spare the battery
     const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, raw || 0.016); update(dt, Math.min(0.5, raw || 0.016)); render();
     if (raw < 0.5 && !document.hidden && document.body.dataset.state !== 'paused') { sum += raw; times.push(raw); }

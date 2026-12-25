@@ -66,6 +66,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 |---|---|
 | Town centre, side streets, forest, lake, glass wall | Built |
 | Snow globe opening, front page, settings, pause, Start over | Built |
+| "How to play", an old document read aloud | Built |
 | Round map, with the places moved to fit inside it | Built |
 | Nine buildings to go into, each with a door of its own style | Built. Five of them lead to a puzzle |
 | The Shambles maze and the Living Forest | Built |
@@ -180,6 +181,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 ### Screens
 
 - **Front page.** Title, **New game** (**Continue** if one has been begun, **Go back out** when paused), **Start over** unless there is nothing to start over, **Collection** with how many have been found, settings, key list, sources and credits.
+- **How to play.** A button on the front page and the pause menu unrolls an ancient parchment: the goal, the controls (for keys or for touch, whichever the player has), the Beast, the puzzles, the finds, tokens and gold, staying alive, and that there are three endings, without giving them away. An old wizard reads it aloud in about three minutes, and each word lights up as he says it, with the page moving along. It can be paused, begun again, or read from any word by clicking on it. It is illustrated with engravings made from pictures of the game. The game stands still and silent meanwhile.
 - **The flight in.** From the globe to the street takes about ten seconds, as long as the announcement, with its words shown as a caption. It can be skipped, and the voice then carries on over the street. Opening the menu, starting over or meeting the Beast ends it.
 - **In the game.** The portrait that shows how much life is left, with a row of five flowers by it once the puzzles are open, grey until each is solved; the round mini map with the name of the street, the count of tokens and gold coins under it once there are any, short notes at the bottom, and the space bar prompt when there is one.
 - **Collection.** A picture, name and line for each find collected, and an empty frame for each one still hidden. The town waits while it is open. **C** or Escape closes it.
@@ -823,9 +825,10 @@ Wind and distant howls, creaks, footsteps that change on stone, wood and snow, t
 
 ### Voices
 
-Only four voices in the game are recordings, and all of them are synthetic speech made for it:
+Only five voices in the game are recordings, and all of them are synthetic speech made for it:
 
 - **The opening announcement.** A low, slow English voice with a whisper close behind it. The echo of a vast room swells up before each sentence and hangs on after it, and each sentence comes back three times, further off and duller.
+- **The old wizard.** He reads "How to play": a mix of two English voices, deep and slow, with the slight quaver of age and no echo, so that every word is clear.
 - **Madame Vesper.** Her two hundred questions, spoken by a mix of two English voices, slowed a little so that she sounds lower and older. She also has three cheers, with clapping, and three cackles. The cackles are built from her own "ha" and the claps from noise; none is a recording of a person.
 - **The Beast.** Twelve lines: one to open the puzzles, two hints for each, and one of thanks, all reshaped into a big, happy, monstrous voice.
 - **The trees.** 23 recordings of 20 phrases. The echo of a large room swells up *before* each phrase and stops dead with the last word, like the Black Lodge in Twin Peaks. Whispers come from the tree itself, are quiet, carry about 18 m at most, are heard more often from behind, and are sometimes passed from tree to tree. At most two speak at once.
@@ -1068,6 +1071,7 @@ The survey covers a 2 km square with a height every 4 m. Only the part inside th
 | Town data | `python tools/build_data.py map-extracts public/data/world.json`, from `map/` | Reads the extracts and terrain tiles in the repository |
 | Beast | `beast/all.sh`, then `beast/src/export.py`; face with `beast/face.sh` | Sculpted by code; fur, claws, wings and skeleton included |
 | Opening announcement | `map/tools/make_opening.py` | Uses the same speech models as the tree whispers |
+| "How to play": voice, then parchment and engravings | `map/tools/make_howto.py`, `map/tools/draw_howto.py` | The voice must be made again when `map/src/howto.json` changes |
 | Madame Vesper's questions | `python3 puzzles/voice/speak.py <folder with the voice models>` | Must be run again for any question that is changed: she stays silent for words she has not recorded, and a test fails |
 | Her cheers, claps and cackles | `python3 puzzles/voice/replies.py <folder with the voice models>` | Her hands and shoulders move by the same `timing.json` |
 | The Beast's speeches | `beast/voice/speak.py`, then `map/tools/pack_speeches.py` | Also writes the captions |
@@ -1123,7 +1127,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 189 automatic tests in about half a minute. All 189 passed on 25 December 2026.
+`npm test` in `map/` runs 218 automatic tests in about half a minute. All 218 passed on 25 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1222,6 +1226,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | There are to be three endings, one to a game, and nothing but the picture is on the screen while one is shown |
 | | The second of them: five finds bring up a big top at the Onion Fayre, and its last scene is the fair full of people |
 | | The third: everything done brings up a doorway in the town, and its last scene brings Newent back a place at a time and breaks the globe |
+| | "How to play": an ancient document read along by an old wizard |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 

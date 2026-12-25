@@ -1,0 +1,29 @@
+[
+  { "is": "title", "text": "How to Save Newent" },
+  { "is": "motto", "text": "Being a true and faithful guide for all who dare to enter the globe" },
+  { "is": "text", "big": true, "text": "Come closer, traveller, and listen well. Newent was once a merry market town, until a curse shut it inside a globe of glass. Now it is always night, the snow falls, and everyone has gone. Break the curse, and bring the daylight back. That is your task." },
+
+  { "is": "head", "text": "Of Walking and Looking" },
+  { "is": "text", "for": "keys", "text": "Walk with the W, A, S and D keys, or with the arrows, and look about you with the mouse. When words appear on the screen, press the space bar to do what they say. Press M to unfold the map, C to see your collection, and Escape to rest a while." },
+  { "is": "text", "for": "touch", "text": "Push the joystick up to walk, and to either side to turn. Drag your finger anywhere else to look about you. When words appear on a button, tap it to do what they say. Tap the map to unfold it, and tap the three small lines to rest a while and see your collection." },
+
+  { "is": "head", "text": "Of the Beast" },
+  { "is": "text", "picture": "beast", "text": "First, go to the lake and seek the Beast. Do not fear that dreadful face, for he is a friend. A pair of small wings on your map shows where he wanders. Walk right up to him, and he will open the puzzles. If ever you are lost, go back to him, and he will give you a hint." },
+
+  { "is": "head", "text": "Of the Five Puzzles" },
+  { "is": "text", "picture": "vase", "text": "Five places in the town hide a curtain: the Market House, the library, the health centre, the Circle Club, and the church. Behind each curtain stands a vase of dead flowers, and a door to a puzzle. Solve it, and the flowers will live again. Fail, and you will wake somewhere else in town, free to walk back and try once more." },
+
+  { "is": "head", "text": "Of Hidden Treasures" },
+  { "is": "text", "picture": "cat", "text": "Eleven strange and lovely things lie hidden about the town, far from the busy streets. Go close to one, and you may take it for your collection. Any five will be enough." },
+
+  { "is": "head", "text": "Of Tokens and Gold" },
+  { "is": "text", "picture": "coin", "text": "Gather the brass tokens that hang in the air. Small gold dots mark them on your map. Each token buys one turn on a machine in the George, the Black Dog or the Red Lion. The arcade games are for your pleasure, but the fruit machines may pay you a coin of real gold. Keep one safe. You may yet meet a ferryman who will not work for nothing." },
+
+  { "is": "head", "text": "Of Staying Alive" },
+  { "is": "text", "picture": "skull", "text": "Mind the portrait in the corner. It is you, and it fades a little with every minute. Walk into a green onion, and you will feel better. Meet the Beast, and you will be quite well again. But keep away from the scarecrows, who move when you are not looking, and beware of the birds that dive from the sky. If your portrait becomes a bare skull, the game is over, and all that you have found is lost." },
+
+  { "is": "head", "text": "Of the Three Endings" },
+  { "is": "text", "picture": "globe", "text": "There are three ways to save Newent. Solve all five puzzles. Or find five treasures. Or, if you are very brave, do both. Then a strange new door will open somewhere. Find it, and step into the light. Each way has an ending of its own, and you may see only one in each game. To see another, you must start over." },
+
+  { "is": "text", "last": true, "text": "Now go, traveller. Newent is waiting. And whatever the trees may whisper to you, do not answer." }
+]
