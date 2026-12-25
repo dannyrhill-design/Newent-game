@@ -16,3 +16,16 @@ so the container needs very little.
 
 To update later, push a new zip and run the same second command.
 The mouse, sound and graphics all work over plain http on a home network.
+
+## Inside an existing WordPress
+
+`wordpress.sh` puts the same package inside a WordPress that is already running,
+at `/play/`, and can connect a domain to it through an existing Cloudflare Tunnel.
+Copy it to the Proxmox host beside `newent-site.zip` and start with
+`sh wordpress.sh find`, which only looks. The other commands are at the top of the
+script. The domain is `thenewenthorror.uk`; put `DOMAIN=...` in front for another.
+
+In Cloudflare, add a Cache Rule for paths starting with `/play/`: eligible for
+cache, edge time one month whatever the headers say, browser time as the server
+says. Without it the models, which are JSON files, are fetched from the home
+connection for every visitor. After each update, purge the Cloudflare cache.
