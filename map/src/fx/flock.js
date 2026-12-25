@@ -29,6 +29,6 @@ export class Flock {
     this.group.visible = false;
   }
   /** `age`: seconds since it burst, less than nothing before. `bright`: how strongly the sun shines. */
-  update(age, sun, bright = 1) { this.group.visible = age > 0; this.u.uAge.value = age; this.u.uSun.value.copy(sun); this.u.uLight.value.setRGB(1.1 * bright, 1.05 * bright, 0.95 * bright); }
+  update(age, sun, bright = 1) { this.group.visible = age > 0; this.u.uAge.value = age; this.u.uSun.value.copy(sun); this.u.uLight.value.setRGB(0.9 * bright, 0.86 * bright, 0.78 * bright); }
   dispose() { this.group.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); this.group.removeFromParent(); }
 }

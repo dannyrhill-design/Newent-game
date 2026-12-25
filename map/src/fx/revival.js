@@ -39,7 +39,7 @@ export class Revival {
   /** Everything it needs, a piece at a time, while the player looks round the red room. Whatever cannot be fetched is left out. */
   async build(base) {
     const { town } = this, rest = () => new Promise((r) => setTimeout(r)), kept = (p, what) => p.catch((e) => console.warn(`${what}:`, e));
-    const fetched = [...['butts', 'crofts', 'fayre'].map((id) => town.grounds.build(id)), kept(this.party.load().then(() => { const g = this.party.group; g.traverse((o) => { for (const m of [o.material].flat()) if (m) appears(m); }); g.visible = false; town.scene.add(g); }), 'Nobody has come to the fair'), kept(Crowd.load(base, { max: this.low ? 40 : 112, shadows: true }).then((c) => { this.crowd = c; c.group.visible = false; town.scene.add(c.group); }), 'Nobody has come to town')];
+    const fetched = [...['butts', 'crofts', 'fayre'].map((id) => town.grounds.build(id)), kept(this.party.load().then(() => { const g = this.party.group; g.traverse((o) => { for (const m of [o.material].flat()) if (m) appears(m); }); g.visible = false; town.scene.add(g); }), 'Nobody has come to the fair'), kept(Crowd.load(base, { max: this.low ? 48 : 116, shadows: true }).then((c) => { this.crowd = c; c.group.visible = false; town.scene.add(c.group); }), 'Nobody has come to town')];
     for (const _ of town.raise((o, when) => mark(o, when))) await rest();
     await rest(); this.globe(); await Promise.all(fetched); const fair = town.grounds.places.fayre; if (fair) { this.ruin = town.grounds.group.children.filter((o) => o.userData.place === 'fayre'); for (const o of this.ruin) mark(o, 1); }
     await town.renderer.compileAsync(this.model.scene, this.lens);
@@ -66,7 +66,7 @@ export class Revival {
   /** Changes of scene. All of it happens while the screen is white. */
   cut(s) {
     const { town } = this, was = this.shot; this.shot = s; this.thaw.clear(); this.flyers.group.visible = false; if (was?.kind === 'fair') this.party.group.visible = false;
-    if (this.crowd) { this.crowd.group.visible = false; this.coming = []; }
+    if (this.crowd) { this.crowd.group.visible = false; this.crowd.clear(); this.coming = []; }
     if (s.kind === 'flower') { const p = PUZZLES[s.place]; this.room = town.hallView.enter(p, false, { alive: false, open: true }); this.o = town.halls.origin(p); town.stand(this.room); this.drawn = 0; this.bloomed = town.hallView.bloom; return; }
     if (was?.kind === 'flower' || !was) town.stand(null);
     if (s.kind === 'globe') return; this.go(SHOTS.indexOf(s)); town.settle(...PLACES[s.place].sun, PLACES[s.place].high); this.flyers.mid = null;
@@ -97,7 +97,7 @@ export class Revival {
 
   /** Somebody comes: out of a door, or in at the gate. */
   enter({ move, from: [x, z], path, then }) {
-    const height = (a, b) => this.town.terrain.height(a, b), face = Math.atan2(path[0][0] - x, path[0][1] - z); const p = this.crowd.add({ move, x, z, y: height(x, z), face }); this.crowd.walk(p, path, { height, then });
+    const height = (a, b) => this.town.terrain.height(a, b), face = Math.atan2(path[0][0] - x, path[0][1] - z); this.crowd.walk(this.crowd.add({ who: move === 'skip' ? 'child' : ['woman', 'man'], move, x, z, y: height(x, z), face }), path, { height, then, gait: move });
   }
 
   /** A posy on its table, from dead to in bloom, with the curtains of its own room behind it. */

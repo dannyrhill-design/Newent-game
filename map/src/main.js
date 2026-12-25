@@ -90,6 +90,7 @@ import { DoorwayView } from './build/doorway.js';
 import { BigTopView } from './build/bigtop.js';
 import { Revival } from './fx/revival.js';
 import { mended } from './world/saved.js';
+import { PLACES } from './world/revival.js';
 import { FairFinale } from './fx/fair-finale.js';
 import { ShowMusic } from './fx/show-music.js';
 import { ShowSounds, TownSounds } from './fx/show-sounds.js';
@@ -160,7 +161,7 @@ async function start() {
   const mask = groundMask(terrain, town), gu = mats.ground.userData.u; gu.gMask.value = Object.assign(new THREE.CanvasTexture(mask.canvas), { colorSpace: THREE.NoColorSpace, anisotropy: 4 }); gu.gSize.value = MASK_SPAN; gu.gAt.value.set(NaN, 0);
   /** Repaint the ground map when the player nears the edge of the last one. */
   const repaint = (x, z) => { const at = gu.gAt.value, room = MASK_SPAN / 2 - Q.far - 12; if (Math.max(Math.abs(at.x - x), Math.abs(at.y - z)) < room) return; at.set(Math.round(x), Math.round(z)); mask.draw(at.x, at.y); gu.gMask.value.needsUpdate = true; };
-  const stream = new Stream(scene); const orbs = new Orbs({ homes: town.orbs, surface: town.surface, physics, trees: town.lakeTrees }), wisps = new OrbLights(orbs, terrain, town.surface); if (!SAVED) add(wisps.group, 78, -252, 215, Q.far); const beast = new Beast({ seed: 1 + Math.floor(Math.random() * 1e6), spots: network(town.trails, (x, z) => town.stroll(x, z) && terrain.roadEdge(x, z) > 1.5 && !physics.blocked(x, z, 0.45)), physics, terrain }), him = new BeastView(beast); scene.add(him.group); fillStream(stream, { town, terrain, mats, signs, plates, gltf, far: Q.far, plants: Q.plants, kits: { trees: treeKit(terrain, mats.bark, renderer), giants: giantKit(terrain, mats.bark), flora: floraKit(terrain, gltf.fern_02), dark: evergreenKit(terrain), living: livingKit(mats.bark), litter: litterKit(terrain, physics, Q.plants) } });
+  const stream = new Stream(scene); const orbs = new Orbs({ homes: town.orbs, surface: town.surface, physics, trees: town.lakeTrees }), wisps = new OrbLights(orbs, terrain, town.surface); if (!SAVED) add(wisps.group, 78, -252, 215, Q.far); const beast = new Beast({ seed: 1 + Math.floor(Math.random() * 1e6), spots: network(town.trails, (x, z) => town.stroll(x, z) && terrain.roadEdge(x, z) > 1.5 && !physics.blocked(x, z, 0.45)), physics, terrain }), him = new BeastView(beast); scene.add(him.group); const wood = treeKit(terrain, mats.bark, renderer); fillStream(stream, { town, terrain, mats, signs, plates, gltf, far: Q.far, plants: Q.plants, kits: { trees: wood, giants: giantKit(terrain, mats.bark), flora: floraKit(terrain, gltf.fern_02), dark: evergreenKit(terrain), living: livingKit(mats.bark), litter: litterKit(terrain, physics, Q.plants) } });
   const begins = startingPlaces(terrain, physics), HOME = ENDING ? onTheBank(endingPlaces(terrain.lake, town.decks)) : pickStart(begins, physics, terrain, Math.random, beast.pos); // somewhere different every visit
   /** Have everything round a spot built before it is seen. */
   const ready = (x, z) => { repaint(x, z); stream.update(x, z); while (stream.work(1000)); };
@@ -352,6 +353,9 @@ async function start() {
       const large = mended(() => b.build(own)), small = mended(() => b.small.build(own, { castShadow: false })); for (const o of t.stands) mark(o, 1); for (const [o, reach] of [[large], [small, 32]]) { mark(o, 2); o.updateMatrixWorld(true); add(o, t.x, t.z, t.radius, reach); } yield;
     }
     for (const o of rubbish) mark(o, 1);
+    for (const { sun: [x, z] } of Object.values(PLACES)) { // the leaves of whatever trees can be seen, which come out in the sunshine
+      const near = [...new Map([...town.chunks.values()].flatMap((c) => c.trees).filter((t) => Math.hypot(t[0] - x, t[1] - z) < (level === 'low' ? 60 : 95)).map((t) => [`${t[0]},${t[1]}`, t])).values()]; yield; for (const o of wood.leaves(near)) { mark(o, 2); o.updateMatrixWorld(true); add(o, x, z, 60, 90); } yield;
+    }
   }
   /** What the full ending plays with: the town itself (fx/revival.js). */
   const stage = ({ buildings, trees, lamps: lit_ }) => ({ scene, camera, renderer, terrain, post, weather: shared, moon, ambient, heavens, grounds, crows, halls, hallView, stand, raise, moonlight: () => wx.moon, globe: () => ({ terrain, buildings, trees, lamps: lit_, mats }),
