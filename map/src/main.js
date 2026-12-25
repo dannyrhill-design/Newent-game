@@ -17,7 +17,7 @@ import { livingKit, watching, mutter } from './build/forest.js';
 import { Doors, streetDoors, POCKETS } from './world/pockets.js';
 import { StreetDoors } from './build/doors.js';
 import { PubLight, pubMaterials, ROOM_LAYER } from './fx/pub.js';
-import { pubs } from './build/pubs.js';
+import { pubs, write } from './build/pubs.js';
 import { HallsView, curtainWays } from './build/lobbies.js';
 import { Halls, LOBBY, PUZZLES, entrances, hallSolids } from './world/lobbies.js';
 import { Quest } from './quest.js';
@@ -39,6 +39,8 @@ import { Raptors } from './world/raptors.js';
 import { Life, RULES } from './life.js';
 import { OnionsView } from './build/onions.js';
 import { Patrons } from './build/patrons.js';
+import { CLUB } from './build/club.js';
+import { ClubShow, clubMaterials } from './fx/club.js';
 import { CAST } from './world/regulars.js';
 import { shambles, SHAMBLES_SIGNS } from './build/shambles.js';
 import { SHOPS, shopDoors } from './world/shops.js';
@@ -222,9 +224,10 @@ async function start() {
   const map = new MiniMap(document.querySelector('#map'), data, outlines, places, streetAt, town.trails, FOREST); tap(document.querySelector('#map'), () => { map.toggle(); document.activeElement?.blur(); }); const foldMap = () => { if (map.big) map.toggle(); }; // walking off on a phone puts the big map away
 
   // --- the pubs, bigger inside than out
-  const street2 = streetDoors(built.find((p) => p.enter === 'george')), pubMats = pubMaterials(mats), taverns = pubs(street2, terrain, physics, signs, pubMats), doors = new Doors({ ...street2, ...lane.doors }, terrain, [...POCKETS, ...SHOPS]), pubLight = new PubLight(scene, Math.min(Q.moon, 2048)); let pub = null, crackle = 0;
+  const street2 = streetDoors(built.find((p) => p.enter === 'george')), pubMats = clubMaterials(pubMaterials(mats), mats), taverns = pubs(street2, terrain, physics, signs, pubMats), doors = new Doors({ ...street2, ...lane.doors }, terrain, [...POCKETS, ...SHOPS]), pubLight = new PubLight(scene, Math.min(Q.moon, 2048)); let pub = null, crackle = 0;
   const shops = new ShopRooms(lane.doors, SHOPFITS, physics, BASE, { renderer, scene, camera, light: pubLight }); Object.assign(taverns, shops.all); doors.ready = (q) => { const r = shops.ready(q.id); if (r === null) ui.note('The door is stuck. Try it again.'); return r; };
   for (const t of Object.values(taverns)) { t.group.visible = false; t.group.updateMatrixWorld(true); scene.add(t.group); }
+  const clubShow = new ClubShow(taverns.glam, doors.list.find((d) => d.id === 'glam'), CLUB, pubMats, { spots: level === 'low' ? 90 : 160 });
   const patrons = new Patrons(CAST, taverns, doors.list, BASE, { renderer, scene, camera, physics, light: pubLight });
   const machines = new Machines(taverns, doors.list, physics, attract, BASE, { renderer, scene, camera, light: pubLight });
   /** Stand in a room with its own light, or back in the town. */
@@ -233,7 +236,7 @@ async function start() {
   const quest = new Quest(PUZZLES.map((p) => p.id), lent({ open: true, solved: SOLVED ? PUZZLES.map((p) => p.id) : [], risen: ENDING, saved: LOOKING })), ways = entrances(built.find((p) => p.enter === true), {}); for (const p of PUZZLES) { const w = ways[p.id], r = physics.rooms.find((q) => q.name === p.place); w.y = physics.ground(w.x + w.nx * 0.7, w.z + w.nz * 0.7, r.y0 + 0.5); }
   const halls = new Halls(ways), hallView = new HallsView(halls, pubMats, pubLight); hallSolids(physics, halls); hallView.group.visible = false; scene.add(hallView.group); halls.onSwap = () => stand(halls.at && hallView.enter(halls.at, halls.maze, { alive: quest.solved.has(halls.at.id), open: quest.open }));
   for (const w of curtainWays(ways)) { add(w.group, w.x, w.z, 2, 45); fires.push(w.light); }
-  for (const [id, tint, power] of [['roadhouse', [1, 0.12, 0.2], 2.4], ['tavern', [1, 0.5, 0.18], 3], ['gastro', [1, 0.72, 0.42], 1.8]]) { const d = street2[id], b = new Batch(), y = physics.ground(d.x - d.nx * 0.3, d.z - d.nz * 0.3), h = 2.02; b.frame(frameAt(d.x - d.nx * 0.42, y, d.z - d.nz * 0.42, d.nz, -d.nx)); b.quad('neon', [-0.55, 0, 0], [0.55, 0, 0], [0.55, h, 0], [-0.55, h, 0], undefined, tint.map((v) => v * (id === 'gastro' ? 0.22 : 0.55))); const g = b.build(pubMats, { castShadow: false }); g.children[0].material = pubMats.neon; add(g, d.x, d.z, 2, 60); fires.push({ x: d.x + d.nx * 0.5, y: y + 1.7, z: d.z + d.nz * 0.5, power, tint }); }
+  for (const [id, tint, power] of [['roadhouse', [1, 0.12, 0.2], 2.4], ['tavern', [1, 0.5, 0.18], 3], ['gastro', [1, 0.72, 0.42], 1.8], ['glam', [0.75, 0.16, 1], 3]]) { const d = street2[id], b = new Batch(), y = physics.ground(d.x - d.nx * 0.3, d.z - d.nz * 0.3), club = id === 'glam', h = club ? 3.12 : 2.02, w = club ? 0.86 : 0.55; b.frame(frameAt(d.x - d.nx * 0.42, y, d.z - d.nz * 0.42, d.nz, -d.nx)); b.quad('neon', [-w, 0, 0], [w, 0, 0], [w, h, 0], [-w, h, 0], undefined, tint.map((v) => v * (id === 'gastro' ? 0.22 : 0.55))); if (club) { write(b, 'CHAMBER', 3.2, 2.35, 0.56, 0.235, [5.2, 3.7, 0.25]); write(b, '22', 3.2, 1.5, 0.56, 0.62, [5.2, 3.7, 0.25]); fires.push({ x: d.x + d.nz * 3.2 + d.nx * 0.9, y: y + 2.1, z: d.z - d.nx * 3.2 + d.nz * 0.9, power: 2.6, tint: [1, 0.8, 0.12] }); } const g = b.build(pubMats, { castShadow: false }); g.children[0].material = pubMats.neon; add(g, d.x, d.z, 2, 60); fires.push({ x: d.x + d.nx * 0.5, y: y + 1.7, z: d.z + d.nz * 0.5, power, tint }); }
 
   // --- life
   const sound = new Sound(), wx = new Weather(Math.random, SAVED), player = new Player(camera, physics, canvas), watcher = new Watcher(scene, physics, mh.window); unseen.push(watcher.roamer, watcher.window);
@@ -490,7 +493,7 @@ async function start() {
     post.u.uTime.value = T; post.u.uMoon.value = wx.moon; mist += ((room && !room.over ? 0.4 : 1) - mist) * Math.min(1, dt * 1.5); post.u.uMist.value = (1.15 - 0.2 * wx.snow) * mist; mats.moonglass.emissiveIntensity = SAVED ? 0.9 : 0.05 + 0.12 * wx.moon; flurry.u.uEye.value.copy(camera.position); flurry.u.uMoon.value = wx.moon; flurry.update(wx.snow, T, 2 * Math.tan((camera.fov * Math.PI) / 360) / canvas.height);
     watching.value.copy(camera.position); lake.update(dt, camera.position); sound.ear = { x: camera.position.x, z: camera.position.z, yaw: player.yaw }; if (playing && !room && !SAVED) groans.update(T, camera.position); if (playing && !meeting.on) sound.trees.update(dt, camera.position, player.yaw, room || SAVED ? NOBODY : mouths); mutter(sound.trees.faces()); deep.update(dt, !SAVED && playing && arms.ready && !room ? player.pos : null, player.yaw); arms.update(dt, camera.position, canvas.height, wx.moon); const spot = halls.at ? ways[halls.at.id] : doors.inside || player.pos; if (playing) map.update(dt, spot.x, spot.z, player.yaw, him.ready ? beast.pos : null, rooms.filter((r) => found.has(r.name)), collection.got, dots, blooms());
     if (pub) { // the pub's own light, and none of the night's
-      pubMats.time.value = T; hallView.update(dt, camera.position, canvas.height); { const f = wide * (1 - 0.55 * hallView.zoom); if (Math.abs(f - camera.fov) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); } } pubLight.update(T, calm, uL, uC); if (doors.inside) { patrons.update(dt, doors.inside.id, camera.position); machines.update(T, doors.inside.id, camera.position); shops.update(T, dt, doors.inside.id, camera.position, player.yaw); if (doors.inside.id === 'clocks' && playing && sound.ctx && Math.floor(T) !== ticked) { ticked = Math.floor(T); sound.close(() => sound.tick(ticked % 2)); } } post.u.uMoon.value = 0; post.u.uMist.value = pub.haze; scene.environmentIntensity = 0.12;
+      pubMats.time.value = T; hallView.update(dt, camera.position, canvas.height); { const f = wide * (1 - 0.55 * hallView.zoom); if (Math.abs(f - camera.fov) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); } } if (pub === taverns.glam) { clubShow.update(dt, sound.music?.beat ?? null, calm); pubLight.place(); } pubLight.update(T, calm, uL, uC); if (doors.inside) { patrons.update(dt, doors.inside.id, camera.position); machines.update(T, doors.inside.id, camera.position); shops.update(T, dt, doors.inside.id, camera.position, player.yaw); if (doors.inside.id === 'clocks' && playing && sound.ctx && Math.floor(T) !== ticked) { ticked = Math.floor(T); sound.close(() => sound.tick(ticked % 2)); } } post.u.uMoon.value = 0; post.u.uMist.value = pub.haze; scene.environmentIntensity = 0.12;
       if (pub === taverns.tavern && (crackle -= dt) < 0) { crackle = 0.04 + Math.random() ** 3 * 0.5; const f = pub.lamps.find((l) => l.reach === 17); sound.crackle(Math.hypot(f.x - camera.position.x, f.z - camera.position.z)); }
     }
     else { shops.near(camera.position); fronts.near(camera.position); }
