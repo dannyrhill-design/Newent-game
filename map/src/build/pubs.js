@@ -6,6 +6,7 @@ import { Batch, frameAt, TILE } from './batch.js';
 import { furniture, picture, room as inner } from './furnish.js';
 import { candle, floor } from './interiors.js';
 import { siteOf } from './venues.js';
+import { club } from './club.js';
 
 /**
  * What is behind the doors of the three pubs. Every room is far bigger than the building
@@ -13,7 +14,7 @@ import { siteOf } from './venues.js';
  * The George is after the Roadhouse in Twin Peaks: The Return, the Black Dog is a tavern
  * of about 1500, and the Red Lion is a gastropub of today.
  */
-Object.assign(TILE, { neon: 1, velvet: 1, brass: 1, paint: 1, gloss: 1, oak: 1.15, fire: 1 });
+Object.assign(TILE, { neon: 1, velvet: 1, brass: 1, paint: 1, gloss: 1, oak: 1.15, fire: 1, maple: 1.15, video: 1, mirror: 1, glitter: 1, mural: 1, graffiti: 1 });
 const N = Math.PI, E = -Math.PI / 2, W = Math.PI / 2, mul = (c, k) => c.map((v) => v * k);
 
 /** Build all three. Returns their groups, each hidden from the town's camera, with their lamps in town metres. */
@@ -24,8 +25,8 @@ export function pubs(doors, terrain, physics, signs, mats) {
     // walls you can't walk through, with a gap for the way out
     s.solid(-half - 1, -half, -p.d - 1, 1, -2, 12); s.solid(half, half + 1, -p.d - 1, 1, -2, 12); s.solid(-half, half, -p.d - 1, -p.d, -2, 12); s.solid(-half, d.x - d.w / 2, 0, 1, -2, 12); s.solid(d.x + d.w / 2, half, 0, 1, -2, 12); s.solid(d.x - 2, d.x + 2, 1, 2, -2, 12); s.room(-half, half, -p.d, 1, 0, p.h + 4);
     const lamp = (x, y, z, colour, power, reach, more = {}) => lamps.push({ x: at.x + x, y: p.up + y, z: at.z + z, colour, power, reach, ...more, ...(more.to && { dir: new THREE.Vector3(more.to[0] - x, more.to[1] - y, more.to[2] - z).normalize().toArray() }) });
-    b.frame(s.local); const made = { roadhouse, tavern, gastro }[p.id](b, s, p, lamp), g = b.build(mats), k = made.key; g.traverse((o) => { o.layers.set(ROOM_LAYER); if (/^(neon|fire|flame|ember|void|leaded|glass)$/.test(o.name)) o.castShadow = false; if (o.name === 'fire') o.renderOrder = 3; });
-    out[p.id] = { group: g, lamps, fill: made.fill, haze: made.haze, key: { ...k, at: [at.x + k.at[0], p.up + k.at[1], at.z + k.at[2]], to: [at.x + k.to[0], p.up + k.to[1], at.z + k.to[2]] } };
+    b.frame(s.local); const made = { roadhouse, tavern, gastro, glam: club }[p.id](b, s, p, lamp), g = b.build(mats), k = made.key; g.traverse((o) => { o.layers.set(ROOM_LAYER); if (/^(neon|fire|flame|ember|void|leaded|glass|video|mirror|glitter)$/.test(o.name)) o.castShadow = false; if (o.name === 'fire') o.renderOrder = 3; });
+    out[p.id] = { group: g, lamps, fill: made.fill, haze: made.haze, show: made.show, key: { ...k, at: [at.x + k.at[0], p.up + k.at[1], at.z + k.at[2]], to: [at.x + k.to[0], p.up + k.to[1], at.z + k.to[2]] } };
   }
   return out;
 }
@@ -62,7 +63,7 @@ function swag(b, x0, x1, y, z, drop, tint, seed = 0) {
   b.pipe('drape', rows[0].map((q) => [q[0], q[1], q[2] + 0.005]), 0.022, [0.62, 0.36, 0.1], 6);
 }
 /** An electric guitar standing up: body, neck and head, none of it straight. */
-function guitar(b, tint) {
+export function guitar(b, tint) {
   const half = (v) => (0.178 * Math.exp(-(((v - 0.14) / 0.15) ** 2)) + 0.14 * Math.exp(-(((v - 0.4) / 0.1) ** 2)) + 0.02) * Math.max(0, 1 - Math.abs((v - 0.255) / 0.262) ** 9) ** 0.5;
   b.sheet('gloss', Array.from({ length: 27 }, (_, j) => { const v = j / 26, y = v * 0.52, w = half(y) + 1e-4; return Array.from({ length: 29 }, (_, i) => { const a = (i / 28) * 6.2832, c = Math.cos(a), t = -Math.sin(a); return [Math.sign(c) * Math.abs(c) ** 0.7 * w + 0.018 * smooth(0.36, 0.5, y) * Math.sign(c), y + 0.22 + 0.05 * smooth(0.4, 0.52, y) * c, Math.sign(t) * Math.abs(t) ** 0.55 * 0.024 * Math.min(1, w * 14)]; }); }), { tint: () => tint, round: true });
   b.pipe('oak', [[0, 0.56, 0.025], [0, 0.9, 0.024], [0, 1.26, 0.022]], (t) => 0.029 - 0.006 * t, [0.4, 0.22, 0.12], 8); b.sheet('oak', Array.from({ length: 9 }, (_, j) => { const v = j / 8, w = 0.024 + 0.03 * Math.sin(v * 2.6); return Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * 6.2832; return [Math.cos(a) * w + 0.012 * v, 1.25 + v * 0.18, 0.02 - 0.03 * v - Math.sin(a) * 0.011]; }); }), { tint: () => [0.3, 0.16, 0.1], round: true });
@@ -75,16 +76,16 @@ function curtain(b, x0, x1, y0, y1, z, tint, { fold = 0.34, deep = 0.13, r = rng
 }
 /** Neon tube along points in the current frame. */
 export const neon = (b, pts, tint, w = 0.028) => { for (let i = 1; i < pts.length; i++) b.beam('neon', pts[i - 1], pts[i], w, w, tint); };
-const GLYPH = { B: [[[0, 0], [0, 1], [0.42, 1], [0.55, 0.88], [0.55, 0.66], [0.42, 0.53], [0, 0.53]], [[0.42, 0.53], [0.6, 0.4], [0.6, 0.13], [0.45, 0], [0, 0]]], A: [[[0, 0], [0.31, 1], [0.62, 0]], [[0.12, 0.36], [0.5, 0.36]]], N: [[[0, 0], [0, 1], [0.58, 0], [0.58, 1]]], G: [[[0.6, 0.8], [0.45, 1], [0.15, 1], [0, 0.8], [0, 0.2], [0.15, 0], [0.45, 0], [0.6, 0.2], [0.6, 0.45], [0.33, 0.45]]], R: [[[0, 0], [0, 1], [0.42, 1], [0.56, 0.86], [0.56, 0.62], [0.42, 0.5], [0, 0.5]], [[0.3, 0.5], [0.6, 0]]], E: [[[0.55, 0], [0, 0], [0, 1], [0.55, 1]], [[0, 0.52], [0.42, 0.52]]], O: [[[0.15, 0], [0, 0.2], [0, 0.8], [0.15, 1], [0.45, 1], [0.6, 0.8], [0.6, 0.2], [0.45, 0], [0.15, 0]]], X: [[[0, 0], [0.6, 1]], [[0, 1], [0.6, 0]]], I: [[[0.1, 0], [0.1, 1]]], H: [[[0, 0], [0, 1]], [[0.6, 0], [0.6, 1]], [[0, 0.52], [0.6, 0.52]]], T: [[[0, 1], [0.6, 1]], [[0.3, 1], [0.3, 0]]] };
+const GLYPH = { C: [[[0.6, 0.8], [0.45, 1], [0.15, 1], [0, 0.8], [0, 0.2], [0.15, 0], [0.45, 0], [0.6, 0.2]]], D: [[[0, 0], [0, 1], [0.4, 1], [0.6, 0.78], [0.6, 0.22], [0.4, 0], [0, 0]]], L: [[[0, 1], [0, 0], [0.55, 0]]], M: [[[0, 0], [0, 1], [0.32, 0.42], [0.64, 1], [0.64, 0]]], P: [[[0, 0], [0, 1], [0.42, 1], [0.58, 0.86], [0.58, 0.6], [0.42, 0.46], [0, 0.46]]], S: [[[0.57, 0.84], [0.43, 1], [0.15, 1], [0.02, 0.86], [0.02, 0.66], [0.15, 0.55], [0.44, 0.47], [0.58, 0.34], [0.58, 0.14], [0.44, 0], [0.14, 0], [0, 0.16]]], U: [[[0, 1], [0, 0.2], [0.15, 0], [0.45, 0], [0.6, 0.2], [0.6, 1]]], W: [[[0, 1], [0.16, 0], [0.33, 0.6], [0.5, 0], [0.66, 1]]], 2: [[[0.02, 0.8], [0.16, 1], [0.44, 1], [0.58, 0.82], [0.56, 0.62], [0, 0], [0.6, 0]]],  B: [[[0, 0], [0, 1], [0.42, 1], [0.55, 0.88], [0.55, 0.66], [0.42, 0.53], [0, 0.53]], [[0.42, 0.53], [0.6, 0.4], [0.6, 0.13], [0.45, 0], [0, 0]]], A: [[[0, 0], [0.31, 1], [0.62, 0]], [[0.12, 0.36], [0.5, 0.36]]], N: [[[0, 0], [0, 1], [0.58, 0], [0.58, 1]]], G: [[[0.6, 0.8], [0.45, 1], [0.15, 1], [0, 0.8], [0, 0.2], [0.15, 0], [0.45, 0], [0.6, 0.2], [0.6, 0.45], [0.33, 0.45]]], R: [[[0, 0], [0, 1], [0.42, 1], [0.56, 0.86], [0.56, 0.62], [0.42, 0.5], [0, 0.5]], [[0.3, 0.5], [0.6, 0]]], E: [[[0.55, 0], [0, 0], [0, 1], [0.55, 1]], [[0, 0.52], [0.42, 0.52]]], O: [[[0.15, 0], [0, 0.2], [0, 0.8], [0.15, 1], [0.45, 1], [0.6, 0.8], [0.6, 0.2], [0.45, 0], [0.15, 0]]], X: [[[0, 0], [0.6, 1]], [[0, 1], [0.6, 0]]], I: [[[0.1, 0], [0.1, 1]]], H: [[[0, 0], [0, 1]], [[0.6, 0], [0.6, 1]], [[0, 0.52], [0.6, 0.52]]], T: [[[0, 1], [0.6, 1]], [[0.3, 1], [0.3, 0]]] };
 export function write(b, text, x, y, z, h, tint, gap = 0.8) { const W = text.length * h * gap; [...text].forEach((c, i) => { for (const line of GLYPH[c] || []) neon(b, line.map(([u, v]) => [x - W / 2 + i * h * gap + u * h + 0.05 * h, y + v * h, z]), tint, h * 0.065); }); }
 /** Bottles standing in a row, brighter where there is light behind them. */
-function bottles(b, x0, x1, y, z, r, { glow = 1, full = 0.92 } = {}) { for (let u = x0; u < x1; u += r.range(0.085, 0.11)) { if (!r.chance(full)) continue; const c = mul(r.pick([[0.5, 0.2, 0.04], [0.08, 0.3, 0.1], [0.55, 0.55, 0.5], [0.7, 0.36, 0.05], [0.05, 0.12, 0.28], [0.35, 0.03, 0.03]]), glow), h = r.range(0.2, 0.31), w = r.range(0.031, 0.04); turned(b, 'gloss', u, y, z + r.range(-0.03, 0.03), [[w, 0], [w, h * 0.6], [w * 0.36, h * 0.74], [w * 0.36, h]], 8, c); b.box('paint', u, y + h * 0.32, z + w * 0.9, w * 1.5, h * 0.26, 0.012, null, r.pick([[0.8, 0.76, 0.62], [0.12, 0.1, 0.1], [0.6, 0.12, 0.1]])); } }
+export function bottles(b, x0, x1, y, z, r, { glow = 1, full = 0.92 } = {}) { for (let u = x0; u < x1; u += r.range(0.085, 0.11)) { if (!r.chance(full)) continue; const c = mul(r.pick([[0.5, 0.2, 0.04], [0.08, 0.3, 0.1], [0.55, 0.55, 0.5], [0.7, 0.36, 0.05], [0.05, 0.12, 0.28], [0.35, 0.03, 0.03]]), glow), h = r.range(0.2, 0.31), w = r.range(0.031, 0.04); turned(b, 'gloss', u, y, z + r.range(-0.03, 0.03), [[w, 0], [w, h * 0.6], [w * 0.36, h * 0.74], [w * 0.36, h]], 8, c); b.box('paint', u, y + h * 0.32, z + w * 0.9, w * 1.5, h * 0.26, 0.012, null, r.pick([[0.8, 0.76, 0.62], [0.12, 0.1, 0.1], [0.6, 0.12, 0.1]])); } }
 /** The way back to the street: double doors standing open on the dark. */
-function wayOut(b, s, d, tint, H = 2.25) {
+export function wayOut(b, s, d, tint, H = 2.25) {
   b.frame(s.local); const [x0, x1] = [d.x - d.w / 2, d.x + d.w / 2]; b.quad('void', [x1, 0, 1], [x0, 0, 1], [x0, H, 1], [x1, H, 1]); for (const [x, k] of [[x0, 1], [x1, -1]]) { b.box('darkwood', x - k * 0.06, H / 2, 0.02, 0.14, H + 0.1, 0.24, null, tint); b.box('door', x + k * 0.05, H / 2, 0.5, 0.06, H, d.w / 2 - 0.04, [0, k * 0.12, 0], tint); b.quad('darkwood', ...(k > 0 ? [[x0, 0, 1], [x0, 0, 0], [x0, H, 0], [x0, H, 1]] : [[x1, 0, 0], [x1, 0, 1], [x1, H, 1], [x1, H, 0]]), undefined, mul(tint, 0.5)); }
   b.box('darkwood', d.x, H + 0.08, 0.02, d.w + 0.3, 0.18, 0.26, null, tint); b.quad('darkwood', [x0, H, 0], [x1, H, 0], [x1, H, 1], [x0, H, 1], undefined, mul(tint, 0.4)); b.quad('stone', [x0, 0.004, 1], [x1, 0.004, 1], [x1, 0.004, 0], [x0, 0.004, 0], undefined, [0.3, 0.3, 0.32]);
 }
-const hole = (d, H = 2.25) => ({ side: 's', a0: d.x - d.w / 2, a1: d.x + d.w / 2, y0: 0, y1: H, door: true });
+export const hole = (d, H = 2.25) => ({ side: 's', a0: d.x - d.w / 2, a1: d.x + d.w / 2, y0: 0, y1: H, door: true });
 
 // ------------------------------------------------------------------ the George
 
