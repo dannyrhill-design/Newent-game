@@ -20,9 +20,6 @@ export function bindUI() {
   const again = $('#again'), calmDown = () => { again.classList.remove('sure'); again.textContent = 'Start over'; $('#lose').textContent = ''; };
   again.onclick = () => { const { places = 0, finds = 0, tokens = 0, coins = 0, solved = 0 } = cb.progress?.() || {}, lost = [places && (places === 1 ? 'the one place you have found' : `the ${places} places you have found`), finds && (finds === 1 ? 'the one thing you have collected' : `the ${finds} things you have collected`), tokens && (tokens === 1 ? 'your game token' : `your ${tokens} game tokens`), solved && (solved === 1 ? 'the one puzzle you have solved' : `the ${solved} puzzles you have solved`), coins && (coins === 1 ? 'your gold coin' : `your ${coins} gold coins`)].filter(Boolean); if (lost.length && !again.classList.contains('sure')) { again.classList.add('sure'); again.textContent = 'Yes, start over'; $('#lose').textContent = `This forgets ${lost.length > 1 ? `${lost.slice(0, -1).join(', ')} and ${lost.at(-1)}` : lost[0]}, and puts you somewhere new with full life. Your settings stay.`; return; } calmDown(); body.dataset.state = 'loading'; $('#enter').disabled = true; $('#enter').textContent = 'Go out'; cb.again?.(); };
   $('#enter').addEventListener('click', calmDown);
-  // a look at the ending or at the saved town, and the way back. The page opens afresh each time
-  for (const b of document.querySelectorAll('#try button')) b.onclick = () => { body.dataset.state = 'loading'; $('#enter').disabled = true; cb.go?.(b.value); };
-  const trying = (t, done) => { for (const b of document.querySelectorAll('#try button')) b.hidden = b.value === '' ? !t : b.value === t || (b.value === 'saved' && done && !t); again.hidden = !!t; if (!t) return; $('#try span').textContent = t === 'ending' ? 'You are looking at the ending' : 'You are looking at the town once saved'; if (t === 'ending') $('header p').textContent = 'All five puzzles are solved, and there is a gold coin in your purse.'; };
   addEventListener('keydown', (e) => { if (e.code === 'Escape' || e.code === 'KeyP') pause(); });
   tap($('#pause'), pause);
   // the collection: a picture of each thing found, and a gap for each one still out there
@@ -41,7 +38,7 @@ export function bindUI() {
   const ask = (title, text, y, n, f) => { if (title === null) { answer = null; box.hidden = true; return; } answer = f; box.querySelector('h2').textContent = title; box.querySelector('p').textContent = text; yes.textContent = y; no.textContent = n; box.hidden = false; no.focus({ preventScroll: true }); };
   addEventListener('keydown', (e) => { if (!answer) return; e.stopPropagation(); if (e.code === 'Tab' || /^Arrow/.test(e.code)) { e.preventDefault(); (document.activeElement === no ? yes : no).focus(); } if (e.repeat) { e.preventDefault(); return; } if (e.code === 'Escape' || e.code === 'KeyN') { e.preventDefault(); settle(false); } if (e.code === 'KeyY') { e.preventDefault(); settle(true); } }, true);
   return {
-    settings: s, on: (c) => { cb = c; trying(c.trying, c.saved); }, pause,
+    settings: s, on: (c) => (cb = c), pause,
     progress: (k, label) => { $('#bar').style.transform = `scaleX(${Math.min(1, k)})`; if (label) $('#status').textContent = label; },
     ready: () => { body.dataset.state = 'ready'; $('#enter').disabled = false; $('#enter').focus({ preventScroll: true }); },
     fail: (m) => { body.dataset.state = 'failed'; $('#status').textContent = m; },

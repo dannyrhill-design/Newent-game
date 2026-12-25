@@ -6,7 +6,7 @@
  *
  * It is worked out on a grid of squares, W across and H deep, y = 0 at the short far side. No drawing code in here.
  */
-export const W = 19, H = 11, CELL = 2, NARROW = 0.26, TIME = 240; // metres a square; how much narrower the far side is; seconds allowed
+export const W = 19, H = 11, CELL = 2, NARROW = 0.26, TIME = 300; // metres a square; how much narrower the far side is; seconds allowed, set from the walks of tools/walk_maze.mjs
 
 const key = (x, y) => y * W + x, ring = (x, y) => Math.min(x, y, W - 1 - x, H - 1 - y);
 const links = new Set(), pair = (a, b) => (a < b ? `${a},${b}` : `${b},${a}`), join = (x, y, u, v) => links.add(pair(key(x, y), key(u, v))), part = (x, y, u, v) => links.delete(pair(key(x, y), key(u, v)));
