@@ -88,13 +88,13 @@ import { MiniMap } from './minimap.js';
 import { foundBefore, keepFound } from './found.js';
 import { NAMES } from './world/names.js';
 import { Flyers } from './fx/flyers.js';
-import { SAVED, TRYING, either, kept, tryNext } from './world/saved.js';
+import { SAVED, TRYING, carry, either } from './world/saved.js';
 
 const LANDMARK = /SHAMBLES$|CHURCH|CHAMBER|MARKET HOUSE|LOURDES|LIBRARY|HALL|SCHOOL|HOTEL|LION|DOG|ARMS|HEALTH|FIRE|COMMUNITY|CO-OP|CHAPEL/; // named first when the big map is crowded
 const BASE = import.meta.env.BASE_URL;
 const params = new URLSearchParams(location.search);
 if (SAVED) { document.querySelector('header p').textContent = 'The town and its lake, on the morning after you saved them.'; document.querySelector('canvas').setAttribute('aria-label', 'Newent in the sunshine'); document.querySelector('[name=weather]').closest('label').hidden = true; } // it is always fine now
-const ENDING = TRYING === 'ending', LOOKING = TRYING === 'saved', lent = (o) => (TRYING ? { read: () => o, write: (v) => { o = v; } } : undefined); // `?ending`, or `#ending` where a page's address can hold nothing else, or the button on the front page: to look at the last part of the game, as if all five puzzles were solved and a gold coin won. Nothing of it is kept
+const ENDING = TRYING === 'ending', LOOKING = TRYING === 'saved', lent = (o) => (TRYING ? { read: () => o, write: (v) => { o = v; } } : undefined); // `?ending` under `npm run dev` only: to look at the last part of the game, as if all five puzzles were solved and a gold coin won. Nothing of it is kept
 export const QUALITY = {
   low: { mirror: 0, glass: 0, ratio: 0.75, steps: 14, samples: 0, moon: 2048, snow: 5000, plants: 0.5, lamps: 3, far: 125 },
   medium: { mirror: 896, glass: 768, ratio: 1, steps: 22, samples: 2, moon: 4096, snow: 12000, plants: 0.8, lamps: 5, far: 170 },
@@ -262,7 +262,7 @@ async function start() {
     enter: () => { sound.start(); player.enabled = true; if (!player.touch) lockMouse(); if (title?.on) { player.held = true; ui.meeting(true); title.enter(matchMedia('(prefers-reduced-motion: reduce)').matches); if (!TRYING && !SAVED) opening.begin(); } else playing = true; },
     leave: () => { opening.stop(); if (ascent?.on || lifted >= 0) sound.ctx?.suspend(); if (title?.on || arriving < 1) arrive(1); player.enabled = false; player.keys.clear(); if (document.pointerLockElement) document.exitPointerLock(); },
     settings: (s) => { sound.setVolume(s.volume, s.music); calm = s.calm; if (wx.mode !== s.weather) wx.setMode(s.weather); player.sensitivity = s.sensitivity; thumbs(s); brighten(s.brightness); }, quality: () => { afresh(TRYING, ['q']); },
-    progress: () => ({ places: found.size, finds: collection.size, tokens: purse.tokens, coins: purse.coins, solved: quest.solved.size }), collection: () => showCollection(), trying: TRYING, saved: SAVED, go: (as) => afresh(as), again: () => startOver().catch((e) => { console.error(e); location.reload(); }),
+    progress: () => ({ places: found.size, finds: collection.size, tokens: purse.tokens, coins: purse.coins, solved: quest.solved.size }), collection: () => showCollection(), again: () => startOver().catch((e) => { console.error(e); location.reload(); }),
   });
   function thumbs({ flip, swap, steer }) { player.steer = steer; player.flip = flip; player.swap = swap; document.body.classList.toggle('swapped', swap); } // whether the joystick turns you, which way a drag does, and which side the joystick is on
   player.sensitivity = saved.sensitivity; thumbs(saved); player.stick.onPush = ({ held }) => { if (held) foldMap(); };
@@ -336,10 +336,10 @@ async function start() {
     if (!player.enabled) return; const u = post.final.uniforms; clock += dt; ascent.update(dt, camera.aspect, post.scene.height); const { t } = ascent; u.uWhite.value = Math.max(ascent.white, over ? (u.uWhite.value = Math.min(1, u.uWhite.value + dt / 1.6)) : 0); if (music) { music.gain.gain.value = sound.musicVolume; music.update(t); } birdsong?.update(dt, ascent.day);
     if (!over && t > TIMES.words) quest.save(), ui.saved('You saved Newent', t > TIMES.press ? (player.touch ? 'Tap to go back to the beginning' : 'Press Space to go back to the beginning') : ''); if (over && u.uWhite.value === 1) { over = false; (SAVED ? backToStart() : wakeUp()).catch((e) => { console.error(e); location.reload(); }); }
   };
-  /** Open the page afresh, so that the town is built again: `as` 'saved' for the bright one without anything being kept, '' for whatever has been kept. */
-  const afresh = (as, drop = []) => { tryNext(as); const u = new URL(location); for (const k of ['ending', 'saved', ...drop]) u.searchParams.delete(k); const same = u.search === location.search; if (u.hash || as) u.hash = as; if (u.href !== location.href) location.replace(u); if (same) location.reload(); return new Promise(() => {}); };
+  /** Open the page afresh, so that the town is built again for whatever has been kept. `as`: what a developer is trying. */
+  const afresh = (as, drop = []) => { const u = new URL(location); for (const k of ['ending', 'saved', ...drop]) u.searchParams.delete(k); if (as) u.searchParams.set(as, ''); const same = u.search === location.search; if (u.href !== location.href) location.replace(u); if (same) location.reload(); return new Promise(() => {}); };
   /** After the last words: Newent as it is now, in the sunshine. Shown all the same in a preview, or where nothing can be kept. */
-  const wakeUp = async () => { player.enabled = false; document.body.dataset.state = 'loading'; await pause('The sun is coming up'); return afresh(!ENDING && kept()?.saved ? '' : 'saved'); };
+  const wakeUp = async () => { player.enabled = false; document.body.dataset.state = 'loading'; await pause('The sun is coming up'); if (!TRYING) carry(true); return afresh(TRYING && 'saved'); };
   /** Back to how things were before the light. */
   const endAscent = () => { music?.stop(1); birdsong?.stop(1); music = birdsong = null; over = false; lifted = -1; if (ascent) { ascent.dispose(); ascent = null; } ui.saved(); sound.game(false); brighten(); Object.assign(post.final.uniforms.uJoy, { value: 0 }); post.final.uniforms.uWhite.value = 0; };
   const enough = () => { if (ascent?.on && !over && player.enabled && ascent.t > TIMES.press) { over = true; ui.saved(); music?.stop(1.8); birdsong?.stop(1.8); music = birdsong = null; } }; addEventListener('keydown', (e) => { if (!e.repeat && /^(Space|Enter)$/.test(e.code)) enough(); }); canvas.addEventListener('pointerdown', enough);
@@ -466,7 +466,7 @@ async function start() {
     await pause(either('Shaking the snow', 'Opening the curtains')); await openGlobe(); ui.ready();
   };
   /** Forget everything found, and begin again. */
-  const startOver = async () => { opening.stop(); if (TRYING) return afresh(TRYING); /* the real game is left as it was */ found.clear(); keepFound(found); actions.forget(); tally(); purse.forget(); tokens.reset(); quest.forget(); trials.reset(); if (SAVED) return afresh(''); await backToStart(); };
+  const startOver = async () => { opening.stop(); if (TRYING) return afresh(TRYING); /* the real game is left as it was */ found.clear(); keepFound(found); actions.forget(); tally(); purse.forget(); tokens.reset(); quest.forget(); trials.reset(); if (SAVED) { carry(false); return afresh(''); } await backToStart(); };
   await pause(either('Shaking the snow', 'Opening the curtains')); await openGlobe();
   { const eye = camera.clone(); eye.layers.set(ROOM_LAYER); for (const t of Object.values(taverns)) { t.group.visible = true; } renderer.compileAsync(scene, eye).catch(() => {}); for (const t of Object.values(taverns)) t.group.visible = false; }
   ui.ready(); const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e)).then(() => Promise.all([portrait.load(BASE, renderer), ...Object.values(SPEECHES).flat().map((s) => sound.record(voice(s)))])).catch((e) => console.warn('The Beast has lost his tongue:', e));

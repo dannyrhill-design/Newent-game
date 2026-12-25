@@ -4,7 +4,7 @@
 |---|---|
 | **Game** | Welcome To Newent (package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration and puzzles in a web browser |
-| **Version described** | 0.1.0, as the code stood on 25 December 2026 (commit `2953243`, with the pull request that changed this line) |
+| **Version described** | 0.1.0, as the code stood on 25 December 2026 (commit `06d1231`, with the pull request that changed this line) |
 | **Status** | The game can be played from beginning to end. The world is built, all five puzzles are built, and solving them opens a door in the lake that leads to the Red Room and the last scene. From then on the town is clean and in bright sunshine |
 
 This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
@@ -537,7 +537,7 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 
 ![The purple lobby, the curtain maze, and flowers coming to life](pictures/lobbies-and-maze.jpg)
 
-**The curtain maze.** Lanes 2 m wide between blue curtains, in the manner of the hedge maze at Hampton Court: a choice of left or right at once, lanes running round one another, blind ends on both sides, and a loop that brings the careless back to where they were. It is a drawing of our own, not a copy of the real plan. Living sunflowers stand in the middle, about 94 m from the start by the shortest way. The player has 4 minutes. The clock turns red for the last 30 seconds, with a heartbeat for the last 10.
+**The curtain maze.** Lanes 2 m wide between blue curtains, in the manner of the hedge maze at Hampton Court: a choice of left or right at once, lanes running round one another, blind ends on both sides, and a loop that brings the careless back to where they were. It is a drawing of our own, not a copy of the real plan. Living sunflowers stand in the middle, about 94 m from the start by the shortest way. The player has 3 minutes, the owner's choice. Pretend newcomers have been timed at the game's own walking pace, half of them on a joystick: somebody who knows the way needs about half a minute, ten newcomers took from 0:38 to 8:28, and of 300 about half were there within 3 minutes. `node tools/walk_maze.mjs` in `map/` walks them again. The clock turns red for the last 30 seconds, with a heartbeat for the last 10.
 
 **Winning** takes the player back to the lobby, where the lights sink, sparks rise from the vase, and the dead stems straighten and open into full bloom. Then the flower lights up in the row on the screen and appears on the mini map. A solved puzzle stays solved, and can be played again.
 
@@ -562,7 +562,7 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 5. **The Red Room.** Red curtains on every side, a zigzag floor, two black chairs, the Venus, and one light falling from above on the middle of the floor. A gap in the curtains behind leads back to the ferry, which takes the player ashore again.
 6. **The light.** Stepping into it turns everything white, and the last scene begins.
 
-The door, the jetty and the ferry's course are worked out from the shape of the lake, so they follow the map if it changes. The rules are in `map/src/world/ending.js`. To look at the ending without playing the whole game, press "The ending" on the front page: it begins by the jetty with the door up, the bell ahead, the puzzles solved and a coin in the purse. Nothing done there is kept, the player's own game is left as it was, and "Back to my game" returns to it. `?ending` at the end of the address, or `#ending` on the online copy, does the same, but some apps drop that part of an address.
+The door, the jetty and the ferry's course are worked out from the shape of the lake, so they follow the map if it changes. The rules are in `map/src/world/ending.js`. The ending has to be played for: the published game has no button or address that opens it. Only while working on the code, under `npm run dev`, does `?ending` at the end of the address begin by the jetty with the door up, the puzzles solved and a coin in the purse. Nothing done there is kept.
 
 ![The last scene: the lake and the town by day, then the fireworks and the words](pictures/finale.jpg)
 
@@ -602,7 +602,7 @@ From the moment "You saved Newent" has been read, the whole town is in bright su
 
 The Beast still strolls and waves, the carousel turns, the train passes, and the pubs, shops, puzzles, tokens and machines are as they were. The lobbies, the Red Room and the pubs keep their own light, and the glass wall stands where it did, with hills to be seen in it. The front page shows the globe in daylight.
 
-A town is built one way or the other as the page opens, so the last scene and Start over open the page afresh. The rule is in `map/src/world/saved.js`. To look at the saved town without earning it, press "The town once saved" on the front page, or add `?saved` to the address (`#saved` on the online copy).
+A town is built one way or the other as the page opens, so the last scene and Start over open the page afresh. The rule is in `map/src/world/saved.js`. It too has to be earned: only under `npm run dev` does `?saved` open it.
 
 ### The four table puzzles
 
@@ -1035,7 +1035,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 160 automatic tests in about half a minute. All 160 passed on 24 December 2026.
+`npm test` in `map/` runs 160 automatic tests in about half a minute. All 160 passed on 25 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1125,7 +1125,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Its last scene: up over the town in daylight, then night, fireworks and "You saved Newent" |
 | | Once saved, Newent is clean and in bright sunshine. This replaces leaving the town as dark as before |
 | | The bell on the jetty made easier to find: a golden light, tolling, a bell on the map, and words that point the way |
-| **25 December** | Buttons on the front page to look at the ending and the saved town |
+| **25 December** | The ending and the saved town can only be reached by playing: the buttons and addresses that opened them are gone. The curtain maze allows 3 minutes |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
