@@ -1,143 +1,60 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Newent Horror - the game</title>
-<meta name="description" content="A wiki page about The Newent Horror, a first-person exploration and puzzle game set in a haunted Newent, designed by Danny and built with AI assistance.">
-<link rel="stylesheet" href="wiki.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Newent Horror</title>
+<meta name="claude:search" content="A first-person 3D walk around the middle of Newent and its lake at night, abandoned and haunted: the Market House, St Mary's, the old streets, and the woods round the water with things hidden in them. Walk with the keyboard and mouse or by touch, climb into the upper hall, and set the weather. Moonlight, drifting mist, gas lamps and light snow; a spooky walking simulator.">
+<meta name="description" content="Walk around the town of Newent at night, abandoned and haunted.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%2310151c'/><circle cx='9' cy='7' r='4' fill='%23e8dfc6'/></svg>">
+<link rel="preload" href="./data/world.json" as="fetch" crossorigin>
+  <script type="module" crossorigin src="./assets/index-DiDSxP75.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DK1uJdtb.css">
 </head>
-<body>
-<header class="top"><div>
-<p class="name"><a href="/">The Newent Horror wiki</a></p>
-<nav class="tabs" aria-label="Wiki pages">
-<a href="index.html" aria-current="page">The game</a>
-<a href="lore/index.html">The lore</a>
-<a href="/play/">Play</a>
-</nav>
-</div></header>
-<main>
-<h1>The Newent Horror</h1>
-<p class="also">This page is about the game. For the history of the town under the glass, see <a href="lore/index.html">The Darkness of Newent</a>.</p>
-<table class="info">
-<caption>The Newent Horror</caption>
-<tr><td class="pic" colspan="2"><a href="img/snow-globe.webp"><img src="img/snow-globe.webp" width="900" height="844" alt="A snow globe on a wooden stand, with a tiny snowbound town inside and a brass plate reading Newent"></a><span class="cap">The town as the player first sees it</span></td></tr>
-<tr><th scope="row">Designer</th><td>Danny</td></tr>
-<tr><th scope="row">Built with</th><td>AI assistance</td></tr>
-<tr><th scope="row">Genre</th><td>Exploration, puzzle, comic horror</td></tr>
-<tr><th scope="row">View</th><td>First person</td></tr>
-<tr><th scope="row">Players</th><td>One</td></tr>
-<tr><th scope="row">Platform</th><td>Web browser, on computers, tablets and phones</td></tr>
-<tr><th scope="row">Graphics</th><td>Three.js, WebGL 2</td></tr>
-<tr><th scope="row">First online</th><td>25 December 2026</td></tr>
-<tr><th scope="row">Status</th><td>Prototype</td></tr>
-<tr><th scope="row">Play</th><td><a href="/play/">Play in the browser</a></td></tr>
-</table>
-<p><b>The Newent Horror</b> is a first-person exploration and puzzle game set in a haunted version of <a href="https://en.wikipedia.org/wiki/Newent">Newent</a>, a market town in Gloucestershire, England. It was designed by Danny and built with AI assistance. It runs in a web browser, with nothing to install.</p>
-<p>The town has been shut inside a snow globe, where it is always night and always winter. The player walks its streets, seeks out a seven-foot monster called the Beast of Newent, and solves puzzles hidden in the town's buildings to bring back the daylight. The game mixes unease with silliness: trees whisper about cold custard, scarecrows creep closer when nobody is looking, and the monster is delighted to have company.</p>
-<p>A second game, <a href="#catacombs">The Newent Catacombs</a>, is hidden beneath the first. There the player works for the other side.</p>
-<p>Work began on 22 December 2026 as a walkable scene of the Market House at night, and the game went online three days later.</p>
-<details class="toc" open><summary>Contents</summary><ol><li><a href="#gameplay">Gameplay</a></li><li><a href="#catacombs">The Newent Catacombs</a></li><li><a href="#setting">Setting</a></li><li><a href="#lore">Story and lore</a></li><li><a href="#technology">Technology</a></li><li><a href="#development">Development</a></li><li><a href="#future">Prototype and future</a></li><li><a href="#notes">Notes</a></li></ol></details>
-
-<h2 id="gameplay">Gameplay</h2>
-<p>The game is played in the first person, with a keyboard and mouse or with an on-screen joystick on a phone. There is one walking speed, and no weapon. A single action key does whatever the screen offers: opening a coffin, trying on a giant's boot, tapping on a jar of leeches.</p>
-<p>The puzzles stay locked until the player has found the Beast, who wanders round the lake. On later visits he gives hints about where the unsolved puzzles are.</p>
-
-<h3>Puzzles</h3>
-<p>Five buildings each hide a coloured curtain. Behind it is a lobby with a zigzag floor, a vase of dead flowers and a door to a puzzle. Solving the puzzle brings the flowers back to life.</p>
-<div class="scroll"><table class="data">
-<thead><tr><th scope="col">Building</th><th scope="col">Puzzle</th><th scope="col">Flowers</th></tr></thead>
-<tbody>
-<tr><td>The Market House</td><td>A maze of blue curtains, against the clock</td><td>Sunflowers</td></tr>
-<tr><td>The library</td><td>Rowing a wolf, a goat and a cabbage across a river</td><td>Carnations</td></tr>
-<tr><td>The health centre</td><td>Finding one wrong capsule among twelve, with a balance</td><td>Roses</td></tr>
-<tr><td>The Circle Club</td><td>General knowledge questions from a fortune teller, Madame Vesper</td><td>Tulips</td></tr>
-<tr><td>St Mary's Church</td><td>Putting back a picture cut into 100 squares</td><td>Daffodils</td></tr>
-</tbody></table></div>
-<figure><a href="img/portrait-stages.webp"><img src="img/portrait-stages.webp" width="1280" height="533" alt="Eleven portraits of the same young man, decaying step by step into a skull" loading="lazy"></a><figcaption>The player's life is a portrait that rots. At the last stage, the game is over.</figcaption></figure>
-
-<h3>Staying alive</h3>
-<p>There is no health bar. Life is shown as a framed portrait that slowly decays to a skull. It ebbs with time, and faster near a scarecrow, under a diving bird of prey, or after walking into a poisonous red onion. Green onions restore a little, and meeting the Beast restores all of it.</p>
-
-<h3>Collecting and side games</h3>
-<p>Eleven curiosities are hidden around the map, among them a full-size David, a ruined temple and a gnome with a lantern. Brass tokens found in the streets pay for the machines in the town's three pubs, or for teleporting across the map.</p>
-<p>Each pub has a complete arcade game made for the project: <i>Moonskin</i>, about a fighter who turns into a beast; <i>Blades of May Hill</i>, a fantasy brawler with a badger to ride; and <i>Coastline Fever</i>, a drive against the clock with a dog in the passenger seat. Beside each stands a fruit machine that can pay out a gold coin, which has a use later on.</p>
-
-<h2 id="catacombs">The Newent Catacombs</h2>
-<p><i>The Newent Catacombs and the Triumph of the Forsaken</i> is a complete second game inside the first. The way in is a great bronze doorway at the back of the Coffin Maker's shop, which stays shut until the player finds one particular gravestone in St Mary's churchyard. Behind it waits an old brass lift and a very polite assistant, who offers a choice: Continue Below, or Stay Above.</p>
-<p>Below, everything is turned round. The player has entered the service of the Forsaken and has one hour to find seven vials of blood hidden among eighty rooms. There is no life to lose and nothing else to collect, only the clock.</p>
-<p>The rooms lie in a rough circle with no dead ends, and are arranged differently in every game. They come in 24 styles, from palace ballrooms and chapels walled with skulls to an English manor, a palm house and a children's soft play area. The map shows only what the player has seen. Wandering souls with a question mark over their heads give clues, and in each room that hides a vial, a statue of the Forsaken points towards it.</p>
-<div class="gallery">
-<figure><a href="img/lift.webp"><img src="img/lift.webp" width="600" height="540" alt="A smiling lift attendant in a red uniform inside an ornate brass lift" loading="lazy"></a><figcaption>The lift, and its assistant</figcaption></figure>
-<figure><a href="img/below-banquet.webp"><img src="img/below-banquet.webp" width="1280" height="720" alt="A long table laid for a banquet in a gilded palace room with painted ceilings" loading="lazy"></a><figcaption>A banquet laid for fifty. Nobody has come</figcaption></figure>
-<figure><a href="img/below-skulls.webp"><img src="img/below-skulls.webp" width="1280" height="720" alt="A chapel whose walls are built of skulls, with more skulls in neat piles on the floor" loading="lazy"></a><figcaption>The Chapel of Skulls</figcaption></figure>
-<figure><a href="img/below-palms.webp"><img src="img/below-palms.webp" width="1280" height="720" alt="A tall glasshouse with palm trees, a pond, a statue and a ghostly visitor" loading="lazy"></a><figcaption>The Palm House, with a wandering soul</figcaption></figure>
-<figure><a href="img/below-pool.webp"><img src="img/below-pool.webp" width="1280" height="720" alt="Ghostly bathers in a tiled hall, where water pours from a giant statue into a pool with rubber ducks" loading="lazy"></a><figcaption>The Drowned Hall. The ducks are original features</figcaption></figure>
-<figure><a href="img/below-sandpit.webp"><img src="img/below-sandpit.webp" width="1280" height="720" alt="A sinister statue of a crowned king standing in a cheerful children's sand pit with bunting" loading="lazy"></a><figcaption>The Forsaken, in the sand pit</figcaption></figure>
-</div>
-
-<h2 id="setting">Setting</h2>
-<p>The town is based on the real one. Its central streets, building positions and ground heights come from public map data, and the fronts of its central buildings were modelled by referring to about a hundred public photographs.&#8288;<sup><a href="#ref-1" aria-label="Note 1">[1]</a></sup> The map is then folded into a circle 510 metres across, so that the lake, the forest and the town centre all fit under the glass.</p>
-<p>The ruin is invented, and so are most of the interiors. Nothing in the game shows the real condition of any building or business in Newent. Several places are far bigger inside than out: the George becomes a dream-like roadhouse in red velvet, the Black Dog a tavern of about 1500 with orcs and hobbits at its tables, and St Mary's a bending, brightly painted chapel after Michelangelo and van Gogh, with an octopus for an altar.</p>
-<div class="gallery">
-<figure><a href="img/market-house.webp"><img src="img/market-house.webp" width="1280" height="720" alt="The timber-framed Market House on its oak posts, under snow at night" loading="lazy"></a><figcaption>The Market House, where the project began</figcaption></figure>
-<figure><a href="img/shambles.webp"><img src="img/shambles.webp" width="1280" height="720" alt="A narrow lane of leaning timber buildings, with a sign reading Bird Stuffer" loading="lazy"></a><figcaption>The Shambles, a maze with twelve shops to go into</figcaption></figure>
-<figure><a href="img/living-forest.webp"><img src="img/living-forest.webp" width="1280" height="720" alt="A tree with a scowling face and glowing eyes" loading="lazy"></a><figcaption>One of the 99 trees with faces in the Living Forest</figcaption></figure>
-<figure><a href="img/onion-fayre.webp"><img src="img/onion-fayre.webp" width="1280" height="720" alt="A broken carousel with lights, turning in a snowy field" loading="lazy"></a><figcaption>The Onion Fayre. The carousel turns by itself, sometimes backwards</figcaption></figure>
-<figure><a href="img/black-dog.webp"><img src="img/black-dog.webp" width="960" height="540" alt="An orc and a hobbit at trestle tables in a candlelit tavern" loading="lazy"></a><figcaption>Customers in the Black Dog</figcaption></figure>
-<figure><a href="img/club.webp"><img src="img/club.webp" width="960" height="540" alt="A crowd dancing under purple light and a mirror ball" loading="lazy"></a><figcaption>The dance floor at Chamber 22</figcaption></figure>
-<figure><a href="img/octopus.webp"><img src="img/octopus.webp" width="960" height="540" alt="A giant patterned octopus over a gold curtain, with swirling painted walls" loading="lazy"></a><figcaption>The altar of St Mary's</figcaption></figure>
-<figure><a href="img/fortune-teller.webp"><img src="img/fortune-teller.webp" width="1280" height="720" alt="A fortune teller behind a crystal ball, asking for the birthstone of January" loading="lazy"></a><figcaption>Madame Vesper has two hundred questions</figcaption></figure>
-<figure><a href="img/coastline-fever.webp"><img src="img/coastline-fever.webp" width="780" height="530" alt="A pixel-art racing game with palm trees and an open-topped car" loading="lazy"></a><figcaption><i>Coastline Fever</i>, a game inside the game</figcaption></figure>
-</div>
-
-<h2 id="lore">Story and lore</h2>
-<figure><a href="img/beast-close-up.webp"><img src="img/beast-close-up.webp" width="1280" height="720" alt="Close-up of the Beast, a grinning pig-headed creature with human eyes" loading="lazy"></a><figcaption>The Beast of Newent: "Solve the puzzles! Save Newent!"</figcaption></figure>
-<p>Newent was a small and merry town until a glass globe closed over it. Snow fell, the people vanished, and the night stopped ending. The cause lies underneath. Something older than the stars, called <b>the Forsaken</b>, sank into the clay below the town long ago, and the glass and the winter are his dream.</p>
-<p>The player's one ally is <b>the Beast of Newent</b>, a winged creature with the head of a pig and the eyes of a man. He looks like the villain, but is the friendliest face in town. The town's other residents are less easy to read: whatever lives in the lake shows only its arms, and a pale train passes through a station that never existed.</p>
-<p>The town above and the catacombs below tell the same story from opposite sides. Above, the advice is "Do not kneel". Below, kneeling is rather the point.</p>
-<p>The lore borrows from real local history. Newent once held a September onion fair, and French glassmakers worked nearby around 1600.&#8288;<sup><a href="#ref-2" aria-label="Note 2">[2]</a></sup> The church really did fall down under the weight of snow, on 18 January 1674, shortly after the congregation had gone home.&#8288;<sup><a href="#ref-3" aria-label="Note 3">[3]</a></sup></p>
-<p>The whole story, told as though it were true, is in <a href="lore/index.html">The Darkness of Newent</a>.</p>
-<details class="spoiler"><summary>How it ends (spoilers)</summary>
-<p>There are four endings above ground, one for each playthrough. Solving all the puzzles raises a stone door from the lake, reached on a ferry that the Beast punts himself. Collecting enough of the hidden curiosities brings a big top to the Onion Fayre. Collecting ten of them, with puzzles still unsolved, raises a giant bronze eagle at the birds of prey centre, and the ghost train stops at last to take on a passenger. Collecting ten and solving every puzzle opens a doorway in the streets, thaws the town and shatters the globe.</p>
-<p>All four finish on the words "You saved Newent". The town then stays sunny and mended, and its people come out to say thank you, until the player starts over. After each ending the game offers to send the player back in search of the endings not yet seen.</p>
-<p>The catacombs have two endings of their own, one for finding all seven vials and one for running out of time. Their films are still being made, so for now each ending is told in words.</p>
-<figure><a href="img/eagle.webp"><img src="img/eagle.webp" width="748" height="420" alt="A giant bronze eagle with its wings spread, lit from within, seen from the front of a steam engine" loading="lazy"></a><figcaption>The eagle, from the footplate</figcaption></figure>
-<figure><a href="img/saved.webp"><img src="img/saved.webp" width="900" height="506" alt="Fireworks over a lamplit town at night, with the words You saved Newent" loading="lazy"></a></figure>
-</details>
-
-<h2 id="technology">Technology</h2>
-<p>The Newent Horror is designed to run on an ordinary web server, which only has to hand out files. Everything else happens in the player's browser, and progress is saved there too.</p>
-<div class="scroll"><table class="data">
-<thead><tr><th scope="col">Part</th><th scope="col">Technology</th></tr></thead>
-<tbody>
-<tr><td>3D graphics</td><td>Three.js on WebGL 2, with drifting volumetric mist, snow, moonlight and lake reflections</td></tr>
-<tr><td>Code</td><td>JavaScript, packaged with Vite. Walking and collisions were written for the game</td></tr>
-<tr><td>Music and sound</td><td>The Web Audio API. Much of the music is composed live as the player walks, so it never quite repeats</td></tr>
-<tr><td>Voices</td><td>Synthetic speech from the open Kokoro model, reshaped for each character</td></tr>
-<tr><td>Models</td><td>Blender, driven by Python scripts, with some openly licensed scans and textures</td></tr>
-<tr><td>The town</td><td>OpenStreetMap, Ordnance Survey and Environment Agency open data, processed in Python</td></tr>
-</tbody></table></div>
-<p>The town is too large to draw at once, so streets are built a little at a time as the player comes near and cleared away behind them. The catacombs load separately from the town, one room and its neighbours at a time, so that neither game weighs down the other.</p>
-
-<h2 id="development">Development</h2>
-<p>Danny designed the game and directed its development, deciding on its places, characters, rules, puzzles and endings. The code, models, music and voices were produced with AI assistance to those directions, then tried out and revised. This page was also written with AI assistance.</p>
-<p>The idea started as an explorable map of an abandoned Newent. An early plan had the player hunting for the Beast without being seen. He turned friendly within a day, and the puzzles, pubs, forest and snow globe followed. The catacombs and the fourth ending were added on 26 December 2026.</p>
-<p>The game is made for fun and is not sold.</p>
-<h2 id="future">Prototype and future</h2>
-<p>The current version of The Newent Horror is a <b>prototype</b>. It was made to try out the town, the story and the puzzles in a form that anyone can open in a browser. Places, rules and story may change, and some things may not work perfectly on every device.</p>
-<p>The game may later be rebuilt using a full game engine. No engine or date has been chosen.</p>
-
-<h2 id="notes">Notes</h2>
-<ol class="refs">
-<li id="ref-1">The full list is in the game's <a href="/play/credits.html">sources and credits</a>.</li>
-<li id="ref-2"><a href="https://www.british-history.ac.uk/node/124045">Newent: Economic History</a>, British History Online.</li>
-<li id="ref-3"><a href="https://gloucester.anglican.org/2025/st-marys-newent-marks-350th-anniversary-of-tumbledown-sunday">St Mary's Newent marks 350th anniversary of "Tumbledown Sunday"</a>, Diocese of Gloucester.</li>
-</ol>
-</main>
-<footer><div>
-<p>All pictures are from the game. The town is drawn from map data © OpenStreetMap contributors and Microsoft building footprints through Overture Maps (ODbL); it contains OS data © Crown copyright and database right 2026, and Environment Agency information under the Open Government Licence v3.0. The skulls in the portrait and the catacombs are from BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adapted. <a href="/play/credits.html">All sources and credits</a>.</p>
-<p>The Newent Horror is an independent project. It is not connected with the places and businesses whose names appear in it.</p>
-</div></footer>
+<body data-state="loading">
+<canvas aria-label="Newent at night"></canvas>
+<form id="menu">
+  <header><h1 aria-label="The Newent Horror"><span>The Newent</span><span>Horror</span></h1><p>The town and its lake, some time after everyone left.</p></header>
+  <section id="others" aria-labelledby="othersays" hidden><h2 id="othersays"></h2><p></p><button type="button">Yes, search</button><button type="button">Not now</button></section>
+  <div class="go"><button id="enter" disabled>New game</button><button id="again" type="button" hidden>Start over</button><button id="help" type="button">How to play</button><button class="finds" type="button">Collection</button><small id="lose" role="status"></small></div>
+  <div id="load"><span id="status" role="status">Finding the way</span><i><b id="bar"></b></i></div>
+  <label class="check"><input type="checkbox" name="calm"><span>Steady lights<small>Street lamps stop flickering, and the walls of the church stop moving. Turn this on if flicker or movement affects you.</small></span></label>
+  <label class="check touch"><input type="checkbox" name="steer"><span>One-thumb walking<small>The joystick turns you as you walk. Turn this off to sidestep with it and look with your other thumb.</small></span></label>
+  <label class="check touch"><input type="checkbox" name="flip"><span>Reverse looking around<small>Drag left to turn right, and up to look down, as if you were pulling the picture along.</small></span></label>
+  <label class="check touch"><input type="checkbox" name="swap"><span>Joystick on the right<small>The joystick and the buttons change sides, in town and on the pub machines.</small></span></label>
+  <fieldset>
+    <label>Weather<select name="weather"><option value="random">Comes and goes</option><option value="dry">Clear</option><option value="snow">Light snow</option></select></label>
+    <label>Picture quality<select name="quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra, for playing locally</option></select></label>
+    <label>Volume<input type="range" name="volume" min="0" max="1" step="0.05"></label>
+    <label>Music<input type="range" name="music" min="0" max="1" step="0.05"></label>
+    <label>Look speed<input type="range" name="sensitivity" min="0.3" max="2.5" step="0.1"></label>
+    <label>Brightness<input type="range" name="brightness" min="0.6" max="2.2" step="0.1"></label>
+  </fieldset>
+  <p class="keys mouse"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>Space</kbd> do what it says <kbd>C</kbd> collection <kbd>M</kbd> bigger map <kbd>T</kbd> teleport, if you have the tokens <kbd>Esc</kbd> stop</p>
+  <p class="keys touch">The joystick walks and turns you. You can also drag anywhere else to look around. Tap what it says to do it, and the map to make it bigger. With enough tokens you can teleport.</p>
+  <footer><span id="fps"></span><a href="./credits.html">Sources and credits</a></footer>
+</form>
+<div id="film" hidden><button id="hear" type="button">Turn the sound on</button><button id="skip" type="button">Skip</button></div>
+<p id="note" role="status"></p>
+<button id="act" type="button" hidden><kbd>Space</kbd><span></span></button>
+<button id="jump" type="button" aria-label="Teleport for five tokens" hidden><kbd>T</kbd>Teleport<b>5</b></button>
+<p id="thanks" role="status" hidden></p>
+<div id="hurt" aria-hidden="true"></div>
+<div id="life" role="meter" aria-label="Life" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i><s></s><u></u></i><em></em></div>
+<ul id="flowers" aria-label="Puzzles" hidden></ul>
+<div id="trial" hidden><b role="timer"></b><button type="button"><kbd>Q</kbd>Quit</button></div>
+<section id="ask" role="alertdialog" aria-modal="true" aria-labelledby="asked" aria-describedby="askedof" hidden><div><h2 id="asked"></h2><p id="askedof"></p><button type="button"></button><button type="button"></button></div></section>
+<section id="over" role="dialog" aria-modal="true" aria-labelledby="ended" hidden><h2 id="ended">Game Over</h2><p id="how"></p><p>Newent keeps everything you had found. You begin again with full life, somewhere else in town.</p><button type="button">Start again</button></section>
+<div id="arcade" hidden></div>
+<section id="collection" role="dialog" aria-modal="true" aria-labelledby="collected" hidden><header><h2 id="collected">Collection</h2><p></p><button type="button">Close</button></header><ul></ul></section>
+<section id="howto" role="dialog" aria-modal="true" aria-label="How to play" hidden>
+  <div class="page" tabindex="-1"><article><i class="top"></i><div class="words"></div><i class="bottom"></i></article></div><i class="roll"></i>
+  <div class="tools"><button type="button">Read to me</button><button type="button" hidden>From the start</button><button type="button">Close</button><small></small></div>
+</section>
+<section id="teleport" role="dialog" aria-modal="true" aria-labelledby="whither" hidden><header><h2 id="whither">Teleport</h2><p></p></header><canvas tabindex="0" aria-label="Map of Newent. The arrow keys move the place, and Enter goes there"></canvas><footer><output></output><button type="button">Cancel</button></footer></section>
+<div id="saved" role="status"><p></p><small></small></div>
+<p id="caption" aria-live="assertive"></p>
+<button id="map" type="button" aria-label="Map. Press to make it bigger or smaller" aria-pressed="false"><canvas></canvas><span></span><b id="purse" hidden></b></button>
+<nav><button class="finds" type="button">Collection</button><button id="pause" type="button" aria-label="Stop, and open the menu">Stop</button></nav>
 </body>
 </html>
