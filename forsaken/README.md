@@ -14,5 +14,5 @@ To look: `python src/frames.py file.blend out.jpg roar:60:20:5:1.2` (movement, f
 ## Where it stands
 
 - Made: both statues (40,000 triangles, far copy 6,000, about 1.35 MB each) and the detailed film figure.
-- To do: view the detailed film figure (only the rough one has been looked at); more triangles in the statues' faces, which are angular within about 2 m (`swell` in `statue.py` gave the head only some 650; carving the head apart from the rest is the next thing to try); hanging cloth between the legs at the end of `climb` and start of `look`; the cloak sticks out behind when he stoops.
+- Known: he is bent double from frame 230 of `climb` to frame 10 of `look`; there the skirt parts over his thighs and the cloak stands off behind him. The film is shot round it.
 - Not started: the lift assistant and the wandering souls. Plan: the tools in `people/src`, `fortune.py` as the pattern for the assistant and `crowd.py` for the souls.
