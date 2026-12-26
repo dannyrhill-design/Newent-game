@@ -10,16 +10,16 @@ The music and voices of the game within the game. The Python here writes and pla
 | `score.py` | how music is written down |
 | `orchestra.py` | how it is played: real recordings, seated in a made-up stone hall |
 
-The game's files are in `map/public/catacombs/sound/`. The films' music and voices go into the films, so they are kept with the project's files, not here.
+The game's files are in `map/src/catacombs/files/sound/`. The films' music and voices go into the films, so they are kept with the project's files, not here.
 
 ## Making them again
 
     git clone --depth 1 https://github.com/sgossner/VSCO-2-CE                       # about 4 GB with its history folder
     apt-get install fluidsynth ffmpeg musescore-general-soundfont-lossless
     pip install numpy scipy soundfile numba kokoro-onnx onnx
-    VSCO=<that folder> CACHE=<somewhere> python3 catacombs.py ../map/public/catacombs/sound     # about a minute and a half
+    VSCO=<that folder> CACHE=<somewhere> python3 catacombs.py ../map/src/catacombs/files/sound     # about a minute and a half
     VSCO=<that folder> CACHE=<somewhere> python3 films.py <folder>
-    python3 voices.py <folder with kokoro-v1.0.onnx and voices-v1.0.bin> game ../map/public/catacombs/sound
+    python3 voices.py <folder with kokoro-v1.0.onnx and voices-v1.0.bin> game ../map/src/catacombs/files/sound
     python3 voices.py <the same> films <folder>
 
 `catacombs.py` also leaves a large `music.wav` beside the mp3: don't add it to the repository. The two model files are in github.com/thewh1teagle/kokoro-onnx/releases, tag model-files-v1.0. To move a moment in a film's music, change `t0` and `t1` of its section in `films.py`.

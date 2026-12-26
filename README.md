@@ -16,6 +16,7 @@ A haunted, abandoned Newent, Gloucestershire, to explore in a web browser, and t
 - [`portrait/`](portrait/): the portrait that shows how much life is left, from well to a bare skull, and its frame: the Blender scripts that make the pictures. Its [README](portrait/README.md) says how.
 - [`shops/`](shops/): the twelve shops of the Shambles, inside and out: the Blender scripts that make them. Its [README](shops/README.md) lists them and says how to remake them.
 - [`puzzles/`](puzzles/): the wolf, goat, cabbage, ferryman and boat for the river crossing puzzle: the Python that carves them. Its [README](puzzles/README.md) says how. The four table puzzles themselves are in `map/src/puzzles/`.
+- [`catacombs/`](catacombs/): the Newent Catacombs, a second game inside this one: how it is put together, and the scripts that make its pictures and bones. Its [README](catacombs/README.md) says how.
 - [`catacombs-sound/`](catacombs-sound/): the orchestral music and the voices of the Newent Catacombs, the game within the game: the Python that writes and plays them. Its [README](catacombs-sound/README.md) says how.
 - [`ending/`](ending/): the door that rises out of the lake, the ferry bell, the ferry and its pole: the model and the Blender script that makes it. Its [README](ending/README.md) says how.
 - [`wiki/`](wiki/): two wiki-style pages for the game's website, one about the game and one that tells its lore as fact. Plain files, nothing to build. Its [README](wiki/README.md) says how to change them.
