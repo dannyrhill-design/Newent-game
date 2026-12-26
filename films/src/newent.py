@@ -12,6 +12,8 @@ def polar(x, y): dx, dy = x - MID[0], y - MID[1]; return np.hypot(dx, dy), np.ar
 # what he throws: second it lands, where, how far it reaches. In the order they fall
 HITS = [(180.4, 34, 34, 17), (181.6, -38, 22, 16), (183.2, 62, 62, 19), (184.6, -70, 46, 18), (186.0, 27, -36, 17), (187.3, 88, 90, 18), (188.4, -34, -34, 17), (192.0, 91, 118, 25), (190.4, 60, 6, 18), (192.8, -96, 18, 18), (194.0, 118, 58, 20), (195.2, 60, 104, 18), (196.4, -60, 84, 18), (197.6, 150, 96, 21), (198.9, 16, 66, 17), (200.1, -120, 60, 20), (201.2, 92, 24, 19), (202.4, 36, 128, 19), (203.6, -20, 110, 19), (204.8, 128, 140, 21), (206.0, 178, 60, 21), (207.0, -84, -20, 19), (208.0, 60, -44, 19), (209.0, 190, 130, 22), (210.0, 110, 180, 22), (211.0, 0, 150, 20), (212.0, 230, 100, 23), (213.0, -150, 100, 22), (214.0, 150, 10, 21), (215.0, 60, 170, 21)]
 
+# houses that would hide him: they go over after the Market House, with no fire
+TOPPLE = [(94.2, 4, -32, 15), (95.0, 18, -34, 15), (95.8, -12, -34, 12)]
 ASH = (.105, .088, .086)
 def corrupt():
     """Once, to every material in the file: ash where the snow lay, red light behind the windows, black veins in the ground."""
@@ -42,7 +44,7 @@ def sky():
     q = nt.add('ShaderNodeVectorMath', {0: d, 1: nt.add('ShaderNodeCombineXYZ', {i: nt.m('DIVIDE', 1, nt.m('ADD', up, .16)) for i in range(3)}).outputs[0]}, operation='MULTIPLY').outputs[0]
     turn = nt.add('ShaderNodeVectorRotate', {'Vector': q, 'Angle': nt.m('MULTIPLY', t, .012)}, rotation_type='Z_AXIS').outputs[0]; warp = nt.add('ShaderNodeTexNoise', {'Vector': turn, 'Scale': .9, 'Detail': 3}).outputs[1]; q2 = nt.add('ShaderNodeVectorMath', {0: turn, 1: nt.add('ShaderNodeVectorMath', {0: warp, 1: (1.5, 1.5, 0)}, operation='MULTIPLY').outputs[0]}).outputs[0]; f = nt.noise(q2, 1.1, 8, .6)
     lit = nt.ss(f, .40, .72); c = nt.mix(lit, (.0015, .0012, .0025), (.034, .0055, .0050)); c = nt.mix(nt.m('MULTIPLY', nt.ss(f, .60, .80), .8), c, (.17, .030, .012)); low = nt.ss(z, .30, -.02); c = nt.mix(nt.m('MULTIPLY', low, .75), c, (.050, .0085, .0062))
-    m = nt.m('MAXIMUM', nt.add('ShaderNodeVectorMath', {0: d, 1: nt.attr('moon', 'VIEW_LAYER').outputs['Vector']}, operation='DOT_PRODUCT').outputs[1], 0); c = nt.mix(1, c, nt.add('ShaderNodeCombineColor', {i: nt.m('MULTIPLY', nt.m('ADD', nt.m('MULTIPLY', nt.ss(m, .9990, .9994), .8), nt.m('MULTIPLY', nt.m('POWER', m, 60), .22)), v) for i, v in enumerate((1.5, .22, .10))}).outputs[0], 'ADD')
+    m = nt.m('MAXIMUM', nt.add('ShaderNodeVectorMath', {0: d, 1: nt.attr('moon', 'VIEW_LAYER').outputs['Vector']}, operation='DOT_PRODUCT').outputs[1], 0); c = nt.mix(1, c, nt.add('ShaderNodeCombineColor', {i: nt.m('MULTIPLY', nt.m('ADD', nt.m('MULTIPLY', nt.ss(m, .9995, .9997), .5), nt.m('MULTIPLY', nt.m('POWER', m, 90), .07)), v) for i, v in enumerate((1.5, .22, .10))}).outputs[0], 'ADD')
     A = nt.add('ShaderNodeBackground', {0: c, 1: 1.}); B = nt.add('ShaderNodeBackground', {0: (.080, .066, .088, 1), 1: nt.m('MULTIPLY', nt.attr('sky', 'VIEW_LAYER').outputs['Fac'], .55)}); nt.put(nt.add('ShaderNodeOutputWorld').inputs[0], nt.add('ShaderNodeMixShader', {0: nt.add('ShaderNodeLightPath').outputs['Is Camera Ray'], 1: B.outputs[0], 2: A.outputs[0]}).outputs[0]); return w
 
 def rock():
@@ -72,14 +74,14 @@ def crater(c):
 def blow(m, rng):
     """When each piece in the burning town breaks and which way it goes."""
     n = len(m); when = np.full(n, 1e9); th = np.zeros((n, 3)); j = rng.uniform(.75, 1.1, n)
-    for t, x, y, R in HITS:
-        d = np.c_[m[:, 0] - x, m[:, 1] - y]; r = np.hypot(*d.T); w = t + r / 45; q = (r < R * j) & (w < when); when[q] = w[q]; k = (1 - r / (R * 1.25))[q][:, None]; g = rng.uniform(.4, 1.3, (q.sum(), 1)); th[q] = np.c_[d[q] / np.maximum(r[q][:, None], 2) * k * g * 17, k * g * 15 + 1]
+    for t, x, y, R in TOPPLE + HITS:
+        d = np.c_[m[:, 0] - x, m[:, 1] - y]; r = np.hypot(*d.T); w = t + r / 45; q = (r < R * j) & (w < when); when[q] = w[q]; k = (1 - r / (R * 1.25))[q][:, None]; g = rng.uniform(.4, 1.3, (q.sum(), 1)); th[q] = np.c_[d[q] / np.maximum(r[q][:, None], 2) * k * g * 17, k * g * 15 + 1] * (.28 if t < 100 else 1)
     return when, th
 def swallow(m, rng):
     r, a = polar(m[:, 0], m[:, 1]); n = len(m); q = r < rim(a) + .6; b = blow(m, rng); when = np.where(q, FALLS + np.where(r < 7, 0, .3 + .11 * r) + rng.uniform(0, .5, n) + np.maximum(m[:, 2], 0) * .05 * rng.uniform(.3, 1.2, n), b[0]); th = np.where(q[:, None], np.c_[-(m[:, 0] - MID[0]) * .12 + rng.normal(0, .5, n), -(m[:, 1] - MID[1]) * .12 + rng.normal(0, .5, n), rng.uniform(-1.2, .3, n)], b[1]); return when, th
 def break_town(c):
     """Every building that is hit, or stands where the crater opens, becomes pieces; the rest stays as it was."""
-    H = np.array(HITS); tot = 0; src = [o for o in bpy.data.collections['Town buildings'].objects if o.type == 'MESH']; far = lambda x, y: np.array([0.] * len(np.atleast_1d(x)))
+    H = np.array(TOPPLE + HITS); tot = 0; src = [o for o in bpy.data.collections['Town buildings'].objects if o.type == 'MESH']; far = lambda x, y: np.array([0.] * len(np.atleast_1d(x)))
     zg = _ground_grid()
     for o in src:
         f = Flat(o); m = f.P[f.F].mean(1); r, a = polar(m[:, 0], m[:, 1]); pit = r < rim(a) + 1.2; hit = np.zeros(len(m), bool)

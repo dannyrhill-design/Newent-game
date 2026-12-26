@@ -3,7 +3,7 @@ from kit import *
 import newent as N, fire
 SIZE = 15.                                                      # his model is 2 m tall
 EDGE = MID_Y = None
-CLIMB, LOOK, ROAR, BURN, LAUGH, THROW, END = 108., 129., 140., 152., 169.5, 178., 226.
+CLIMB, LOOK, ROAR, BURN, LAUGH, THROW, END = 108., 129., 140., 152., 169.5, 178., 290.
 SPEED = dict(climb=10 / (LOOK - CLIMB), look=6 / (ROAR - LOOK), roar=6 / (BURN - ROAR), burn=6 / (LAUGH - BURN), laugh=.5, throw=.45)
 edge = float(N.MID[1] - N.rim(np.array(-math.pi / 2)))         # where the ground ends in front of him
 FROM = np.array([0., edge + .42 * SIZE]); STAND = FROM + [0, -SIZE]
@@ -34,14 +34,14 @@ def him():
     arm.animation_data_clear(); arm.animation_data_create(); z = N._ground_grid(); arm.rotation_mode = 'XYZ'; arm.rotation_euler = (0, 0, 0); h0, h1 = float(z(0, edge - 1.5)[0]), float(z(*STAND)[0]); root = bpy.data.objects.new('Where he stands', None); c.objects.link(root); arm.parent = root; arm.matrix_parent_inverse.identity(); arm.location = (0, 0, 0); arm.scale = (1, 1, 1)
     f = np.arange(fr(CLIMB), fr(END) + 1); t = (f - 1) / FPS; w = (t >= LOOK - 1e-6)[:, None]; bake(root, f, {'location': np.c_[np.where(w, STAND, FROM), np.where(w[:, 0], h1, h0)], 'scale': np.repeat((SIZE * grown(t))[:, None], 3, 1)})
     for k in [k for x in curves(root) for k in x.keyframe_points]: k.interpolation = 'CONSTANT' if False else 'LINEAR'
-    strip(arm, acts['climb'], CLIMB, LOOK, SPEED['climb']); strip(arm, acts['look'], LOOK, ROAR + 1.2, SPEED['look']); strip(arm, acts['roar'], ROAR, BURN + 1.4, SPEED['roar'], blend=1.2); strip(arm, acts['burn'], BURN, LAUGH + 1.4, SPEED['burn'], blend=1.4); strip(arm, acts['laugh'], LAUGH, THROW + 1.4, SPEED['laugh'], True, 1.4); strip(arm, acts['throw'], THROW, 206.4, SPEED['throw'], True, 1.4); strip(arm, acts['laugh'], 205., 215.4, SPEED['laugh'], True, 1.4); strip(arm, acts['throw'], 214., END, SPEED['throw'], True, 1.4)
+    strip(arm, acts['climb'], CLIMB, LOOK, SPEED['climb']); strip(arm, acts['look'], LOOK, ROAR + 1.2, SPEED['look']); strip(arm, acts['roar'], ROAR, BURN + 1.4, SPEED['roar'], blend=1.2); strip(arm, acts['burn'], BURN, LAUGH + 1.4, SPEED['burn'], blend=1.4); strip(arm, acts['laugh'], LAUGH, THROW + 1.4, SPEED['laugh'], True, 1.4); strip(arm, acts['throw'], THROW, 206.4, SPEED['throw'], True, 1.4); strip(arm, acts['laugh'], 205., 215.4, SPEED['laugh'], True, 1.4); strip(arm, acts['throw'], 214., 226., SPEED['throw'], True, 1.4); strip(arm, acts['laugh'], 226., END, SPEED['laugh'], True)
     for o in [root] + body: # not there before he climbs
         o.hide_render = True; o.keyframe_insert('hide_render', frame=1); o.hide_render = False; o.keyframe_insert('hide_render', frame=fr(CLIMB))
     _him.update(c=c, arm=arm, body=body, root=root); return _him
 def releases():
     """The seconds at which a hand lets go, and which hand."""
     out = []; L = 4 / SPEED['throw']
-    for a, b in ((THROW, 205.5), (214., END)):
+    for a, b in ((THROW, 205.5), (214., 226.)):
         t = a
         while t < b: out += [(t + .95 / SPEED['throw'], 'R'), (t + 2.95 / SPEED['throw'], 'L')]; t += L
     return [(t, h) for t, h in sorted(out) if t < 224]

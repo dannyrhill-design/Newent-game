@@ -12,6 +12,8 @@ RED_MOON = Vector((-.62, .52, .34)).normalized()
 def above(name, a, b, moon=1.3, **k):
     s = film_scene(name, a, b, **{**dict(fog=.0036, fog_colour=(.020, .0062, .0070), snow=.38, exposure=1.35, sky=1.), **k}); s.world = N.sky(); s['moon'] = list(RED_MOON); s.collection.children.link(bpy.data.collections['Town']); moonlight(s, moon, RED_MOON, (1, .66, .56), .03)
     glow = lamp(s.collection, (*N.MID, -13), (1, .20, .05), 1, 5., 'Light from the pit'); flicker(glow, s, 750, [(0, 0), (N.FALLS + .4, 0), (N.FALLS + 3, 1), (400, 1)]); return s
+import statues
+for i, (n_, a_, b_) in enumerate(statues.GOLD): ORDER.append((n_, a_, b_)); SHOTS[n_] = (lambda i: lambda s, a, b: statues.gold(s, a, b, i))(i)
 def chamber(name, a, b, breaks=None, liquid=None, light=1., **k):
     import room; s = film_scene(name, a, b, **{**dict(fog=0, snow=0, sky=0., exposure=.15, look='AgX - Medium High Contrast'), **k}); c = bpy.data.collections.get('Chamber')
     if not c: c = bpy.data.collections.new('Chamber'); room.chamber(c)
@@ -49,7 +51,7 @@ def smoke_from_pit(s, c):
     r = np.random.default_rng(3); n = 60; a = r.uniform(0, 6.283, n); d = r.uniform(2, 14, n); P = np.c_[N.MID[0] + d * np.cos(a), N.MID[1] + d * np.sin(a), np.full(n, -9.)]; fire.puffs('Smoke of the pit', c, s.camera, 'puff', P, N.FALLS + 1, 1e6, r.uniform(6, 10, n), np.c_[r.uniform(-2, 5, n), r.uniform(-2, 3, n), r.uniform(14, 30, n)], (r.uniform(3, 5, n), r.uniform(8, 13, n)), heat=.18, seed=4); m = 260; a = r.uniform(0, 6.283, m); d = r.uniform(0, 13, m); fire.puffs('Sparks of the pit', c, s.camera, 'spark', np.c_[N.MID[0] + d * np.cos(a), N.MID[1] + d * np.sin(a), np.full(m, -12.)], N.FALLS + .5, 1e6, r.uniform(3, 6, m), np.c_[np.zeros((m, 2)), r.uniform(18, 38, m)], (.13, .05), swirl=3., seed=6)
 def key_on_him(s, c, k=1.):
     """The moon alone leaves him a black shape: a cold edge from behind and a dim warm light from the front."""
-    spot(c, (-34, 26, 44), (*S, 20), (.55, .66, 1), 16000 * k, .5, .7, 3., 'Edge of him'); spot(c, (34, -58, 10), (*S, 19), (1, .46, .26), 9000 * k, .45, .8, 4., 'Fire on him')
+    spot(c, (-34, 26, 44), (*S, 20), (.55, .66, 1), 7000 * k, .5, .7, 3., 'Edge of him'); spot(c, (34, -58, 10), (*S, 19), (1, .46, .26), 2600 * k, .45, .8, 4., 'Fire on him')
 def giant(name, a, b, pts, lens=28, fires=True, keyed=1., **k):
     s = above(name, a, b, **{key_: v for key_, v in k.items() if key_ in ('fog', 'exposure', 'moon', 'sky')}); c = own(s); shoot(s, name.title(), pts, lens, hand=k.get('hand', .5), shake=k.get('shake', ())); H.into(s, c, fires); smoke_from_pit(s, c)
     if keyed: key_on_him(s, c, keyed)
@@ -83,7 +85,25 @@ def spire(s, a, b): return burning_town(s, a, b, [(a, (138, 176, 17), (66, 90, 2
 def laughs(s, a, b): return burning_town(s, a, b, [(a, (22, -86, 8), (0, S[1], 33)), (b, (15, -74, 7), (0, S[1], 38))], 24, shake=[(198.9, .5, 1), (201.2, .4, 1), (203.6, .4, 1)])
 @shot('14 newent burns', 207, 224)
 def burns(s, a, b): return burning_town(s, a, b, [(a, (128, -150, 58), (18, 24, 22)), (b, (196, -232, 104), (34, 50, 22))], 26)
-def FILE(name): return 'newent.blend' if name[:2] in ('06', '07', '08', '09', '10', '11', '12', '13', '14') else None
+ANNOUNCE = 'The Forsaken has returned.\nThe destruction of Newent is complete,\nas was prophesied.'
+@shot('15 the announcement', 224, 237)
+def announce(s, a, b): return card(s, a, b, ANNOUNCE, a + 1.5, b - 1.6)
+def card(s, a, b, text, t0, t1, size=.62):
+    '''Words on black that burn in and go out again.'''
+    s = film_scene(s, a, b, fog=0, snow=0, sky=0., exposure=.4); s['room'] = 1.; c = own(s); cu = bpy.data.curves.new('Words', 'FONT'); cu.body = text; cu.font = bpy.data.fonts.load(f'{where.FONTS}/IMFell.ttf', check_existing=True); cu.align_x = cu.align_y = 'CENTER'; cu.size = size; cu.space_line = 1.25; cu.space_character = 1.06; m = bpy.data.materials.new('Words'); m.use_nodes = True; nt = NT(m.node_tree); nt.n.clear(); P = nt.add('ShaderNodeNewGeometry').outputs['Position']; no = nt.noise(P, 2.6, 6, .62); f = nt.attr('show', 'OBJECT').outputs['Fac']; d = nt.m('SUBTRACT', nt.m('MULTIPLY', f, 1.5), no); w = nt.ss(d, 0, .10); hot = nt.m('MULTIPLY', nt.ss(d, 0, .05), nt.ss(d, .30, .08))
+    nt.put(nt.add('ShaderNodeOutputMaterial').inputs[0], nt.add('ShaderNodeMixShader', {0: w, 1: nt.add('ShaderNodeBsdfTransparent').outputs[0], 2: nt.add('ShaderNodeEmission', {'Color': nt.mix(hot, (.80, .74, .62), (1, .22, .03)), 'Strength': nt.m('ADD', .85, nt.m('MULTIPLY', hot, 5))}).outputs[0]}).outputs[0]); cu.materials.append(m); o = bpy.data.objects.new('Words', cu); o.rotation_euler = (math.pi / 2, 0, 0); o['show'] = 0.; c.objects.link(o); key(o, '["show"]', [(fr(t0), 0.), (fr(t0 + 2.2), 1.), (fr(t1 - 1.6), 1.), (fr(t1), 0.)]); shoot(s, 'Words', [(a, (0, -10, 0), (0, 0, 0)), (b, (0, -9.4, 0), (0, 0, 0))], 30); return s
+@shot('16 the globe', 237, 290)
+def closing(s, a, b):
+    import globe; s = above(s, a, b, moon=.7, fog=0., exposure=1.35); s['rim'] = 1.; s['haze'] = 1.; s['room'] = 1.; s['sky'] = .8; c = own(s); gl, lit = globe.build(c); gl['up'] = 378.; gl['edge'] = 0.; soot(gl); key(gl, '["soot"]', [(fr(a + 4), 0.), (fr(b - 10), .8), (fr(b - 4.6), 1.)])
+    for l, e in lit: key(l, 'energy', [(fr(a), e * .32), (fr(b - 14), e * .32), (fr(b - 4.4), 0.)])
+    shoot(s, 'Globe', [(a, (64, -190, 190), (56, 80, 12)), (a + 9, (62, -330, 290), (57, 110, 30)), (a + 24, (58, -640, 330), (58, 142, 70)), (b, (58, -900, 300), (58, 142, 95))], 27); H.into(s, c, True); zg = N._ground_grid(); fire.burning(c, s.camera, N.HITS, zg, k=.6); r = np.random.default_rng(8); far = [(200., x, y, 24) for x, y in zip(r.uniform(-150, 260, 40), r.uniform(-60, 340, 40)) if math.hypot(x - 58, y - 142) < 225]; fire.burning(c, s.camera, far, zg, 5, .7); fire.flashes(c, s, N.HITS[::3], zg, 2.4)
+    for k in ('Town litter', 'Town lights'): leave_out(s, k)
+    key(s.view_settings, 'exposure', [(fr(b - 9), 1.35), (fr(b - 4), -9.)]); return s
+def soot(g):
+    '''Smoke gathers on the inside of the glass until nothing is seen through it.'''
+    g['soot'] = 0.; nt = NT(g.data.materials[0].node_tree); out = next(n for n in nt.n if n.type == 'OUTPUT_MATERIAL'); src = out.inputs['Surface'].links[0].from_socket; P = nt.add('ShaderNodeNewGeometry').outputs['Position']; k = nt.attr('soot', 'OBJECT').outputs['Fac']; q = nt.add('ShaderNodeVectorMath', {0: P, 1: nt.add('ShaderNodeCombineXYZ', {2: nt.m('MULTIPLY', nt.attr('time', 'VIEW_LAYER').outputs['Fac'], -2.2)}).outputs[0]}).outputs[0]; n = nt.noise(q, .013, 7, .62); a = nt.ss(nt.m('SUBTRACT', nt.m('MULTIPLY', k, 1.35), n), -.05, .28); a = nt.m('MULTIPLY', a, nt.add('ShaderNodeLightPath').outputs['Is Camera Ray']); nt.put(out.inputs['Surface'], nt.add('ShaderNodeMixShader', {0: nt.m('MULTIPLY', a, .985), 1: src, 2: nt.add('ShaderNodeEmission', {'Color': (.0035, .0022, .0022, 1)}).outputs[0]}).outputs[0])
+def FILE(name): return 'newent.blend' if name[:2] in ('06', '07', '08', '09', '10', '11', '12', '13', '14', '16') else None
 def make(names=None):
+    ORDER.sort(key=lambda o: o[1])
     for n, a, b in ORDER:
         if names is None or any(k in n for k in names): SHOTS[n](n, a, b)
