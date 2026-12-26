@@ -42,7 +42,7 @@ nav { display: none; }
 @media (max-width: 40rem) { #collection header p { order: 1; flex-basis: 100%; } }
 [data-state=loading] #collection { display: none; } .finds { background: rgba(10, 14, 19, .5); border: 1px solid var(--line); border-radius: 2px; } .go .finds { padding: .7rem 1.4rem; font-size: 1.2rem; } .finds:hover { border-color: var(--bone); }
 body.meeting #act, body.meeting #map, body.meeting nav, body.meeting #note { visibility: hidden; }
-[data-state=paused] #caption { visibility: hidden; }
+[data-state=paused] #caption { visibility: hidden; } [data-state=film] #caption { bottom: 6.5rem; } /* clear of the Skip button */
 
 /* life: a portrait in an old frame. #life i is the opening; its two layers are neighbouring faces of the eleven in portrait/faces.webp, the second fading in over the first (ui.js) */
 body { --face: 7.4rem; } #life { display: none; } [data-state=playing] #life { display: block; position: fixed; left: max(1.1rem, env(safe-area-inset-left)); top: max(.7rem, env(safe-area-inset-top)); width: var(--face); aspect-ratio: 384 / 544; pointer-events: none; filter: drop-shadow(0 3px 7px rgba(0, 0, 0, .75)); transition: filter .8s; }
@@ -103,7 +103,7 @@ body > .stick { display: none; } [data-state=playing] > .stick.held { display: g
 @media (orientation: landscape) { .swapped .thumbs .stick { left: auto; right: 1.25rem; } .swapped .thumbs .hits { right: auto; left: 1.6rem; } .swapped .thumbs.plain .begin { left: auto; right: 1.6rem; } }
 @media (pointer: coarse) { body:not(.meeting) #caption { bottom: 16.5rem; } } @media (pointer: coarse) and (orientation: landscape) { body:not(.meeting) #caption { bottom: 6rem; font-size: 1.25rem; } } /* clear of the thumbs */
 /* the endings have the whole screen: in the Red Room only the way to walk is left, and in the last scene nothing at all but the last words */
-body.ending :is(#life, #hurt, #flowers, #map, #trial, nav .finds), body.scene :is(#act, #note, #caption, nav, .stick, .thumbs) { visibility: hidden !important; } [data-state=playing].scene > canvas { cursor: none; }
+body.ending :is(#life, #hurt, #flowers, #map, #trial, nav .finds), body.scene :is(#act, #note, nav, .stick, .thumbs) { visibility: hidden !important; } [data-state=playing].scene > canvas { cursor: none; }
 /* the last words */
 #saved { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.4rem; pointer-events: none; text-align: center; visibility: hidden; }
 #saved.on { visibility: visible; } #saved p, #saved small { margin: 0; opacity: 0; transition: opacity 4.5s ease-in-out; } #saved.on p, #saved.done small { opacity: 1; } #saved small { transition-duration: 1.6s; }

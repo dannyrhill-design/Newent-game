@@ -9,7 +9,7 @@ from scipy.signal import butter, sosfiltfilt, fftconvolve, resample
 from kokoro_onnx import Kokoro
 from make_whispers import FS, hall, trim
 
-LINES = ['Solve the puzzles, and save Newent from eternal darkness.', 'Seek the Beast.', 'He can help.']
+LINES = ['Do not kneel to the Forsaken.', 'Solve the puzzles, and save Newent from eternal darkness.', 'Seek the Beast.', 'He can help.']
 VOICE, SPEED, WHISPERER, UNDER = 'bm_george', .8, 'af_nicole', .3   # the whisperer's loudness beside the voice
 LOWER = 1.09        # how much deeper (and slower) than the voice was recorded
 LEAD, GAP, TAIL = .7, 1.05, 4.5   # seconds before the first word, between sentences, and after the last

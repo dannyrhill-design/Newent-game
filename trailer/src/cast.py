@@ -55,7 +55,8 @@ def play(o, act, start=1, offset=0., repeat=60, speed=1., after=None):
     """Plays a movement over and over from frame `start`, already `offset` seconds in."""
     ad = o.animation_data_create(); t = ad.nla_tracks.new(); a, b = act.frame_range; n = max(1., b - a); st = t.strips.new(act.name, 1, act)
     if act.slots: st.action_slot = act.slots[0]
-    st.action_frame_start = a; st.action_frame_end = b; st.scale = 1 / speed; st.repeat = repeat; st.frame_start = start - offset * 24; st.extrapolation = 'HOLD'; st.blend_type = 'REPLACE'; return st
+    st.action_frame_start = a; st.action_frame_end = b; st.scale = 1 / speed; st.repeat = repeat; st.frame_start = start - offset * 24; st.extrapolation = 'HOLD_FORWARD' if len(ad.nla_tracks) > 1 else 'HOLD'  # a second movement must not reach back over the first
+    st.blend_type = 'REPLACE'; return st
 def keep_going(o, path, per_second, frames, index=2, start=0.):
     key(o, path, [(1, start), (frames, start + per_second * frames / 24)], linear=True, index=index)
 
