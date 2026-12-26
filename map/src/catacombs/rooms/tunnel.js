@@ -5,11 +5,12 @@ import './common.js';
 
 /** A tunnel between two rooms: rough stone, ribs, a torch in the middle, and niches with what is left of the last people who came this way. */
 export const WIDE = 2.5, TALL = 3.15, SILL = 0.55; // its own width and height, and how thick the walls of the rooms are
-export function* tunnel(t) {
+export const HUNG = SILL - 0.05; // how far in the doors hang
+export function* tunnel(t, rooms) {
   const k = new Kit(t.id * 31 + 7), r = k.r, { path } = t, n = path.length, dir = (a, b) => { const l = Math.hypot(b.x - a.x, b.z - a.z) || 1; return [(b.x - a.x) / l, (b.z - a.z) / l]; };
-  // the two doorways, cut square through the walls of the rooms
-  const mouth = (p, d) => k.at({ x: p.x, z: p.z, ry: Math.atan2(d[0], d[1]) }, () => { const h = DOOR / 2; for (const s of [-1, 1]) k.box('ashlar', s * (h + 0.3), 0, SILL / 2 + 0.01, 0.6, HIGH, SILL, { c: 0.01 }); k.box('ashlar', 0, HIGH, SILL / 2 + 0.01, DOOR + 1.2, 0.5, SILL, {}); k.box('flags', 0, -0.2, SILL / 2, DOOR + 0.4, 0.2, SILL + 0.1); });
-  mouth(path[0], dir(path[0], path[1])); mouth(path[n - 1], dir(path[n - 1], path[n - 2]));
+  // the two doorways, cut square through the walls of the rooms, with doors that open into the tunnel. They are parts of their own, as they are seen from the room when nothing else of the tunnel is
+  const mouth = (k) => { const h = DOOR / 2; for (const s of [-1, 1]) k.box('ashlar', s * (h + 0.3), 0, SILL / 2 + 0.01, 0.6, HIGH, SILL, { c: 0.01 }); k.box('ashlar', 0, HIGH, SILL / 2 + 0.01, DOOR + 1.2, 0.5, SILL, {}); k.box('flags', 0, -0.2, SILL / 2, DOOR + 0.4, 0.2, SILL + 0.1); };
+  [[path[0], path[1], t.a], [path[n - 1], path[n - 2], t.b]].forEach(([p, q, room], i) => { const d = dir(p, q), leaf = `leaf-${rooms[room].theme}`; k.at({ x: p.x, z: p.z, ry: Math.atan2(d[0], d[1]) }, () => { k.part(`end-${i}`, {}, mouth); k.part(`left-${i}`, { x: -1, z: HUNG }, (o) => o.put(leaf, 0, 0, 0)); k.part(`right-${i}`, { x: 1, z: HUNG, ry: Math.PI }, (o) => o.put(leaf, 0, 0, 0)); }); });
   const ends = [{ x: path[0].x + dir(path[0], path[1])[0] * SILL, z: path[0].z + dir(path[0], path[1])[1] * SILL }, ...path.slice(1, -1), { x: path[n - 1].x + dir(path[n - 1], path[n - 2])[0] * SILL, z: path[n - 1].z + dir(path[n - 1], path[n - 2])[1] * SILL }], W = WIDE / 2, spring = 1.9;
   // the inside of the tunnel, swept along the way it goes. Seen from within, so the shape runs from the right foot over to the left
   const vault = [[W, 0], [W, 0.4], [W, spring], ...Array.from({ length: 9 }, (_, i) => { const a = ((i + 1) / 10) * Math.PI; return [Math.cos(a) * W, spring + Math.sin(a) * (TALL - spring)]; }), [-W, spring], [-W, 0.4], [-W, 0]], fine = []; ends.forEach((p, i) => { if (!i) return fine.push([p.x, p.z]); const q = ends[i - 1], l = Math.hypot(p.x - q.x, p.z - q.z), m = Math.max(1, Math.round(l / 2.2)); for (let j = 1; j <= m; j++) fine.push([q.x + ((p.x - q.x) * j) / m, q.z + ((p.z - q.z) * j) / m]); });

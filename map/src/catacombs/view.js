@@ -54,14 +54,17 @@ export class View {
   /** The shadows are drawn once, when something has changed, and not in every frame. */
   shadows() { this.renderer.shadowMap.needsUpdate = true; }
 
+  /** Send a place's shapes to the graphics card before you see it, by drawing it once, very small, with nothing else there. */
+  warm(group) { const r = this.renderer, away = this.scene.children.filter((o) => o.isGroup && o !== group && o.visible), auto = r.shadowMap.needsUpdate; this.speck ??= new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.Q.samples }); for (const o of away) o.visible = false; const cull = []; group.traverse((o) => { if (o.isMesh) { cull.push([o, o.frustumCulled]); o.frustumCulled = false; } }); r.shadowMap.needsUpdate = false; r.setRenderTarget(this.speck); r.render(this.scene, this.camera); for (const [o, f] of cull) o.frustumCulled = f; for (const o of away) o.visible = true; r.shadowMap.needsUpdate = auto; }
+
   /** One frame: `lamps` are all those that may be lit, `dt` seconds later. */
   render(dt, lamps = this.place?.lamps || []) {
     const { camera, mood: m, key } = this; this.clock += dt; const t = this.clock, ease = this.fresh ? 1 : 1 - Math.exp(-dt * 5), eye = camera.position; this.fresh = false;
-    const amb = this.ambient; amb.color.lerp(C.setRGB(...m.sky), ease); amb.groundColor.lerp(C.setRGB(...m.ground), ease); amb.intensity += (m.ambient * this.dim - amb.intensity) * ease; const f = this.scene.fog; f.color.lerp(C.setRGB(...m.fog), ease); f.density += (m.haze - f.density) * ease; haze.value = f.density; this.scene.environmentIntensity = (this.scene.environmentIntensity ?? 0) + (m.env * this.dim - (this.scene.environmentIntensity ?? 0)) * ease; this.exposure += (m.exposure - this.exposure) * ease; key.intensity = (key.power0 || 0) * this.dim * (m.key?.flicker ? 1 - m.key.flicker * wave(t, 3) : 1);
+    const amb = this.ambient; amb.color.lerp(C.setRGB(...m.sky), ease); amb.groundColor.lerp(C.setRGB(...m.ground), ease); amb.intensity += (m.ambient * this.dim - amb.intensity) * ease; const f = this.scene.fog; f.color.lerp(C.setRGB(...m.fog), ease); f.density += (m.haze - f.density) * ease; haze.value = f.density; this.scene.environmentIntensity = (this.scene.environmentIntensity ?? 0) + (m.env * this.dim - (this.scene.environmentIntensity ?? 0)) * ease; this.exposure += (m.exposure - this.exposure) * ease; key.intensity = (key.power0 || 0) * this.dim * (m.key?.flicker && !this.calm ? 1 - m.key.flicker * wave(t, 3) : 1);
     // the nearest lamps get the real lights; one that loses its turn fades out before it goes
     for (const l of lamps) l.rank = Math.hypot(l.x - eye.x, (l.y - eye.y) * 0.5, l.z - eye.z) / Math.sqrt(l.power * l.reach + 1); const want = new Set([...lamps].sort((a, b) => a.rank - b.rank).slice(0, this.lamps.length));
     for (const l of this.lamps) { if (l.at && !want.has(l.at)) { l.k -= dt * 3.5; if (l.k <= 0 || !lamps.includes(l.at)) { l.at = null; l.k = 0; } } else if (l.at) { want.delete(l.at); l.k = Math.min(1, l.k + dt * 3.5); } }
-    for (const l of this.lamps) { if (!l.at) { const n = want.values().next().value; if (n && !this.lamps.some((o) => o.at === n)) { want.delete(n); l.at = n; l.k = 0; } } const s = l.at; if (!s) { l.intensity = 0; continue; } if (dt > 0.5) l.k = 1; l.position.set(s.x, s.y, s.z); l.color.setRGB(...s.colour); l.distance = s.reach; l.intensity = s.power * l.k * this.dim * (s.flicker ? 1 - s.flicker * wave(t, s.x * 3 + s.z) : 1); }
+    for (const l of this.lamps) { if (!l.at) { const n = want.values().next().value; if (n && !this.lamps.some((o) => o.at === n)) { want.delete(n); l.at = n; l.k = 0; } } const s = l.at; if (!s) { l.intensity = 0; continue; } if (dt > 0.5) l.k = 1; l.position.set(s.x, s.y, s.z); l.color.setRGB(...s.colour); l.distance = s.reach; l.intensity = s.power * l.k * this.dim * (s.flicker && !this.calm ? 1 - s.flicker * wave(t, s.x * 3 + s.z) : 1); }
     wet.uSky.value.setRGB(...m.sky).multiplyScalar(0.6 + m.ambient * 0.6); wet.uLamp.value.setRGB(...(m.key?.colour || [1, 0.7, 0.4])); air.uTime.value = t; air.uDim.value = this.dim; this.scene.background = f.color; this.draw();
   }
   draw() {
@@ -70,6 +73,6 @@ export class View {
     for (let i = this.mips.length - 1; i > 0; i--) { const u = this.up.uniforms, m = this.mips[i]; u.t.value = m.texture; u.px.value.set(1 / m.width, 1 / m.height); run(this.up, this.mips[i - 1]); }
     const u = this.last.uniforms; u.t.value = this.target.texture; u.b.value = this.mips[0].texture; u.uExposure.value = this.exposure * (this.bright ?? 1); u.uFade.value = this.fade; u.uTime.value = this.clock % 10; run(this.last, null); r.autoClear = auto;
   }
-  dispose() { for (const t of [this.target, ...this.mips, ...this.envs.values()]) t.dispose(); this.pm.dispose(); for (const m of [this.down, this.up, this.last]) m.dispose(); this.renderer.dispose(); this.renderer.forceContextLoss(); }
+  dispose() { this.speck?.dispose(); for (const t of [this.target, ...this.mips, ...this.envs.values()]) t.dispose(); this.pm.dispose(); for (const m of [this.down, this.up, this.last]) m.dispose(); this.renderer.dispose(); this.renderer.forceContextLoss(); }
 }
 const C = new THREE.Color(), wave = (t, s) => 0.5 + 0.28 * Math.sin(t * 9.1 + s) + 0.22 * Math.sin(t * 17.3 + s * 2.7);
