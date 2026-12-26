@@ -35,4 +35,4 @@ In `map/`: `npx vite`, then `/catacombs-lab.html?style=banquet&n=0&q=medium`; in
 
 ## Measured, 26 December 2026
 
-The first room opens after 0.33 MB (the script is 270 KB as sent); pictures and figures come as they are wanted. The whole page, everything seen and heard, is 21 MB, 10 MB of it the music, which is streamed. After 24 rooms, memory stood where it had begun: about 40 MB of script and 50 to 80 MB of surfaces on Low.
+The first room opens after 0.33 MB (the script is 270 KB as sent); pictures and figures come as they are wanted. The whole page, everything seen and heard, is 21 MB, 10 MB of it the music, which is streamed. After 18 rooms, memory stood where it had begun: about 40 MB of script and 50 to 80 MB of surfaces on Low.
