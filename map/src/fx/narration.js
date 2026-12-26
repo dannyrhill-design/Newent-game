@@ -23,11 +23,15 @@ export class Narration {
     return this.coming.get(scene);
   }
 
-  /** The scene begins. If the recordings are still on their way, the lines whose time has passed are left out. */
-  async begin(scene) {
+  /** The scene begins. If the recordings are still on their way, the lines whose time has passed are left out. `choose` may pick some of them and give them other times. */
+  async begin(scene, choose = (lines) => lines) {
     this.stop(0); const mine = (this.scene = { lines: null, next: 0 });
-    try { const lines = await this.ready(scene); if (this.scene === mine) mine.lines = lines; } catch (e) { console.warn('No narration:', e); }
+    try { const lines = await this.ready(scene); if (this.scene === mine) mine.lines = choose(lines); } catch (e) { console.warn('No narration:', e); }
   }
+
+  /** Whether the recordings are here, and whether the last of them has been said `t` seconds into the scene. */
+  get here() { return !!this.scene?.lines; }
+  done(t) { const l = this.scene?.lines?.at(-1); return !this.scene || (!!l && t > l.at + l.long) || this.scene.lines?.length === 0; }
 
   /** Every frame, `t` seconds into the scene. `shown`: with captions. `level` is then how loud the music should be, 0 to 1. */
   update(t, dt, shown = true) {

@@ -5,9 +5,10 @@ import { Narration, lineAt, script } from '../src/fx/narration.js';
 import { FILM } from '../src/world/film.js';
 import { TIMES as LAKE } from '../src/world/finale.js';
 import { TIMES as FAIR } from '../src/world/fair-finale.js';
+import { TIMES as BIRDS } from '../src/world/birds.js';
 import { TIMES as FULL, shotAt } from '../src/world/revival.js';
 
-const takes = (scene) => JSON.parse(fs.readFileSync(new URL(`../public/sounds/narration-${scene}.json`, import.meta.url))), lines = Object.fromEntries(['film', 'lake', 'fair', 'full'].map((s) => [s, script(s, takes(s))]));
+const takes = (scene) => JSON.parse(fs.readFileSync(new URL(`../public/sounds/narration-${scene}.json`, import.meta.url))), lines = Object.fromEntries(['film', 'lake', 'fair', 'full', 'birds'].map((s) => [s, script(s, takes(s))]));
 const end = (l) => l.at + l.long;
 
 test('every line has been recorded as it is written, and is over before the next begins', () => {
@@ -19,6 +20,7 @@ test('the story keeps with the pictures', () => {
   assert.ok(end(lines.film.at(-1)) < FILM.menu, 'the film is over before the announcement'); assert.ok(lines.film[0].at < FILM.globe && lines.film.at(-1).at > FILM.decay);
   assert.ok(lines.lake[0].at > LAKE.white && end(lines.lake.at(-1)) < LAKE.dusk); assert.ok(lines.fair[0].at >= FAIR.rise && end(lines.fair.at(-1)) < FAIR.dusk);
   assert.deepEqual(lines.full.slice(0, 6).map((l) => shotAt(l.at).kind), ['flower', 'flower', 'field', 'fair', 'street', 'globe']); for (const l of lines.full.slice(1, 6)) assert.equal(shotAt(l.at).kind, shotAt(end(l)).kind, l.text);
+  assert.ok(end(lines.birds[2]) < BIRDS.crash - 8 && lines.birds[3].at > BIRDS.soar && end(lines.birds.at(-1)) < BIRDS.dusk, 'three lines on the train, three in the air');
   const broken = lines.full[6]; assert.ok(broken.at > FULL.shatter && end(broken) < FULL.words && lines.full[7].at > FULL.press);
 });
 

@@ -33,7 +33,7 @@ export class Raptors {
   /** A circle in the air over the centre, for a bird to go round. */
   ring(q) {
     const r = this.r, [x0, x1, z0, z1] = this.box; for (let k = 0; k < 40; k++) { q.rad = r.range(8, 17); q.cx = r.range(x0 + 8, x1 - 8); q.cz = r.range(z0 - 2, z1 + 6); if ([0, 1, 2, 3, 4, 5, 6, 7].every((i) => this.terrain.beyond(q.cx + Math.cos(i * 0.785) * q.rad, q.cz + Math.sin(i * 0.785) * q.rad) < -8)) break; }
-    q.way = r() < 0.5 ? 1 : -1; q.pace = r.range(6.5, 9) * (q.kind === 'kestrel' || q.kind === 'eagle' ? 0.85 : 1); q.up = Math.max(this.terrain.height(q.cx, q.cz), 0) + r.range(9, 22); q.left = r.range(20, 55);
+    q.way = r() < 0.5 ? 1 : -1; q.pace = r.range(6.5, 9) * (q.kind === 'kestrel' || q.kind === 'eagle' ? 0.85 : 1); q.up = Math.max(this.terrain.height(q.cx, q.cz), 0) + r.range(9, 22) + (this.gentle ? 15 : 0); q.left = r.range(20, 55);
   }
 
   at(q, a) { const w = (q.way * q.pace) / q.rad; return { p: { x: q.cx + Math.cos(a) * q.rad, y: q.up + Math.sin(a * 2 + q.phase) * 0.9, z: q.cz + Math.sin(a) * q.rad }, v: { x: -Math.sin(a) * q.rad * w, y: Math.cos(a * 2 + q.phase) * 1.8 * w, z: Math.cos(a) * q.rad * w } }; }
@@ -81,7 +81,7 @@ export class Raptors {
   update(dt, prey) {
     if (!this.box || !dt) return; const r = this.r, [x0, x1, z0, z1] = this.box, there = !!prey && prey.x > x0 - 6 && prey.x < x1 + 6 && prey.z > z0 - 6 && prey.z < z1 + 6, close = !!prey && prey.x > x0 - 90 && prey.x < x1 + 90 && prey.z > z0 - 90 && prey.z < z1 + 90;
     if (prey && this.was) { const k = Math.min(1, dt * 9), c = (v) => Math.max(-7, Math.min(7, v)); this.vx += (c((prey.x - this.was.x) / dt) - this.vx) * k; this.vz += (c((prey.z - this.was.z) / dt) - this.vz) * k; } else this.vx = this.vz = 0; this.was = prey && { x: prey.x, z: prey.z };
-    if (!there) this.there = false; else if (!this.there) { this.there = true; this.wait = r.range(...DIVE.first); } else if ((this.wait -= dt) < 0) this.wait = this.hunt(prey) ? r.range(...DIVE.gap) : 1;
+    if (!there || this.gentle) this.there = false; else if (!this.there) { this.there = true; this.wait = r.range(...DIVE.first); } else if ((this.wait -= dt) < 0) this.wait = this.hunt(prey) ? r.range(...DIVE.gap) : 1;
     for (const q of this.list) {
       q.struck = Math.max(0, (q.struck || 0) - dt); if (!close && q.state !== 'dive') { if (q.state === 'soar') q.a += (q.way * q.pace * dt) / q.rad; continue; }
       if (q.state === 'sit') {
@@ -99,6 +99,10 @@ export class Raptors {
       if (close && (q.call -= dt) < 0) { q.call = r.range(18, 60); if (q.state !== 'dive') this.onCry?.(q, false); }
     }
   }
+
+  /** For the ending at the centre (world/birds.js): from now on they leave you alone, and fly higher, round the building. */
+  get tame() { return !!this.gentle; }
+  set tame(yes) { if (yes === this.tame) return; this.gentle = yes; if (yes && this.box) for (const q of this.list) if (q.state === 'dive' || q.state === 'soar') this.rise(q, this.r.range(3, 5)); }
 
   /** Begin again: whoever was diving thinks better of it. */
   reset() { this.there = false; this.was = null; for (const q of this.list) if (q.state === 'dive') this.rise(q, 3); }

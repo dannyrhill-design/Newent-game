@@ -6,7 +6,7 @@ import { ENDINGS } from './world/wins.js';
  * Kept in the browser between visits. "Start over" and Game Over call forget(). No drawing code in here.
  *
  *   quest.saved   whether the last scene has been seen to its end: the town is clean and sunny from then on (see world/saved.js).
- *   quest.ended   which of the three endings that was, or '' (see world/wins.js). A game saved before there were three had the lake's.
+ *   quest.ended   which of the endings that was, or '' (see world/wins.js). A game saved before there were others had the lake's.
  *   quest.risen   whether the door has come up out of the lake since the fifth was solved (see world/ending.js).
  */
 const kept = { read() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* private browsing */ } } };
