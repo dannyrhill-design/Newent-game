@@ -73,7 +73,8 @@ def join(a, folder, sound):
     if missing: return print(f'{len(missing)} frames are still missing, the first is {missing[0]}. The film is not joined yet.')
     t = os.path.join(folder, 'frames.txt')
     with open(t, 'w', encoding='utf-8') as f: f.write('ffconcat version 1.0\n' + ''.join(f"file '{os.path.relpath(p, folder).replace(os.sep, '/')}'\nduration {a.step / FPS:.8f}\n" for p in L))
-    out = os.path.join(os.path.dirname(folder), f'the-newent-horror-trailer-{a.width}.mp4'); base = [ff, '-y', '-v', 'error', '-stats', '-f', 'concat', '-safe', '0', '-i', t, '-i', sound, '-map', '0:v', '-map', '1:a', '-r', str(FPS), '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', '-t', '180']
+    out = os.path.join(os.path.dirname(folder), f'the-newent-horror-trailer-{a.width}.mp4'); base = [ff, '-y', '-v', 'error', '-stats', '-f', 'concat', '-safe', '0', '-i', t, '-i', sound, '-map', '0:v', '-map', '1:a', '-vf', 'scale=out_color_matrix=bt709:out_range=tv',  # the colours of HD and 4K film, and a label that says so
+        '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-r', str(FPS), '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', '-t', '180']
     print('Joining the film...'); ok = subprocess.run(base + ['-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', out]).returncode == 0
     if a.width >= 3840 and ok: subprocess.run(base + ['-c:v', 'libx265', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p10le', '-tag:v', 'hvc1', out.replace('.mp4', '-hevc.mp4')])
     print('The film is ready: ' + out if ok else 'FFmpeg could not join the film.')
