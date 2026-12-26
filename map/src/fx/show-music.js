@@ -91,6 +91,7 @@ const STYLES = {
 const SHOWS = {
   fair: { parts: [['dance', 'dance'], ['rise', 'rise'], ['dusk', 'dusk'], ['fireworks', 'full'], ['words', 'words']] },
   full: { parts: [['flowers', 'flowers'], ['scarecrows', 'scarecrows'], ['fair', 'dance'], ['street', 'street'], ['globe', 'globe'], ['shatter', 'hush'], ['after', 'full']] },
+  birds: { parts: [['depart', 'depart'], ['gallop', 'gallop'], ['race', 'race'], ['crash', 'hush'], ['soar', 'soar'], ['dusk', 'dusk'], ['first', 'full'], ['words', 'words']] },
   opening: { parts: [['day', 'day'], ['globe', 'caught'], ['decay', 'decay'], ['menu', 'after']], once: true, sag: true },
 };
 const SILENCE = 2.6; // seconds left to the breaking glass
@@ -106,10 +107,27 @@ export function plan(kind, marks) {
   return { bars, once: !!show.once, sag: !!show.sag };
 }
 
+const RIDE_CHORDS = [[38, 62, 65, 69], [38, 62, 65, 69], [34, 62, 65, 70], [36, 60, 64, 67], [38, 62, 65, 69], [41, 60, 65, 69], [34, 58, 62, 65], [33, 61, 64, 69]]; // D minor, and at the end of every eight bars the pull back to it
+Object.assign(STYLES, {
+  /** The birds of prey ending: the wheels taking up their rhythm, then going round the town in it, then nothing held back. `push`: 0, 1, 2. */
+  depart(i, n, random, push = 0) {
+    const { out, put } = sheet(random), [low, ...tones] = RIDE_CHORDS[i % 8], k = n > 1 ? i / (n - 1) : 1, last = i === n - 1;
+    const wheels = push ? 4 : i < n / 3 ? 1 : 2, up = push === 2 ? 2 * Math.floor(i / 2) : 0; // the last part climbs a tone every two bars
+    for (let b = 0; b < 4 * wheels; b++) { const strong = b % wheels === 0; put('tabor', b / wheels, 60, 0.2, (strong ? 0.6 : 0.3) * (0.55 + 0.2 * push + 0.25 * k), b % 2 ? 0.25 : -0.25); if (push) put('bowed', b / wheels, low + up + (b % 4 === 3 ? 19 : 12), 0.24, 0.32 + 0.1 * push, 0.4); }
+    put('hum', 0, low + up, 4.3, 0.5); tones.forEach((m, j) => put('strings', 0, m + up - (push ? 0 : 12), 4.4, (push ? 0.26 : 0.1) + 0.14 * k + 0.05 * push, (j - 1) * 0.5)); for (let b = 0; b < 4; b++) if (push) put('upright', b, low + up, 0.5, 0.6);
+    if (push) [[0, 2], [1.5, 1], [2, 2], [3, 1]].forEach(([b, j]) => put('lead', b, tones[(j + i) % 3] + up + 12, 0.9, 0.3 + 0.12 * push, 0.1)); else if (i % 2) put('bell', 0, tones[2] + 12, 4, 0.24, -0.4);
+    if (push === 2) { tones.forEach((m, j) => put('choir', 0, m + up, 4.3, 0.3, (j - 1) * 0.4)); for (let b = 0; b < 8; b++) put('jingle', b / 2, 60, 0.1, 0.2, 0.3); } if (last) put('sweep', 1, 60, 3, 0.3 + 0.1 * push); return out;
+  },
+  gallop: (i, n, random) => STYLES.depart(i, n, random, 1),
+  race: (i, n, random) => STYLES.depart(i, n, random, 2),
+  /** In the air over the town. */
+  soar: (i, n, random) => bar(-11 + (i % 6), random),
+});
+
 export const notes = ({ style, i, n }, random = Math.random) => STYLES[style](i, n, random);
 
 export class ShowMusic extends FinaleMusic {
-  /** `kind`: 'fair', 'full' or 'opening'. `marks`: when each part begins, in seconds of the scene; see SHOWS. */
+  /** `kind`: 'fair', 'full', 'birds' or 'opening'. `marks`: when each part begins, in seconds of the scene; see SHOWS. */
   constructor(ctx, out, kind, marks, random = Math.random) { super(ctx, out, random); this.marks = marks; this.plan = plan(kind, marks); }
 
   start() { if (this.on) return; super.start(); this.n = null; this.next = null; this.played = []; this.count = 0; this.flat?.stop(); this.flat = null; }

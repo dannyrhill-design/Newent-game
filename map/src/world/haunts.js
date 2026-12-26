@@ -114,8 +114,8 @@ export class GhostTrain {
 
   get x() { return LINE.x; }
   y(z) { return railY(z); }
-  /** It is there to be seen, moving or not. */
-  get running() { return this.step === 'running' || this.waiting; }
+  /** It is there to be seen, moving or not. `hidden`: you are on it. */
+  get running() { return !this.hidden && (this.step === 'running' || this.waiting); }
   get waiting() { return this.step === 'waiting'; }
   call() { if (this.called) return; this.called = true; if (this.step === 'away') this.left = Math.min(this.left, 0.5); }
   release() { this.called = false; if (this.waiting) this.step = 'running'; }

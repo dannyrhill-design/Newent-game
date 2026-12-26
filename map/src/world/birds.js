@@ -55,7 +55,8 @@ export class Roost {
 
 export const RIDE = 50; // seconds from the first turn of the wheels to the eagle's breast
 export const SEAT = 2.75; // metres above the rails you ride
-const STILL = 1.6, HASTE = 1.8, STEP = 2, LANE = 206, WIDE = 14; // seconds before it moves; how the speed grows; metres between the points of the course; how far from the middle of town it goes round, and how much further out it swings to pass the eagle
+export const STEP = 2; // metres between the points of the course
+const STILL = 1.6, HASTE = 1.8, LANE = 206, WIDE = 14; // seconds before it moves; how the speed grows; how far from the middle of town it goes round, and how much further out it swings to pass the eagle
 const ROUND = [-0.62, -8.34]; // from where the lap is joined to where the train leaves it, in radians from the south: the way the line already runs, a whole turn, and on to the eagle
 const by = Math.atan2(EAGLE.x - CX, EAGLE.z - CZ); // the way the eagle lies from the middle
 
