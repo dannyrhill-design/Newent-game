@@ -2,10 +2,12 @@ import * as THREE from 'three';
 import { rng } from '../world/rng.js';
 import { CHURCH as C, CHURCHYARD, TREES, EVERGREENS, LAMPS } from '../world/layout.js';
 import { beside } from '../world/streets.js';
-import { frameAt } from './batch.js';
+import { Batch, frameAt } from './batch.js';
 import { roof } from './houses.js';
-import { walls, floor, lantern, churchFittings } from './interiors.js';
+import { walls, lantern, churchFittings } from './interiors.js';
 import { SAVED, worn } from '../world/saved.js';
+import { SOLID } from './octopus.js';
+import { CHANCEL_ARCH, NIGHTS, painted, roll, soften, twist, vaults } from './chapel.js';
 
 /**
  * St Mary's: a tall tower and spire on the south side of a wide seventeenth-century
@@ -17,6 +19,7 @@ import { SAVED, worn } from '../world/saved.js';
 const NAVE = { x0: 0, x1: 21, z0: -23.6, z1: 0, eave: 8.2, rise: 6.2 };
 const CHANCEL = { x0: 20.6, x1: 35.4, z0: -17.8, z1: -6.7, eave: 5.6, rise: 5.6 };
 const CHAPEL = { x0: 20.6, x1: 31, z0: -6.7, z1: 0, eave: 4.9, rise: 4.1 };
+export const HALLS = [NAVE, CHANCEL, CHAPEL]; // eave and rise: the real roof
 const TOWER = { x: 8.3, z: 2.3, half: 3.75, top: 18.6 }, SPIRE_TOP = 46;
 /** Floor height above the lowest corner, clear of the sloping ground outside, and how thick the walls are. */
 const FLOOR = 0.72, T0 = 0.6, INNER = [0.74, 0.7, 0.62];
@@ -55,7 +58,7 @@ export function church(b, terrain, physics) {
     s: () => { for (const x of SOUTH) tall(x, 'moonglass'); buttress(b, 13.1, 6.4); },
     n: (w) => { for (let i = 0; i < 4; i++) { tall((w * (i + 0.5)) / 4); if (i) buttress(b, (w * i) / 4, 6.6); } },
     w: (w) => { gothic(b, w / 2, 2.4, 3.6, 7.6, 3); gothic(b, w * 0.2, 2, 2.3, 5, 3); gothic(b, w * 0.8, 2, 2.3, 5, 3); buttress(b, 0.4, 6.8); buttress(b, w - 0.4, 6.8); },
-  }, { s: { arches: SOUTH.map((x) => [x, 1.9, 2.3, 5.3]), open: [{ x0: T.x - H, x1: T.x + H, y0: -2, y1: NAVE.eave }] }, e: { open: [{ x0: 7.7, x1: 16.8, y0: FLOOR, y1: 5.4 }, { x0: 0.9, x1: 5.9, y0: FLOOR, y1: 4.4 }] } });
+  }, { s: { arches: SOUTH.map((x) => [x, 1.9, 2.3, 5.3]), open: [{ x0: T.x - H, x1: T.x + H, y0: -2, y1: NAVE.eave }] }, e: { arches: [[12.25, FLOOR, CHANCEL_ARCH.w, CHANCEL_ARCH.h]], open: [{ x0: 0.9, x1: 5.9, y0: FLOOR, y1: 4.4 }] } });
   hall(CHANCEL, 'clay', {
     e: (w) => { gothic(b, w / 2, 1.7, 6.2, 7.2, 7); buttress(b, 0.45, 5); buttress(b, w - 0.45, 5); },
     n: (w) => { gothic(b, w * 0.3, 1.8, 1.9, 3.1, 2); gothic(b, w * 0.7, 1.8, 1.9, 3.1, 2); buttress(b, w / 2, 4.6); },
@@ -113,40 +116,44 @@ export function church(b, terrain, physics) {
   b.box('iron', T.x, SPIRE_TOP + 0.75, T.z, 1, 0.05, 0.05); b.box('iron', T.x, SPIRE_TOP + 0.75, T.z, 0.05, 0.05, 1);
   b.box('iron', T.x + 0.1, SPIRE_TOP + 1.5, T.z, 0.75, 0.4, 0.05, [0, 0.6, 0]);
 
-  // --- inside
-  const F = FLOOR, r2 = rng(1884), N = { x0: NAVE.x0 + T0, x1: NAVE.x1 - T0, z0: NAVE.z0 + T0, z1: NAVE.z1 - T0 }, Q = { x0: NAVE.x1, x1: CHANCEL.x1 - T0, z0: CHANCEL.z0 + T0, z1: CHANCEL.z1 - T0 }, K = { x0: NAVE.x1, x1: CHAPEL.x1 - T0, z0: CHAPEL.z0 + T0, z1: CHAPEL.z1 - T0 }, P = { x0: T.x - H + T0, x1: T.x + H - T0, z0: T.z - H + T0, z1: T.z + H - T0 };
-  b.frame(local); floor(b, 'concrete', N.x0, N.x1, N.z0, N.z1, F, r2); floor(b, 'concrete', P.x0, P.x1, N.z1, T.z + H, F, r2); floor(b, 'concrete', N.x1, Q.x1, Q.z0, K.z0, F, r2); floor(b, 'concrete', N.x1, K.x1, K.z0, K.z1, F, r2);
-  // nave: pilasters between the windows, stained timber ceiling in square coffers with a few panels down
-  const nave = walls(b, local, { ...N, y0: F - 0.1, y1: 9 }, 'stone', INNER, { s: null, e: [{ x0: 6.2, x1: 15.3, y0: F, y1: 5.4 }, { x0: 17.1, x1: 22.1, y0: F, y1: 4.4 }] }), pilaster = (x) => { b.box('plaster', x, 4.4, 0.08, 0.62, 7.4, 0.2, null, [0.7, 0.67, 0.6]); b.box('plaster', x, F + 0.6, 0.12, 0.8, 1.2, 0.3, null, [0.66, 0.63, 0.56]); b.box('plaster', x, 7.8, 0.12, 0.86, 0.3, 0.32, null, [0.76, 0.73, 0.65]); };
-  const tablet = (x, y) => { b.box('concrete', x, y, 0.05, 0.95, 1.3, 0.1, null, [0.95, 0.93, 0.88]); b.box('slate', x, y - 0.05, 0.11, 0.7, 0.85, 0.02, null, [0.3, 0.3, 0.32]); b.box('concrete', x, y + 0.74, 0.08, 1.12, 0.12, 0.2, null, [0.95, 0.93, 0.88]); };
+  // --- inside: a soft Sistine Chapel, drawn straight here and bent by `soften` at the end. The paintings and the bend are in chapel.js
+  const F = FLOOR, N = { x0: NAVE.x0 + T0, x1: NAVE.x1 - T0, z0: NAVE.z0 + T0, z1: NAVE.z1 - T0 }, Q = { x0: NAVE.x1, x1: CHANCEL.x1 - T0, z0: CHANCEL.z0 + T0, z1: CHANCEL.z1 - T0 }, K = { x0: NAVE.x1, x1: CHAPEL.x1 - T0, z0: CHAPEL.z0 + T0, z1: CHAPEL.z1 - T0 }, P = { x0: T.x - H + T0, x1: T.x + H - T0, z0: T.z - H + T0, z1: T.z + H - T0 };
+  const shell = b; b = shell.inside ||= new Batch(); b.frame(local);
+  const lay = (x0, x1, z0, z1) => b.quad('marble', [x0, F, z1], [x1, F, z1], [x1, F, z0], [x0, F, z0], [[x0, -z1], [x1, -z1], [x1, -z0], [x0, -z0]].map((q) => q.map((v) => v / 4.4)), [1, 1, 1]); lay(N.x0, N.x1, N.z0, N.z1); lay(P.x0, P.x1, N.z1, T.z + H); lay(N.x1, Q.x1, Q.z0, Q.z1); lay(N.x1, K.x1, Q.z1, K.z1);
+  const plain = [1, 1, 1], WALL = { y0: F - 0.1, y1: 9 }, blank = { n: null, s: null, e: null, w: null }, room = (q) => walls(b, local, q, 'fresco', plain, blank), glass = (...q) => gothic(b, ...q, 'glasswork');
+  const GOLD = [1, 0.72, 0.2], CLEAR = 0.16; // how far the painted walls east of the nave stand off its old stone wall, which doesn't bend
+  const edged = (on, k, x0, x1, y) => on(k, () => { const p = [[x0, F], [x0, y - 0.2], [x0 + 0.2, y]], n = Math.ceil((x1 - x0) / 0.5); for (let i = 1; i < n; i++) p.push([x0 + 0.2 + ((x1 - x0 - 0.4) * i) / n, y]); p.push([x1 - 0.2, y], [x1, y - 0.2], [x1, F]); b.pipe('gilt', p.map(([x, v]) => [x, v, 0.04]), 0.13, GOLD, 9); }); // a soft gilded roll round an opening, over the joint
+  const nave = room(N), wide = CHANCEL_ARCH, side = [{ x0: 17.1, x1: 22.1, y0: F, y1: 4.4 }], column = (x, i) => twist(b, x, F, 7.3, 0.27, 2.2, i);
   nave('s', (w) => {
-    pierced(b, 'stone', 0, w, F - 0.1, 8.6, 0, { arches: SOUTH.map((x) => [N.x1 - x, 1.9, 2.3, 5.3]), open: [{ x0: N.x1 - T.x - H, x1: N.x1 - T.x + H, y0: F - 0.1, y1: 8.6 }] }, INNER);
-    for (const x of SOUTH) archReveal(b, 'plaster', N.x1 - x, 1.9, 2.3, 5.3, 0, T0 - 0.02, [0.8, 0.77, 0.7]); pilaster(3.25);
+    painted(b, 's', () => pierced(b, 'fresco', 0, w, WALL.y0, WALL.y1, 0, { open: [{ x0: N.x1 - T.x - H, x1: N.x1 - T.x + H, y0: F - 0.1, y1: WALL.y1 }] }, plain));
+    for (const x of SOUTH) glass(N.x1 - x, 1.9, 2.3, 5.3, 3); column(3.25, 1); column(16.4, 2); roll(b, 0, N.x1 - T.x - H, 7.3); roll(b, N.x1 - T.x + H, w, 7.3);
   });
-  nave('n', (w) => { const o = (NAVE.x1 - NAVE.x0) / 4; for (let i = 0; i < 4; i++) gothic(b, NAVE.x1 - o * (i + 0.5) - T0, 1.9, 2.3, 5.3, 3); for (const x of [0.32, o - T0, o * 2 - T0, o * 3 - T0, w - 0.32]) pilaster(x); for (const x of [o * 1.5 - T0 + 2, o * 2.5 - T0 + 2]) tablet(x, 3.4); });
-  nave('w', (w) => { gothic(b, w / 2, 4.6, 3.4, 3.8, 3); tablet(5, 2.4); tablet(17, 2.4); });
-  nave('e', () => { b.reveal('plaster', { x0: 6.2, x1: 15.3, y0: F, y1: 5.4 }, 0, T0, INNER); b.reveal('plaster', { x0: 17.1, x1: 22.1, y0: F, y1: 4.4 }, 0, T0, INNER); for (const x of [5.75, 15.75]) pilaster(x); b.box('darkwood', 10.75, 5.52, 0.06, 9.6, 0.32, 0.2, null, [0.4, 0.33, 0.27]); b.box('darkwood', 19.6, 4.52, 0.06, 5.4, 0.28, 0.2, null, [0.4, 0.33, 0.27]); tablet(2.6, 3.6); for (const [x, y, w, h, ink] of [[16.05, 3.9, 0.55, 0.62, 0], [16.75, 4, 0.6, 0.8, 0], [16.1, 3, 0.62, 0.8, 1], [16.78, 2.95, 0.56, 0.72, 0], [16.4, 2, 0.5, 0.66, 0], [4.7, 3.3, 0.6, 0.95, 0], [4.7, 2.1, 0.55, 0.6, 1]]) { b.box('smooth', x, y, 0.16, w, h, 0.09, null, ink ? [0.1, 0.1, 0.11] : [1.2, 1.18, 1.1]); b.box('smooth', x, y + h / 2 + 0.05, 0.18, w + 0.1, 0.07, 0.15, null, [1.1, 1.08, 1]); b.box('smooth', x, y - h / 2 - 0.05, 0.17, w * 0.5, 0.1, 0.1, null, ink ? [1.1, 1.08, 1] : [0.1, 0.1, 0.11]); for (let i = 0; i < 4; i++) b.box('smooth', x, y + h * (0.26 - i * 0.16), 0.207, w * (0.7 - i * 0.08), 0.022, 0.004, null, ink ? [0.9, 0.86, 0.7] : [0.2, 0.2, 0.2]); } });
-  const cw = (N.x1 - N.x0) / 8, cd = (N.z1 - N.z0) / 9, cy = () => 8.5;
-  for (let i = 0; i < 8; i++) for (let j = 0; j < 9; j++) {
-    const a = N.x0 + cw * i, z = N.z0 + cd * j, y0 = cy(j), y1 = cy(j + 1), g = r2.range(0.8, 1); b.beam('darkwood', [a, y0 - 0.02, z], [a, y1 - 0.02, z + cd], 0.2, 0.3, [0.52, 0.3, 0.18]); b.box('darkwood', a + cw / 2, y0 - 0.02, z, cw, 0.3, 0.2, null, [0.52, 0.3, 0.18]); for (const k of [1, 2]) { b.box('darkwood', a + (cw * k) / 3, y0 - 0.02, z + cd / 2, 0.08, 0.1, cd, null, [0.5, 0.28, 0.17]); b.box('darkwood', a + cw / 2, y0 - 0.02, z + (cd * k) / 3, cw, 0.1, 0.08, null, [0.5, 0.28, 0.17]); }
-    if ((i === 5 && j === 4) || (i === 6 && j === 4) || (i === 2 && j === 6)) continue; b.quad('wood', [a, y0, z], [a + cw, y0, z], [a + cw, y1, z + cd], [a, y1, z + cd], undefined, [1.05 * g, 0.62 * g, 0.38 * g]);
-  }
-  // chancel and chapel, open to the rafters
-  const gable = (h, x, len, y, on) => on('e', () => b.tri('stone', [0, y, 0], [len, y, 0], [len / 2, h.eave + h.rise - 0.25, 0], INNER));
-  const chancel = walls(b, local, { ...Q, y0: F - 0.1, y1: 6.1 }, 'plaster', [0.72, 0.7, 0.62], { w: null, s: [{ x0: Q.x1 - 30, x1: Q.x1 - 22, y0: F, y1: 3.6 }] }); gable(CHANCEL, 0, Q.z1 - Q.z0, 6.1, chancel);
-  chancel('n', () => { for (const x of [25.04, 30.96]) gothic(b, x - Q.x0, 1.9, 1.9, 3.1, 2); tablet(7, 2.9); }); chancel('e', (w) => gothic(b, w / 2, 1.9, 5.8, 6.6, 7)); chancel('s', () => { b.reveal('stone', { x0: Q.x1 - 30, x1: Q.x1 - 22, y0: F, y1: 3.6 }, 0, 2 * T0, INNER); gothic(b, Q.x1 - 33.2, 2.1, 1.4, 2.6, 2); });
-  const chapel = walls(b, local, { ...K, y0: F - 0.1, y1: 5.5 }, 'stone', INNER, { w: null, n: [{ x0: 22 - K.x0, x1: 30 - K.x0, y0: F, y1: 3.6 }] }); gable(CHAPEL, 0, K.z1 - K.z0, 5.5, chapel);
-  chapel('e', (w) => gothic(b, w / 2, 2.3, 2, 3.8, 3)); chapel('s', () => { for (const x of [2.3, 8.3]) gothic(b, K.x1 - CHAPEL.x0 - x, 1.7, 1.7, 2.8, 2); });
-  for (const [h, q] of [[CHANCEL, Q], [CHAPEL, K]]) for (let x = q.x0 + 0.8; x < q.x1; x += 1.9) { const mid = (h.z0 + h.z1) / 2, half = (h.z1 - h.z0) / 2; for (const s of [-1, 1]) b.beam('darkwood', [x, h.eave - 0.15, mid + s * (half - 0.2)], [x, h.eave + h.rise - 0.45, mid], 0.18, 0.2, [0.42, 0.36, 0.3]); b.box('darkwood', x, h.eave + h.rise * 0.52, mid, 0.16, 0.2, half * 0.98, null, [0.42, 0.36, 0.3]); }
+  nave('n', (w) => { painted(b, 'n', () => b.wall('fresco', 0, w, WALL.y0, WALL.y1, 0, [], plain)); const o = (NAVE.x1 - NAVE.x0) / 4; for (let i = 0; i < 4; i++) glass(NAVE.x1 - o * (i + 0.5) - T0, 1.9, 2.3, 5.3, 3); [0.32, o - T0, o * 2 - T0, o * 3 - T0, w - 0.32].forEach(column); roll(b, 0, w, 7.3); });
+  nave('w', (w) => { painted(b, 'w', () => b.wall('fresco', 0, w, WALL.y0, 11.2, 0, [], plain)); roll(b, 0, w, F + 0.12, 0.2); });
+  nave('e', (w) => { painted(b, 'e', () => pierced(b, 'fresco', 0, w, WALL.y0, 11.2, 0, { arches: [[10.75, F, wide.w, wide.h]], open: side }, plain)); archReveal(b, 'daub', 10.75, F, wide.w, wide.h, 0, T0 + CLEAR, [0.95, 0.35, 0.7]); b.reveal('daub', side[0], 0, T0 + CLEAR, [0.3, 0.75, 0.9]); const p = outline(10.75, F, wide.w, wide.h, 12); b.pipe('gilt', p.map(([x, y]) => [x, y, 0.05]), 0.17, [1, 0.72, 0.2], 9);  });
+  edged(nave, 'e', 17.1, 22.1, 4.4);
+  vaults(b);
+  // chancel and chapel, all of them night sky
+  const night = (q, y1, cut) => { const on = room(q); for (const [k, len] of [['n', q.x1 - q.x0], ['s', q.x1 - q.x0], ['e', q.z1 - q.z0], ['w', q.z1 - q.z0]]) if (cut[k] !== null) on(k, () => pierced(b, 'sky', 0, len, F - 0.1, /[ew]/.test(k) ? y1 + 3.4 : y1, 0, cut[k], plain)); return on; };
+  const chancel = night({ ...Q, x0: Q.x0 + CLEAR }, 6.1, { s: { open: [{ x0: Q.x1 - 30, x1: Q.x1 - 22, y0: F, y1: 3.42 }] }, w: { arches: [[Q.z1 + 12.25, F, wide.w, wide.h]] } });
+  chancel('n', () => { for (const x of [25.04, 30.96]) glass(x - Q.x0 - CLEAR, 1.9, 1.9, 3.1, 2); }); chancel('s', () => { b.reveal('daub', { x0: Q.x1 - 30, x1: Q.x1 - 22, y0: F, y1: 3.42 }, 0, 2 * T0, [0.3, 0.75, 0.9]); glass(Q.x1 - 33.2, 2.1, 1.4, 2.6, 2); });
+  const chapel = night({ ...K, x0: K.x0 + CLEAR }, 5.5, { n: { open: [{ x0: 22 - K.x0 - CLEAR, x1: 30 - K.x0 - CLEAR, y0: F, y1: 3.42 }] }, w: { open: [{ x0: K.z1 + 0.9, x1: K.z1 + 5.9, y0: F, y1: 4.4 }] } });
+  edged(chancel, 's', Q.x1 - 30, Q.x1 - 22, 3.42); edged(chapel, 'n', 22 - K.x0 - CLEAR, 30 - K.x0 - CLEAR, 3.42); edged(chapel, 'w', K.z1 + 0.9, K.z1 + 5.9, 4.4);
+  chancel('w', () => b.pipe('gilt', outline(Q.z1 + 12.25, F, wide.w, wide.h, 12).map(([x, y]) => [x, y, 0.04]), 0.15, GOLD, 9));
+  chapel('e', (w) => glass(w / 2, 2.3, 2, 3.8, 3)); chapel('s', () => { for (const x of [2.3, 8.3]) glass(K.x1 - CHAPEL.x0 - x, 1.7, 1.7, 2.8, 2); });
+  for (const h of NIGHTS) for (let x = h.x0 + 1.2; x < h.x1 - 0.6; x += 2.3) { const mid = (h.z0 + h.z1) / 2, half = (h.z1 - h.z0) / 2; b.pipe('gilt', Array.from({ length: 49 }, (_, i) => { const t = -Math.cos((i / 48) * Math.PI); return [x, h.spring - 0.06 + h.rise * (1 - Math.abs(t) ** 1.5) * 0.985, mid + t * half * 0.985]; }), 0.09, [1, 0.72, 0.2], 8); }
   // the porch under the tower, with ribs for its vault
   const porch = walls(b, local, { ...P, y0: F - 0.1, y1: 5.5 }, 'stone', INNER, { n: null, s: null }), pw = P.x1 - P.x0;
   porch('s', () => { pierced(b, 'stone', 0, pw, F - 0.1, 5.5, 0, { arches: [[pw / 2, DOOR.y, DOOR.w, DOOR.h]] }, INNER); archReveal(b, 'stone', pw / 2, DOOR.y, DOOR.w, DOOR.h, 0, T0, INNER); });
   porch('n', () => { pierced(b, 'stone', 0, pw, F - 0.1, 5.5, 0, { arches: [[pw / 2, ARCH.y, ARCH.w, ARCH.h]] }, INNER); archReveal(b, 'stone', pw / 2, ARCH.y, ARCH.w, ARCH.h, 0, T0, INNER); });
+  nave('s', () => painted(b, 's', () => { b.frame(b.m.clone().multiply(frameAt(0, 0, 1.12, 1, 0))); pierced(b, 'fresco', N.x1 - T.x - H, N.x1 - T.x + H, F - 0.1, WALL.y1, 0, { arches: [[N.x1 - T.x, ARCH.y, ARCH.w, ARCH.h]] }, plain); arch(b, N.x1 - T.x, ARCH.y, ARCH.w + 0.2, ARCH.h + 0.12, 0.03, 0.22); archReveal(b, 'daub', N.x1 - T.x, ARCH.y, ARCH.w, ARCH.h, 0, 0.32, [0.95, 0.35, 0.7]); for (const [x, d] of [[N.x1 - T.x - H, -1], [N.x1 - T.x + H, 1]]) b.quad('fresco', ...(d < 0 ? [[x, F, -1.14], [x, F, 0], [x, WALL.y1, 0], [x, WALL.y1, -1.14]] : [[x, F, 0], [x, F, -1.14], [x, WALL.y1, -1.14], [x, WALL.y1, 0]]), [[x, F], [x + 0.9, F], [x + 0.9, WALL.y1], [x, WALL.y1]], plain); })); // the tower stands a little way into the nave: its face there is painted too
   b.quad('stone', [P.x0, 5.5, P.z0], [P.x1, 5.5, P.z0], [P.x1, 5.5, P.z1], [P.x0, 5.5, P.z1], undefined, [0.6, 0.57, 0.5]);
   const mz = (P.z0 + P.z1) / 2; for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1], [0, -1], [1, 0], [-1, 0]]) for (let i = 0; i < 6; i++) { const q = (k) => { const a = (k / 6) * Math.PI / 2; return [T.x + sx * (pw / 2) * Math.cos(a), 3.6 + 1.85 * Math.sin(a), mz + sz * (P.z1 - mz) * Math.cos(a)]; }; if (!sx || !sz) { if (i < 4) continue; } b.beam('stone', q(i), q(i + 1), 0.13, 0.13, DRESSED); }
-  lantern(b, T.x, 3.6, mz, 1.6); lantern(b, T.x + 1.95, 3, T.z + H + 0.42, 0.25); b.beam('iron', [T.x + 1.95, 3.5, T.z + H], [T.x + 1.95, 3.5, T.z + H + 0.45], 0.035);
-  const lights = [...churchFittings(b, local, F, (x0, x1, z0, z1, y0, y1) => physics.addBox({ ...at((x0 + x1) / 2, (z0 + z1) / 2), dx: C.dx, dz: C.dz, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, y0: base + F + y0 - 0.3, y1: base + F + y1, seeThrough: true })), [T.x, 3.2, mz, 13]]
-    .map(([x, y, z, power]) => ({ ...at(x, z), y: base + y, power, room: "St Mary's Church" })); lights.push({ ...at(T.x + 1.95, T.z + H + 0.55), y: base + 3, power: 3.4 });
+  lantern(b, T.x, 3.6, mz, 1.6); b = shell; b.frame(local); lantern(b, T.x + 1.95, 3, T.z + H + 0.42, 0.25); b.beam('iron', [T.x + 1.95, 3.5, T.z + H], [T.x + 1.95, 3.5, T.z + H + 0.45], 0.035);
+  const lights = [...churchFittings(shell.inside, local, F, (x0, x1, z0, z1, y0, y1) => physics.addBox({ ...at((x0 + x1) / 2, (z0 + z1) / 2), dx: C.dx, dz: C.dz, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, y0: base + F + y0 - 0.3, y1: base + F + y1, seeThrough: true })), [T.x, 3.2, mz, 8]]
+    .map(([x, y, z, power]) => ({ ...at(x, z), y: base + y, power, room: "St Mary's Church" })); for (const [z, tint] of [[-15.4, [0.25, 0.9, 1]], [-9, [1, 0.25, 0.75]]]) lights.push({ ...at(28.6, z), y: base + F + 2.6, power: 5, tint, room: "St Mary's Church" }); lights.push({ ...at(T.x + 1.95, T.z + H + 0.55), y: base + 3, power: 3.4 });
+
+  soften(shell.inside, local, (x, z) => Math.max(...HALLS.map((h) => (x > h.x0 && x < h.x1 && z > h.z0 && z < h.z1 ? h.eave + h.rise * (1 - Math.abs(2 * z - h.z0 - h.z1) / (h.z1 - h.z0)) - 0.3 : -Infinity))));
 
   // --- walls you can't walk through, floors you can stand on
   const gapX = (z0, z1, x0, x1, top, holes) => { let x = x0; for (const [a, c] of [...holes, [x1, x1]]) { if (a > x) solid(x, a, z0, z1, top); x = c; } }, gapZ = (x0, x1, z0, z1, top, holes) => { let z = z0; for (const [a, c] of [...holes, [z1, z1]]) { if (a > z) solid(x0, x1, z, a, top); z = c; } };
@@ -154,11 +161,12 @@ export function church(b, terrain, physics) {
   gapX(CHANCEL.z0 - 0.2, Q.z0, NAVE.x1, CHANCEL.x1 + 0.2, 9, []); gapX(Q.z1, K.z0, NAVE.x1, CHANCEL.x1 + 0.2, 9, [[22, 30]]); gapZ(Q.x1, CHANCEL.x1 + 0.2, CHANCEL.z0, CHANCEL.z1, 9, []);
   gapX(K.z1, CHAPEL.z1 + 0.2, NAVE.x1, CHAPEL.x1 + 0.2, 7, []); gapZ(K.x1, CHAPEL.x1 + 0.2, CHAPEL.z0, CHAPEL.z1 + 0.2, 7, []);
   const dw = DOOR.w / 2, aw = ARCH.w / 2; gapX(P.z1, T.z + H + 0.25, T.x - H - 0.6, T.x + H + 0.6, T.top, [[T.x - dw, T.x + dw]]); gapX(T.z - H, P.z0, T.x - H, T.x + H, T.top, [[T.x - aw, T.x + aw]]); gapZ(T.x - H - 0.6, P.x0, 0, T.z + H, T.top, []); gapZ(P.x1, T.x + H + 0.6, 0, T.z + H, T.top, []); gapZ(T.x - H, P.x0, T.z - H, 0, T.top, []); gapZ(P.x1, T.x + H, T.z - H, 0, T.top, []);
+  for (const q of SOLID) solid(...q, 3); // the arms of the octopus
   solid(CHAPEL.x0 + 4.1, CHAPEL.x0 + 6.5, 0, 1.6, 3);
   const rect = (x0, x1, z0, z1) => ({ ...at((x0 + x1) / 2, (z0 + z1) / 2), dx: C.dx, dz: C.dz, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2 });
   for (const q of [[NAVE.x0, NAVE.x1, NAVE.z0, NAVE.z1], [P.x0, P.x1, NAVE.z1 - 0.1, T.z + H + 0.05], [NAVE.x1 - 0.1, CHANCEL.x1, CHANCEL.z0, CHANCEL.z1], [NAVE.x1 - 0.1, CHAPEL.x1, CHAPEL.z0 - 0.1, CHAPEL.z1]]) { physics.addFloor({ ...rect(...q), y0: base + F }); physics.addRoom({ name: "St Mary's Church", ...rect(q[0], q[1], q[2], q[3] > 1 ? P.z1 : q[3]), y0: base + F - 0.3, y1: base + 9 }); }
   const door = at(T.x, T.z + H + 0.1), glow = at(CHANCEL.x1 + 0.6, (CHANCEL.z0 + CHANCEL.z1) / 2);
-  return { base, floor: base + F, inside: { nave: at(17.5, -11.8), porch: at(T.x, mz), chancel: at(29.5, -12.2), chapel: at(23, -3.4) }, lights, door, glow: { ...glow, y: base + 4.5 } };
+  return { base, floor: base + F, frame: local, inside: { nave: at(17.5, -11.8), porch: at(T.x, mz), chancel: at(29.5, -12.2), chapel: at(23, -3.4) }, lights, door, glow: { ...glow, y: base + 4.5 } };
 }
 
 /** A wall with square openings and pointed arches ([x, y, w, h]) cut through it. */

@@ -16,8 +16,11 @@ export const KEYS = {
 
 export function drawing(w = W, h = H) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; }
 
-/** A picture that is there when it is there: draw it once `ready`. */
-export function picture(url) { const i = new Image(); i.ready = false; i.onload = () => { i.ready = true; }; i.src = url; return i; }
+let waiting = []; // pictures named so far that nobody has needed
+/** A picture that is there when it is there: draw it once `ready`. None is fetched before the first `fetchPictures`. */
+export function picture(url) { const i = new Image(); i.ready = false; i.onload = () => { i.ready = true; }; if (waiting) waiting.push([i, url]); else i.src = url; return i; }
+/** Somebody has come to a machine: fetch every picture. Until then none of them holds up the opening of the page. */
+export function fetchPictures() { const all = waiting || []; waiting = null; for (const [i, url] of all) i.src = url; }
 
 /** The buttons: down (held), hit (pressed since the last step). */
 export class Pad {

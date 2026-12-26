@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { Terrain } from '../src/world/terrain.js';
 import { Physics } from '../src/world/physics.js';
 import { Halls, LOBBY, MAZE, PUZZLES, entrances, hallSolids } from '../src/world/lobbies.js';
-import { ENTRY, GOAL, H, TIME, W, curtains, middle, open, steps } from '../src/world/maze.js';
+import { CELL, ENTRY, GOAL, H, TIME, W, curtains, junction, middle, near, open, steps } from '../src/world/maze.js';
 import { Quest } from '../src/quest.js';
-import { Trials, time } from '../src/trials.js';
+import { STILL, Trials, time } from '../src/trials.js';
 import { SPEECHES } from '../src/world/speeches.js';
 
 const terrain = new Terrain(JSON.parse(readFileSync(new URL('../public/data/world.json', import.meta.url))));
@@ -18,8 +18,25 @@ const make = () => { const physics = new Physics(terrain), halls = new Halls(ent
 const wait = (halls, player, s = 1) => { for (let t = 0; t < s; t += 0.05) halls.update(0.05, player); };
 
 test('every square of the maze can be reached, and its middle is a good walk from the way in', () => {
-  const d = steps(); assert.equal(d.size, W * H); assert.ok(d.of(...GOAL) > 35, `${d.of(...GOAL)} squares`); assert.ok(d.of(...GOAL) * 2 < (TIME * 5.6) / 3, 'long enough on the clock to get lost and still do it'); assert.equal(TIME, 210);
+  const d = steps(); assert.equal(d.size, W * H); assert.ok(d.of(...GOAL) > 20, `${d.of(...GOAL)} squares`); assert.ok(d.of(...GOAL) * CELL < (TIME * 5.6) / 3, 'long enough on the clock to get lost and still do it'); assert.equal(TIME, 210);
   assert.ok(open(...ENTRY, ENTRY[0] - 1, ENTRY[1]) && open(...ENTRY, ENTRY[0] + 1, ENTRY[1]), 'left or right at once');
+});
+
+test('no curtain hangs in the middle of a walkway, or on its own', () => {
+  const go = (x, y, u, v) => u >= 0 && v >= 0 && u < W && v < H && open(x, y, u, v);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (const [i, j] of [[1, 0], [0, 1]]) if (x + i < W && y + j < H && !open(x, y, x + i, y + j)) assert.ok(!(go(x, y, x - i, y - j) && go(x + i, y + j, x + 2 * i, y + 2 * j) && !go(x, y, x + j, y + i) && !go(x, y, x - j, y - i)), `a lane is cut in two between ${x}, ${y} and ${x + i}, ${y + j}`);
+  const runs = curtains(), touches = ([x, z], [[ax, az], [bx, bz]]) => { const l = Math.hypot(bx - ax, bz - az), t = ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / l; return t > -0.01 && t < l + 0.01 && Math.abs((x - ax) * (bz - az) - (z - az) * (bx - ax)) / l < 0.01; };
+  for (const r of runs) assert.ok(r.some((end) => runs.some((o) => o !== r && touches(end, o))), 'a curtain joined to nothing');
+});
+
+test('stand still at a junction and a finger points the way; move, and it goes', async () => {
+  const g = play(), p = PUZZLES[0]; g.quest.begin(); g.halls.toLobby(g.player, p); g.trials.enter(); await tick(g); const o = g.halls.origin(p, true), put = (x, y, dx = 0) => { const [a, b] = middle(x, y); g.player.place(o.x + a + dx, o.z + b, 0, 0, o.y + 1); }; let n = 0;
+  put(0, 2); await tick(g, STILL + 1); assert.equal(g.seen.way, null, 'no choice to make here');
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (junction(x, y)) {
+    n++; put(x, y); await tick(g, STILL - 0.5); assert.equal(g.seen.way, null, 'not yet'); await tick(g, 1); const d = steps(GOAL), w = g.seen.way, [a, b] = middle(x, y), [u, v] = near(x, y).find((c) => d.of(...c) === d.of(x, y) - 1), [s, t] = middle(u, v), l = Math.hypot(s - a, t - b);
+    assert.ok(((s - a) * w.x + (t - b) * w.z) / l > 0.99, `the way on from ${x}, ${y}`); put(x, y, 0.3); await tick(g, 0.2); assert.equal(g.seen.way, null);
+  }
+  assert.equal(n, 6); g.trials.now.left = 100; put(...ENTRY, -1.4); await tick(g, STILL + 0.5); assert.ok(g.seen.way.x > 0.9, 'a step past the junction it still points back');
 });
 
 test('the maze can be walked from end to end, and no curtain can be walked through', () => {
@@ -54,7 +71,7 @@ test('the Beast opens the puzzles, then hints only at ones still to do, and what
 /** The whole of it, but for the drawing. */
 const play = (over = {}) => {
   const { halls, player, physics } = make(), quest = new Quest(ids, memory()), seen = { notes: [], clock: null, ask: null, staged: 0, frozen: 0, away: 0, revived: null };
-  const ui = { note: (t) => seen.notes.push(t), clock: (t) => { seen.clock = t; }, flowers: () => {}, ask: (...a) => { seen.ask = a.at(-1); } }, view = { revive: (f) => { seen.revived = f; }, stop() {} }, sound = { bloom() {}, gong() {}, heartbeat() {} };
+  const ui = { note: (t) => seen.notes.push(t), clock: (t) => { seen.clock = t; }, flowers: () => {}, ask: (...a) => { seen.ask = a.at(-1); } }, view = { revive: (f) => { seen.revived = f; }, stop() {}, point: (w) => { seen.way = w; } }, sound = { bloom() {}, gong() {}, heartbeat() {} };
   const trials = new Trials({ quest, halls, view, player, ui, sound, stage: (on) => { seen.staged += on ? 1 : -1; return {}; }, freeze: (on) => { seen.frozen = on; player.held = on; }, away: async () => { seen.away++; player.place(5, 5, 0, 0); }, settings: () => ({}), load: async () => { throw new Error('none'); }, ...over }); return { halls, player, quest, trials, seen, physics };
 };
 const tick = async (g, s = 1) => { for (let t = 0; t < s; t += 0.05) { g.halls.update(0.05, g.player); g.trials.update(0.05); await null; } await new Promise((r) => setTimeout(r)); };

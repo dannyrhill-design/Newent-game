@@ -8,13 +8,15 @@ export function ways({ x, y }) { const n = Math.hypot(x, y); if (n < 0.35) retur
  * it brings it along, so there is no need to look for it. It only draws and measures: whoever owns it hands it the touches.
  */
 export class Stick {
-  constructor(host) {
+  /** `travel`: how far a thumb goes for a full push, as a part of the radius. */
+  constructor(host, travel = 0.62) {
+    this.travel = travel;
     this.el = Object.assign(document.createElement('div'), { className: 'stick' }); this.el.setAttribute('aria-hidden', 'true'); this.el.append(document.createElement('i')); host.append(this.el);
     this.x = this.y = 0; this.held = false; this.onPush = null;
   }
   press(x, y) {
     this.el.style.transform = ''; const b = this.el.getBoundingClientRect(), r = b.width / 2, home = { x: b.left + r, y: b.top + r }, beside = Math.hypot(x - home.x, y - home.y) > r;
-    this.held = true; this.reach = r * 0.62; this.at = beside ? { x, y } : home; if (beside) this.el.style.transform = `translate(${x - home.x}px, ${y - home.y}px)`; this.el.classList.add('held'); this.move(x, y);
+    this.held = true; this.reach = r * this.travel; this.at = beside ? { x, y } : home; if (beside) this.el.style.transform = `translate(${x - home.x}px, ${y - home.y}px)`; this.el.classList.add('held'); this.move(x, y);
   }
   move(x, y) { if (this.held) this.set(push(x - this.at.x, y - this.at.y, this.reach)); }
   release() { this.held = false; this.el.style.transform = ''; this.el.classList.remove('held'); this.set({ x: 0, y: 0 }); }

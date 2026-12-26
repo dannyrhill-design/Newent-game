@@ -2,6 +2,7 @@ import { flower } from './flowers.js';
 import { NEEDED } from './collection.js';
 import { PUZZLES } from './world/lobbies.js';
 import { tap } from './stick.js';
+import { bindHowTo } from './howto.js';
 
 const DEFAULTS = { quality: 'medium', weather: 'random', calm: false, volume: 0.8, music: 0.7, sensitivity: 1, brightness: 1, flip: false, swap: false, steer: true };
 const $ = (q) => document.querySelector(q);
@@ -38,12 +39,13 @@ export function bindUI() {
   };
   shelf.querySelector('button').onclick = closeShelf; for (const b of document.querySelectorAll('.finds')) tap(b, () => cb.collection?.());
   addEventListener('keydown', (e) => { if (!shut) return; e.stopPropagation(); if (e.code === 'Tab') { e.preventDefault(); shelf.querySelector('button').focus(); } if (/^(Escape|KeyC)$/.test(e.code) && !e.repeat) { e.preventDefault(); closeShelf(); } }, true); // nothing typed here reaches the town
+  const howto = bindHowTo({ base: import.meta.env?.BASE_URL, volume: () => s.volume, still: () => s.calm, onOpen: () => cb.reading?.(true), onClose: () => cb.reading?.(false) }); $('#help').onclick = howto.show;
   // a question with two answers. Escape is the same as no; asking null takes the question away unanswered
   const box = $('#ask'); let answer = null; const settle = (yes) => { if (!answer) return; const f = answer; answer = null; box.hidden = true; f(yes); }, [yes, no] = box.querySelectorAll('button'); yes.onclick = () => settle(true); no.onclick = () => settle(false);
   const ask = (title, text, y, n, f) => { if (title === null) { answer = null; box.hidden = true; return; } answer = f; box.querySelector('h2').textContent = title; box.querySelector('p').textContent = text; yes.textContent = y; no.textContent = n; box.hidden = false; no.focus({ preventScroll: true }); };
   addEventListener('keydown', (e) => { if (!answer) return; e.stopPropagation(); if (e.code === 'Tab' || /^Arrow/.test(e.code)) { e.preventDefault(); (document.activeElement === no ? yes : no).focus(); } if (e.repeat) { e.preventDefault(); return; } if (e.code === 'Escape' || e.code === 'KeyN') { e.preventDefault(); settle(false); } if (e.code === 'KeyY') { e.preventDefault(); settle(true); } }, true);
   return {
-    settings: s, on: (c) => (cb = c), pause, enter,
+    settings: s, howto, on: (c) => (cb = c), pause, enter,
     progress: (k, label) => { $('#bar').style.transform = `scaleX(${Math.min(1, k)})`; if (label) $('#status').textContent = label; },
     /** The front page. With nothing begun there is only a new game to start; otherwise it can be gone on with or started over. */
     ready: () => { const fresh = !!cb.fresh?.(); body.dataset.state = 'ready'; $('#enter').textContent = fresh ? 'New game' : 'Continue'; again.hidden = fresh; $('#enter').disabled = false; $('#enter').focus({ preventScroll: true }); },
@@ -64,7 +66,8 @@ export function bindUI() {
     /** The end of the game. The button waits a moment, so that a key already held down does not press it. */
     over: (how) => { if (body.dataset.state !== 'playing') return; body.dataset.state = 'over'; cb.leave?.(); $('#how').textContent = how; const o = $('#over'), b = o.querySelector('button'); o.hidden = false; b.disabled = true; setTimeout(() => { b.disabled = false; b.focus({ preventScroll: true }); }, 1400); b.onclick = () => { o.hidden = true; body.dataset.state = 'loading'; $('#enter').disabled = true; cb.again?.(); }; },
     purse: ({ tokens, coins }) => { const p = $('#purse'), put = (n, kind, name) => { const b = document.createElement('i'); b.className = kind; b.title = name; p.append(b, `${n}`); }; p.replaceChildren(); p.hidden &&= !tokens && !coins; /* once there has been one, it says 0 when they are gone */ if (!p.hidden) put(tokens, 'token', 'Game tokens'); if (coins) put(coins, 'coin', 'Gold coins'); },
-    act: (t) => { const b = $('#act'); b.hidden = !t; if (t) b.lastElementChild.textContent = t; }, onAct: (f) => tap($('#act'), (e) => { e.currentTarget.blur(); f(); }), arcade: (on) => { $('#arcade').hidden = !on; return $('#arcade'); },
+    act: (t) => { const b = $('#act'); b.hidden = !t; if (t) b.lastElementChild.textContent = t; }, /** The button that opens the map to teleport by, there only while it can be done. */
+    jump: (on) => { const b = $('#jump'); if (b.hidden === on) b.hidden = !on; }, onJump: (f) => tap($('#jump'), (e) => { e.currentTarget.blur(); f(); }), onAct: (f) => tap($('#act'), (e) => { e.currentTarget.blur(); f(); }), arcade: (on) => { $('#arcade').hidden = !on; return $('#arcade'); },
     /** The five flowers under the portrait, once the puzzles are open: grey until solved. `wait` is one that is solved but still coming to life, and `fresh` one that has just done so. */
     flowers: (quest, wait = null, fresh = null) => {
       const row = $('#flowers'), lit = (p) => quest.solved.has(p.id) && p.id !== wait; row.hidden = !quest.open; if (!row.children.length) row.innerHTML = PUZZLES.map((p) => `<li>${flower(p.flower)}</li>`).join('');

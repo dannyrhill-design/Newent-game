@@ -65,7 +65,7 @@ export function sunlit(s) { s.fragmentShader = s.fragmentShader.replace('#includ
 export function instances(geo, mat, list) {
   const mesh = new THREE.InstancedMesh(geo, mat, list.length / 2);
   for (let i = 0; i < list.length; i += 2) { mesh.setMatrixAt(i / 2, list[i]); mesh.setColorAt(i / 2, list[i + 1]); }
-  mesh.castShadow = mesh.receiveShadow = true; mesh.userData.own = 'instances'; mesh.computeBoundingSphere();
+  mesh.castShadow = mesh.receiveShadow = true; mesh.userData.own = 'instances'; mesh.matrixAutoUpdate = false; mesh.computeBoundingSphere();
   return mesh;
 }
 

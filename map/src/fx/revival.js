@@ -7,7 +7,7 @@ import { along } from '../world/streets.js';
 import { CRACKS, PLACES, SHOTS, TIMES, comers, cracked, life, pulled, shotAt, smooth, sunrise, view, white } from '../world/revival.js';
 import { Flock } from './flock.js';
 import { Flyers } from './flyers.js';
-import { appears, mark } from './materials.js';
+import { appears, expectSunshine, mark } from './materials.js';
 import { Shards } from './shards.js';
 import { Thaw } from './thaw.js';
 import { Title, noise } from './title.js';
@@ -30,6 +30,7 @@ export class Revival {
    * mended Church Street, `tick(dt, dawn)` for everything that moves in the town by itself, and `globe()` for what the snow globe is made of.
    */
   constructor({ town, base, items, low = false, calm = false }) {
+    expectSunshine(); this.eye = town.camera.clone(); this.eye.layers.set(0); // the shaders are made ready for the town, though the player is still in the red room
     Object.assign(this, { town, low, calm, on: false, t: 0, white: 1, day: 0, times: TIMES, shot: null, beat: null, camera: town.camera, scene: town.scene, onSound: null });
     this.thaw = new Thaw(town); this.flyers = new Flyers({ butterflies: low ? 16 : 40, birds: low ? 0 : 2, petals: low ? 80 : 260, calm }); this.flyers.group.visible = false; town.scene.add(this.flyers.group); this.flocks = []; this.said = new Set();
     this.party = new Celebration({ base, items, height: (x, z) => town.terrain.height(x, z), low, calm }); this.loaded = this.build(base).catch((e) => { console.warn('The full ending is not all there:', e); });

@@ -66,6 +66,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 |---|---|
 | Town centre, side streets, forest, lake, glass wall | Built |
 | Snow globe opening, front page, settings, pause, Start over | Built |
+| "How to play", an old document read aloud | Built |
 | Round map, with the places moved to fit inside it | Built |
 | Nine buildings to go into, each with a door of its own style | Built. Five of them lead to a puzzle |
 | The Shambles maze and the Living Forest | Built |
@@ -80,11 +81,12 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Eleven hidden finds to collect | Built. Any five of them bring up the big top at the Onion Fayre |
 | Snow, mist, moonlight, reflections | Built |
 | Generated music for 13 areas and the Red Room, pub bands, the last scene's tune, effects, tree whispers | Built |
-| Mini map that marks the rooms and finds you have found | Built |
+| Mini map that marks the rooms and finds you have found, and dots for the finds still hidden | Built |
 | Arcade machines | Built: one in each pub, each with a full game of its own |
 | Game tokens | Built: thirty about the town, needed to play any machine |
+| Teleporting to anywhere on the map for five tokens | Built |
 | Fruit machines and gold coins | Built: one machine in each pub. A gold coin is the fare to the door in the lake |
-| Life, shown as a portrait that decays, green onions and game over | Built |
+| Life, shown as a portrait that decays, onions and game over | Built |
 | Space bar actions | Built. They collect the finds, start the machines, do one thing in each shop, and work the bell and the ferry |
 | Finding the Beast to open the puzzles, and going back to him for hints | Built |
 | Five curtained lobbies with flowers that come back to life, and the curtain maze | Built |
@@ -105,7 +107,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 ![The Market House](pictures/market-house.jpg)
 
-**The Market House and the church.** The old Market House stands on its oak posts, with one candle burning upstairs. Wooden steps lead up to its door, and through it, where a council chamber ought to be, is a square room hung with blue curtains, with a zigzag floor and dead sunflowers in a vase. At St Mary's you go in through the tower to a long dark nave with moonlight falling through the south windows, and the bell strikes when it feels like it. Each time you enter somewhere new the screen says its name and "It's on your map now", and a small lit door appears on the mini map.
+**The Market House and the church.** The old Market House stands on its oak posts, with one candle burning upstairs. Wooden steps lead up to its door, and through it, where a council chamber ought to be, is a square room hung with blue curtains, with a zigzag floor and dead sunflowers in a vase. At St Mary's you go in through the tower, and the church you expect is not there: it is a soft, bendy Sistine Chapel as if van Gogh had painted it in a fever. The walls lean and breathe, the paint creeps along its own swirls, a river of night sky runs up the aisle, and at the far end an inflatable octopus the size of a room sits over the gold curtain and follows you with its eyes. Outside, the bell strikes when it feels like it. Each time you enter somewhere new the screen says its name and "It's on your map now", and a small lit door appears on the mini map.
 
 ![St Mary's Church](pictures/st-marys.jpg)
 
@@ -119,7 +121,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 **The lake.** The trees give way to reeds and black water. Pale lights drift along the banks and green and orange ones over the lake. They go out with a chime if they touch anything, and come back somewhere else. The Beast is out for a walk, with a few of the lights dancing round him. He stops, turns and waves. Go right up to him and the mist closes in, his face fills the screen, and he speaks; then he has gone, and is somewhere else by the lake. Narrow paths lead off to clearings in the evergreens where a candle burns in front of a statue of David, or a ruined temple, or a stone cat. Press the space bar and it joins your collection. If you stay by the water, sooner or later it begins to bubble.
 
-**Mind your face.** A portrait hangs in the corner, in an old gilt frame. It is you, and it is not well: the longer you stay out, the paler it gets, until the skin goes and the bone shows. The green onions in the street do you good, and the Beast puts you right altogether. Near a scarecrow the edges of the picture redden and a heart begins to beat. At the Birds of Prey Centre a cry overhead means it is time to step aside.
+**Mind your face.** A portrait hangs in the corner, in an old gilt frame. It is you, and it is not well: the longer you stay out, the paler it gets, until the skin goes and the bone shows. The green onions in the street do you good, the red ones that glow are poison, and the Beast puts you right altogether. Near a scarecrow the edges of the picture redden and a heart begins to beat. At the Birds of Prey Centre a cry overhead means it is time to step aside.
 
 **The edges.** In a field north of the lake a rotting carousel turns by itself to a broken organ. On the north bank fourteen owls turn their heads to keep watching you. Among the houses to the east there are scarecrows on poles, and when you look back one of the poles is empty. At the south edge of town a bell rings on an abandoned platform, the rails begin to sing, and a pale train goes through without stopping.
 
@@ -138,7 +140,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 ## 4. Design aims
 
 1. **A real place, made strange.** Streets, building positions, ground heights and names are real. The haunting is laid over the top.
-2. **Uneasy, not cruel.** Things watch, follow and pass through the player, and most of them do no harm. Time takes life, but slowly: a visit can last an hour and a half with no help at all. Beyond that only scarecrows and diving birds of prey take it. The first can be walked round, and a dive can be dodged.
+2. **Uneasy, not cruel.** Things watch, follow and pass through the player, and most of them do no harm. Time takes life, but slowly: a visit can last an hour and a half with no help at all. Beyond that only red onions, scarecrows and diving birds of prey take it. The first two can be walked round, and a dive can be dodged.
 3. **Funny as well as eerie.** The trees talk about cold custard. The monster is glad to see you.
 4. **Things happen when you are not looking.** Scarecrows, the figure in the mist, the reflection and the owls all depend on where the player looks.
 5. **The gloom is there to be lifted.** The whole game is dark, so that one minute of daylight, colour and music at the end feels earned.
@@ -170,16 +172,18 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | **Space** | Do what the screen says, when you are looking at something you can use |
 | **C** | Collection |
 | **M** | Bigger map |
+| **T** | Teleport, with five game tokens or more |
 | **Q** | Quit a puzzle. It asks first |
 | **Esc** or **P** | Pause |
 | **Space** or **Enter** during the opening flight, and also **Escape** during the intro | Skip it |
 | **Space** or **Enter** once the last words are up | Back to the front page |
 
-**On a phone or tablet** a joystick waits in the bottom left corner. Push it up to walk and to a side to turn, so one thumb is enough. The view comes back level by itself as you walk. A thumb put down beside the joystick brings it along. A finger anywhere else looks round, and both work at once. Walk into a post, a wall corner or a tree and you are turned gently round it; walk nearly at a doorway and you are lined up with it. **One-thumb walking** in the menu can be switched off, and then the joystick steps sideways instead of turning. What can be done appears as a button at the bottom right, under the other thumb. The map is in the top right corner: a tap makes it big, and walking on folds it away. Beside it, ☰ stops the game and opens the menu, where the **Collection** is. A puzzle has a **Quit** button, and a tap skips the opening flight. The arcade machines get a joystick and named buttons, and the fruit machines a button for each reel. It all works with the phone upright or sideways.
+**On a phone or tablet** a joystick waits in the bottom left corner. Push it up to walk and to a side to turn, so one thumb is enough. A small waver of the thumb does not turn you, and a gentle push turns you gently; **Look speed** in the menu makes it all quicker or slower. The view comes back level by itself as you walk. A thumb put down beside the joystick brings it along. A finger anywhere else looks round, and both work at once. Walk into a post, a wall corner or a tree and you are turned gently round it; walk nearly at a doorway and you are lined up with it. **One-thumb walking** in the menu can be switched off, and then the joystick steps sideways instead of turning. What can be done appears as a button at the bottom right, under the other thumb. The map is in the top right corner: a tap makes it big, and walking on folds it away. Beside it, ☰ stops the game and opens the menu, where the **Collection** is. A puzzle has a **Quit** button, and a tap skips the opening flight. The arcade machines get a joystick and named buttons, and the fruit machines a button for each reel. It all works with the phone upright or sideways.
 
 ### Screens
 
 - **Front page.** Title, **New game** (**Continue** if one has been begun, **Go back out** when paused), **Start over** unless there is nothing to start over, **Collection** with how many have been found, settings, key list, sources and credits.
+- **How to play.** A button on the front page and the pause menu unrolls an ancient parchment: the goal, the controls (for keys or for touch, whichever the player has), the Beast, the puzzles, the finds, tokens and gold, staying alive, and that there are three endings, without giving them away. An old wizard reads it aloud in about three minutes, and each word lights up as he says it, with the page moving along. It can be paused, begun again, or read from any word by clicking on it. It is illustrated with engravings made from pictures of the game. The game stands still and silent meanwhile.
 - **The flight in.** From the globe to the street takes about ten seconds, as long as the announcement, with its words shown as a caption. It can be skipped, and the voice then carries on over the street. Opening the menu, starting over or meeting the Beast ends it.
 - **In the game.** The portrait that shows how much life is left, with a row of five flowers by it once the puzzles are open, grey until each is solved; the round mini map with the name of the street, the count of tokens and gold coins under it once there are any, short notes at the bottom, and the space bar prompt when there is one.
 - **Collection.** A picture, name and line for each find collected, and an empty frame for each one still hidden. The town waits while it is open. **C** or Escape closes it.
@@ -204,7 +208,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 ### Mini map
 
-Round, see-through, north at the top, 230 m across. **M** opens the whole round town with names. It shows the player as an arrow, the Beast as a small pair of green-yellow wings (with a pointer at the rim when he is further off), every building the player has been inside as a lit doorway, every find collected as a small pale gem, the flower of each puzzle solved in place of its building's doorway, the game tokens lying about as small gold dots, and, once they are there, the door in the lake and the ferry bell in red.
+Round, see-through, north at the top, 230 m across. **M** opens the whole round town with names. It shows the player as an arrow, the Beast as a small pair of green-yellow wings (with a pointer at the rim when he is further off), every building the player has been inside as a lit doorway, every find still hidden as a small pale blue dot, every find collected as a small pale gem, the flower of each puzzle solved in place of its building's doorway, the game tokens lying about as small gold dots, and, once they are there, the door in the lake and the ferry bell in red.
 
 ![The bigger map, taken when life was still a bar](pictures/round-map.jpg)
 
@@ -278,7 +282,7 @@ Five of them hide the way to a [puzzle](#the-five-puzzles).
 | Room | Inside |
 |---|---|
 | **The Market House** | Open below on oak posts. Steps up to a door that leads straight to the blue lobby. The council chamber behind it, with its horseshoe of tables and one candle, can now only be seen through the windows |
-| **St Mary's Church** | Tower porch, nave, gallery, chancel and south chapel, with pews, organ, pulpit, font, stands of candles, the tomb of a knight and lady, and the foot of a Saxon cross |
+| **St Mary's Church** | Outside, the real church. Inside, a soft, bending Sistine Chapel in the manner of van Gogh: painted vault with the Creation of Adam, prophets and sibyls, the Last Judgment on the west wall, starry chancel and south chapel, with pews, organ, pulpit, font, stands of candles, the tomb of a knight and lady, and the foot of a Saxon cross. The altar is an inflatable octopus over the way to the puzzle. See [The chapel in St Mary's](#the-chapel-in-st-marys) |
 | **The Circle Club** | A bar, the last nine pins of a skittle alley, and seven stools in a ring round a candle, with an eighth place left empty |
 | **Chamber 22** | The former United Reformed Church of 1846. Inside, far bigger than the building, is a night club after Prince's Glam Slam in Minneapolis as it was about 1990; see [The club in Chamber 22](#the-club-in-chamber-22) |
 | **Newent Library** | A reading room with bookcases, one of them fallen, a counter with a date stamp, a children's corner, dead computers and one book left open |
@@ -321,6 +325,17 @@ Each is bigger inside than out, with its own light and music that ignore the nig
 ![The George](pictures/george.jpg)
 ![The Black Dog](pictures/black-dog.jpg)
 ![The Red Lion](pictures/red-lion.jpg)
+
+### The chapel in St Mary's
+
+![The nave, the octopus, the ceiling and the west wall](pictures/chapel.jpg)
+
+The brief: the inside of the church as a psychedelic van Gogh reading of the Sistine Chapel, in a soft and bendy room, with an altar that is an inflatable but unsettling sea octopus, realistic and psychedelic at once.
+
+- **The room** is built straight and then bent: nothing moves at your feet, where the walls you bump into are, and more and more does towards the vault. It stays inside the real church, which a test checks.
+- **The paint** is laid stroke by stroke by `chapel/`, along the edges of the picture and round the eddies of a night sky. In the game it creeps, changes colour slowly, and the walls breathe. "Steady lights" in the menu stops all of that.
+- **The octopus** has welded seams, a valve with its stopper in, two rows of suckers down each arm, and spots that open and close in waves. Its eyes follow you and blink. The two arms beside the curtain are solid; the way between them is clear.
+- **The Gold Lobby** and the picture puzzle behind the curtain are as they were.
 
 ### The club in Chamber 22
 
@@ -527,14 +542,15 @@ The player has life, from 100 at the start of a game down to nothing. No number 
 | What | Life | How it works |
 |---|---|---|
 | **Time** | -1 a minute | Everywhere, indoors too, except in the puzzle lobbies, the curtain maze and the puzzles, on the ferry and in the Red Room. Nothing is lost while the game is paused, or at an arcade or fruit machine |
+| **Red onion** | -10 | Poison. Walk into one and it bursts. 48 are out at once, only where there is room to walk round them |
 | **Green onion** | +10 | Walk into one. 26 are out at once. At full life it is left standing for later |
 | **Bird of prey** | -5 | When a diving bird strikes. Loose feathers, a thump of wings and a red flash |
 | **Scarecrow** | -1 a second | Within 4 m of any scarecrow, however many there are. The edges of the picture redden and a heart beats |
 | **The Beast** | +50 | Given when his close-up ends |
 
-![A green onion in Court Lane, with the portrait at 45 life](pictures/life-and-onions.jpg)
+![A red onion and a green onion, with the portrait at 45 life](pictures/life-and-onions.jpg)
 
-Green onions lie along the streets, paths and haunted places, in new spots on every visit. One that is used up is replaced somewhere else, after 75 seconds and never within 45 m of the player. None lies within 12 m of where the player starts. Indoors only time takes life. The first time each danger is met, a short line explains it.
+Onions lie along the streets, paths and haunted places, in new spots on every visit. One that is used up is replaced somewhere else, after 60 seconds for a red one and 75 for a green one, and never within 45 m of the player. None lies within 12 m of where the player starts. Indoors only time takes life. The first time each danger is met, a short line explains it.
 
 At nothing the screen says **Game Over** and what did it. **Start again** does the same as Start over: rooms, finds, tokens, gold coins and solved puzzles are forgotten, and the player begins somewhere new with 100 life. All the numbers are in `RULES` in `map/src/life.js`.
 
@@ -558,11 +574,15 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 | **Newent Library** | Past the bookcases, on the end wall | Green | Carnations of many colours | A river crossing, 5 attempts | Built |
 | **Holts Health Centre** | In the last treatment room | Purple | Roses | Twelve pills and a balance, 5 attempts | Built |
 | **The Circle Club** | On the back wall, behind the stools | Yellow | Tulips of many colours | A fortune teller's trivia | Built |
-| **St Mary's Church** | Behind the altar, under the great window | Gold | Daffodils | A picture cut into 25 squares, 5 by 5, 2 minutes 30 seconds | Built |
+| **St Mary's Church** | Behind the altar, under the great window | Gold | Daffodils | A picture cut into 25 squares, 5 by 5, 5 minutes | Built |
 
 ![The purple lobby, the curtain maze, and flowers coming to life](pictures/lobbies-and-maze.jpg)
 
-**The curtain maze.** Lanes 2 m wide between blue curtains, in the manner of the hedge maze at Hampton Court: a choice of left or right at once, lanes running round one another, blind ends on both sides, and a loop that brings the careless back to where they were. It is a drawing of our own, not a copy of the real plan. Living sunflowers stand in the middle, about 94 m from the start by the shortest way. The player has 3 and a half minutes, the owner's choice. Pretend newcomers have been timed at the game's own walking pace, half of them on a joystick: somebody who knows the way needs about half a minute, ten newcomers took from 0:38 to 8:28, and of 300 about three in five were there within 3:30. `node tools/walk_maze.mjs` in `map/` walks them again. The clock turns red for the last 30 seconds, with a heartbeat for the last 10.
+**The curtain maze.** A simple maze of blue curtains, in the manner of the hedge maze at Hampton Court: three lanes, about 2 m wide, one inside another round an open middle, with a choice of left or right at once. Both get there; right is shorter. There are six places with a choice to make and two blind ends. Lanes only stop at corners: no curtain hangs across a straight walkway, and a test keeps it so. It is a drawing of our own, not a copy of the real plan. Living sunflowers stand in the middle, about 55 m from the start by the shortest way.
+
+**The ghostly finger.** Stand still for 3 seconds where lanes meet, or at the start, and a pale, see-through hand comes out of the air in front of you with one long finger pointing the way to the sunflowers. Looking about does not disturb it, and it stays in view as you turn. Take a step and it fades. It can be called as often as you like and costs only the time spent waiting. It is worked out in code from bones up (`src/build/hand.js`), with nothing to download.
+
+The player has 3 and a half minutes, the owner's choice. Pretend newcomers have been timed at the game's own walking pace, half of them on a joystick and none of them helped by the finger: somebody who knows the way needs 12 to 24 seconds, ten newcomers took from 0:32 to 3:57, and of 300 about 85 in 100 were there within 3:30. `node tools/walk_maze.mjs` in `map/` walks them again. The clock turns red for the last 30 seconds, with a heartbeat for the last 10.
 
 **Winning** takes the player back to the lobby, where the lights sink, sparks rise from the vase, and the dead stems straighten and open into full bloom. Then the flower lights up in the row on the screen and appears on the mini map. A solved puzzle stays solved, and can be played again.
 
@@ -676,7 +696,7 @@ From the moment "You saved Newent" has been read, the whole town is in bright su
 | **Fayre, birds, railway** | Rotten stalls, a fallen marquee, cages with holes | The whole fair painted and put up again (`places/fair`), fresh boards |
 | **In the air** | Glowing orbs, snow | Butterflies, hummingbirds and blossom |
 | **Trees with faces** | Watch and whisper | Look contented, and are silent |
-| **Threats** | Time, scarecrows that move and drain life, birds that dive | None, and time costs nothing. The scarecrows stand still and the birds only fly |
+| **Threats** | Time, red onions, scarecrows that move and drain life, birds that dive | None, and time costs nothing. The scarecrows stand still and the birds only fly |
 | **Also gone** | The tentacle, dark figures, howls, groans and creaks, the opening announcement | |
 | **Sound** | Lonely music, wind | A bright piece of its own in the streets and fields, birdsong and a soft breeze |
 
@@ -696,7 +716,7 @@ Each is played at a table in a curtained room with a zigzag floor. The view walk
 | **Curtains** | Green | Purple | Yellow | Gold |
 | **What you do** | Row a wolf, a goat and a cabbage over, one at a time. The wolf eats the goat and the goat eats the cabbage if left alone | Find which of twelve capsules is too heavy or too light, and which way, with three weighings on a balance | Answer Madame Vesper's questions, five answers to each | Swap 25 pieces, two at a time, to put back a picture of the Beast holding flowers |
 | **You win with** | All three across | The right capsule and the right way | Five right | Every piece in place |
-| **You fail with** | Five attempts used | Five attempts used | Three wrong | 2 minutes 30 seconds gone |
+| **You fail with** | Five attempts used | Five attempts used | Three wrong | 5 minutes gone |
 | **Controls** | Click a passenger, then row | Drag, or click a capsule and then a pan. The numbers below keep notes | Click, or keys 1 to 5 | Click two pieces |
 
 - The river can be crossed in seven trips. The odd capsule can always be found in three weighings. Both are tested.
@@ -758,6 +778,12 @@ How hard a game is can be changed at the top of its file: `FOES`, `HEROES` and `
 Every game on every machine in the pubs takes one token, and so does carrying on after losing an arcade game. The machine shows how many are left. Thirty tokens hang just off the ground about the town: along roads and paths, on the open grounds and in the Shambles. They are brass, turn slowly and give a little light. Walking into one picks it up. Ninety seconds later another appears somewhere else, at least 45 m from the player. They are placed by rule, somewhere new on each visit, so they follow the map when it changes. Trying a machine without a token says where to find one.
 
 ![Tokens in the town and on the map, the machines in the three pubs, and Harvest Gold being played](pictures/tokens-and-fruit-machines.jpg)
+
+### Teleporting
+
+With five tokens or more a **Teleport** button appears under the mini map, and **T** does the same. The whole round town fills the screen, with everything the bigger map shows, and the town waits. A ring marks where the player would come down, with the name of the street. A click goes there and takes five tokens. On a touch screen the ring follows the finger and the jump is made on letting go; sliding off the map first changes nothing. The arrow keys and Enter work too. **Cancel**, Escape or **T** closes it and costs nothing.
+
+The player comes down on a road or path if there is one within 7 m of the place chosen, or else on the nearest open ground: never in a wall, in the lake, or in a yard with no way out. A click on a building leads to the street by it, not inside. Teleporting works from inside pubs, shops and lobbies, but not in a puzzle, in the maze, on the ferry, in the Red Room, or while meeting the Beast. With fewer than five tokens **T** says how many there are.
 
 ### Fruit machines and gold coins
 
@@ -823,9 +849,10 @@ Wind and distant howls, creaks, footsteps that change on stone, wood and snow, t
 
 ### Voices
 
-Only four voices in the game are recordings, and all of them are synthetic speech made for it:
+Only five voices in the game are recordings, and all of them are synthetic speech made for it:
 
 - **The opening announcement.** A low, slow English voice with a whisper close behind it. The echo of a vast room swells up before each sentence and hangs on after it, and each sentence comes back three times, further off and duller.
+- **The old wizard.** He reads "How to play": a mix of two English voices, deep and slow, with the slight quaver of age and no echo, so that every word is clear.
 - **Madame Vesper.** Her two hundred questions, spoken by a mix of two English voices, slowed a little so that she sounds lower and older. She also has three cheers, with clapping, and three cackles. The cackles are built from her own "ha" and the claps from noise; none is a recording of a person.
 - **The Beast.** Twelve lines: one to open the puzzles, two hints for each, and one of thanks, all reshaped into a big, happy, monstrous voice.
 - **The trees.** 23 recordings of 20 phrases. The echo of a large room swells up *before* each phrase and stops dead with the last word, like the Black Lodge in Twin Peaks. Whispers come from the tree itself, are quiet, carry about 18 m at most, are heard more often from behind, and are sometimes passed from tree to tree. At most two speak at once.
@@ -1000,7 +1027,7 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 309 MB
 | The Beast, 62 bones, 13 movements | `beast` | 60,619 | 11.0 MB | This project |
 | The Beast's talking face, 13 movements | `beast-face` | 86,642 | 14.8 MB with voice | This project |
 | The twelve shops of the Shambles, their doors and windows | `shops` | 33,000 to 186,000 a shop | 19.1 MB, 12.1 MB once built | This project |
-| Two clumps of green onions | `onions` | 9,000 / about 1,300 each | 3.6 MB | This project |
+| Three red onions, two green | `onions` | 9,000 / 1,100 to 1,300 each | 8.1 MB | This project |
 | Tentacle, 30 bones, 5 movements | `tentacle` | 60,132 / 4,716 | 5.1 MB | This project |
 | 28 pub customers, 63 bones and 1 loop each | `people` | 31,914 to 60,312 / under 5,000 | 73.3 MB | This project, on MakeHuman bodies |
 | Onion Fayre | `places/fayre` | 318,495 in all | 23.9 MB | This project |
@@ -1043,7 +1070,9 @@ Thirteen photo-scanned surfaces from Poly Haven in `tex/`, 9.4 MB. Each has a co
 | Timber | `medieval_wood`, `old_planks_02` |
 | Roofs | `clay_roof_tiles_03`, `grey_roof_01` |
 
-Shop signs, inn signs, posters, paintings, neon, leaves and bark are painted in code.
+Five paintings in `tex/chapel/`, 4.4 MB, cover the inside of St Mary's and are fetched only when you come near it. They begin from public domain works in the Metropolitan Museum's open collection and from figures posed on MakeHuman bodies, all CC0.
+
+Shop signs, inn signs, posters, other paintings, neon, leaves and bark are painted in code.
 
 ### Data, voices and lettering
 
@@ -1068,9 +1097,11 @@ The survey covers a 2 km square with a height every 4 m. Only the part inside th
 | Town data | `python tools/build_data.py map-extracts public/data/world.json`, from `map/` | Reads the extracts and terrain tiles in the repository |
 | Beast | `beast/all.sh`, then `beast/src/export.py`; face with `beast/face.sh` | Sculpted by code; fur, claws, wings and skeleton included |
 | Opening announcement | `map/tools/make_opening.py` | Uses the same speech models as the tree whispers |
+| "How to play": voice, then parchment and engravings | `map/tools/make_howto.py`, `map/tools/draw_howto.py` | The voice must be made again when `map/src/howto.json` changes |
 | Madame Vesper's questions | `python3 puzzles/voice/speak.py <folder with the voice models>` | Must be run again for any question that is changed: she stays silent for words she has not recorded, and a test fails |
 | Her cheers, claps and cackles | `python3 puzzles/voice/replies.py <folder with the voice models>` | Her hands and shoulders move by the same `timing.json` |
 | The Beast's speeches | `beast/voice/speak.py`, then `map/tools/pack_speeches.py` | Also writes the captions |
+| The paintings inside St Mary's | `chapel/all.sh` | Needs `people/get-data.sh` first. The room's shape is in `map/src/build/chapel.js`, the octopus in `map/src/build/octopus.js` |
 | The church puzzle's picture | `beast/src/puzzle_picture.py` | |
 | Tentacle | `tentacle/all.sh` | |
 | The Beast's ferry movements | `python3 beast/src/punt.py`, then `map/tools/add_moves.py` | Added to the finished model, bone by bone. The pole's course is in both `punt.py` and `map/src/build/ending.js`, and must match |
@@ -1123,7 +1154,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 189 automatic tests in about half a minute. All 189 passed on 25 December 2026.
+`npm test` in `map/` runs 231 automatic tests in about half a minute. All 231 passed on 25 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1207,6 +1238,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | A joystick on the screen for phones, and touch buttons for the arcade and fruit machines |
 | | Menu options to reverse the touch controls: the way a drag turns the view, and the side the joystick is on |
 | | Simpler walking on a phone: the joystick turns as well as walks, you are steered round what you bump into and through doorways, and fewer buttons are on the screen |
+| | Calmer touch controls: the joystick and a dragging finger turn the view a third to a half less, and small wavers of the thumb do nothing |
 | | A voice announces the quest during the opening flight |
 | | The game opens with the town in daylight, the globe closing over it and the ruin coming in |
 | | The finds are spread all over the town, and any five are enough |
@@ -1217,11 +1249,17 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Its last scene: up over the town in daylight, then night, fireworks and "You saved Newent" |
 | | Once saved, Newent is clean and in bright sunshine. This replaces leaving the town as dark as before |
 | | The bell on the jetty made easier to find: a golden light, tolling, a bell on the map, and words that point the way |
-| **25 December** | The ending and the saved town can only be reached by playing: the buttons and addresses that opened them are gone. The curtain maze allows 3 and a half minutes |
+| **25 December** | The ending and the saved town can only be reached by playing: the buttons and addresses that opened them are gone. The curtain maze allows 3 and a half minutes. Later the same day it became a simpler maze, with no curtain across a straight walkway, and a ghostly finger that points the way |
+| | The church picture allows 5 minutes instead of 2 minutes 30 |
 | | Life is a portrait that decays to a skull, in place of a bar. Red onions are gone; time takes 1 life a minute instead, except in the puzzle rooms and the puzzles. The Beast gives back all your life at every meeting, in place of 50 |
 | | There are to be three endings, one to a game, and nothing but the picture is on the screen while one is shown |
 | | The second of them: five finds bring up a big top at the Onion Fayre, and its last scene is the fair full of people |
 | | The third: everything done brings up a doorway in the town, and its last scene brings Newent back a place at a time and breaks the globe |
+| | "How to play": an ancient document read along by an old wizard |
+| | The hidden finds show on the mini map as pale blue dots, so that they are easier to find |
+| | Red onions are back as poison, still taking 10. The rest of the new life rules stay |
+| | Teleporting: five game tokens take you anywhere on the map |
+| | The inside of the church is a soft, psychedelic van Gogh Sistine Chapel, with an inflatable octopus for an altar. The gallery, hymn boards and hanging cross are gone |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
@@ -1231,7 +1269,6 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 
 - Whether each find should be for something of its own, beyond counting towards five.
 - Whether Game Over should go on forgetting everything found, as it does now, or only cost the player something smaller.
-- Whether 2 minutes 30 seconds is right for the church picture now that it has 25 pieces. It takes at most 24 swaps, which leaves about six seconds for each.
 - Whether the mini map should show the Beast before he has been found.
 
 ### Gaps and risks

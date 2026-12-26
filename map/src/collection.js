@@ -32,6 +32,8 @@ export class Collection {
 
   has(id) { return this.actions.has.has(`find-${id}`); }
   get got() { return this.finds.filter((f) => this.has(f.id)); }
+  /** The ones still to be found: pale blue dots on the mini map. */
+  get left() { return this.finds.filter((f) => !this.has(f.id)); }
   get size() { return this.got.length; }
   get enough() { return this.size >= NEEDED; }
 }

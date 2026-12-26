@@ -31,3 +31,6 @@ portrait/work/
 # Trailer working files, see trailer/README.md
 trailer/work
 trailer/frames-*/
+
+# Chapel painting working files, remade by chapel/all.sh
+chapel/work/

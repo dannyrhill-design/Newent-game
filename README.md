@@ -11,7 +11,8 @@ A haunted, abandoned Newent, Gloucestershire, to explore in a web browser, and t
 - [`people/`](people/): the regulars of the three pubs, 28 different figures. The Blender scripts that make them; its [README](people/README.md) says who is where and how to remake them.
 - [`areas/`](areas/): the abandoned Onion Fayre, the ruined birds of prey centre, the scarecrows and the ghost railway halt with its train: the models and the Blender scripts that make them. Its [README](areas/README.md) lists the names, sizes and moving parts.
 - [`arcade/`](arcade/): the three arcade machines and three fruit machines in the pubs: the cabinets, and the scripts that draw their games' pictures. Its [README](arcade/README.md) says what each game is and where its code lives.
-- [`onions/`](onions/): the green onions that give life: the models and the Blender script that makes them. Its [README](onions/README.md) says how.
+- [`onions/`](onions/): the red onions that take life and the green ones that give it: the models and the Blender script that makes them. Its [README](onions/README.md) says how.
+- [`chapel/`](chapel/): the paintings inside St Mary's, a van Gogh reading of the Sistine Chapel: the scripts that paint them. Its [README](chapel/README.md) says how.
 - [`portrait/`](portrait/): the portrait that shows how much life is left, from well to a bare skull, and its frame: the Blender scripts that make the pictures. Its [README](portrait/README.md) says how.
 - [`shops/`](shops/): the twelve shops of the Shambles, inside and out: the Blender scripts that make them. Its [README](shops/README.md) lists them and says how to remake them.
 - [`puzzles/`](puzzles/): the wolf, goat, cabbage, ferryman and boat for the river crossing puzzle: the Python that carves them. Its [README](puzzles/README.md) says how. The four table puzzles themselves are in `map/src/puzzles/`.

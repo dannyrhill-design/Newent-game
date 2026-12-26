@@ -3,13 +3,13 @@ import { Stick } from './stick.js';
 import { Guide } from './guide.js';
 
 const EYE = 1.66, SPEED = 5.6, STRIDE = 1.45; // metres a second: always the same pace
-const TURN = 1.9, SPIN = 2.5, LEVEL = 1.6; // the joystick: radians a second at a full push, walking and standing; how quickly the view comes level again
-const DRAG = 0.0075; // radians for each pixel a finger moves
+const TURN = 1.3, SPIN = 1.7, LEVEL = 1.6; // the joystick: radians a second at a full push, walking and standing; how quickly the view comes level again
+const DRAG = 0.0042, TRAVEL = 0.85; // radians for each pixel a finger moves; how far a thumb goes for a full push, as a part of the joystick's radius
 
 /** What a joystick pushed to { x, y } asks for when it steers: `walk` 1, 0 or -1, and `turn` in radians a second, left being more. Straight back steps back. */
 export function steering({ x, y }) {
-  const n = Math.hypot(x, y); if (n < 0.15) return { walk: 0, turn: 0 }; const up = y / n, walk = up > 0.2 ? 1 : up < -0.8 ? -1 : 0, side = Math.max(0, Math.abs(x) - 0.12) / 0.88;
-  return { walk, turn: walk < 0 ? 0 : -Math.sign(x) * side ** 1.4 * (walk ? TURN : SPIN) };
+  const n = Math.hypot(x, y); if (n < 0.2) return { walk: 0, turn: 0 }; const up = y / n, walk = up > 0.2 ? 1 : up < -0.8 ? -1 : 0, side = Math.max(0, Math.abs(x) - 0.2) / 0.8;
+  return { walk, turn: walk < 0 ? 0 : -Math.sign(x) * side ** 1.6 * (walk ? TURN : SPIN) };
 }
 
 /** First-person controls: keyboard and mouse, or on a touch screen a joystick to walk and a finger anywhere else to look. */
@@ -17,7 +17,7 @@ export class Player {
   constructor(camera, physics, dom) {
     this.camera = camera; this.physics = physics; this.dom = dom;
     this.pos = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.yaw = 0; this.pitch = 0;
-    this.keys = new Set(); this.stick = new Stick(document.body); this.walked = 0; this.eye = 0; this.seat = null; this.enabled = false; this.held = false; /* stood still while something else has the screen */ this.sensitivity = 1; this.steer = true; /* the joystick turns you; otherwise it sidesteps */ this.guide = new Guide(physics); this.near = false; /* something to use is in front of you */ this.turning = 0; this.flip = false; this.swap = false; /* touch: turn against the drag; joystick on the right */ this.onStep = null;
+    this.keys = new Set(); this.stick = new Stick(document.body, TRAVEL); this.walked = 0; this.eye = 0; this.seat = null; this.enabled = false; this.held = false; /* stood still while something else has the screen */ this.sensitivity = 1; this.steer = true; /* the joystick turns you; otherwise it sidesteps */ this.guide = new Guide(physics); this.near = false; /* something to use is in front of you */ this.turning = 0; this.flip = false; this.swap = false; /* touch: turn against the drag; joystick on the right */ this.onStep = null;
     this.touch = matchMedia('(pointer: coarse)').matches;
     addEventListener('keydown', (e) => { if (e.target.closest?.('input,select')) return; this.keys.add(e.code); if (this.enabled && /^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
     addEventListener('keyup', (e) => this.keys.delete(e.code)); addEventListener('blur', () => this.keys.clear());
@@ -45,7 +45,7 @@ export class Player {
   ride(seat) { this.seat = seat; this.vel.set(0, 0, 0); if (seat) this.speed = 0; }
 
   update(dt) {
-    const pushed = this.enabled && !this.held && (this.stick.x || this.stick.y), wheel = pushed && this.steer ? steering(this.stick) : null; this.turning += ((wheel ? wheel.turn * this.sensitivity : 0) - this.turning) * (1 - Math.exp(-dt * 12)); if (this.enabled && !this.held) this.yaw += this.turning * dt;
+    const pushed = this.enabled && !this.held && (this.stick.x || this.stick.y), wheel = pushed && this.steer ? steering(this.stick) : null; this.turning += ((wheel ? wheel.turn * this.sensitivity : 0) - this.turning) * (1 - Math.exp(-dt * 8)); if (this.enabled && !this.held) this.yaw += this.turning * dt;
     if (this.seat) { const s = this.seat(); this.pos.set(s.x, s.y, s.z); this.eye = s.y; this.yaw += s.turned || 0; return this.sync(dt); }
     const k = this.keys, free = this.enabled && !this.held, has = (...c) => c.some((q) => k.has(q));
     let f = free ? has('KeyW', 'ArrowUp') - has('KeyS', 'ArrowDown') + (wheel ? wheel.walk : this.stick.y) : 0, s = free ? has('KeyD', 'ArrowRight') - has('KeyA', 'ArrowLeft') + (wheel ? 0 : this.stick.x) : 0;

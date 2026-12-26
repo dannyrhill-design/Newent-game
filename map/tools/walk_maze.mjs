@@ -8,15 +8,13 @@
 const el = () => ({ style: {}, classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, append() {}, addEventListener() {}, firstChild: { style: {} } });
 globalThis.addEventListener = () => {}; globalThis.matchMedia = () => ({ matches: false }); globalThis.document = { createElement: el, body: el(), pointerLockElement: null };
 const { readFileSync } = await import('node:fs'); const { Terrain } = await import('../src/world/terrain.js'), { Physics } = await import('../src/world/physics.js'), L = await import('../src/world/lobbies.js'), M = await import('../src/world/maze.js'), { Quest } = await import('../src/quest.js'), { Trials } = await import('../src/trials.js'), { Player } = await import('../src/player.js'), { rng } = await import('../src/world/rng.js');
-const { W, H, middle, open, steps, GOAL, ENTRY } = M, P = L.PUZZLES, terrain = new Terrain(JSON.parse(readFileSync(new URL('../public/data/world.json', import.meta.url)))), DT = 1 / 60, toGoal = steps(GOAL), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-const near = ([x, y]) => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter(([u, v]) => u >= 0 && v >= 0 && u < W && v < H && open(x, y, u, v));
-const hall = ([x, y]) => x >= 7 && x <= 11 && y >= 4 && y <= 6, same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
-
+const { middle, steps, GOAL, ENTRY } = M, near = (c) => M.near(...c), hall = (c) => M.hall(...c), P = L.PUZZLES, terrain = new Terrain(JSON.parse(readFileSync(new URL('../public/data/world.json', import.meta.url)))), DT = 1 / 60, toGoal = steps(GOAL), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
 /** One walk. `memory`: the chance of remembering a lane already tried. `sense`: how strongly the middle draws them. `knows`: walks the shortest way. */
 async function walk(seed, { stick = false, memory = 0.75, dither = 1, knows = false, cap = 1800, sense = 0.5 } = {}) {
   const rnd = rng(seed), physics = new Physics(terrain), halls = new L.Halls(L.entrances({ x: -56, z: -37, dx: 1, dz: 0 }, { market: 3, library: 0, surgery: 0, club: 0, church: 0 })); L.hallSolids(physics, halls);
   const cam = { position: { set() {} }, rotation: { set() {} } }, pl = new Player(cam, physics, el()); pl.enabled = true; pl.guide.doorways = () => []; let won = false; const bank = { o: { open: true, solved: [] }, read() { return this.o; }, write(v) { this.o = v; } }, quest = new Quest(P.map((p) => p.id), bank);
-  const trials = new Trials({ quest, halls, player: pl, view: { revive() {}, stop() {} }, sound: { bloom() {}, gong() {}, heartbeat() {} }, ui: { note() {}, clock() {}, flowers() {}, ask() {} }, freeze() {}, stage() {}, away: async () => {}, settings: () => ({}), load: async () => {} });
+  const trials = new Trials({ quest, halls, player: pl, view: { revive() {}, stop() {}, point() {} }, sound: { bloom() {}, gong() {}, heartbeat() {} }, ui: { note() {}, clock() {}, flowers() {}, ask() {} }, freeze() {}, stage() {}, away: async () => {}, settings: () => ({}), load: async () => {} });
   halls.toLobby(pl, P[0]); trials.enter(); while (!(halls.maze && !halls.going)) { halls.update(DT, pl); await null; } trials.now.left = 1e6; pl.held = false;
   const o = halls.origin(P[0], true), at = (c) => { const [x, z] = middle(...c); return { x: o.x + x, z: o.z + z }; }, used = new Map(), key = (a, b) => `${a}>${b}`; let cell = ENTRY, prev = null, next = null, pause = knows ? 0 : 2 + rnd() * 3 * dither, t = 0, ends = 0, junctions = 0, backs = 0, seenCells = new Set([`${cell}`]), stuck = 0;
   const choose = () => {

@@ -11,7 +11,7 @@ const stand = { x: 0, y: 0, z: 0 }, facing = (o = {}) => ({ x: 0, y: 1.66, z: 2.
 test('collecting a find keeps it between visits, until you start over', () => {
   const s = store(), make = () => { const actions = new Actions(undefined, s), told = [], c = new Collection(FINDS.map((f, i) => ({ ...f, ...stand, x: i * 40 })), actions, { eye: () => at, added: (f, q) => told.push([f.id, q.size]) }); return { actions, c, told }; }; let at = facing();
   let { actions, c, told } = make(); assert.equal(c.size, 0); assert.equal(actions.look(at).id, 'find-david'); assert.equal(actions.label, 'Collect David'); actions.press(); assert.deepEqual(told, [['david', 1]]);
-  assert.equal(actions.look(at), null); assert.equal(actions.press(), null); at = facing({ x: 40 }); actions.look(at); actions.press(); assert.deepEqual(c.got.map((f) => f.id), ['david', 'venus']);
+  assert.equal(actions.look(at), null); assert.equal(actions.press(), null); at = facing({ x: 40 }); actions.look(at); actions.press(); assert.deepEqual(c.got.map((f) => f.id), ['david', 'venus']); assert.equal(c.left.length, FINDS.length - 2); assert.ok(!c.left.some((f) => /david|venus/.test(f.id)));
   ({ actions, c } = make()); assert.equal(c.size, 2); assert.ok(actions.has.has('find-david')); actions.forget(); assert.equal(c.size, 0); at = facing(); assert.equal(actions.look(at).id, 'find-david');
 });
 
