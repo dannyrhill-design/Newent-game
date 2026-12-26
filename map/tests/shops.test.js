@@ -32,8 +32,9 @@ for (const s of SHOPS) test(`${s.name}: from the lane through its door, all roun
   const start = { ...at }; physics.resolve(start); assert.ok(Math.hypot(start.x - at.x, start.z - at.z) < 0.02, 'you do not arrive inside something');
   const all = reach(at.x, at.z, at.y); for (const q of all) assert.ok(Math.abs(q.x - out.x) < s.w / 2 && q.z > out.z - s.d && q.z < out.z + 1.01, 'the walls hold');
   assert.ok(all.length * S * S > s.w * s.d * 0.2, `${(all.length * S * S).toFixed(1)} square metres to walk in`); assert.ok(all.some((q) => q.z - out.z < -s.d * 0.55), 'you can go well in');
-  const f = fits[s.id], a = f.act; assert.ok(f.lamps.length && f.lamps.length <= MOST, `${f.lamps.length} lamps`); assert.ok(a.does && a.says);
-  assert.ok(all.some((q) => Math.hypot(q.x - out.x - a.at[0], q.y + 1.6 - s.up - a.at[1], q.z - out.z - a.at[2]) - a.size < 1.7), 'its action can be reached');
+  const f = fits[s.id]; assert.ok(f.lamps.length && f.lamps.length <= MOST, `${f.lamps.length} lamps`);
+  for (const a of [f.act, ...(f.more || [])]) assert.ok(a.does && a.says);
+  for (const a of [f.act, ...(f.more || [])]) assert.ok(all.some((q) => Math.hypot(q.x - out.x - a.at[0], q.y + 1.6 - s.up - a.at[1], q.z - out.z - a.at[2]) - a.size < 1.7), 'its action can be reached');
   step(0, 1, false); assert.ok(Math.hypot(player.pos.x - out.x, player.pos.z - out.z) < 1.2 && player.pos.y < 100); for (let i = 0; i < 60; i++) doors.update(0.016, player); assert.equal(doors.inside, null, 'it does not pull you back in'); assert.equal(doors.veil, 0);
 });
 
@@ -52,4 +53,11 @@ test('a door whose room does not come lets you go again, and a lid opens and shu
   const doors = new Doors(street, terrain, SHOPS), out = street.books, player = { pos: { x: out.x - out.nx * 0.3, y: terrain.height(out.x, out.z), z: out.z - out.nz * 0.3 }, yaw: 0, pitch: 0, held: false, place(x, z) { this.pos = { x, y: 20, z }; } }; let tries = 0; doors.ready = () => (++tries < 5 ? false : null);
   for (let i = 0; i < 200; i++) doors.update(0.016, player); assert.equal(doors.inside, null); assert.equal(player.held, false); assert.equal(doors.veil, 0);
   const lid = new THREE.Object3D(); lid.userData.open = { name: 'lid', axis: 'x', angle: 1, time: 1 }; const body = new THREE.Group(); body.add(lid); const m = new Movers(body); assert.ok(m.toggle('lid')); for (let i = 0; i < 80; i++) m.update(i / 60, 1 / 60); assert.ok(Math.abs(lid.rotation.x - 1) < 0.01); m.toggle('lid'); for (let i = 0; i < 80; i++) m.update(i / 60, 1 / 60); assert.ok(Math.abs(lid.rotation.x) < 0.01);
+});
+
+test('the coffin maker is a hall behind a small door, with the great doorway shut at its end', () => {
+  const s = SHOPS.find((q) => q.id === 'coffins'), f = fits.coffins; assert.ok(s.w * s.d > 8 * 4 * 5 && s.h > 10, 'far bigger than its house');
+  const gate = f.more.find((a) => a.name === 'gates'); assert.ok(gate && !gate.opens, 'shut, until the catacombs are there'); assert.ok(Math.abs(gate.at[0] - s.door.x) < 0.01 && gate.at[2] < -s.d + 2.5, 'straight ahead as you come in');
+  const d = model('coffins'), leaf = (n) => d.nodes.find((q) => q.name === n); for (const n of ['gate-left', 'gate-right']) { const l = leaf(n); assert.equal(l.extras.open.name, n); assert.equal(l.extras.open.axis, 'y'); }
+  assert.ok(leaf('gate-left').translation[0] < 0 && leaf('gate-right').translation[0] > 0); assert.ok(leaf('gate-left').extras.open.angle * leaf('gate-right').extras.open.angle < 0, 'they swing apart');
 });
