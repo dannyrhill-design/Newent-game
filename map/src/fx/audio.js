@@ -138,6 +138,16 @@ export class Sound {
   /** Life coming back: a crisp bite, and three soft notes going up. `big` for the Beast's gift. */
   heal(big = false) { if (!this.ctx) return; if (!big) for (let i = 0; i < 4; i++) this.burst(this.white, 'bandpass', 3200 - i * 300, 1400, 0.22, 0.05, 0, 0.002, i * 0.045); (big ? [196, 294, 392, 494, 587] : [392, 494, 587]).forEach((f, i) => { this.slide('sine', f, f * 1.003, 0.09, big ? 2.2 : 1.1, 0, 0.1 + i * 0.1, 0.03); this.slide('triangle', f * 2, f * 2.004, 0.018, 0.8, 0, 0.1 + i * 0.1, 0.03); }); }
 
+  /** Teleporting: `out`, coins ringing faster and faster over a rising wind; `through`, the rush of the tunnel; `in`, the landing. Heard wherever you are, so it does not go through `out`, which the pubs shut. */
+  warp(part, coins = 5) {
+    if (!this.ctx) return; const { out, into } = this; this.out = this.into = this.main;
+    try {
+      if (part === 'out') { this.burst(this.white, 'bandpass', 240, 3600, 0.32, 1.75, 0, 1.45); this.slide('sine', 55, 220, 0.22, 1.7, 0, 0, 1.3); this.slide('triangle', 110, 660, 0.05, 1.65, 0, 0.05, 1.3); const n = Math.min(24, 8 + coins); for (let i = 0; i < n; i++) { const k = i / n, f = [1568, 1760, 2093, 2349, 2637][i % 5] * (1 + 0.4 * k), d = 1.45 * (1 - (1 - k) ** 1.7), pan = Math.sin(i * 2.4) * 0.7; this.slide('sine', f, f, 0.05, 0.5, pan, d, 0.003); this.slide('sine', f * 2.76, f * 2.76, 0.016, 0.22, pan, d, 0.002); } }
+      if (part === 'through') { this.burst(this.white, 'bandpass', 2600, 700, 0.3, 1.9, 0, 0.12); this.burst(this.brown, 'lowpass', 240, 90, 1.1, 2, 0, 0.25); for (const [f, p] of [[196, -0.5], [293.7, 0.5], [440, 0]]) this.slide('sine', f * 1.5, f, 0.05, 2.2, p, 0, 0.2); }
+      if (part === 'in') { this.burst(this.brown, 'lowpass', 420, 45, 1.6, 1.1, 0, 0.005); this.slide('sine', 110, 41, 0.5, 0.9, 0, 0, 0.006); this.burst(this.white, 'bandpass', 3200, 500, 0.24, 1.3, 0, 0.03); [587, 740, 880, 1175, 1480, 1760].forEach((f, i) => this.slide('sine', f, f, 0.05, 1.8, Math.sin(i * 2) * 0.6, 0.12 + i * 0.075, 0.004)); }
+    } finally { this.out = out; this.into = into; }
+  }
+
   /** Dead flowers coming to life: a low breath, notes climbing one over another, and a chord that opens at the end, as the bloom does. */
   bloom() {
     if (!this.ctx) return; this.close(() => {

@@ -17,10 +17,10 @@ test('there are many people, all over town, and nobody stands in a wall, in the 
 });
 
 test('everybody near you turns to you and waves, and goes back to what they were doing once you have gone', () => {
-  const at = { x: 0, z: -10 }, g = new Grateful(list); run(g, at, 4); let waved = new Set(); run(g, at, 25, () => { for (const f of g.here.values()) if (f.move === 'wave') waved.add(f); });
+  const at = { x: 0, z: -10 }, g = new Grateful(list, { most: 500 }); run(g, at, 4); let waved = new Set(); run(g, at, 25, () => { for (const f of g.here.values()) if (f.move === 'wave') waved.add(f); });
   const close = [...g.here.values()].filter((f) => Math.hypot(f.x - at.x, f.z - at.z) < RULES.notice[0]); assert.ok(close.length > 5);
   for (const f of close) { assert.ok(f.thanking && waved.has(f)); const to = Math.atan2(at.x - f.x, at.z - f.z); assert.ok(Math.cos(f.face - to) > 0.98); }
-  const [f] = close; run(g, { x: f.post.x + 40, z: f.post.z }, 3); assert.ok(!f.thanking && f.move === f.post.move);
+  const [f] = close; run(g, { x: f.post.x + RULES.notice[1] + RULES.lose + 2, z: f.post.z }, 3); assert.ok(!f.thanking && f.move === f.post.move);
 });
 
 test('no more of them are about than there is room for, and the nearest come first', () => {
