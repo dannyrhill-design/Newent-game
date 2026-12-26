@@ -27,3 +27,6 @@ puzzles/out/
 
 # Portrait working files, remade by portrait/all.sh
 portrait/work/
+
+# Chapel painting working files, remade by chapel/all.sh
+chapel/work/
