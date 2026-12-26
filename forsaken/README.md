@@ -1,6 +1,6 @@
 # The Forsaken
 
-The figure of the Newent Catacombs, sculpted in Blender's Python (`bpy`) from a MakeHuman (CC0) body. Work in progress.
+The figure of the Newent Catacombs, sculpted in Blender's Python (`bpy`) from a MakeHuman (CC0) body.
 
 Needs the Python set-up and the MakeHuman data of `people/` (see `people/README.md`), and `npm ci` in `map/`. Results go to `work/`, which is not kept in GitHub.
 
@@ -15,4 +15,4 @@ To look: `python src/frames.py file.blend out.jpg roar:60:20:5:1.2` (movement, f
 
 - Made: both statues (40,000 triangles, far copy 6,000, about 1.35 MB each) and the detailed film figure.
 - Known: he is bent double from frame 230 of `climb` to frame 10 of `look`; there the skirt parts over his thighs and the cloak stands off behind him. The film is shot round it.
-- Not started: the lift assistant and the wandering souls. Plan: the tools in `people/src`, `fortune.py` as the pattern for the assistant and `crowd.py` for the souls.
+- The lift assistant and the wandering souls are in `people/` (`lift.py`, `souls.py`).
