@@ -77,8 +77,8 @@ export class ShopRooms {
     }).catch((e) => { console.warn(`${s.name} could not be opened:`, e); s.asked = null; s.failed = (s.failed || 0) + 1; }));
   }
 
-  /** What an action is about, in town metres, or null while its shop is not there. */
-  at(id) { const s = this.all[id], a = s.fit.act; return s.ready && a ? { x: s.group.position.x + a.at[0], y: s.up + a.at[1], z: s.group.position.z + a.at[2] } : null; }
+  /** What an action is about (the shop's main one, unless told of another), in town metres, or null while its shop is not there. */
+  at(id, a = this.all[id].fit.act) { const s = this.all[id]; return s.ready && a ? { x: s.group.position.x + a.at[0], y: s.up + a.at[1], z: s.group.position.z + a.at[2] } : null; }
 
   /** Out in the lanes: have the shops you are nearest to ready before you reach their doors. */
   near(eye) { if (eye.y > 200) return; for (const s of Object.values(this.all)) if (!s.asked && !(s.failed > 3) && Math.hypot(s.street.x - eye.x, s.street.z - eye.z) < 13) { this.load(s.id); return; } }

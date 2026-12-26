@@ -70,7 +70,9 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Round map, with the places moved to fit inside it | Built |
 | Nine buildings to go into, each with a door of its own style | Built. Five of them lead to a puzzle |
 | The Shambles maze and the Living Forest | Built |
-| Twelve shops in the Shambles to go into | Built, each with one space bar action. They are ready for puzzles |
+| Twelve shops in the Shambles to go into | Built, each with a space bar action. They are ready for puzzles |
+| The great doorway in the Coffin Maker | Built, and shut |
+| The catacombs behind it | **Planned** |
 | Three pubs, bigger inside than out, with 28 customers | Built |
 | Onion Fayre, Birds of Prey Centre, scarecrow fields, ghost railway halt | Built |
 | The town in sunshine, clean and mended, once it is saved | Built |
@@ -360,7 +362,7 @@ It stands where the real one does, between Church Street and Court Lane. No publ
 
 #### The twelve shops
 
-Each has a street door that shows its trade, a room a little bigger than its house, and one thing to do with the space bar.
+Each has a street door that shows its trade, a room a little bigger than its house (the Coffin Maker is a great deal bigger), and something to do with the space bar.
 
 | Shop | Inside | Space bar |
 |---|---|---|
@@ -368,7 +370,7 @@ Each has a street door that shows its trade, a room a little bigger than its hou
 | The Clock Mender | dozens of clocks, a case of watches, a great clockwork turning on the back wall | Listen to the watches |
 | The Butcher | white tiles, carcasses on rails, a pig's head on the counter | Look the pig in the eye |
 | The Apothecary | hundreds of bottles, a jar of leeches, a crocodile under the ceiling | Tap on the leech jar |
-| The Coffin Maker | coffins on end, and one on trestles whose lid lifts | Lift the lid |
+| The Coffin Maker | a hall far bigger than its house: a workshop at the front, coffins racked up both walls, one on trestles whose lid lifts, and at the end a great bronze doorway, shut | Lift the lid; Try the great doors |
 | Glass Eyes | two hundred eyes that follow you, and one very large one | Stare back |
 | The Museum of Board Games | a floor that is a chessboard, with pieces as tall as you, and a spirit board | Put a finger on the planchette |
 | The Bird Stuffer | owls and crows under glass domes | Tap on the glass |
@@ -380,6 +382,14 @@ Each has a street door that shows its trade, a room a little bigger than its hou
 ![The shops' doors](pictures/shambles-shop-doors.jpg)
 
 ![Inside the shops](pictures/shambles-shops.jpg)
+
+#### The great doorway
+
+At the end of the Coffin Maker stands a doorway after Rodin's *The Gates of Hell*, about six metres wide and nine tall, some 1.4 times the size of the real one. Figures fall and climb over both doors and the posts beside them. The Thinker sits above, under a row of heads, and three Shades stand on top. Firelight shows through the crack between the doors. The shop is 14 by 18.5 metres and 11.5 high, so that the doorway towers over you.
+
+**Planned:** it is the way into the catacombs, which are not built yet. Until then the doors stay shut: try them, and something on the other side tries them too.
+
+![The Coffin Maker and the great doorway](pictures/coffin-maker-gates.jpg)
 
 ### The Living Forest
 
@@ -1030,7 +1040,7 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 309 MB
 |---|---|---|---|---|
 | The Beast, 62 bones, 13 movements | `beast` | 60,619 | 11.0 MB | This project |
 | The Beast's talking face, 13 movements | `beast-face` | 86,642 | 14.8 MB with voice | This project |
-| The twelve shops of the Shambles, their doors and windows | `shops` | 33,000 to 186,000 a shop | 19.1 MB, 12.1 MB once built | This project |
+| The twelve shops of the Shambles, their doors and windows | `shops` | 33,000 to 186,000 a shop | 20.8 MB, 13.4 MB once built | This project |
 | Three red onions, two green | `onions` | 9,000 / 1,100 to 1,300 each | 8.1 MB | This project |
 | Tentacle, 30 bones, 5 movements | `tentacle` | 60,132 / 4,716 | 5.1 MB | This project |
 | 28 pub customers, 63 bones and 1 loop each | `people` | 31,914 to 60,312 / under 5,000 | 73.3 MB | This project, on MakeHuman bodies |
@@ -1143,7 +1153,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Scan the World | David and Venus de Milo | **CC BY-SA 4.0. Credit needed, and our versions carry the same licence** |
 | Three D Scans | Nymph | No copyright |
 | Poly Haven | Textures and models | CC0 |
-| MakeHuman and its community | Bodies, some clothes and hair, for the pub customers, arcade characters fortune teller and life portrait | CC0 |
+| MakeHuman and its community | Bodies, some clothes and hair, for the pub customers, arcade characters, fortune teller and life portrait, and the bronze figures of the great doorway | CC0 |
 | BodyParts3D, © The Database Center for Life Science | The skull inside the life portrait, fitted to the head and coloured | CC BY 4.0 |
 | Eater, Rye, Sancreek, Smokum, Cabin, IM Fell English, Press Start 2P, Metal Mania, Uncial Antiqua, Yellowtail, UnifrakturCook | Lettering | SIL Open Font Licence |
 | Wikipedia | Checking the answers to the fortune teller's questions | Facts only; no text is copied |
@@ -1158,7 +1168,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 239 automatic tests in about half a minute. All 239 passed on 26 December 2026.
+`npm test` in `map/` runs 240 automatic tests in about half a minute. All 240 passed on 26 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1266,6 +1276,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | The inside of the church is a soft, psychedelic van Gogh Sistine Chapel, with an inflatable octopus for an altar. The gallery, hymn boards and hanging cross are gone |
 | **26 December** | The map shows a hidden find only from within 10 metres. The ending for doing everything takes all five puzzles and ten finds, instead of five |
 | | Once Newent is saved there is no health system, and the streets are full of people who wave and thank you |
+| | A doorway after Rodin's *Gates of Hell* in the Coffin Maker, for catacombs to come. The shop becomes a hall, bigger inside than out, so that the doorway is imposing |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 

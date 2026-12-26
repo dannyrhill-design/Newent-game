@@ -33,28 +33,64 @@ def hammer_(): return G(('oak', rod((0, 0, 0), (0, 0, .28), .012, 8)), ('steel',
 def chisel_(l=.22): return G(('oak', lathe([(0, 0), (.013, 0), (.016, .04), (.010, .10), (0, .102)], 9)), ('steel', box(.018, .005, l - .10, .001).at((0, 0, l / 2 + .05))))
 def shaving(q):
     r, t, w = q.uniform(.012, .03), q.uniform(1.2, 2.6), q.uniform(.015, .035); f = lambda u, v: np.stack([np.cos(u * t * TAU) * r * (1 + u * .4), (v - .5) * w + u * .02, r * 1.2 + np.sin(u * t * TAU) * r * (1 + u * .4)], -1); return sheet(f, 14, 1)
+def headend(m, k, q):
+    """A coffin pushed into a rack, seen from its head: all that shows is the end board and a plate."""
+    o = [(-.18 * k, 0), (.18 * k, 0), (.20 * k, .17 * k), (.18 * k, .36 * k), (-.18 * k, .36 * k), (-.20 * k, .17 * k)]; return G((m, board(o, .03, .008).slide(q.integers(999)).tint([q.uniform(.6, 1.1)] * 3), boxat(0, .5, .01, .33 * k, .95, .32 * k, .02).slide(q.integers(999)).tint([.5] * 3)), ('brass', box(.13 * k, .008, .06 * k, .002).at((0, -.018, .24 * k)), tube([(-.06, -.016, .10), (-.05, -.05, .085), (.05, -.05, .085), (.06, -.016, .10)], .007, 3)))
+def rack(n, tiers, q, w=.62, rise=.62, deep=1.05):
+    """Shelves of coffins, n wide, climbing the wall. The back is at +y."""
+    L = n * w; g = G()
+    for i in range(0, n + 1, 3): g.add('oak', boxat(-L / 2 + i * w, -deep / 2 + .05, 0, .10, .10, tiers * rise + .25).slide(i))
+    for t in range(tiers):
+        z = .10 + t * rise; g.add('oak', boxat(0, 0, z - .06, L + .1, deep, .05).slide(t), boxat(0, -deep / 2 + .02, z - .10, L + .12, .06, .10).slide(t + 9))
+        for i in range(n):
+            if q.random() < .10: continue
+            g += headend(['oak', 'oak', 'ebony', 'limed'][q.integers(4)], q.uniform(.95, 1.25), q).at((-L / 2 + (i + .5) * w + q.uniform(-.03, .03), -deep / 2 + q.uniform(-.02, .14), z - .01), rot(0, 0, q.uniform(-3, 3)))
+    return g
 def shop_coffins():
-    r = room('coffins', 51); w, d, h = r.w, r.d, r.h; q = r.q; r.floor('boards', .24, .8).walls('plaster-dark', 'limed', .9, 1.1).ceiling('plaster-dark', .8, 1.5, (.2, .24)); 
-    # one open on trestles in the middle: the lid lifts
-    c = (.2, 4.6, .72); r.add(coffin('oak', .40, 1., True, 3).at(R=LIE).at((0, 0, .40)) + handles().at(R=LIE).at((0, 0, .40)), (c[0], c[1] - .96, c[2])); r.block(c[0], c[1], .8, 2.0, 1.2)
+    """From the lane a small shop; inside, a hall as high as a church, and at the end of it the great doorway."""
+    from gates import gates
+    r = room('coffins', 51); w, d, h = r.w, r.d, r.h; q = r.q; K = 1.42; r.floor('flags', None, .75).walls('plaster-dark', 'limed', .62, 1.1).ceiling('plaster-dark', .35, None)
+    for i in range(26): # the workshop still has its boards
+        y = .02
+        while y < 7.4: l = min(7.6 - y, q.uniform(1.6, 3.4)); r.node.add('boards', box(.245, l - .006, .03, .004).slide(q.integers(1e6)).tint([q.uniform(.5, .85)] * 3).at((-w / 2 + (i + .5) * w / 56 + 3.75, y + l / 2, -.012 + q.uniform(-.002, .002)))); y += l
+    # great timbers: posts up both sides, braces, tie beams, and the roof lost above them
+    for i, y in enumerate((3.4, 7.3, 10.9, 14.5)):
+        for s in (-1, 1): r.node.add('oak', beam((s * (w / 2 - .20), y, 0), (s * (w / 2 - .20), y, h), .34, .34, bev=.03, sub=8, warp=.012, seed=i * 2 + s).tint([.62] * 3), *[beam(a, b, .22, .26, bev=.03, sub=4, seed=i + 5).tint([.6] * 3) for a, b in (((s * (w / 2 - .3), y, h - 4.4), (s * (w / 2 - 1.5), y, h - 2.6)), ((s * (w / 2 - 1.45), y, h - 2.7), (s * (w / 2 - 3.6), y, h - 1.75)))])
+        r.node.add('oak', beam((-w / 2, y, h - 1.6), (w / 2, y, h - 1.6), .34, .42, bev=.03, sub=8, sag=.05, seed=i + 40).tint([.55] * 3))
+    for x in (-4.4, -1.5, 1.5, 4.4): r.node.add('oak', beam((x, 0, h - 1.25), (x, d, h - 1.25), .2, .24, bev=.02, sub=8, seed=int(x * 9) + 70).tint([.5] * 3))
+    # an avenue of coffins, racked up both walls
+    for s in (-1, 1):
+        for y, n, t in ((9.1, 5, 9), (12.7, 5, 11)): r.add(rack(n, t, q), (s * (w / 2 - .58), y, 0), -s * 90, solid=(n * .62 + .1, 1.1), tall=8)
+    r.add(rack(5, 7, q), (-(w / 2 - .58), 5.5, 0), 90, solid=(3.2, 1.1), tall=5)
+    r.node.add('flags', box(w, .02, h - .02).at((0, d - .012, h / 2)).tint([.62, .58, .56])) # the end wall is bare stone, older than the house
+    # one open on trestles, to one side: the lid lifts
+    c = (-2.3, 4.5, .72); r.add(coffin('oak', .40, 1., True, 3).at(R=LIE).at((0, 0, .40)) + handles().at(R=LIE).at((0, 0, .40)), (c[0], c[1] - .96, c[2])); r.block(c[0], c[1], .8, 2.0, 1.2)
     for y in (-.55, .60): r.add(G(('limed', box(.86, .08, .07, .008).at((0, 0, .685)), *[beam((s * .30, e * .02, .66), (s * .40, e * .24, 0), .05, .035, bev=.005) for s in (-1, 1) for e in (-1, 1)], *[box(.7, .02, .05, .004).at((0, e * .14, .30)) for e in (-1, 1)])), (c[0], c[1] + y, 0))
     r.kid('coffin-lid', colid('oak', 1., True, 5).at(R=LIE).at((.32, 0, .0)), (c[0] - .32, c[1] - .96, c[2] + .405), open=dict(name='lid', axis='z', angle=1.95, time=2.4)); does(r, (c[0], c[1] - .1, c[2] + .45), .8, 'Lift the lid', 'It is empty, and the lining is still warm.', opens='lid')
-    # coffins of every size standing round the walls
-    for i, (x, k, m) in enumerate(((-3.55, 1.05, 'ebony'), (-2.75, .95, 'oak'), (-2.0, 1.1, 'limed'), (-1.2, .7, 'limed'), (3.5, 1.12, 'oak'), (2.72, .9, 'ebony'))): r.add((coffin(m, .36, k, i in (2,), i) + handles(k) + (G() if i in (2,) else colid(m, k, i % 2 == 0, i))).at(R=rot(-6, 0, 0)), (x, d - .58, .0), q.uniform(-4, 4), solid=(.66 * k, .62), tall=2)
-    for i, (y, k) in enumerate(((7.2, 1.), (6.4, .55), (5.75, .42), (5.2, 1.08))): r.add((coffin('limed' if i % 2 else 'oak', .34 * max(k, .6), k, False, 20 + i) + (colid('limed' if i % 2 else 'oak', k, k < .6, 20 + i) if i != 3 else G())).at(R=rot(-6, 0, 0)), (-w / 2 + .5, y, 0), 90, solid=(.66 * k, .6), tall=2 * k)
-    for i in range(3): r.add((coffin('limed', .34, 1., False, 30 + i) + colid('limed', 1., False, 30 + i)).at(R=LIE).at((0, -.96, .36)), (-w / 2 + .62, 2.9, .02 + i * .395), q.uniform(-3, 3))
-    r.block(-w / 2 + .62, 2.9, .75, 2.0, 1.25); r.candle((-w / 2 + .6, 2.4, 1.21), .10, 1.5, 5, 2)
+    # some stand by the way in
+    for i, (x, k, m) in enumerate(((-6.4, 1.05, 'ebony'), (-5.5, .95, 'oak'), (-4.7, .7, 'limed'), (3.2, .9, 'ebony'), (4.1, 1.1, 'oak'))): r.add((coffin(m, .36, k, i in (1,), i) + handles(k) + (G() if i in (1,) else colid(m, k, i % 2 == 0, i))).at(R=rot(-6, 0, 0)), (x, .56, .0), 180 + q.uniform(-4, 4), solid=(.66 * k, .62), tall=2)
     # the bench, the tools above it, the timber
-    b = (w / 2 - .42, 4.6); r.add(table(3.2, .72, .86, 'limed', 7, False), (b[0], b[1], 0), -90, solid=(3.2, .72), tall=.9); Z = .86; r.add(plane_(), (b[0] - .1, 4.0, Z), 70); r.add(hammer_().at(R=rot(90, 0, 0)).at((0, 0, .015)), (b[0] - .05, 5.4, Z), 30); r.add(G(('limed', box(1.3, .20, .022, .003).at((0, 0, .011)))), (b[0] + .05, 4.7, Z), 88); r.add(G(('steel', box(.03, .05, .12).at((0, 0, .06))), ('oak', rod((-.1, 0, .03), (.1, 0, .03), .008))), (b[0] - .25, 5.95, Z), 0); r.candle((b[0] + .1, 3.4, Z), .16, 2.2, 6, 5)
-    r.add(G(('oak', boxat(0, -.015, 0, 2.8, .03, .10))) + many([(saw_().at(R=rot(0, 90, 0)).at((-1.2 + i * .30, -.04, .06)) if i < 3 else hammer_().at(R=rot(180, 0, 0)).at((-.25 + (i - 3) * .16, -.045, .1)) if i < 6 else chisel_(.2 + .02 * i).at(R=rot(180, 0, 0)).at((.35 + (i - 6) * .13, -.04, .10))) for i in range(13)]), (w / 2, 4.6, 1.62), -90)
-    for i in range(9): x = w / 2 - .12 - .05 * (i % 4); r.add(G(('limed', box(.022, .24, 2.9 + .1 * (i % 3), .003).slide(i).at((0, 0, 1.45)))).at(R=rot(q.uniform(-1, 1), 5 + i * .4, 0)), (x - .18, 7.0 + i * .16, 0), 0)
-    r.block(w / 2 - .3, 7.6, .7, 1.6, 2.8)
-    r.add(crate(.6, .4, .3, 4), (1.3, d - .5, 0), 8, solid=(.6, .4), tall=.4); r.add(many([(hammer_() if i % 4 == 0 else G(('brass', tube([(0, 0, 0), (.0, .05, .01), (.1, .05, .01), (.1, 0, 0)], .007, 6)))).at((q.uniform(-.2, .15), q.uniform(-.1, .1), .24 + .01 * i), rot(q.uniform(0, 60), 0, q.uniform(0, 360))) for i in range(9)]), (1.3, d - .5, 0))
-    for i in range(170): a = q.uniform(0, TAU); s = q.random() ** .7 * 1.5; x, y = b[0] - .75 + np.cos(a) * s * .75, b[1] + np.sin(a) * s * 1.3; x < w / 2 - .1 and r.add(G(('limed', shaving(q).tint((1.5, 1.35, 1.1)))), (x, y, .003), q.uniform(0, 360))
-    m = sheet(lambda u, v: np.stack([(u - .5) * 2.4, (v - .5) * 1.9, .20 * np.exp(-(((u - .5) / .22) ** 2 + ((v - .5) / .24) ** 2)) - .012], -1), 20, 16); r.add(G(('straw', fix(m, (0, 0, 1)).tint((.75, .6, .42)))), (b[0] - .9, 5.6, 0))
-    # a small one hangs from the beams as a sign that business is good
-    r.kid('little-coffin', (coffin('ebony', .12, .33, False, 9) + colid('ebony', .33, True, 9)).at((0, -.06, -.95)) + G(('iron', rod((0, 0, -.31), (0, 0, 0), .004, 5))), (-1.4, 2.6, h - .26), rot(0, 0, 25), swing=dict(axis='z', amp=.05, period=4.4))
-    r.add(lantern(), (.2, 4.2, h - .24)); r.lamp((.2, 4.2, h - .68), (1, .64, .32), 7, 9, fire=True, halo=.12); r.add(lantern(), (-2.4, 6.8, h - .24)); r.lamp((-2.4, 6.8, h - .68), (1, .60, .30), 5.5, 8, fire=True, halo=.10); r.lamp((2.6, 7.4, 2.4), (.62, .76, 1), 5, 7); r.lamp((-2.6, d - 1.6, 2.5), (1, .66, .36), 5, 7); r.lamp((-2.5, 4.2, 2.4), (1, .62, .32), 3, 6); r.lamp((-2.6, 1.6, 2.3), (1, .6, .3), 2.4, 6); r.webs(7); r.shopwindow(-1.6, 1.5); r.fill = [.055, .050, .048]; r.haze = .40; spot(r, (.2, 3.3, 3.5), (.2, 5.0, .7), .72, (1, .78, .52), 26, 12); return r
+    b = (w / 2 - .42, 4.4); r.add(table(3.2, .72, .86, 'limed', 7, False), (b[0], b[1], 0), -90, solid=(3.2, .72), tall=.9); Z = .86; r.add(plane_(), (b[0] - .1, 3.8, Z), 70); r.add(hammer_().at(R=rot(90, 0, 0)).at((0, 0, .015)), (b[0] - .05, 5.2, Z), 30); r.add(G(('limed', box(1.3, .20, .022, .003).at((0, 0, .011)))), (b[0] + .05, 4.5, Z), 88); r.add(G(('steel', box(.03, .05, .12).at((0, 0, .06))), ('oak', rod((-.1, 0, .03), (.1, 0, .03), .008))), (b[0] - .25, 5.75, Z), 0); r.candle((b[0] + .1, 3.2, Z), .16, 3.4, 7, 5)
+    r.add(G(('oak', boxat(0, -.015, 0, 2.8, .03, .10))) + many([(saw_().at(R=rot(0, 90, 0)).at((-1.2 + i * .30, -.04, .06)) if i < 3 else hammer_().at(R=rot(180, 0, 0)).at((-.25 + (i - 3) * .16, -.045, .1)) if i < 6 else chisel_(.2 + .02 * i).at(R=rot(180, 0, 0)).at((.35 + (i - 6) * .13, -.04, .10))) for i in range(13)]), (w / 2, 5.4, 1.62), -90)
+    for i in range(9): x = w / 2 - .12 - .05 * (i % 4); r.add(G(('limed', box(.022, .24, 2.9 + .1 * (i % 3), .003).slide(i).at((0, 0, 1.45)))).at(R=rot(q.uniform(-1, 1), 5 + i * .4, 0)), (x - .18, 1.0 + i * .16, 0), 0)
+    r.block(w / 2 - .3, 1.7, .7, 1.6, 2.8)
+    for i in range(70): a = q.uniform(0, TAU); s = q.random() ** .7 * 1.5; x, y = b[0] - .85 + np.cos(a) * s * .75, b[1] + np.sin(a) * s * 1.3; x < w / 2 - .1 and r.add(G(('limed', shaving(q).tint((1.5, 1.35, 1.1)))), (x, y, .006), q.uniform(0, 360))
+    r.kid('little-coffin', (coffin('ebony', .12, .33, False, 9) + colid('ebony', .33, True, 9)).at((0, -.06, -.95)) + G(('iron', rod((0, 0, -.31), (0, 0, 7.6), .004, 5))), (-1.5, 2.4, 3.1), rot(0, 0, 25), swing=dict(axis='z', amp=.05, period=4.4))
+    # the great doorway. Its leaves are parts of their own (`gate-left`, `gate-right`): toggle them to open the way to the catacombs
+    g, L, R = gates(); k = np.array([K] * 3); gy = d - .73; r.add(g.at(k=k), (0, gy, 0)); r.block(0, d - .55, 6.1, 2.4, 9)
+    EMBER = (.34, .024, .003); L.add('glow', flatsheet(.018, 3.5, 9).at((1.127, .05, .01)), col=EMBER) # firelight, in the crack between them
+    for n, s, l in (('left', -1, L), ('right', 1, R)): r.kid(f'gate-{n}', l.at(k=k), (s * 1.135 * K, gy + .04, .26 * K), open=dict(name=f'gate-{n}', axis='y', angle=s * 1.35, time=6.))
+    r.node.add('glow', flatsheet(2.2 * K, .012, 9).at((0, gy - .02, .262 * K)), col=EMBER)
+    does(r, (0, d - 1.75, 1.75), 1., 'Try the great doors', 'They do not move. Then, from the other side, something tries them too.', sound='rumble', name='gates')
+    for s in (-1, 1): # candles that nobody has put there
+        for i in range(9): x, y = s * (3.3 + q.uniform(0, 1.5)), d - 1.6 - q.uniform(-.9, 1.1); r.add(candle(q.uniform(.08, .38), q.uniform(.018, .034), seed=i, n=8), (x, y, 0))
+        r.lamp((s * 3.8, d - 2.1, .55), (1, .52, .2), 6, 8, fire=True, halo=.16)
+        for y in (8.4, 12.4): r.add(stick(1.1, 1.8) + candle(.2, .026, seed=int(y)).at((0, 0, 1.1)), (s * 2.6, y, 0), solid=(.2, .2), tall=1.2); r.lamp((s * 2.6, y, 1.42), (1, .55, .22), 4.5, 7, fire=True, halo=.13)
+        r.lamp((s * 3.3, d - 4.4, 5.4), (1, .62, .34), 30, 13) # what picks the figures out
+    r.lamp((0, d - 2.3, .6), (1, .12, .03), 17, 8, pulse=1.1); r.lamp((0, d - 2.2, 9.6), (.55, .72, 1), 22, 11)
+    for x, y, z in ((-2.4, 3.2, 3.5), (3.0, 4.6, 3.6), (0, 7.6, 7.2)): r.add(lantern() + G(('iron', rod((0, 0, 0), (0, 0, h - 1.7 - z), .006, 5))), (x, y, z)); r.lamp((x, y, z - .44), (1, .64, .32), 32, 14, fire=True, halo=.12)
+    for s in (-1, 1): r.lamp((s * 3.4, 10.5, 6.5), (.60, .72, 1), 14, 12)
+    r.lamp((0, 4.5, 8.6), (.6, .72, 1), 10, 11); r.webs(4); r.fill = [.080, .072, .074]; r.haze = .42; spot(r, (0, 8.5, 9.4), (0, d - .4, 3.6), .62, (1, .80, .58), 230, 23); return r
 
 
 # ---------- the glass eyes ----------
