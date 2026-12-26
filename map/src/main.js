@@ -322,7 +322,7 @@ async function start() {
 
   // the hidden finds: space adds one to the collection, and C shows what is in it while the town waits
   const collection = new Collection(town.finds, actions, { eye: () => ({ x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: player.yaw, pitch: player.pitch }), there: (id) => !!seek?.has(id), added: (f, { size: n, finds: all }) => { sound.chime(1); tally(); const name = spoken(f), what = name[0].toUpperCase() + name.slice(1); ui.note(n === all.length ? `${what}. That is all ${n} of them.` : n > FULL ? `${what}. You have found ${n}.` : n === FULL ? `${what}. That is ${n}.${quest.all ? '' : ' Something stirs at the birds of prey centre.'}` : n === NEEDED && !quest.all ? `${what}. That is ${n}, and ${n} is enough. But ${FULL}, with every puzzle solved, would be better still.` : `${what}, ${n} of ${FULL}.${n > 1 ? '' : player.touch ? ' See your collection in the menu.' : ' Press C to see your collection.'}`, n === NEEDED || n === FULL ? 7 : undefined); } });
-  /** Which of the three endings is open now, or ''. */
+  /** Which of the endings is open now, or ''. */
   const open = () => winning({ puzzles: quest.all, finds: collection.size, ended: quest.saved }); ending.due = () => open() === 'lake'; ending.reset(); bigTop.due = () => open() === 'fair'; doorway.due = () => open() === 'full'; roost.due = () => open() === 'birds'; if (!TRYING) roost.reset();
   const tally = () => ui.collected(collection.size); tally();
   const showCollection = () => {

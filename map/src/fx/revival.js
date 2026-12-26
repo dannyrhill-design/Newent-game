@@ -16,7 +16,7 @@ import { Title, noise } from './title.js';
  * The full ending (its times, places and cameras are in world/revival.js). It plays in the town itself, not in a scene of its own:
  * the lobbies, the two scarecrow fields, the fair and Church Street as you have walked them, with the sunshine spreading over them
  * (thaw.js). Then the whole town in its snow globe, and the glass breaking (shards.js).
- * It is made like `Finale`, so that main.js can treat the three endings alike: `loaded`, `begin`, `update`, `t`, `white`, `times`.
+ * It is made like `Finale`, so that main.js can treat the endings alike: `loaded`, `begin`, `update`, `t`, `white`, `times`.
  */
 const V = (...a) => new THREE.Vector3(...a), mix = (a, b, t) => a + (b - a) * t;
 const HATS = [0xd8342c, 0xf6f1e4, 0x2f6fd0, 0xf2c12e, 0x3f9a4a, 0xe070a8];

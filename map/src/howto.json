@@ -24,8 +24,8 @@
   { "is": "head", "text": "Of Staying Alive" },
   { "is": "text", "picture": "skull", "text": "Mind the portrait in the corner. It is you, and it fades a little with every minute. Walk into a green onion, and you will feel better, but never touch a red one, for it is poison. Meet the Beast, and you will be quite well again. But keep away from the scarecrows, who move when you are not looking, and beware of the birds that dive from the sky. If your portrait becomes a bare skull, the game is over, and all that you have found is lost." },
 
-  { "is": "head", "text": "Of the Three Endings" },
-  { "is": "text", "picture": "globe", "text": "There are three ways to save Newent. Solve all five puzzles. Or find five treasures. Or, if you are very brave, solve every puzzle and find ten treasures. Then a strange new door will open somewhere. Find it, and step into the light. Each way has an ending of its own, and you may see only one in each game. To see another, you must start over." },
+  { "is": "head", "text": "Of the Four Endings" },
+  { "is": "text", "picture": "globe", "text": "There are four ways to save Newent. Solve all five puzzles. Or find five treasures. Or find ten, and leave a puzzle undone. Or, if you are very brave, solve every puzzle and find ten treasures. Then something strange will appear somewhere. Go and find it. Each way has an ending of its own, and you may see only one in each game. To see another, you must start over." },
 
   { "is": "text", "last": true, "text": "Now go, traveller. Newent is waiting. And whatever the trees may whisper to you, do not answer." }
 ]
