@@ -94,7 +94,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | The door in the lake, the ferry and the Red Room, once all five are solved | Built |
 | The final scene, when you step into the light | Built |
 | The big top at the Onion Fayre, once five finds are collected, and a last scene of its own | Built |
-| The doorway in the town, once all five puzzles are solved and five finds collected, and the last scene that breaks the globe | Built |
+| The doorway in the town, once all five puzzles are solved and ten finds collected, and the last scene that breaks the globe | Built |
 | On-screen joystick and buttons for phones | Built |
 
 ## 3. A visit to Newent, as it plays today
@@ -133,7 +133,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 **The other way out.** Collect five of the hidden finds before the puzzles are done, and a big top goes up in the snow beyond the Onion Fayre. Walk in between its curtains, and there is the red room again, with a different last scene behind the light.
 
-**Or do it all.** With the flowers lit and five finds collected, neither of those opens. A stone doorway comes up out of the street instead, somewhere in town, under a column of light. Behind it is the red room, and behind the light Newent comes back to life a place at a time, until the glass over it breaks.
+**Or do it all.** With the flowers lit and ten finds collected, neither of those opens. A stone doorway comes up out of the street instead, somewhere in town, under a column of light. Behind it is the red room, and behind the light Newent comes back to life a place at a time, until the glass over it breaks.
 
 **Into the light.** After the lake, everything goes white, and then it is a spring day. You are floating up over the lake with butterflies, hummingbirds and cherry blossom all round you, and there is Newent in the sunshine, whole again. The sun sets, the windows light up, and fireworks burst over the roofs. **"You saved Newent."**
 
@@ -393,7 +393,7 @@ The mapped outline and paths, with a wandering water's edge, mud, small beaches,
 
 ### Eleven hidden finds
 
-They are spread over the whole town, so that looking for them means exploring it: only three are by the lake or in the forest, and the rest are off the streets in every direction. Several are lit by a candle. **Any five are enough** for the endings that ask for the collection. Those on plinths have a blank panel, meant for an inscription or a clue.
+They are spread over the whole town, so that looking for them means exploring it: only three are by the lake or in the forest, and the rest are off the streets in every direction. Several are lit by a candle. **Any five are enough** for the ending at the Onion Fayre, and any ten for the ending for doing everything. Those on plinths have a blank panel, meant for an inscription or a clue.
 
 | Find | Id in the code | What the collection says |
 |---|---|---|
@@ -409,7 +409,7 @@ They are spread over the whole town, so that looking for them means exploring it
 | Shell bird bath | `bird-bath-2` | A stone shell, with the sea nowhere near. |
 | Staddle stone bird bath | `bird-bath-3` | It once kept rats out of a grain store. |
 
-**Collecting.** Look at any part of a find from close by and the screen offers "Collect David", or "Collect the bird bath". The space bar adds it, with a chime and a note such as "David, 1 of 5. Press C to see your collection." The thing itself stays where it stands, so a puzzle can still use it. The fifth says that you have enough and that there are more to find. After that the count goes on to ten, which is meant to bring about another ending, still to be built. The last says that you have them all.
+**Collecting.** Look at any part of a find from close by and the screen offers "Collect David", or "Collect the bird bath". The space bar adds it, with a chime and a note such as "David, 1 of 10. Press C to see your collection." The thing itself stays where it stands, so a puzzle can still use it. The fifth says that you have enough and that there are more to find. The tenth, with every puzzle solved, opens the ending for doing everything. The last says that you have them all.
 
 ![The collection](pictures/collection.jpg)
 
@@ -557,7 +557,7 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 ### Progress today
 
 - **Rooms found** are remembered and shown on the map: nine to find.
-- **Finds collected** are remembered, shown in the collection and marked on the map: eleven to find, five needed, and ten for an ending still to be built (`hoard` in `map/src/world/wins.js`).
+- **Finds collected** are remembered, shown in the collection and marked on the map: eleven to find, five needed for one ending, and ten for another (`map/src/world/wins.js`).
 - **Items.** Each find collected counts as something the player has, so an action can ask for it, for example with `needs: 'find-david'`. Nothing asks for one yet.
 - **Tokens and gold coins** are counted under the mini map.
 - **Puzzles solved** are remembered, and shown as flowers on the screen and the map: five to solve. The fifth brings up [the door in the lake](#the-ending).
@@ -594,11 +594,12 @@ The player has 3 and a half minutes, the owner's choice. Pretend newcomers have 
 
 | Ending | Open when | Status |
 |---|---|---|
-| **The lake** | All five puzzles are solved, and fewer than five finds collected | Built, below |
-| **The Onion Fayre** | Five finds are collected, and puzzles are left | Built, [below](#the-ending-at-the-onion-fayre) |
-| **Everything** | Both | Built, [below](#the-ending-for-doing-everything) |
+| **The lake** | All five puzzles are solved, and fewer than ten finds collected | Built, below |
+| **The Onion Fayre** | Five finds or more are collected, and puzzles are left | Built, [below](#the-ending-at-the-onion-fayre) |
+| **Everything** | All five puzzles are solved, and ten finds collected | Built, [below](#the-ending-for-doing-everything) |
+| **The birds of prey centre** | Ten finds or more are collected, and puzzles are left | Still to be designed and built. Until then the Onion Fayre stays open |
 
-A game has one ending. Once it has been seen, none of the others opens until the player chooses Start over. If the door is already up in the lake when the last find needed is collected, it goes down again and the third ending takes its place; a crossing already begun is finished. Until an ending is in the game, the player is given the best that is. The rule is in `map/src/world/wins.js`.
+A game has one ending. Once it has been seen, none of the others opens until the player chooses Start over. If the door is already up in the lake when the tenth find is collected, it goes down again and the third ending takes its place; a crossing already begun is finished. Until an ending is in the game, the player is given the best that is. The rule is in `map/src/world/wins.js`.
 
 During an ending everything is taken off the screen: in the Red Room only the way to walk and the action prompt are left, and in the last scene only the last words.
 
@@ -1154,7 +1155,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 234 automatic tests in about half a minute. All 234 passed on 26 December 2026.
+`npm test` in `map/` runs 233 automatic tests in about half a minute. All 233 passed on 26 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1260,7 +1261,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Red onions are back as poison, still taking 10. The rest of the new life rules stay |
 | | Teleporting: five game tokens take you anywhere on the map |
 | | The inside of the church is a soft, psychedelic van Gogh Sistine Chapel, with an inflatable octopus for an altar. The gallery, hymn boards and hanging cross are gone |
-| **26 December** | The map shows a hidden find only from within 10 metres. Collecting goes on past five to ten, ready for another ending |
+| **26 December** | The map shows a hidden find only from within 10 metres. The ending for doing everything takes all five puzzles and ten finds, instead of five |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
@@ -1268,7 +1269,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 
 ### Still to decide
 
-- Whether each find should be for something of its own, beyond counting towards five.
+- Whether each find should be for something of its own, beyond counting towards five or ten.
 - Whether Game Over should go on forgetting everything found, as it does now, or only cost the player something smaller.
 - Whether the mini map should show the Beast before he has been found.
 

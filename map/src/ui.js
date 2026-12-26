@@ -1,5 +1,5 @@
 import { flower } from './flowers.js';
-import { HOARD, NEEDED } from './collection.js';
+import { FULL, NEEDED } from './collection.js';
 import { PUZZLES } from './world/lobbies.js';
 import { tap } from './stick.js';
 import { bindHowTo } from './howto.js';
@@ -33,7 +33,7 @@ export function bindUI() {
   const closeShelf = () => { if (!shut) return; const f = shut; shut = null; shelf.hidden = true; from?.focus?.(); from = null; f(); };
   const openShelf = (finds, has, pictures, onClose) => {
     if (shut) return; shut = onClose; from = body.dataset.state === 'playing' ? null : document.activeElement; const n = finds.filter((f) => has(f.id)).length;
-    shelf.querySelector('p').textContent = n === finds.length ? `All ${n} found.` : n >= NEEDED ? `${n} found. ${NEEDED} are enough, but you can go on ${n < HOARD ? `to ${HOARD}` : 'and find them all'}.` : `${n || 'None'} found${n ? '' : ' yet'}. You need any ${NEEDED} of the ${finds.length} hidden round the town.`;
+    shelf.querySelector('p').textContent = n === finds.length ? `All ${n} found.` : `${n || 'None'} found${n ? '' : ' yet'}, of the ${finds.length} hidden round the town. Any ${NEEDED} are enough to save Newent. To do everything, find ${FULL} and solve every puzzle.`;
     shelf.querySelector('ul').replaceChildren(...finds.map((f) => { const li = document.createElement('li'), put = (tag, o) => li.append(Object.assign(document.createElement(tag), o)); if (has(f.id)) { put('img', { src: `${pictures}${f.id}.webp`, alt: '' }); put('b', { textContent: f.name }); put('small', { textContent: f.about }); } else { li.className = 'gap'; put('i', {}); put('b', { textContent: 'Not found yet' }); } return li; }));
     shelf.hidden = false; shelf.scrollTop = 0; shelf.querySelector('button').focus({ preventScroll: true });
   };
@@ -59,7 +59,7 @@ export function bindUI() {
     ending: (part) => { body.classList.toggle('ending', !!part); body.classList.toggle('scene', part === 'scene'); },
     /** The last words, then how to go on; nothing takes them away. */
     saved: (words = '', more = '') => { const s = $('#saved'), [p, small] = s.children; if (p.textContent !== words) p.textContent = words; if (small.textContent !== more) small.textContent = more; if (words) s.offsetWidth; s.classList.toggle('on', !!words); s.classList.toggle('done', !!more); },
-    collection: openShelf, collected: (n) => { for (const b of document.querySelectorAll('.finds')) b.textContent = n < NEEDED ? `Collection, ${n} of ${NEEDED}` : n < HOARD ? `Collection, ${n} of ${HOARD}` : `Collection, ${n} found`; },
+    collection: openShelf, collected: (n) => { for (const b of document.querySelectorAll('.finds')) b.textContent = n < FULL ? `Collection, ${n} of ${FULL}` : `Collection, ${n} found`; },
     /** Life: how much, how much it just moved by (0 for no show of it), and whether something is drinking it. */
     life: (n, by = 0) => { const m = $('#life'); m.setAttribute('aria-valuenow', n); face(n); m.classList.toggle('low', n <= 30); const still = () => { for (const e of [m, $('#hurt')]) e.classList.remove('lost', 'won'); }; if (!by) still(); if (Math.abs(by) > 1) { clearTimeout(shownFor); shownFor = setTimeout(still, 1700); for (const [e, c] of [[m, by < 0 ? 'lost' : 'won'], [$('#hurt'), by < 0 ? 'lost' : 'won']]) { e.classList.remove('lost', 'won'); void e.offsetWidth; e.classList.add(c); } m.lastElementChild.textContent = `${by < 0 ? '−' : '+'}${Math.abs(by)}`; } },
     drain: (on) => { $('#hurt').classList.toggle('drain', on); $('#life').classList.toggle('drain', on); },
