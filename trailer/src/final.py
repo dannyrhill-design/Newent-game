@@ -1,12 +1,12 @@
 """Builds the shots into four Blender files: final.py <folder> [rooms pubs town dome]"""
 import sys, time, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, addon_utils, where; addon_utils.enable('cycles', default_set=True); t = time.time()
-GROUPS = dict(rooms=['12 ', '13 ', '15 '], pubs=['10 '], town=['01', '02', '03', '04', '05', '06', '07', '08', '09', '11'], dome=['14'])
-folder = sys.argv[1]; which = sys.argv[2:] or list(GROUPS)
+GROUPS = dict(rooms=['12 ', '13 ', '15 '], pubs=['10 '], town=['01', '02', '03', '04', '05', '06', '07', '08', '09', '11'], dome=['14'], fixes=['09 lake b', '12 maze'])
+folder = sys.argv[1]; which = sys.argv[2:] or [g for g in GROUPS if g != 'fixes']
 if len(which) > 1:
     import subprocess; sys.exit(max(subprocess.run([sys.executable, __file__, folder, w]).returncode for w in which))
 which = which[0]; out = f'{folder}/newent-trailer-{which}.blend'
-if which in ('town', 'dome'): bpy.ops.wm.open_mainfile(filepath=where.TOWN)
+if which in ('town', 'dome', 'fixes'): bpy.ops.wm.open_mainfile(filepath=where.TOWN)
 else: bpy.ops.wm.read_factory_settings(use_empty=True); addon_utils.enable('cycles', default_set=True)
 bpy.context.scene.render.fps = 24
 from shots import *
