@@ -1,0 +1,19 @@
+"""Puts the right frame of a baked liquid into its object before every picture. Used while building, looking and rendering."""
+import bpy, gzip, os, numpy as np
+FOLDER = ''
+def read(path):
+    b = gzip.open(path, 'rb').read(); n = int(np.frombuffer(b, '<i4', 1)[0]); P = np.frombuffer(b, '<f4', n * 3, 4).reshape(-1, 3); o = 4 + n * 12; m = int(np.frombuffer(b, '<i4', 1, o)[0]); N = np.frombuffer(b, '<f4', m * 3, o + 4).reshape(-1, 3); o += 4 + m * 12; t = int(np.frombuffer(b, '<i4', 1, o)[0]); return P, N, np.frombuffer(b, '<i4', t * 3, o + 4).reshape(-1, 3)
+def fill(o, frame):
+    if o.get('liquid_now') == frame: return
+    o['liquid_now'] = frame; me = o.data; me.clear_geometry(); p = f"{FOLDER}/{o['liquid']}/mesh/fluid_mesh_{min(frame, o['liquid_last']):04d}.bobj.gz"
+    if frame < 1 or not os.path.exists(p): return
+    P, N, F = read(p)
+    if not len(F): return
+    me.vertices.add(len(P)); me.vertices.foreach_set('co', (P * o['liquid_size']).ravel().astype(np.float32)); n = len(F); me.loops.add(n * 3); me.loops.foreach_set('vertex_index', F.ravel()); me.polygons.add(n); me.polygons.foreach_set('loop_start', np.arange(0, n * 3, 3, dtype=np.int32)); me.polygons.foreach_set('use_smooth', np.ones(n, bool)); me.update(calc_edges=True)
+@bpy.app.handlers.persistent
+def step(scene, *_):
+    for o in scene.objects:
+        if 'liquid' in o: fill(o, scene.frame_current - o['liquid_from'] + 1)
+def ready(folder):
+    global FOLDER
+    FOLDER = folder; bpy.app.handlers.frame_change_pre[:] = [h for h in bpy.app.handlers.frame_change_pre if h.__name__ != 'step']; bpy.app.handlers.frame_change_pre.append(step)
