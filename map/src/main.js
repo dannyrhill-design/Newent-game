@@ -59,6 +59,8 @@ import { marketHouse } from './build/marketHouse.js';
 import { groundMask, water, MASK_SPAN } from './build/ground.js';
 import { signAtlas, kiosk, ringSeat, boundaryWalls, models, debris } from './build/props.js';
 import { church, churchyard } from './build/church.js';
+import { ChapelPaint } from './fx/chapel.js';
+import { Octopus } from './fx/octopus.js';
 import { ivy, treeKit, evergreenKit, litterKit } from './build/vegetation.js';
 import { loadMaterials, weather as shared } from './fx/materials.js';
 import { sky, MOON_DIR } from './fx/sky.js';
@@ -154,7 +156,7 @@ async function start() {
   const minster = new Batch(), yard = new Batch(), stMary = church(minster, terrain, physics); churchyard(yard, terrain, physics);
   fires.push(...stMary.lights, ...mh.lights);
   hung.push(...hall.doors, ...minster.doors); const gates = new StreetDoors(hung, mats); for (const d of gates.list) add(d.group, d.place.x, d.place.z, 2, 110);
-  const nave = minster.build(mats), panes = nave.children.filter((o) => o.name === 'moonglass'); add(nave, 88, -118, 30, 320); add(yard.build(mats), 97, -112, 48);
+  const nave = minster.build(mats), panes = nave.children.filter((o) => o.name === 'moonglass'); add(nave, 88, -118, 30, 320); const paint = new ChapelPaint(BASE, stMary.floor, aniso, (t) => renderer.initTexture(t)), altar = new Octopus(stMary.frame, level), chapel = minster.inside.build(paint.mats, { castShadow: false }); chapel.add(altar.group); add(chapel, 88, -118, 20, 30); add(yard.build(mats), 97, -112, 48);
   for (const t of rows.values()) {
     const from = patches.length;
     const mid = t.plots.map((p) => [p.x + (p.dx * p.w) / 2, p.z + (p.dz * p.w) / 2]), n = mid.length || 1, x = mid.reduce((s, m) => s + m[0], 0) / n, z = mid.reduce((s, m) => s + m[1], 0) / n, radius = 12 + Math.max(0, ...mid.map((m) => Math.hypot(m[0] - x, m[1] - z)));
@@ -491,6 +493,7 @@ async function start() {
     beast.update(dt, playing ? camera.position : null); him.update(dt, camera.position, Q.far, !moon.shadow.needsUpdate); if (finale.update(dt, camera.position, him, calm, canvas.height)) moon.shadow.needsUpdate = true; if (bigTopView.update(dt, T, camera.position, Q.far, canvas.height)) moon.shadow.needsUpdate = true; if (doorwayView.update(dt, T, camera.position, Q.far, canvas.height, calm)) moon.shadow.needsUpdate = true; seek?.update(camera.position); if (playing && !room) haunt(dt); else haunting.rumble({ running: false });
     if (lakeside) { const h = watcher.roamer, b = beast.pos; orbs.update(dt, [...deep.bodies(), ...(ending.lift ? [{ x: ending.at.door.x, z: ending.at.door.z, y0: terrain.lake.y - 1, y1: terrain.lake.y + 8, r: 3 }] : []), ...(ending.boat ? [{ x: ending.boat.x, z: ending.boat.z, y0: terrain.lake.y - 1, y1: terrain.lake.y + 5, r: 5 }] : []), { x: b.x, z: b.z, y0: b.y, y1: b.y + 2.3, r: 0.9 }, { x: player.pos.x, z: player.pos.z, y0: player.pos.y, y1: player.pos.y + 1.8, r: 0.32 }, ...(h.visible ? [{ x: h.position.x, z: h.position.z, y0: h.position.y, y1: h.position.y + 1.9, r: 0.36 }] : [])], him.ready && !beast.aboard ? beast : null); wisps.update(camera); sources.push(...wisps.sources); }
     if (playing) gather(dt); brass.mesh.visible = !pub; if (!pub) { brass.update(T, camera.position, Q.far); if (!room || room.over) sources.push(...brass.sources); }
+    { const { nave: n, chancel: c } = stMary.inside, d = Math.hypot(n.x - camera.position.x, n.z - camera.position.z); if (d < 45 && !altar.made) { altar.make(); renderer.compileAsync(chapel, camera, scene).catch(() => {}); } paint.update(dt, d, calm, SAVED ? 0.7 : 1); if (!pub) altar.update(dt, d < 26 ? Math.min(d, Math.hypot(c.x - camera.position.x, c.z - camera.position.z)) : d, camera.position, calm); }
     share(sources, camera.position, pool, uL, uC);
     const cf = 0.82 + 0.1 * Math.sin(T * 9.1) * Math.sin(T * 5.3) + 0.08 * Math.sin(T * 17); candle.intensity = 4.2 * cf; flame.scale.set(1, 0.85 + cf * 0.25, 1);
     mats.stain.emissiveIntensity = 0.035 * (0.8 + 0.2 * Math.sin(T * 1.9) * Math.sin(T * 0.7)) * (Math.sin(T * 0.11) > 0.2 ? 1 : 0.25);

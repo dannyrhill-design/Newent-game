@@ -3,7 +3,7 @@ import * as THREE from 'three';
 /** Metres covered by one repeat of each texture. */
 export const TILE = {
   brick: 2.5, whitebrick: 2.1, plaster: 2.4, stone: 2.6, clay: 1.65, slate: 3.6, wood: 1.15, darkwood: 1.15,
-  door: 1.5, concrete: 3, paving: 2.6, setts: 2.2, metal: 2, iron: 1, red: 1, glass: 1, void: 1, sign: 1, lead: 2, pale: 1.4, stain: 1.8, thatch: 0.8, sheet: 2, ember: 1, flame: 1, moonglass: 1.8, plates: 1, water: 1,
+  door: 1.5, concrete: 3, paving: 2.6, setts: 2.2, metal: 2, iron: 1, red: 1, glass: 1, void: 1, sign: 1, lead: 2, pale: 1.4, stain: 1.8, thatch: 0.8, sheet: 2, ember: 1, flame: 1, moonglass: 1.8, plates: 1, water: 1, sky: 5.2, glasswork: 1.8,
 };
 
 const v = () => new THREE.Vector3();
