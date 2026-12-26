@@ -6,8 +6,14 @@
  */
 const REACH = 2.6, CHEST = 1.3; // metres from its edge; how high up the smallest things can still be looked at, so nobody has to stare at the ground
 
-/** How many are enough, for every ending that asks for them. Any of them will do. */
+/** How many open the ending at the Onion Fayre. Any of them will do. */
 export const NEEDED = 5;
+
+/** How many it takes, with every puzzle solved as well, to have done everything; and, without, for the ending at the birds of prey centre. */
+export const FULL = 10;
+
+/** How near you must be, in metres, before the map shows where one still to be found is. */
+export const SEEN = 10;
 
 /** "David", but "the bird bath". */
 export const called = (f) => (f.proper ? f.name : `the ${f.name[0].toLowerCase()}${f.name.slice(1)}`);
@@ -32,8 +38,8 @@ export class Collection {
 
   has(id) { return this.actions.has.has(`find-${id}`); }
   get got() { return this.finds.filter((f) => this.has(f.id)); }
-  /** The ones still to be found: pale blue dots on the mini map. */
   get left() { return this.finds.filter((f) => !this.has(f.id)); }
+  /** The ones still to be found that are close to `p` {x, z}: pale blue dots on the map. */
+  near(p) { return this.left.filter((f) => Math.hypot(f.x - p.x, f.z - p.z) <= SEEN); }
   get size() { return this.got.length; }
-  get enough() { return this.size >= NEEDED; }
 }

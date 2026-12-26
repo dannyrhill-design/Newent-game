@@ -70,7 +70,9 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Round map, with the places moved to fit inside it | Built |
 | Nine buildings to go into, each with a door of its own style | Built. Five of them lead to a puzzle |
 | The Shambles maze and the Living Forest | Built |
-| Twelve shops in the Shambles to go into | Built, each with one space bar action. They are ready for puzzles |
+| Twelve shops in the Shambles to go into | Built, each with a space bar action. They are ready for puzzles |
+| The great doorway in the Coffin Maker | Built, and shut |
+| The catacombs behind it | **Planned** |
 | Three pubs, bigger inside than out, with 28 customers | Built |
 | Onion Fayre, Birds of Prey Centre, scarecrow fields, ghost railway halt | Built |
 | The town in sunshine, clean and mended, once it is saved | Built |
@@ -81,10 +83,10 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Eleven hidden finds to collect | Built. Any five of them bring up the big top at the Onion Fayre |
 | Snow, mist, moonlight, reflections | Built |
 | Generated music for 13 areas and the Red Room, pub bands, the last scene's tune, effects, tree whispers | Built |
-| Mini map that marks the rooms and finds you have found, and dots for the finds still hidden | Built |
+| Mini map that marks the rooms and finds you have found, and a dot for a hidden find within 10 metres | Built |
 | Arcade machines | Built: one in each pub, each with a full game of its own |
 | Game tokens | Built: thirty about the town, needed to play any machine |
-| Teleporting to anywhere on the map for five tokens | Built |
+| Teleporting to anywhere on the map for five tokens, and one more each time after | Built |
 | Fruit machines and gold coins | Built: one machine in each pub. A gold coin is the fare to the door in the lake |
 | Life, shown as a portrait that decays, onions and game over | Built |
 | Space bar actions | Built. They collect the finds, start the machines, do one thing in each shop, and work the bell and the ferry |
@@ -94,7 +96,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | The door in the lake, the ferry and the Red Room, once all five are solved | Built |
 | The final scene, when you step into the light | Built |
 | The big top at the Onion Fayre, once five finds are collected, and a last scene of its own | Built |
-| The doorway in the town, once all five puzzles are solved and five finds collected, and the last scene that breaks the globe | Built |
+| The doorway in the town, once all five puzzles are solved and ten finds collected, and the last scene that breaks the globe | Built |
 | On-screen joystick and buttons for phones | Built |
 
 ## 3. A visit to Newent, as it plays today
@@ -133,7 +135,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 **The other way out.** Collect five of the hidden finds before the puzzles are done, and a big top goes up in the snow beyond the Onion Fayre. Walk in between its curtains, and there is the red room again, with a different last scene behind the light.
 
-**Or do it all.** With the flowers lit and five finds collected, neither of those opens. A stone doorway comes up out of the street instead, somewhere in town, under a column of light. Behind it is the red room, and behind the light Newent comes back to life a place at a time, until the glass over it breaks.
+**Or do it all.** With the flowers lit and ten finds collected, neither of those opens. A stone doorway comes up out of the street instead, somewhere in town, under a column of light. Behind it is the red room, and behind the light Newent comes back to life a place at a time, until the glass over it breaks.
 
 **Into the light.** After the lake, everything goes white, and then it is a spring day. You are floating up over the lake with butterflies, hummingbirds and cherry blossom all round you, and there is Newent in the sunshine, whole again. The sun sets, the windows light up, and fireworks burst over the roofs. **"You saved Newent."**
 
@@ -172,7 +174,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | **Space** | Do what the screen says, when you are looking at something you can use |
 | **C** | Collection |
 | **M** | Bigger map |
-| **T** | Teleport, with five game tokens or more |
+| **T** | Teleport, with enough game tokens: five the first time, one more each time after |
 | **Q** | Quit a puzzle. It asks first |
 | **Esc** or **P** | Pause |
 | **Space** or **Enter** during the opening flight, and also **Escape** during the intro | Skip it |
@@ -208,7 +210,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 ### Mini map
 
-Round, see-through, north at the top, 230 m across. **M** opens the whole round town with names. It shows the player as an arrow, the Beast as a small pair of green-yellow wings (with a pointer at the rim when he is further off), every building the player has been inside as a lit doorway, every find still hidden as a small pale blue dot, every find collected as a small pale gem, the flower of each puzzle solved in place of its building's doorway, the game tokens lying about as small gold dots, and, once they are there, the door in the lake and the ferry bell in red.
+Round, see-through, north at the top, 230 m across. **M** opens the whole round town with names. It shows the player as an arrow, the Beast as a small pair of green-yellow wings (with a pointer at the rim when he is further off), every building the player has been inside as a lit doorway, a find still hidden as a small pale blue dot once you are within 10 metres of it, every find collected as a small pale gem, the flower of each puzzle solved in place of its building's doorway, the game tokens lying about as small gold dots, and, once they are there, the door in the lake and the ferry bell in red.
 
 ![The bigger map, taken when life was still a bar](pictures/round-map.jpg)
 
@@ -223,7 +225,7 @@ Everything is kept in the player's own browser and nothing is sent anywhere.
 | `newent-doings` | Things the player has, finds collected, and actions already done |
 | `newent-life` | How much life the player has, and which rules have been explained |
 | `newent-puzzles` | Whether the Beast has opened the puzzles, which are solved, whether the door has risen from the lake, and whether Newent has been saved |
-| `newent-purse` | How many game tokens and gold coins the player has |
+| `newent-purse` | How many game tokens and gold coins the player has, and how often they have teleported |
 | `newent-arcade-…` | The best scores on each arcade machine |
 
 **Start over** forgets the rooms, collection, actions, tokens, gold coins and puzzles solved, picks a new street and plays the intro. If Newent had been saved, it is dark, snowy and ruined again. If anything would be lost it says what, and asks first. Settings and arcade scores are kept.
@@ -360,7 +362,7 @@ It stands where the real one does, between Church Street and Court Lane. No publ
 
 #### The twelve shops
 
-Each has a street door that shows its trade, a room a little bigger than its house, and one thing to do with the space bar.
+Each has a street door that shows its trade, a room a little bigger than its house (the Coffin Maker is a great deal bigger), and something to do with the space bar.
 
 | Shop | Inside | Space bar |
 |---|---|---|
@@ -368,7 +370,7 @@ Each has a street door that shows its trade, a room a little bigger than its hou
 | The Clock Mender | dozens of clocks, a case of watches, a great clockwork turning on the back wall | Listen to the watches |
 | The Butcher | white tiles, carcasses on rails, a pig's head on the counter | Look the pig in the eye |
 | The Apothecary | hundreds of bottles, a jar of leeches, a crocodile under the ceiling | Tap on the leech jar |
-| The Coffin Maker | coffins on end, and one on trestles whose lid lifts | Lift the lid |
+| The Coffin Maker | a hall far bigger than its house: a workshop at the front, coffins racked up both walls, one on trestles whose lid lifts, and at the end a great bronze doorway, shut | Lift the lid; Try the great doors |
 | Glass Eyes | two hundred eyes that follow you, and one very large one | Stare back |
 | The Museum of Board Games | a floor that is a chessboard, with pieces as tall as you, and a spirit board | Put a finger on the planchette |
 | The Bird Stuffer | owls and crows under glass domes | Tap on the glass |
@@ -380,6 +382,14 @@ Each has a street door that shows its trade, a room a little bigger than its hou
 ![The shops' doors](pictures/shambles-shop-doors.jpg)
 
 ![Inside the shops](pictures/shambles-shops.jpg)
+
+#### The great doorway
+
+At the end of the Coffin Maker stands a doorway after Rodin's *The Gates of Hell*, about six metres wide and nine tall, some 1.4 times the size of the real one. Figures fall and climb over both doors and the posts beside them. The Thinker sits above, under a row of heads, and three Shades stand on top. Firelight shows through the crack between the doors. The shop is 14 by 18.5 metres and 11.5 high, so that the doorway towers over you.
+
+**Planned:** it is the way into the catacombs, which are not built yet. Until then the doors stay shut: try them, and something on the other side tries them too.
+
+![The Coffin Maker and the great doorway](pictures/coffin-maker-gates.jpg)
 
 ### The Living Forest
 
@@ -393,7 +403,7 @@ The mapped outline and paths, with a wandering water's edge, mud, small beaches,
 
 ### Eleven hidden finds
 
-They are spread over the whole town, so that looking for them means exploring it: only three are by the lake or in the forest, and the rest are off the streets in every direction. Several are lit by a candle. **Any five are enough** for the endings that ask for the collection. Those on plinths have a blank panel, meant for an inscription or a clue.
+They are spread over the whole town, so that looking for them means exploring it: only three are by the lake or in the forest, and the rest are off the streets in every direction. Several are lit by a candle. **Any five are enough** for the ending at the Onion Fayre, and any ten for the ending for doing everything. Those on plinths have a blank panel, meant for an inscription or a clue.
 
 | Find | Id in the code | What the collection says |
 |---|---|---|
@@ -409,7 +419,7 @@ They are spread over the whole town, so that looking for them means exploring it
 | Shell bird bath | `bird-bath-2` | A stone shell, with the sea nowhere near. |
 | Staddle stone bird bath | `bird-bath-3` | It once kept rats out of a grain store. |
 
-**Collecting.** Look at any part of a find from close by and the screen offers "Collect David", or "Collect the bird bath". The space bar adds it, with a chime and a note such as "David, 1 of 5. Press C to see your collection." The thing itself stays where it stands, so a puzzle can still use it. The fifth says that you have enough, and the last that you have them all.
+**Collecting.** Look at any part of a find from close by and the screen offers "Collect David", or "Collect the bird bath". The space bar adds it, with a chime and a note such as "David, 1 of 10. Press C to see your collection." The thing itself stays where it stands, so a puzzle can still use it. The fifth says that you have enough and that there are more to find. The tenth, with every puzzle solved, opens the ending for doing everything. The last says that you have them all.
 
 ![The collection](pictures/collection.jpg)
 
@@ -557,7 +567,7 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 ### Progress today
 
 - **Rooms found** are remembered and shown on the map: nine to find.
-- **Finds collected** are remembered, shown in the collection and marked on the map: eleven to find, five needed.
+- **Finds collected** are remembered, shown in the collection and marked on the map: eleven to find, five needed for one ending, and ten for another (`map/src/world/wins.js`).
 - **Items.** Each find collected counts as something the player has, so an action can ask for it, for example with `needs: 'find-david'`. Nothing asks for one yet.
 - **Tokens and gold coins** are counted under the mini map.
 - **Puzzles solved** are remembered, and shown as flowers on the screen and the map: five to solve. The fifth brings up [the door in the lake](#the-ending).
@@ -594,11 +604,12 @@ The player has 3 and a half minutes, the owner's choice. Pretend newcomers have 
 
 | Ending | Open when | Status |
 |---|---|---|
-| **The lake** | All five puzzles are solved, and fewer than five finds collected | Built, below |
-| **The Onion Fayre** | Five finds are collected, and puzzles are left | Built, [below](#the-ending-at-the-onion-fayre) |
-| **Everything** | Both | Built, [below](#the-ending-for-doing-everything) |
+| **The lake** | All five puzzles are solved, and fewer than ten finds collected | Built, below |
+| **The Onion Fayre** | Five finds or more are collected, and puzzles are left | Built, [below](#the-ending-at-the-onion-fayre) |
+| **Everything** | All five puzzles are solved, and ten finds collected | Built, [below](#the-ending-for-doing-everything) |
+| **The birds of prey centre** | Ten finds or more are collected, and puzzles are left | Still to be designed and built. Until then the Onion Fayre stays open |
 
-A game has one ending. Once it has been seen, none of the others opens until the player chooses Start over. If the door is already up in the lake when the last find needed is collected, it goes down again and the third ending takes its place; a crossing already begun is finished. Until an ending is in the game, the player is given the best that is. The rule is in `map/src/world/wins.js`.
+A game has one ending. Once it has been seen, none of the others opens until the player chooses Start over. If the door is already up in the lake when the tenth find is collected, it goes down again and the third ending takes its place; a crossing already begun is finished. Until an ending is in the game, the player is given the best that is. The rule is in `map/src/world/wins.js`.
 
 During an ending everything is taken off the screen: in the Red Room only the way to walk and the action prompt are left, and in the last scene only the last words.
 
@@ -694,6 +705,8 @@ From the moment "You saved Newent" has been read, the whole town is in bright su
 | **Streets and rooms** | Rubbish, cracks, dead leaves, fallen furniture | Swept, mended and put straight |
 | **Land and lake** | Bare trees, dead grass, dark water | Leaves and cherry blossom, mown grass with daisies and spring flowers, clear blue water |
 | **Fayre, birds, railway** | Rotten stalls, a fallen marquee, cages with holes | The whole fair painted and put up again (`places/fair`), fresh boards |
+| **People** | Nobody | Some 750 townspeople in every street, by the lake, in the Shambles and at the fair, of whom the nearest 40 (phones) to 160 are shown. Those within about 30 metres turn to you and wave, some cheering or clapping, and those close by say thank you, one at a time, aloud and in words over their heads. They step out of your way |
+| **Life** | A portrait that decays | None: no portrait, no onions, nothing lost, and no game over. It is full again after Start over |
 | **In the air** | Glowing orbs, snow | Butterflies, hummingbirds and blossom |
 | **Trees with faces** | Watch and whisper | Look contented, and are silent |
 | **Threats** | Time, red onions, scarecrows that move and drain life, birds that dive | None, and time costs nothing. The scarecrows stand still and the birds only fly |
@@ -781,9 +794,11 @@ Every game on every machine in the pubs takes one token, and so does carrying on
 
 ### Teleporting
 
-With five tokens or more a **Teleport** button appears under the mini map, and **T** does the same. The whole round town fills the screen, with everything the bigger map shows, and the town waits. A ring marks where the player would come down, with the name of the street. A click goes there and takes five tokens. On a touch screen the ring follows the finger and the jump is made on letting go; sliding off the map first changes nothing. The arrow keys and Enter work too. **Cancel**, Escape or **T** closes it and costs nothing.
+The first jump takes five tokens, and each one after takes one more than the last: five, six, seven and so on. **Start over** puts it back to five. With enough tokens a **Teleport** button showing the price appears under the mini map, and **T** does the same. The whole round town fills the screen, with everything the bigger map shows, and the town waits. A ring marks where the player would come down, with the name of the street. A click goes there and takes the tokens. On a touch screen the ring follows the finger and the jump is made on letting go; sliding off the map first changes nothing. The arrow keys and Enter work too. **Cancel**, Escape or **T** closes it and costs nothing.
 
-The player comes down on a road or path if there is one within 7 m of the place chosen, or else on the nearest open ground: never in a wall, in the lake, or in a yard with no way out. A click on a building leads to the street by it, not inside. Teleporting works from inside pubs, shops and lobbies, but not in a puzzle, in the maze, on the ferry, in the Red Room, or while meeting the Beast. With fewer than five tokens **T** says how many there are.
+The player comes down on a road or path if there is one within 7 m of the place chosen, or else on the nearest open ground: never in a wall, in the lake, or in a yard with no way out. A click on a building leads to the street by it, not inside. Teleporting works from inside pubs, shops and lobbies, but not in a puzzle, in the maze, on the ferry, in the Red Room, or while meeting the Beast. With too few tokens **T** says what it takes and how many there are.
+
+A jump takes a little over four seconds. The tokens paid come out as a turning wheel while gold dust winds up round the player and the town twists; where they meet, a hole opens on a tunnel of gold and blue light; then the new place opens from the middle, and the player comes down into it in a ring of dust. The health, the map and the buttons are hidden meanwhile, and nothing can be walked into. With **Steady lights** on, or a device set to reduce motion, it is a plain fade instead.
 
 ### Fruit machines and gold coins
 
@@ -849,12 +864,13 @@ Wind and distant howls, creaks, footsteps that change on stone, wood and snow, t
 
 ### Voices
 
-Only five voices in the game are recordings, and all of them are synthetic speech made for it:
+Only six voices in the game are recordings, and all of them are synthetic speech made for it:
 
 - **The opening announcement.** A low, slow English voice with a whisper close behind it. The echo of a vast room swells up before each sentence and hangs on after it, and each sentence comes back three times, further off and duller.
 - **The old wizard.** He reads "How to play": a mix of two English voices, deep and slow, with the slight quaver of age and no echo, so that every word is clear.
 - **Madame Vesper.** Her two hundred questions, spoken by a mix of two English voices, slowed a little so that she sounds lower and older. She also has three cheers, with clapping, and three cackles. The cackles are built from her own "ha" and the claps from noise; none is a recording of a person.
 - **The Beast.** Twelve lines: one to open the puzzles, two hints for each, and one of thanks, all reshaped into a big, happy, monstrous voice.
+- **The townspeople.** 22 lines of thanks from women, men and children, heard in the streets once Newent is saved. The children are grown-up voices played faster and higher.
 - **The trees.** 23 recordings of 20 phrases. The echo of a large room swells up *before* each phrase and stops dead with the last word, like the Black Lodge in Twin Peaks. Whispers come from the tree itself, are quiet, carry about 18 m at most, are heard more often from behind, and are sometimes passed from tree to tree. At most two speak at once.
 
 | Heard most | The rest |
@@ -1026,7 +1042,7 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 309 MB
 |---|---|---|---|---|
 | The Beast, 62 bones, 13 movements | `beast` | 60,619 | 11.0 MB | This project |
 | The Beast's talking face, 13 movements | `beast-face` | 86,642 | 14.8 MB with voice | This project |
-| The twelve shops of the Shambles, their doors and windows | `shops` | 33,000 to 186,000 a shop | 19.1 MB, 12.1 MB once built | This project |
+| The twelve shops of the Shambles, their doors and windows | `shops` | 33,000 to 186,000 a shop | 20.8 MB, 13.4 MB once built | This project |
 | Three red onions, two green | `onions` | 9,000 / 1,100 to 1,300 each | 8.1 MB | This project |
 | Tentacle, 30 bones, 5 movements | `tentacle` | 60,132 / 4,716 | 5.1 MB | This project |
 | 28 pub customers, 63 bones and 1 loop each | `people` | 31,914 to 60,312 / under 5,000 | 73.3 MB | This project, on MakeHuman bodies |
@@ -1139,7 +1155,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Scan the World | David and Venus de Milo | **CC BY-SA 4.0. Credit needed, and our versions carry the same licence** |
 | Three D Scans | Nymph | No copyright |
 | Poly Haven | Textures and models | CC0 |
-| MakeHuman and its community | Bodies, some clothes and hair, for the pub customers, arcade characters fortune teller and life portrait | CC0 |
+| MakeHuman and its community | Bodies, some clothes and hair, for the pub customers, arcade characters, fortune teller and life portrait, and the bronze figures of the great doorway | CC0 |
 | BodyParts3D, © The Database Center for Life Science | The skull inside the life portrait, fitted to the head and coloured | CC BY 4.0 |
 | Eater, Rye, Sancreek, Smokum, Cabin, IM Fell English, Press Start 2P, Metal Mania, Uncial Antiqua, Yellowtail, UnifrakturCook | Lettering | SIL Open Font Licence |
 | Wikipedia | Checking the answers to the fortune teller's questions | Facts only; no text is copied |
@@ -1154,7 +1170,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 231 automatic tests in about half a minute. All 231 passed on 25 December 2026.
+`npm test` in `map/` runs 242 automatic tests in about half a minute. All 242 passed on 26 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1260,6 +1276,10 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Red onions are back as poison, still taking 10. The rest of the new life rules stay |
 | | Teleporting: five game tokens take you anywhere on the map |
 | | The inside of the church is a soft, psychedelic van Gogh Sistine Chapel, with an inflatable octopus for an altar. The gallery, hymn boards and hanging cross are gone |
+| **26 December** | The map shows a hidden find only from within 10 metres. The ending for doing everything takes all five puzzles and ten finds, instead of five |
+| | Once Newent is saved there is no health system, and the streets are full of people who wave and thank you |
+| | Teleporting gets an animation, and each jump costs one token more than the last |
+| | A doorway after Rodin's *Gates of Hell* in the Coffin Maker, for catacombs to come. The shop becomes a hall, bigger inside than out, so that the doorway is imposing |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
@@ -1267,7 +1287,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 
 ### Still to decide
 
-- Whether each find should be for something of its own, beyond counting towards five.
+- Whether each find should be for something of its own, beyond counting towards five or ten.
 - Whether Game Over should go on forgetting everything found, as it does now, or only cost the player something smaller.
 - Whether the mini map should show the Beast before he has been found.
 

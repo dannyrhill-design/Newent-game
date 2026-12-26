@@ -1,5 +1,5 @@
 import { flower } from './flowers.js';
-import { NEEDED } from './collection.js';
+import { FULL, NEEDED } from './collection.js';
 import { PUZZLES } from './world/lobbies.js';
 import { tap } from './stick.js';
 import { bindHowTo } from './howto.js';
@@ -33,7 +33,7 @@ export function bindUI() {
   const closeShelf = () => { if (!shut) return; const f = shut; shut = null; shelf.hidden = true; from?.focus?.(); from = null; f(); };
   const openShelf = (finds, has, pictures, onClose) => {
     if (shut) return; shut = onClose; from = body.dataset.state === 'playing' ? null : document.activeElement; const n = finds.filter((f) => has(f.id)).length;
-    shelf.querySelector('p').textContent = n === finds.length ? `All ${n} found.` : n >= NEEDED ? `${n} found, and you only needed ${NEEDED}. The rest are out there too.` : `${n || 'None'} found${n ? '' : ' yet'}. You need any ${NEEDED} of the ${finds.length} hidden round the town.`;
+    shelf.querySelector('p').textContent = n === finds.length ? `All ${n} found.` : `${n || 'None'} found${n ? '' : ' yet'}, of the ${finds.length} hidden round the town. Any ${NEEDED} are enough to save Newent. To do everything, find ${FULL} and solve every puzzle.`;
     shelf.querySelector('ul').replaceChildren(...finds.map((f) => { const li = document.createElement('li'), put = (tag, o) => li.append(Object.assign(document.createElement(tag), o)); if (has(f.id)) { put('img', { src: `${pictures}${f.id}.webp`, alt: '' }); put('b', { textContent: f.name }); put('small', { textContent: f.about }); } else { li.className = 'gap'; put('i', {}); put('b', { textContent: 'Not found yet' }); } return li; }));
     shelf.hidden = false; shelf.scrollTop = 0; shelf.querySelector('button').focus({ preventScroll: true });
   };
@@ -59,7 +59,7 @@ export function bindUI() {
     ending: (part) => { body.classList.toggle('ending', !!part); body.classList.toggle('scene', part === 'scene'); },
     /** The last words, then how to go on; nothing takes them away. */
     saved: (words = '', more = '') => { const s = $('#saved'), [p, small] = s.children; if (p.textContent !== words) p.textContent = words; if (small.textContent !== more) small.textContent = more; if (words) s.offsetWidth; s.classList.toggle('on', !!words); s.classList.toggle('done', !!more); },
-    collection: openShelf, collected: (n) => { for (const b of document.querySelectorAll('.finds')) b.textContent = n < NEEDED ? `Collection, ${n} of ${NEEDED}` : `Collection, ${n} found`; },
+    collection: openShelf, collected: (n) => { for (const b of document.querySelectorAll('.finds')) b.textContent = n < FULL ? `Collection, ${n} of ${FULL}` : `Collection, ${n} found`; },
     /** Life: how much, how much it just moved by (0 for no show of it), and whether something is drinking it. */
     life: (n, by = 0) => { const m = $('#life'); m.setAttribute('aria-valuenow', n); face(n); m.classList.toggle('low', n <= 30); const still = () => { for (const e of [m, $('#hurt')]) e.classList.remove('lost', 'won'); }; if (!by) still(); if (Math.abs(by) > 1) { clearTimeout(shownFor); shownFor = setTimeout(still, 1700); for (const [e, c] of [[m, by < 0 ? 'lost' : 'won'], [$('#hurt'), by < 0 ? 'lost' : 'won']]) { e.classList.remove('lost', 'won'); void e.offsetWidth; e.classList.add(c); } m.lastElementChild.textContent = `${by < 0 ? '−' : '+'}${Math.abs(by)}`; } },
     drain: (on) => { $('#hurt').classList.toggle('drain', on); $('#life').classList.toggle('drain', on); },
@@ -67,7 +67,7 @@ export function bindUI() {
     over: (how) => { if (body.dataset.state !== 'playing') return; body.dataset.state = 'over'; cb.leave?.(); $('#how').textContent = how; const o = $('#over'), b = o.querySelector('button'); o.hidden = false; b.disabled = true; setTimeout(() => { b.disabled = false; b.focus({ preventScroll: true }); }, 1400); b.onclick = () => { o.hidden = true; body.dataset.state = 'loading'; $('#enter').disabled = true; cb.again?.(); }; },
     purse: ({ tokens, coins }) => { const p = $('#purse'), put = (n, kind, name) => { const b = document.createElement('i'); b.className = kind; b.title = name; p.append(b, `${n}`); }; p.replaceChildren(); p.hidden &&= !tokens && !coins; /* once there has been one, it says 0 when they are gone */ if (!p.hidden) put(tokens, 'token', 'Game tokens'); if (coins) put(coins, 'coin', 'Gold coins'); },
     act: (t) => { const b = $('#act'); b.hidden = !t; if (t) b.lastElementChild.textContent = t; }, /** The button that opens the map to teleport by, there only while it can be done. */
-    jump: (on) => { const b = $('#jump'); if (b.hidden === on) b.hidden = !on; }, onJump: (f) => tap($('#jump'), (e) => { e.currentTarget.blur(); f(); }), onAct: (f) => tap($('#act'), (e) => { e.currentTarget.blur(); f(); }), arcade: (on) => { $('#arcade').hidden = !on; return $('#arcade'); },
+    jump: (on, price) => { const b = $('#jump'), n = b.querySelector('b'); if (b.hidden === on) b.hidden = !on; if (n.textContent !== `${price}`) { n.textContent = price; b.setAttribute('aria-label', `Teleport for ${price} tokens`); } }, warping: (on) => body.classList.toggle('warping', on), onJump: (f) => tap($('#jump'), (e) => { e.currentTarget.blur(); f(); }), onAct: (f) => tap($('#act'), (e) => { e.currentTarget.blur(); f(); }), arcade: (on) => { $('#arcade').hidden = !on; return $('#arcade'); },
     /** The five flowers under the portrait, once the puzzles are open: grey until solved. `wait` is one that is solved but still coming to life, and `fresh` one that has just done so. */
     flowers: (quest, wait = null, fresh = null) => {
       const row = $('#flowers'), lit = (p) => quest.solved.has(p.id) && p.id !== wait; row.hidden = !quest.open; if (!row.children.length) row.innerHTML = PUZZLES.map((p) => `<li>${flower(p.flower)}</li>`).join('');

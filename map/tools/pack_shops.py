@@ -7,8 +7,8 @@ import base64, hashlib, io, json, pathlib, struct, sys
 from PIL import Image
 
 def smaller(pic, name):
-    """Colours at 512, bumps at 384 and shine at 256: enough for things seen from a metre away."""
-    side, quality = (384, 62) if name.endswith('_normal') else (256, 60) if name.endswith('_orm') else (1024, 66) if name.startswith(('gameboards', 'faces')) else (512, 68)
+    """Colours at 512, bumps at 384 and shine at 256: enough for things seen from a metre away. The great doorway is one picture eight metres high."""
+    side, quality = (2048, 58) if name == 'gates_normal' else (1024, 72) if name.startswith('gates') else (384, 62) if name.endswith('_normal') else (256, 60) if name.endswith('_orm') else (1024, 66) if name.startswith(('gameboards', 'faces')) else (512, 68)
     im = Image.open(io.BytesIO(pic)); k = side / max(im.size); im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS) if k < 1 else im; out = io.BytesIO(); im.save(out, 'WEBP', quality=quality, method=6); return min(out.getvalue(), pic, key=len)
 
 src, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]); (out / 'textures').mkdir(parents=True, exist_ok=True); used, made = set(), {}
