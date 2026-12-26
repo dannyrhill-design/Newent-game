@@ -2,7 +2,7 @@ import { XS, ZS, PLOT, open, toWorld } from './shambles.js';
 
 /**
  * The shops of the Shambles. Each has a real door on a lane; the room behind it stands
- * high above the town, like the pubs' (see pockets.js), and is a little bigger than its house.
+ * high above the town, like the pubs' (see pockets.js), and is a little bigger than its house, or a great deal.
  * `cell` is a square of the plot that the house covers, `side` the wall its door is in, and
  * `lane` the column or row of the open lane that the door gives onto. In the room, x runs
  * across, z = 0 is the wall with the way out and -z goes in. What fills each room, and what
@@ -14,7 +14,7 @@ export const SHOPS = [
   shop('clocks', 'CLOCK MENDER', 'The Clock Mender', [10, 0], 'n', 9, [7.6, 8.5, 4], 1.4, [1, 0.72, 0.34]),
   shop('butcher', 'BUTCHER', 'The Butcher', [10, 2], 'w', 1, [7.6, 8.5, 3.4], 1.5, [1, 0.2, 0.12]),
   shop('apothecary', 'APOTHECARY', 'The Apothecary', [6, 4], 's', 5, [7.6, 8.5, 3.8], 0, [0.35, 1, 0.55]),
-  shop('coffins', 'COFFIN MAKER', 'The Coffin Maker', [8, 4], 'n', 7, [8.4, 9, 3.8], 1.8, [0.9, 0.75, 0.5]),
+  shop('coffins', 'COFFIN MAKER', 'The Coffin Maker', [8, 4], 'n', 7, [14, 18.5, 11.5], 0, [0.9, 0.75, 0.5]), // far bigger than its house: the great doorway stands at its end
   shop('eyes', 'GLASS EYES', 'Glass Eyes', [10, 6], 's', 9, [7, 8, 3.6], 0, [0.5, 0.75, 1]),
   shop('games', 'MUSEUM OF BOARD GAMES', 'The Museum of Board Games', [4, 4], 'n', 3, [9, 9.5, 4], 0, [1, 0.8, 0.5]),
   shop('birds', 'BIRD STUFFER', 'The Bird Stuffer', [2, 3], 'e', 3, [7.6, 8.5, 3.8], -1.4, [1, 0.62, 0.3]),
