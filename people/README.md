@@ -150,7 +150,7 @@ A move somebody does not have falls back to `chat`, or to their first move. `src
 
 ## The catacombs' people
 
-Both need `npm ci` in `map/` for the packing step. Results belong in `map/public/catacombs/characters/`.
+Both need `npm ci` in `map/` for the packing step. Results belong in `map/src/catacombs/files/characters/`.
 
-- `python src/lift.py`, then `node ../forsaken/src/squeeze.mjs out/lift-assistant.glb ../map/public/catacombs/characters/lift-assistant.glb`: the lift assistant. Movements `idle` (12 s, goes round), `talk` (made to `lift.mp3` and its word times in `voices.json`: start both together; it begins and ends in the pose of `idle`) and `bow` (4 s, an arm towards the lift on her left). If the recording changes, run it again; a new word needs its lip shapes in `SPELT`.
+- `python src/lift.py`, then `node ../forsaken/src/squeeze.mjs out/lift-assistant.glb ../map/src/catacombs/files/characters/lift-assistant.glb`: the lift assistant. Movements `idle` (12 s, goes round), `talk` (made to `lift.mp3` and its word times in `voices.json`: start both together; it begins and ends in the pose of `idle`) and `bow` (4 s, an arm towards the lift on her left). If the recording changes, run it again; a new word needs its lip shapes in `SPELT`.
 - `python src/souls.py build soul-1` and so on to `soul-16`, `python src/souls.py pack`, then `squeeze.mjs` as above: the wandering souls. One skeleton of 26 bones and one picture for all; clips `drift` (6 s), `idle` (8 s), `talk` (6 s), all going round. Each mesh node's `extras` say who it is and `scale`, how tall that one should be drawn beside the others. In `crowd.SET`, `mouth` and `soft` say how much the face is spared when triangles are taken away: more for the face leaves holes in the clothes.

@@ -1,10 +1,10 @@
-"""The lift assistant of the Newent Catacombs (map/public/catacombs/characters/lift-assistant.glb): python lift.py
+"""The lift assistant of the Newent Catacombs (map/src/catacombs/files/characters/lift-assistant.glb): python lift.py
 A lift girl of the 1930s who has been down there ever since. Her clip `talk` is made to the recording lift.mp3: start both together and her lips fit."""
 import json, pathlib, subprocess
 from common import *
 from roadhouse import lips, lids, ring
 from parts import normals, one, smooth
-MAP = pathlib.Path(__file__).resolve().parents[2] / 'map'; SOUND = MAP / 'public/catacombs/sound'
+MAP = pathlib.Path(__file__).resolve().parents[2] / 'map'; SOUND = next(d for d in (MAP / 'src/catacombs/files/sound', MAP / 'public/catacombs/sound') if (d / 'lift.mp3').exists())
 SAID = json.loads((SOUND / 'voices.json').read_text())['lift']; WORDS = SAID['words']; END = SAID['length']
 AT = lambda w, n=0: [t for t, x in WORDS if x.strip('.,!').lower() == w][n]
 # what the lips do: a wide open, e spread, i half spread, o round and open, u round and tight, m shut, f teeth on the lip, s teeth, l tongue (half open)
