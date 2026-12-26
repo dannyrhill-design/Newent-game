@@ -60,6 +60,17 @@ The one friendly face belongs to the **Beast of Newent**, a seven-foot, winged, 
 
 The names of streets, shops and public buildings are real. The ruin is not: nothing in the game shows the real condition of any building or business in Newent.
 
+### The story behind it
+
+One story runs under both games. **The Forsaken** lies in the red clay beneath Newent, older than the stars, asleep. The snow globe and the endless winter are his dream, and the town has gone dark inside it. The Newent Horror is told from the side of the good: its narrator never bows to him, and its refrain is *"Do not kneel"*. He is resisted and sent back to sleep, never killed, so the catacombs below, which tell the same story from his side, can still follow. What the narrator says, and when, is in `map/src/narration.json`:
+
+| Where | Words |
+|---|---|
+| The film of a new game | This was Newent: a small town, and a merry one. But in the clay beneath it lay something older than the stars. The Forsaken. He dreamed of glass, and of winter without end. And Newent went dark, inside the dream. |
+| The lake ending | The five flowers are awake, and their roots go deep. Far below, the Forsaken felt them close about him, and for the first time in all his ages, he was afraid. He is not dead. Such things do not die. But he sleeps, and this day belongs to Newent. |
+| The Onion Fayre ending | He wanted Newent to forget. A town that forgets itself is easily swallowed. But you went out into the dark, and brought back the lovely things, one by one, and the town remembered its own name. So let them dance. Far below, the Forsaken hears the music, and cannot bear the sound. |
+| The ending for doing everything | You did all that could be done. Five flowers wake, and their roots close over the Forsaken like a fist. His watchers in the fields let go their shape, and are only straw, and wings. The music he silenced is playing again. And the names he had learned are called from door to door, by those who own them. There is the glass he dreamed about you. Look how thin it is. The dream is broken. And if, some winter's night, you feel the ground listening, do not kneel. |
+
 ## 2. What is built and what is not
 
 | Part | State |
@@ -101,9 +112,9 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 ## 3. A visit to Newent, as it plays today
 
-**How it happened.** The front page shows the snow globe, with **New game**. Pressing it plays the intro, with its music. It begins with Newent in full daylight, whole and in blossom, with fields and hills all round and no globe. A ring of light goes round the town and the glass grows up out of it, the country beyond crumbles away, and there is the town in a globe on a table. Then the snow and the ruin creep in from the rim until the middle has gone too, and the view goes straight on down into the town. It takes 20 seconds and can be skipped. **Start over**, and **Start again** after Game Over, are new games too, so they play it again. A game already begun has **Continue** in place of **New game**, and goes in without it.
+**How it happened.** The front page shows the snow globe, with **New game**. Pressing it plays the intro, with its music. It begins with Newent in full daylight, whole and in blossom, with fields and hills all round and no globe. A ring of light goes round the town and the glass grows up out of it, the country beyond crumbles away, and there is the town in a globe on a table. Then the snow and the ruin creep in from the rim until the middle has gone too, and the view goes straight on down into the town. It takes 20 seconds and can be skipped, and a narrator tells the story over it, with captions. **Start over**, and **Start again** after Game Over, are new games too, so they play it again. A game already begun has **Continue** in place of **New game**, and goes in without it.
 
-**The globe.** The front page then shows a snow globe on a wooden stand in a dark room, with NEWENT on a brass plate and snow falling inside. Look closely and the model under the glass is the whole game world. The title, "The Newent Horror", is in thorny letters, and under it: "The town and its lake, some time after everyone left." From there the view drops through the glass and down into a street. On the way a deep, echoing voice says: *"Solve the puzzles, and save Newent from eternal darkness. Seek the Beast. He can help."* It is a different street every time.
+**The globe.** The front page then shows a snow globe on a wooden stand in a dark room, with NEWENT on a brass plate and snow falling inside. Look closely and the model under the glass is the whole game world. The title, "The Newent Horror", is in thorny letters, and under it: "The town and its lake, some time after everyone left." From there the view drops through the glass and down into a street. On the way a deep, echoing voice says: *"Do not kneel to the Forsaken. Solve the puzzles, and save Newent from eternal darkness. Seek the Beast. He can help."* It is a different street every time.
 
 **The streets.** You stand on snow-covered tarmac under a dim moon. Terraces of brick, plaster and timber lean over you with real shop names above boarded or broken windows. Ivy climbs the walls, roofs have holes in them, a street lamp flickers, a telephone box glows. Your boots creak in the snow, wind moves over the roofs, and a felt piano plays a few slow notes that never quite repeat. Now and then, for a few seconds, somebody seems to be standing at the upper window of the Market House.
 
@@ -186,7 +197,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 - **Front page.** Title, **New game** (**Continue** if one has been begun, **Go back out** when paused), **Start over** unless there is nothing to start over, **Collection** with how many have been found, settings, key list, sources and credits.
 - **How to play.** A button on the front page and the pause menu unrolls an ancient parchment: the goal, the controls (for keys or for touch, whichever the player has), the Beast, the puzzles, the finds, tokens and gold, staying alive, and that there are three endings, without giving them away. An old wizard reads it aloud in about three minutes, and each word lights up as he says it, with the page moving along. It can be paused, begun again, or read from any word by clicking on it. It is illustrated with engravings made from pictures of the game. The game stands still and silent meanwhile.
-- **The flight in.** From the globe to the street takes about ten seconds, as long as the announcement, with its words shown as a caption. It can be skipped, and the voice then carries on over the street. Opening the menu, starting over or meeting the Beast ends it.
+- **The flight in.** From the globe to the street takes about ten seconds. The announcement begins with it, with its words shown as a caption, and ends over the street. It can be skipped, and the voice then carries on over the street. Opening the menu, starting over or meeting the Beast ends it.
 - **In the game.** The portrait that shows how much life is left, with a row of five flowers by it once the puzzles are open, grey until each is solved; the round mini map with the name of the street, the count of tokens and gold coins under it once there are any, short notes at the bottom, and the space bar prompt when there is one.
 - **Collection.** A picture, name and line for each find collected, and an empty frame for each one still hidden. The town waits while it is open. **C** or Escape closes it.
 - **In a puzzle.** The time left, if there is a limit, and a way to quit. The question before quitting covers the screen and stops the clock.
@@ -856,7 +867,7 @@ Inside a pub the player hears only its band and what is in the room, such as foo
 
 **The last scene has a tune of its own**, in F major like the streets. Scraps of it are heard in the daylight as if from far off, it gathers as the sun goes down, and it is played in full from the first firework. After that it goes round for as long as the player stays. Birdsong, a breeze, humming wings and the bangs of the fireworks, late by their distance, are heard beside it.
 
-The music sinks while the Beast speaks, and during the opening announcement.
+The music sinks while the Beast speaks, during the opening announcement, and under the narrator.
 
 ### Effects
 
@@ -864,9 +875,10 @@ Wind and distant howls, creaks, footsteps that change on stone, wood and snow, t
 
 ### Voices
 
-Only six voices in the game are recordings, and all of them are synthetic speech made for it:
+Only seven voices in the game are recordings, and all of them are synthetic speech made for it:
 
 - **The opening announcement.** A low, slow English voice with a whisper close behind it. The echo of a vast room swells up before each sentence and hangs on after it, and each sentence comes back three times, further off and duller.
+- **The narrator.** The same low voice as the announcement, nearer and with less echo so that long sentences stay clear. He tells the story over the film of a new game and over the daylight of each ending. In the endings his words are written on the screen only if the sound is off.
 - **The old wizard.** He reads "How to play": a mix of two English voices, deep and slow, with the slight quaver of age and no echo, so that every word is clear.
 - **Madame Vesper.** Her two hundred questions, spoken by a mix of two English voices, slowed a little so that she sounds lower and older. She also has three cheers, with clapping, and three cackles. The cackles are built from her own "ha" and the claps from noise; none is a recording of a person.
 - **The Beast.** Twelve lines: one to open the puzzles, two hints for each, and one of thanks, all reshaped into a big, happy, monstrous voice.
@@ -969,6 +981,7 @@ The game is about 15,000 lines across its source, tests and tools. The [map READ
 | Who is where in the club | `CLUBBERS` in `src/world/clubbers.js` |
 | Who sits where in the pubs | `CAST` and `SPOTS` in `src/world/regulars.js` |
 | The intro of a new game | its times in `src/world/film.js`; the picture is `look(rot, globe)` in `src/fx/title.js` |
+| What the narrator says in the film and the endings, and when | `src/narration.json`; after changing words, run `tools/make_narration.py` |
 | The opening announcement | `LINES`, the voice and the echo at the top of `tools/make_opening.py`; how it plays is in `src/fx/opening.js` |
 | The fortune teller's questions | `src/puzzles/questions.js`, then record them with `puzzles/voice/speak.py` |
 | Her cheers, claps and cackles | `puzzles/voice/replies.py`. When each clap and laugh comes is in `timing.json` beside it; remake her with `people/src/fortune.py` after changing that |
@@ -1034,7 +1047,7 @@ On all but Ultra the picture shrinks a little when the game drops under 42 frame
 
 ## 16. Asset register
 
-Everything below is in [`map/public/`](../map/public/). It comes to about 309 MB. The build squeezes that to about 245 MB in 412 files. The arcade games' pictures are the exception: they are in `map/src/arcade/art/`. Players download it in pieces as they get near things, not all at once.
+Everything below is in [`map/public/`](../map/public/). It comes to about 309 MB. The build squeezes that to about 256 MB in 438 files. The arcade games' pictures are the exception: they are in `map/src/arcade/art/`. Players download it in pieces as they get near things, not all at once.
 
 ### Models
 
@@ -1099,6 +1112,7 @@ Shop signs, inn signs, posters, other paintings, neon, leaves and bark are paint
 | Collection pictures, one for each find | `finds/` | 0.6 MB |
 | Tree whispers | `sounds/whispers.json` | 1.0 MB |
 | Opening announcement, with the time of each sentence | `sounds/opening.json` | 0.2 MB |
+| Narrator, a file for the film and for each ending | `sounds/narration-*.json` | 1.1 MB |
 | Madame Vesper's voice, 200 questions, and the times of every sound | `models/puzzles/voice/` | 4.2 MB |
 | Her three cheers with clapping, and three cackles | `models/puzzles/voice/replies.json` | 143 KB |
 | The Beast's voice, 12 lines | `models/beast-face/voice/` | 1.0 MB |
@@ -1113,6 +1127,7 @@ The survey covers a 2 km square with a height every 4 m. Only the part inside th
 | Town data | `python tools/build_data.py map-extracts public/data/world.json`, from `map/` | Reads the extracts and terrain tiles in the repository |
 | Beast | `beast/all.sh`, then `beast/src/export.py`; face with `beast/face.sh` | Sculpted by code; fur, claws, wings and skeleton included |
 | Opening announcement | `map/tools/make_opening.py` | Uses the same speech models as the tree whispers |
+| Narrator | `map/tools/make_narration.py` | The same |
 | "How to play": voice, then parchment and engravings | `map/tools/make_howto.py`, `map/tools/draw_howto.py` | The voice must be made again when `map/src/howto.json` changes |
 | Madame Vesper's questions | `python3 puzzles/voice/speak.py <folder with the voice models>` | Must be run again for any question that is changed: she stays silent for words she has not recorded, and a test fails |
 | Her cheers, claps and cackles | `python3 puzzles/voice/replies.py <folder with the voice models>` | Her hands and shoulders move by the same `timing.json` |
@@ -1210,7 +1225,7 @@ Adding `?test` to the address gives developers a `window.newent` object for look
     npm test          # run the tests
     npm run build     # writes the finished site to dist/
 
-The result is a plain folder of files. It can go on any web server, in any sub-folder. The build also squeezes the models and ties the shops' pictures into one file. The private online copy may hold 256 MB (268 million bytes) and 512 files. The site is now 255 million bytes in 410 files, so anything large that is added needs room made for it.
+The result is a plain folder of files. It can go on any web server, in any sub-folder. The build also squeezes the models and ties the shops' pictures into one file. The private online copy may hold 256 MB (268 million bytes) and 512 files. The site is now 268 million bytes in 438 files, so anything that is added needs room made for it.
 
 The plan is a small Proxmox container on a home network: Debian 12 or 13, one processor core, 256 MB of memory, 2 GB of disk and nginx. The steps are in [`map/deploy/README.md`](../map/deploy/README.md). They have not been tried on a real Proxmox server yet.
 
@@ -1280,6 +1295,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Once Newent is saved there is no health system, and the streets are full of people who wave and thank you |
 | | Teleporting gets an animation, and each jump costs one token more than the last |
 | | A doorway after Rodin's *Gates of Hell* in the Coffin Maker, for catacombs to come. The shop becomes a hall, bigger inside than out, so that the doorway is imposing |
+| | The opening and the endings are told as one cosmic horror story with the catacombs, from the side of those who resist the Forsaken. The film and the three endings get a narrator |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
@@ -1297,7 +1313,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 |---|---|
 | Speed on real computers is not known for the current game | Heavy views may stutter on ordinary laptops |
 | Sound is mostly unheard by its makers | Levels and balance may need work |
-| 255 million bytes of files once built, close to the online copy's limit of 268 million | Slow over a poor connection |
+| 268 million bytes of files once built, right at the online copy's limit (268,435,456) | Slow over a poor connection |
 | The Stop button is hidden during the last scene | On a phone it cannot be paused |
 | The ending has not been tried on a real phone, nor its sounds and music listened to by ear | Both need a person |
 | The saved town has not been seen on a real phone or graphics card, nor its music heard by ear | Both need a person |

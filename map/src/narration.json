@@ -1,0 +1,33 @@
+{
+  "film": [
+    { "at": 1.2, "text": "This was Newent: a small town, and a merry one." },
+    { "at": 5.4, "text": "But in the clay beneath it lay something older than the stars." },
+    { "at": 10, "text": "The Forsaken." },
+    { "at": 11.9, "text": "He dreamed of glass, and of winter without end." },
+    { "at": 16.4, "text": "And Newent went dark, inside the dream." }
+  ],
+  "lake": [
+    { "at": 5, "text": "The five flowers are awake, and their roots go deep." },
+    { "at": 10, "text": "Far below, the Forsaken felt them close about him," },
+    { "at": 14, "text": "and for the first time in all his ages, he was afraid." },
+    { "at": 19.5, "text": "He is not dead. Such things do not die." },
+    { "at": 24.5, "text": "But he sleeps, and this day belongs to Newent." }
+  ],
+  "fair": [
+    { "at": 22.5, "text": "He wanted Newent to forget. A town that forgets itself is easily swallowed." },
+    { "at": 29.5, "text": "But you went out into the dark, and brought back the lovely things, one by one," },
+    { "at": 36, "text": "and the town remembered its own name." },
+    { "at": 40, "text": "So let them dance." },
+    { "at": 42.5, "text": "Far below, the Forsaken hears the music, and cannot bear the sound." }
+  ],
+  "full": [
+    { "at": 1.5, "text": "You did all that could be done." },
+    { "at": 5, "text": "Five flowers wake, and their roots close over the Forsaken like a fist." },
+    { "at": 16.5, "text": "His watchers in the fields let go their shape, and are only straw, and wings." },
+    { "at": 31, "text": "The music he silenced is playing again." },
+    { "at": 45, "text": "And the names he had learned are called from door to door, by those who own them." },
+    { "at": 60, "text": "There is the glass he dreamed about you. Look how thin it is." },
+    { "at": 72.8, "text": "The dream is broken." },
+    { "at": 82, "text": "And if, some winter's night, you feel the ground listening, do not kneel." }
+  ]
+}
