@@ -1157,7 +1157,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 234 automatic tests in about half a minute. All 234 passed on 26 December 2026.
+`npm test` in `map/` runs 240 automatic tests in about half a minute. All 240 passed on 26 December 2026.
 
 | Covers | Examples |
 |---|---|
