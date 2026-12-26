@@ -35,8 +35,8 @@ def plates(c, moving=None):
         for j in range(1, rows + 1): t = j / rows; base = V_[rv].copy(); nn = fbm(np.c_[(base[:, :2] + cx) * 2.2, np.full(len(base), t * 5)], 3, 5); base[:, :2] *= 1 - .45 * t ** 1.4 + .10 * nn[:, None] * t; base[:, 2] -= dep * t * (1 + .2 * nn); sides.append(base)
         SV = np.vstack(sides); a, nv = len(V_), len(rv); SF = np.concatenate([np.stack([ri[:, 0] + j * nv, ri[:, 0] + (j + 1) * nv, ri[:, 1] + (j + 1) * nv, ri[:, 1] + j * nv], 1) for j in range(rows)]); top = mesh4(f'Plate {k}', V_, fi, stuff('mud'), None, dict(mud=mud[used], low=low[used], field=used * 0.), c); sd = mesh4(f'Plate {k} earth', SV, SF, stuff('earth'), None, dict(deep=np.repeat(np.arange(rows + 1) / rows, nv)), c); top.location = (*cx, 0); sd.parent = top; out.append((top, cx))
         if moving is not None:
-            d = np.hypot(*cx) / PIT; t0 = moving + .25 + 2.0 * d ** 1.2 + r.uniform(0, .35); ax = np.array([-cx[1], cx[0]]) / (np.hypot(*cx) + 1e-6); L, E = [], []; fr = np.arange(1, 260); spin = r.uniform(.5, 1.3); yawd = r.normal(0, .25)
-            for f_ in fr: t = (f_ - 1) / 24; s_ = max(0, t - moving); shake = .012 * math.sin(t * 61 + k) * min(1, s_ * 4) * (t < t0); hang = .10 * float(sm(0, 1, (t - t0 + .8) / .8)); v = max(0, t - t0); fall = 4.6 * v * v; tip = min(1.5, .10 * float(sm(0, .8, t - t0 + .8)) + spin * v * 1.1); L.append((cx[0] * (1 - .20 * min(1, v)), cx[1] * (1 - .20 * min(1, v)), shake - hang - fall)); E.append((-ax[0] * tip, -ax[1] * tip, yawd * v))
+            d = np.hypot(*cx) / PIT; t0 = moving + .25 + 2.0 * d ** 1.2 + r.uniform(0, .35); ax = np.array([-cx[1], cx[0]]) / (np.hypot(*cx) + 1e-6); L, E = [], []; fr = np.arange(1, 260); spin = r.uniform(.5, 1.3); yawd = r.normal(0, .25); stay = d > .74 and k % 5  # most of the rim holds, leaning in
+            for f_ in fr: t = (f_ - 1) / 24; s_ = max(0, t - moving); shake = .012 * math.sin(t * 61 + k) * min(1, s_ * 4) * (t < t0); hang = .10 * float(sm(0, 1, (t - t0 + .8) / .8)); v = 0. if stay else max(0, t - t0); fall = 4.6 * v * v; tip = min(1.5, .10 * float(sm(0, .8, t - t0 + .8)) + spin * v * 1.1); L.append((cx[0] * (1 - .20 * min(1, v)), cx[1] * (1 - .20 * min(1, v)), shake - hang - fall)); E.append((-ax[0] * tip, -ax[1] * tip, yawd * v))
             bake(top, fr, {'location': np.array(L), 'rotation_euler': np.array(E)})
     return out
 def shaft(c, glow=1.):
@@ -53,7 +53,7 @@ def effigy(c, move='roar', size=2.9, start=1, burnt=1., base=(0, 0, 1.2)):
     n0 = set(bpy.data.objects); src = '/mnt/project-files/catacombs/forsaken/forsaken.blend'; src = os.environ.get('FORSAKEN', src)
     with bpy.data.libraries.load(src) as (a, b): b.objects = a.objects; b.actions = [move]
     new = [o for o in bpy.data.objects if o not in n0]; arm = next(o for o in new if o.type == 'ARMATURE'); act = b.actions[0]
-    m, nt = material('Burning wood'); p = nt.add('ShaderNodeTexCoord').outputs['Object']; t = flow(nt); v = nt.add('ShaderNodeTexVoronoi', {0: scaled(nt, nt.add('ShaderNodeVectorMath', {0: p, 1: scaled(nt, nt.add('ShaderNodeTexNoise', {0: scaled(nt, p, 7.)}).outputs[1], .10)}).outputs[0], (26, 26, 9))}, feature='DISTANCE_TO_EDGE').outputs[0]; grain_ = nt.noise(scaled(nt, p, (90, 90, 6)), 1., 5, .6); heat = nt.noise(nt.add('ShaderNodeVectorMath', {0: scaled(nt, p, 3.), 1: nt.add('ShaderNodeCombineXYZ', {2: nt.m('MULTIPLY', t, -.7)}).outputs[0]}).outputs[0], 1., 4, .6); crack = nt.ss(v, .055, .0); hot = nt.m('MULTIPLY', crack, nt.ss(heat, .38, .62)); face = nt.m('MULTIPLY', nt.ss(heat, .60, .74), nt.ss(grain_, .4, .7)); em = nt.m('MULTIPLY', nt.m('ADD', hot, nt.m('MULTIPLY', face, .35)), 9. * burnt); c0 = nt.mix(nt.ss(grain_, .35, .7), (.008, .007, .006), (.050, .038, .030)); bs = nt.add('ShaderNodeBsdfPrincipled', {'Base Color': c0, 'Roughness': .7, 'Emission Color': (1, .16, .018, 1), 'Emission Strength': em}); bump(nt, bs, nt.m('ADD', nt.m('MULTIPLY', grain_, .006), nt.m('MULTIPLY', nt.ss(v, 0., .10), .010)), .9); output(nt, bs.outputs[0])
+    m, nt = material('Burning wood'); p = nt.add('ShaderNodeTexCoord').outputs['Object']; t = flow(nt); v = nt.add('ShaderNodeTexVoronoi', {0: scaled(nt, nt.add('ShaderNodeVectorMath', {0: p, 1: scaled(nt, nt.add('ShaderNodeTexNoise', {0: scaled(nt, p, 7.)}).outputs[1], .10)}).outputs[0], (15, 15, 6))}, feature='DISTANCE_TO_EDGE').outputs[0]; grain_ = nt.noise(scaled(nt, p, (90, 90, 6)), 1., 5, .6); heat = nt.noise(nt.add('ShaderNodeVectorMath', {0: scaled(nt, p, 3.), 1: nt.add('ShaderNodeCombineXYZ', {2: nt.m('MULTIPLY', t, -.7)}).outputs[0]}).outputs[0], 1., 4, .6); crack = nt.ss(v, .040, .0); hot = nt.m('MULTIPLY', crack, nt.ss(heat, .44, .66)); face = nt.m('MULTIPLY', nt.ss(heat, .60, .74), nt.ss(grain_, .4, .7)); em = nt.m('MULTIPLY', nt.m('ADD', hot, nt.m('MULTIPLY', face, .05)), 6. * burnt); c0 = nt.mix(nt.ss(grain_, .35, .7), (.008, .007, .006), (.050, .038, .030)); bs = nt.add('ShaderNodeBsdfPrincipled', {'Base Color': c0, 'Roughness': .7, 'Emission Color': (1, .16, .018, 1), 'Emission Strength': em}); bump(nt, bs, nt.m('ADD', nt.m('MULTIPLY', grain_, .006), nt.m('MULTIPLY', nt.ss(v, 0., .10), .010)), .9); output(nt, bs.outputs[0])
     for o in new:
         c.objects.link(o)
         if o.type == 'MESH': [o.data.materials.__setitem__(i, m) for i in range(len(o.data.materials))]
@@ -84,11 +84,11 @@ def bonfire(s, c, move='roar', start=1, light=2600., high=7.4, power=5.0):
     for i, (h, k, r_) in enumerate(((2.0, .55, .9), (4.6, .45, .8))): l = lamp(c, (0, 0, z0 + h), (1, .36, .085), light * k, r_, 'Firelight'); l.parent = e; flicker(l.data, n, light * k * 39.5, i, .16)
     # the lamps stand inside him: they light the village, and two of his own light him from below
     no = bpy.data.collections.new(s.name + ' his body'); [no.objects.link(o) for o in arm.children_recursive if o.type == 'MESH']
-    for l in [o for o in c.objects if o.type == 'LIGHT' and o.name.startswith('Firelight')]:
+    for l in [o for o in c.objects if o.type == 'LIGHT' and o.name.startswith(('Firelight', 'From below'))]:
         l.light_linking.receiver_collection = no
         for q in no.collection_objects: q.light_linking.link_state = 'EXCLUDE'
     his = bpy.data.collections.new(s.name + ' lit from below'); [his.objects.link(o) for o in arm.children_recursive if o.type == 'MESH']
-    for i, (x, y, h, k) in enumerate(((-1.6, -3.0, 1.6, 420), (2.6, -1.6, 2.6, 260), (0., 2.8, 5.4, 300))): l = lamp(c, (x, y, z0 + h), (1, .34, .08), k, .5, 'On him'); l.parent = e; l.light_linking.receiver_collection = his; flicker(l.data, n, k * 39.5, 7 + i, .22)
+    for i, (x, y, h, k) in enumerate(((-1.6, -3.0, 1.6, 46), (2.6, -1.6, 2.6, 26), (0., 2.8, 5.4, 60))): l = lamp(c, (x, y, z0 + h), (1, .34, .08), k, .5, 'On him'); l.parent = e; l.light_linking.receiver_collection = his; flicker(l.data, n, k * 39.5, 7 + i, .22)
     return e, arm
 def night_(s, snow=.62, fall=True):
     s['snow'] = snow; s['fog'] = .011; s['fog_colour'] = [.030, .036, .050]; s['fog_low'] = at(0, 0) + 1.; m = Vector((-.45, .75, .42)); heavens(s, m, (.35, .42, .55), (.030, .036, .050), (.004, .006, .013), ((.006, .008, .014), (.045, .055, .078)), .50, .5, .55, (.055, .075, .13), .3); sunlight(s, m, (.55, .70, 1), .55); s.view_settings.exposure = .85
@@ -151,9 +151,9 @@ def night(pit=False):
     def common(s): s.collection.children.link(v); return own(s)
     if not pit:
         # 5: a few of them stand
-        s = stage('05 torches'); night_(s); c = common(s); g = at(0, -14); row = [('aldred', 0., -14.6, .10), ('mildred', -1.05, -13.6, .3), ('osric', 1.1, -13.7, -.15), ('wulfric', -2.05, -12.5, .25), ('edith', 2.1, -12.6, -.25)]
+        s = stage('05 torches'); night_(s); s.view_settings.exposure = .35; c = common(s); g = at(0, -14); row = [('aldred', 0., -14.6, .10), ('mildred', -1.05, -13.6, .3), ('osric', 1.1, -13.7, -.15), ('wulfric', -2.05, -12.5, .25), ('edith', 2.1, -12.6, -.25)]
         for i, (w_, a, b_, yw) in enumerate(row):
-            p = someone_(c, w_, 'bear', a, b_ + 3.2, 0, offset=i * .37, face=True, close=True); walk(p, [(a, b_ + 3.2), (a * .86, b_ - 6)], .62, frames=150, z=Z); torch(c, p, 'R', 55., i, 120)
+            p = someone_(c, w_, 'bear', a, b_ + 3.2, 0, offset=i * .37, face=True, close=True); walk(p, [(a, b_ + 3.2), (a * .86, b_ - 6)], .62, frames=150, z=Z); torch(c, p, 'R', 34., i, 120)
         r = R0(3); [someone_(c, ALL[i % 8], 'bowed', a, b_, r.uniform(0, 6.28), offset=i) for i, (a, b_) in enumerate(((-4.2, -14.5), (-3.4, -17), (3.7, -15.2), (4.6, -12.8), (-5.2, -11.5), (3.2, -9.0), (-3.3, -8.6), (5.6, -9.6), (-6.0, -8.2)))]
         cam(s, [(0, (-1.3, -19.6, g + .62), (.1, -12, g + 1.35)), (4.1, (.5, -18.7, g + .95), (0, -13, g + 1.55))], 35, fstop=2.8, focus=[(1, 7.6), (T(4.1), 4.6)], hand=.3)
         # 6: the whole green
@@ -161,22 +161,22 @@ def night(pit=False):
         for i, (a, b_) in enumerate(ring(1, 54)): p = someone_(c, ALL[i % 8], ('hold', 'watch', 'cry')[i % 3], a, b_, facing(a, b_, 0, 0) + r.normal(0, .15), offset=r.uniform(0, 7)); (torch(c, p, 'R', 22., i, 90) if i % 3 != 1 and i % 2 == 0 else None)
         cam(s, [(0, (-15, -27, 11.5), (0, 0, 3.6)), (3.3, (-9.5, -22.5, 6.2), (0, 0, 4.0))], 28)
         # 7: five flowers
-        s = stage('07 five flowers'); night_(s); c = common(s); bonfire(s, c, 'idle', 1, 2600.); who = ('mildred', 'aldred', 'edith', 'osric', 'godgifu')
+        s = stage('07 five flowers'); night_(s); s.view_settings.exposure = .4; c = common(s); bonfire(s, c, 'idle', 1, 2600.); who = ('mildred', 'aldred', 'edith', 'osric', 'godgifu')
         for i, (w_, f_) in enumerate(zip(who, FIVE)):
-            a = -1.95 + i * .118; d = 9.2; x, y = d * math.cos(a), d * math.sin(a); H_ = grips()[w_]['height'] / 1.7; p = someone_(c, w_, 'offer', x, y, facing(x, y, 0, 0) + math.pi * 0 + .5, offset=i * 1.3, face=True, close=True); e = p['at']; fl = cast.posy(f_, c, (0, 0, 0), size=.62 if f_ == 'sunflower' else .85); cast.alive(fl, [(1, 1.)]); fl.parent = e; fl.location = (0, -.335 * H_, 1.165 * H_ - .035); fl.rotation_euler = (.10, 0, i); l = lamp(c, (0, -.36 * H_, 1.42 * H_), (1, .75, .45), .8, .05, 'Bloom'); l.parent = e
+            a = -1.95 + i * .118; d = 9.2; x, y = d * math.cos(a), d * math.sin(a); H_ = grips()[w_]['height'] / 1.7; p = someone_(c, w_, 'offer', x, y, facing(x, y, 0, 0) + math.pi * 0 + .5, offset=i * 1.3, face=True, close=True); e = p['at']; fl = cast.posy(f_, c, (0, 0, 0), size=.62 if f_ == 'sunflower' else .85); cast.alive(fl, [(1, 1.)]); fl.parent = e; fl.location = (0, -.335 * H_, 1.165 * H_ - .035); fl.rotation_euler = (.10, 0, i); l = lamp(c, (0, -.36 * H_, 1.42 * H_), (1, .75, .45), .10, .05, 'Bloom'); l.parent = e
         P0, P1 = [(10.75 * math.cos(a) , 10.75 * math.sin(a)) for a in (-1.98, -1.52)]; g = at(3, -9); q0, q1 = [(7.75 * math.cos(a), 7.75 * math.sin(a)) for a in (-2.03, -1.43)]; t0, t1 = [(9.1 * math.cos(a), 9.1 * math.sin(a)) for a in (-1.93, -1.50)]
         cam(s, [(0, (*q0, g + 1.42), (*t0, g + 1.17)), (2.4, (*q1, g + 1.40), (*t1, g + 1.17))], 45, fstop=2.2, hand=.12)
         # 8: his face in the fire
-        s = stage('08 the effigy screams'); night_(s); c = common(s); bonfire(s, c, 'roar', -14, 2600., 5.4, 3.6); s.view_settings.exposure = .5; z0 = at(0, 0); r = R0(8)
+        s = stage('08 the effigy screams'); night_(s); c = common(s); bonfire(s, c, 'roar', -14, 2600., 8.6, 2.6); s.view_settings.exposure = .15; z0 = at(0, 0); r = R0(8)
         for i, (a, b_) in enumerate(ring(4, 30, 8.6, 12.5)): p = someone_(c, GROWN[i % 6], ('cower', 'hold', 'cry')[i % 3], a, b_, facing(a, b_, 0, 0), offset=r.uniform(0, 7)); (torch(c, p, 'R', 22., i, 100) if i % 3 and i % 2 else None)
         cam(s, [(0, (-3.0, -13.6, z0 + 1.35), (0, 0, z0 + 4.4), 32), (2.0, (-1.0, -10.8, z0 + 4.0), (0, 0, z0 + 5.4), 36), (4.0, (.3, -8.4, z0 + 7.0), (0, 0, z0 + 6.2), 44)], 32, hand=.4)
     else:
         # 9: and the ground took him
-        s = stage('09 the ground opens'); night_(s); c = common(s); e, arm = bonfire(s, c, 'throw', 1, 2600.); r = R0(9); n = s.frame_end; fr = np.arange(1, n + 1); t = (fr - 1) / 24; v_ = np.clip(t - 1.9, 0, 9); z = -.35 * sm(0, .8, t - 1.1) - 1.15 * v_ ** 1.9; ti = .05 * sm(0, .8, t - 1.1) + .16 * sm(0, 3, v_); sh = .02 * np.sin(t * 57) * (t > 1.1); bake(e, fr, {'location': np.stack([sh, -.1 * v_, z], 1), 'rotation_euler': np.stack([ti, .06 * np.sin(t * 2.1) * (v_ > 0), 0 * t], 1)})
+        s = stage('09 the ground opens'); night_(s); s.view_settings.exposure = -.5; c = common(s); e, arm = bonfire(s, c, 'throw', 1, 2000., 6.4, 4.0); r = R0(9); n = s.frame_end; fr = np.arange(1, n + 1); t = (fr - 1) / 24; v_ = np.clip(t - 1.9, 0, 9); z = -.35 * sm(0, .8, t - 1.1) - 1.15 * v_ ** 1.9; ti = .05 * sm(0, .8, t - 1.1) + .16 * sm(0, 3, v_); sh = .02 * np.sin(t * 57) * (t > 1.1); bake(e, fr, {'location': np.stack([sh, -.1 * v_, z], 1), 'rotation_euler': np.stack([ti, .06 * np.sin(t * 2.1) * (v_ > 0), 0 * t], 1)})
         for i, (a, b_) in enumerate(ring(4, 40, 9.2, 13.5)): p = someone_(c, ALL[i % 8], ('cower', 'cry', 'hold', 'cower')[i % 4], a, b_, facing(a, b_, 0, 0), offset=r.uniform(0, 7)); (torch(c, p, 'R', 22., i, 170) if i % 4 in (1, 2) else None)
         z0 = at(0, 0)
-        for i in range(3): l = lamp(c, (0, 0, z0 - 5 - 7 * i), (1, .13, .03), 1500., 2.5, 'From below'); key(l.data, 'energy', [(T(1.1), 0.), (T(2.6), 1500. * 39.5), (T(5.4), 2200. * 39.5), (T(6.6), 900. * 39.5)])
-        smoke('Dust', (0, 0, z0 - 3), 4.4, 15, .16, c, speed=3.2, lean=(.15, .05), seed=50, colour=(.45, .36, .30)); sparks('From the pit', (0, 0, z0 - 4), c, 1600, 6., 17, .30, .013, 4., (3., 1., 0), 7)
+        for i in range(3): l = lamp(c, (0, 0, z0 - 5 - 7 * i), (1, .13, .03), 1500., 2.5, 'From below'); l.light_linking.receiver_collection = bpy.data.collections[s.name + ' his body']; key(l.data, 'energy', [(T(1.1), 0.), (T(2.6), 200. * 39.5), (T(5.4), 340. * 39.5), (T(6.6), 150. * 39.5)])
+        smoke('Dust', (0, 0, z0 - 3), 4.4, 15, .06, c, speed=3.2, lean=(.15, .05), seed=50, colour=(.45, .36, .30)); sparks('From the pit', (0, 0, z0 - 4), c, 1600, 6., 17, .30, .013, 4., (3., 1., 0), 7)
         cam(s, [(0, (-8.5, -15.6, z0 + 2.6), (0, 0, z0 + 3.4), 26), (2.2, (-7.4, -13.4, z0 + 4.2), (0, 0, z0 + 2.2), 26), (4.6, (-4.6, -10.6, z0 + 7.6), (0, .5, z0 - 2.5), 26), (6.6, (-2.4, -7.4, z0 + 10.2), (0, .3, z0 - 9), 28)], 26, hand=.8)
 def main():
     which, out = sys.argv[1], sys.argv[2]; day() if which == 'day' else night(which == 'pit')

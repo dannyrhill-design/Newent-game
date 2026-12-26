@@ -57,7 +57,7 @@ def still(s, path, t=None, w=960, spp=24, crop=None):
     if crop: r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = crop
     import resource; print('memory', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1000, 'MB', flush=True); s.frame_start = s.frame_end = f; r.filepath = path + '~'; bpy.ops.render.render(animation=True, scene=s.name); os.replace(f'{path}~{f:04d}.jpg', path); s.frame_start, s.frame_end = 1, s['pictures']
 def quality(s, spp):
-    c = s.cycles; c.samples = spp; c.use_adaptive_sampling = spp > 64; c.adaptive_threshold = .02; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 10; c.diffuse_bounces = 4; c.glossy_bounces = 5; c.transmission_bounces = 8; c.volume_bounces = 1; c.transparent_max_bounces = 32; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4; c.sample_clamp_direct = 0; c.volume_step_rate = 1.; c.volume_max_steps = 256
+    c = s.cycles; c.samples = spp; c.use_adaptive_sampling = spp > 64; c.adaptive_threshold = .02; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 10; c.diffuse_bounces = 4; c.glossy_bounces = 5; c.transmission_bounces = 8; c.volume_bounces = 1; c.transparent_max_bounces = 32; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4; c.sample_clamp_direct = 0; c.volume_biased = True; c.volume_step_rate = 1.; c.volume_max_steps = 128
 def save(path):
     """Leaves out the scene Blender starts with, and packs every picture in."""
     for s in list(bpy.data.scenes):

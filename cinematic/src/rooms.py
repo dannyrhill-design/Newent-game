@@ -33,7 +33,7 @@ def coin(name):
     area(c, (.10, -.16, 1.32), (0, 0, 1.2), (1, .72, .38), .55, .06, 'Lamp'); area(c, (-.15, -.10, 1.24), (0, 0, 1.2), (.35, .55, 1), .35, .10, 'Cold'); area(c, (0, .12, 1.34), (0, 0, 1.2), (1, .55, .22), .8, .05, 'Rim'); area(c, (0, -.30, 1.05), (0, 0, 1.2), (1, .8, .6), .12, .25, 'Fill'); rr = np.random.default_rng(3); mt, nt = material('Dust motes'); output(nt, nt.add('ShaderNodeEmission', {0: (1, .62, .28, 1), 1: .7}).outputs[0])
     import bmesh
     for q_ in range(46): me = bpy.data.meshes.new('Mote'); b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=1, radius=.00016 * rr.uniform(.4, 1.3)); b.to_mesh(me); b.free(); me.materials.append(mt); w = bpy.data.objects.new('Mote', me); c.objects.link(w); w.location = (rr.uniform(-.06, .06), rr.uniform(-.06, .10), 1.2 + rr.uniform(-.035, .035)); z = w.location.z; key(w, 'location', [(1, z), (T(.8), z - rr.uniform(0, .008))], index=2, linear=True)
-    wd = bpy.data.worlds.new('Dark room'); wd.use_nodes = True; wd.node_tree.nodes['Background'].inputs[0].default_value = (.010, .007, .006, 1); s.world = wd; camera(s, 'Coin', [(1, (0, 1.203, .098), (0, 1.2, 0)), (T(.8), (0, 1.201, .080), (0, 1.2, 0))], 50, fstop=8., hand=.02); s.camera.data.clip_start = .005
+    wd = bpy.data.worlds.new('Dark room'); wd.use_nodes = True; wd.node_tree.nodes['Background'].inputs[0].default_value = (.010, .007, .006, 1); s.world = wd; camera(s, 'Coin', [(1, (0, 1.203, .118), (0, 1.2, 0)), (T(.8), (0, 1.201, .098), (0, 1.2, 0))], 50, fstop=8., hand=.02); s.camera.data.clip_start = .005
 def title():
     e = '37 title'; s = old.title(e, n(e))
 def main():
