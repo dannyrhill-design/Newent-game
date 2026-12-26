@@ -29,7 +29,7 @@ import { CANDLE, Carousel, Crows, GhostTrain, Owls, Scarecrows } from './world/h
 import { GroundsView } from './build/grounds.js';
 import { Haunting } from './fx/haunting.js';
 import { Actions } from './actions.js';
-import { Collection, HOARD, NEEDED, called as spoken } from './collection.js';
+import { Collection, FULL, NEEDED, called as spoken } from './collection.js';
 import { FRUIT, TITLES, attract, openArcade } from './arcade/index.js';
 import { Purse } from './purse.js';
 import { Pickups, scatter } from './world/pickups.js';
@@ -41,6 +41,7 @@ import { OnionsView } from './build/onions.js';
 import { Patrons } from './build/patrons.js';
 import { CLUB } from './build/club.js';
 import { Clubbers } from './build/clubbers.js';
+import { GratefulView } from './build/grateful.js';
 import { ClubShow, clubMaterials } from './fx/club.js';
 import { CAST } from './world/regulars.js';
 import { shambles, SHAMBLES_SIGNS } from './build/shambles.js';
@@ -114,7 +115,7 @@ import { SAVED, TRIALS, TRYING, carry, either } from './world/saved.js';
 const LANDMARK = /SHAMBLES$|CHURCH|CHAMBER|MARKET HOUSE|LOURDES|LIBRARY|HALL|SCHOOL|HOTEL|LION|DOG|ARMS|HEALTH|FIRE|COMMUNITY|CO-OP|CHAPEL/; // named first when the big map is crowded
 const BASE = import.meta.env.BASE_URL;
 const params = new URLSearchParams(location.search), FILMED = 'newent-film'; // kept for one opening of the page, when a saved town has just been started over
-if (SAVED) { document.querySelector('header p').textContent = 'The town and its lake, on the morning after you saved them.'; document.querySelector('canvas').setAttribute('aria-label', 'Newent in the sunshine'); document.querySelector('[name=weather]').closest('label').hidden = true; } // it is always fine now
+document.body.classList.toggle('saved', SAVED); if (SAVED) { document.querySelector('header p').textContent = 'The town and its lake, on the morning after you saved them.'; document.querySelector('canvas').setAttribute('aria-label', 'Newent in the sunshine'); document.querySelector('[name=weather]').closest('label').hidden = true; } // it is always fine now
 const ENDING = TRYING === 'ending', LOOKING = TRYING === 'saved', SOLVED = TRYING && TRYING !== 'fair', lent = (o) => (TRYING ? { read: () => o, write: (v) => { o = v; } } : undefined); // `?ending`, `?fair` and `?full` under `npm run dev` only: to look at one of the three last parts of the game, as if what it takes had been done. Nothing of it is kept
 export const QUALITY = {
   low: { mirror: 0, glass: 0, ratio: 0.75, steps: 14, samples: 0, moon: 2048, snow: 5000, plants: 0.5, lamps: 3, far: 125 },
@@ -307,13 +308,13 @@ async function start() {
   canvas.addEventListener('pointerdown', () => { if (playing && player.enabled && !player.touch && !game && !document.pointerLockElement) lockMouse(); });
 
   // look at something and press the space bar
-  const actions = new Actions((a, b) => physics.lineOfSight(a, b), lent({ has: /^f/.test(TRYING) ? town.finds.slice(0, NEEDED).map((f) => `find-${f.id}`) : [], done: [] })); let game = null; actions.onSay = ui.note; actions.onChange = (a, says) => { player.near = !!a; ui.act(says); };
+  const actions = new Actions((a, b) => physics.lineOfSight(a, b), lent({ has: /^f/.test(TRYING) ? town.finds.slice(0, TRYING === 'full' ? FULL : NEEDED).map((f) => `find-${f.id}`) : [], done: [] })); let game = null; actions.onSay = ui.note; actions.onChange = (a, says) => { player.near = !!a; ui.act(says); };
   const act = () => { if (playing && player.enabled && !player.held && !game) actions.press(); }; ui.onAct(act); addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat && !e.target.closest?.('input,select,button')) act(); });
 
   // the hidden finds: space adds one to the collection, and C shows what is in it while the town waits
-  const collection = new Collection(town.finds, actions, { eye: () => ({ x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: player.yaw, pitch: player.pitch }), there: (id) => !!seek?.has(id), added: (f, { size: n, finds: all }) => { sound.chime(1); tally(); const name = spoken(f), what = name[0].toUpperCase() + name.slice(1); ui.note(n === all.length ? `${what}. That is all ${n} of them.` : n > HOARD ? `${what}. You have found ${n}.` : n === HOARD ? `${what}. That is ${n}. Quite a hoard.` : n > NEEDED ? `${what}, ${n} of ${HOARD}.` : n === NEEDED ? `${what}. That is ${n}, and ${n} is enough. There are more to find.` : `${what}, ${n} of ${NEEDED}.${n > 1 ? '' : player.touch ? ' See your collection in the menu.' : ' Press C to see your collection.'}`); } });
+  const collection = new Collection(town.finds, actions, { eye: () => ({ x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: player.yaw, pitch: player.pitch }), there: (id) => !!seek?.has(id), added: (f, { size: n, finds: all }) => { sound.chime(1); tally(); const name = spoken(f), what = name[0].toUpperCase() + name.slice(1); ui.note(n === all.length ? `${what}. That is all ${n} of them.` : n > FULL ? `${what}. You have found ${n}.` : n === FULL ? `${what}. That is ${n}.${quest.all ? '' : ' Now solve every puzzle too, and see what opens.'}` : n === NEEDED && !quest.all ? `${what}. That is ${n}, and ${n} is enough. But ${FULL}, with every puzzle solved, would be better still.` : `${what}, ${n} of ${FULL}.${n > 1 ? '' : player.touch ? ' See your collection in the menu.' : ' Press C to see your collection.'}`, n === NEEDED || n === FULL ? 7 : undefined); } });
   /** Which of the three endings is open now, or ''. */
-  const open = () => winning({ puzzles: quest.all, finds: collection.enough, hoard: collection.hoard, ended: quest.saved }); ending.due = () => open() === 'lake'; ending.reset(); bigTop.due = () => open() === 'fair'; doorway.due = () => open() === 'full';
+  const open = () => winning({ puzzles: quest.all, finds: collection.size, ended: quest.saved }); ending.due = () => open() === 'lake'; ending.reset(); bigTop.due = () => open() === 'fair'; doorway.due = () => open() === 'full';
   const tally = () => ui.collected(collection.size); tally();
   const showCollection = () => {
     const out = playing && player.enabled; if (game || meeting.on || (player.enabled && (!playing || player.held))) return;
@@ -343,7 +344,7 @@ async function start() {
 
   // life: it ebbs away with time, green onions about the town give some back, red ones are poison, scarecrows drink it and birds of prey strike (the numbers are in life.js)
   const clearing = spots.filter((s) => s.room >= 1.5); // red ones only where there is room to walk round them
-  const onions = { red: new Pickups({ spots: clearing, count: either(48, 0), back: 60, away: 45, taken }), green: new Pickups({ spots, count: 26, back: 75, away: 45, taken }) }, life = new Life(lent({ told: [] })), onionView = new OnionsView(onions, BASE, { renderer, scene, camera, anisotropy: aniso }); let sinceBeat = 1, drinking = false;
+  const onions = { red: new Pickups({ spots: clearing, count: either(48, 0), back: 60, away: 45, taken }), green: new Pickups({ spots, count: either(26, 0), back: 75, away: 45, taken }) }, life = new Life(lent({ told: [] })), onionView = new OnionsView(onions, BASE, { renderer, scene, camera, anisotropy: aniso }); let sinceBeat = 1, drinking = false;
   const LESSON = { ebb: 'Newent is draining the life out of you, a little every minute. Green onions give some back, and the Beast gives it all.', red: `Red onions are poison. Each one takes ${-RULES.red} life.`, green: `Green onions give you ${RULES.green} life.`, scarecrow: 'The scarecrow is drinking your life. Get away from it.', raptor: `That cry means a dive. Dodge it, or it takes ${-RULES.raptor} life.` }, ENDS = { ebb: 'Newent drained the last of your life.', red: 'A poisonous red onion took the last of your life.', scarecrow: 'A scarecrow drank the last of your life.', raptor: 'A bird of prey took the last of your life.' };
   const freshOnions = (pos) => { for (const k of Object.values(onions)) k.clear(pos, 12); }; freshOnions(HOME); ui.life(life.shown);
   life.onTake = (o, kind) => { onionView.burst(o, kind); kind === 'red' ? sound.sting() : sound.heal(); if (life.first(kind)) ui.note(LESSON[kind]); };
@@ -353,6 +354,7 @@ async function start() {
   /** One moment of it, while you are out and about. */
   const sheltered = () => SAVED || !!halls.at || !!trials.now || ending.inRoom || bigTop.inRoom || doorway.inRoom || !!player.seat || lifted >= 0; // where time costs nothing: the puzzle rooms and the maze, and from the ferry on
   const live = (dt) => {
+    if (SAVED) return; // there is no such thing as losing life in the saved town
     if (!sheltered()) life.ebb(dt); if (life.over) return;
     if (!room && fade < 0.3) life.update(dt, player.pos, either(crows.list, NOBODY), onions); const now = !room && life.drained && !life.over; if (now !== drinking) { ui.drain((drinking = now)); sinceBeat = 1; if (now && life.first('scarecrow')) ui.note(LESSON.scarecrow); }
     if (drinking && (sinceBeat += dt) >= 1) { sinceBeat = 0; sound.heartbeat(); } for (const k of Object.values(onions)) k.update(dt, player.pos);
@@ -433,7 +435,7 @@ async function start() {
   /** What he says next: the opening line until the puzzles are open, then where to find one that is still to do, never the same line twice running. */
   const nextSpeech = () => { const all = SPEECHES[quest.topic()], fresh = all.filter((s) => s !== speech), from = fresh.length ? fresh : all; return from[Math.floor(Math.random() * from.length)]; };
   const prepareSpeech = (s) => { speech = s; portrait.say(s.clip); meeting.length = s.length; };
-  const meeting = new Meeting({ length: speech.length, clock: () => sound.said(), speak: (t) => { sound.say(voice(speech), t).catch((e) => console.warn('No voice:', e)); }, hush: () => sound.hush(), moved: () => { ui.meeting(false); beast.slipAway(camera.position); orbs.scatter(); player.held = false; sound.music?.duck?.(false); const more = Math.round(life.add(RULES.beast, 'beast')); if (more) sound.heal(true); ui.note(`${more ? 'The Beast has given you back all your life. ' : ''}${quest.begin() ? 'The five puzzles are open. ' : ''}He has slipped away. ${ending.up ? 'Ring the bell on the jetty, and he will bring the ferry.' : 'He will be somewhere else by the lake.'}`); } });
+  const meeting = new Meeting({ length: speech.length, clock: () => sound.said(), speak: (t) => { sound.say(voice(speech), t).catch((e) => console.warn('No voice:', e)); }, hush: () => sound.hush(), moved: () => { ui.meeting(false); beast.slipAway(camera.position); orbs.scatter(); player.held = false; sound.music?.duck?.(false); const more = SAVED ? 0 : Math.round(life.add(RULES.beast, 'beast')); if (more) sound.heal(true); ui.note(`${more ? 'The Beast has given you back all your life. ' : ''}${quest.begin() ? 'The five puzzles are open. ' : ''}He has slipped away. ${ending.up ? 'Ring the bell on the jetty, and he will bring the ferry.' : 'He will be somewhere else by the lake.'}`); } });
 
   // the ending. Its rules are in world/ending.js; here is what you see, hear and can do
   ending.onSay = ui.note; ending.onRise = () => { finale.reset(); endingSounds.rise(ending.at.door, RISE); ui.note('Something is coming up out of the lake.'); }; ending.onBell = () => { endingSounds.appear(); ui.note('A door stands in the lake. Ring the bell on the jetty, under the golden light, to call the ferry.', 9); };
@@ -537,12 +539,14 @@ async function start() {
     post.final.uniforms.uFade.value = Math.max(fade, warp.veil, meeting.fade, doors.veil, halls.veil, ending.veil, bigTop.veil, doorway.veil); sound.update(dt, { snow: wx.snow, covered: covered(), time: T, church: toChurch(), moods: mood, fine: SAVED }); if (SAVED) summer(dt);
     if (lifted >= 0 && player.enabled) { lifted += dt; const k = Math.min(1, lifted / WHITE); post.final.uniforms.uWhite.value = k * k; if (k === 1 && ascent?.compiled) beginAscent(); }
   }
-  let ticked = 0, air = null, song = null;
+  // the people of the saved town, out in the streets to thank you
+  const grateful = SAVED ? new GratefulView({ base: BASE, terrain, physics, trails: town.trails, renderer, scene, camera, sound, sun: MOON_DIR, label: document.querySelector('#thanks'), level }) : null; if (grateful) unseen.push(grateful.group);
+  let ticked = 0, air = null, song = null, murmur = null;
   /** The saved town's own company: butterflies, hummingbirds and blossom round you wherever you walk, and birds singing. */
   const summer = (dt) => {
     if (!air) { air = new Flyers({ butterflies: level === 'low' ? 14 : 26, birds: 3, petals: level === 'low' ? 60 : 130, calm }); air.group.name = 'summer'; air.group.traverse((o) => o.layers.set(0)); scene.add(air.group); unseen.push(air.group); air.onDart = (p, i) => { if (!i && !room && playing) song?.hum(Math.max(-1, Math.min(1, p.x / 3))); }; }
-    const out = playing && !room && !ascent?.on; air.group.visible = out; if (out) air.update(60 + clock, dt, camera, post.scene.height / (2 * Math.tan((camera.fov * Math.PI) / 360)), { day: 1, glow: 0, night: 0, sun: moon });
-    if (!sound.ctx) return; song ??= new FinaleSounds(sound); song.out.gain.setTargetAtTime(out && !meeting.on ? 0.75 : 0, sound.ctx.currentTime, 0.5); song.update(dt, out ? 0.6 : 0);
+    const out = playing && !room && !ascent?.on; grateful.update(dt, player.pos, !pub && !ascent?.on, playing && player.enabled && !player.held && !room && !player.seat && !meeting.on && fade < 0.3); air.group.visible = out; if (out) air.update(60 + clock, dt, camera, post.scene.height / (2 * Math.tan((camera.fov * Math.PI) / 360)), { day: 1, glow: 0, night: 0, sun: moon });
+    if (!sound.ctx) return; murmur ??= new ShowSounds(sound); murmur.crowd(out && !meeting.on && grateful.folk ? 0.3 * grateful.folk.warmth(player.pos) : 0); murmur.update(dt); song ??= new FinaleSounds(sound); song.out.gain.setTargetAtTime(out && !meeting.on ? 0.75 : 0, sound.ctx.currentTime, 0.5); song.update(dt, out ? 0.6 : 0);
   };
   const toChurch = () => { const dx = stMary.door.x - camera.position.x, dz = stMary.door.z - camera.position.z, d = Math.hypot(dx, dz) || 1; return { near: Math.max(0, 1 - d / 160), pan: ((dx * Math.cos(player.yaw) - dz * Math.sin(player.yaw)) / d) * 0.7 }; };
   const covered = () => { if (room) return true; const c = MARKET_HOUSE, rx = camera.position.x - c.x, rz = camera.position.z - c.z; return Math.abs(rx * c.dx + rz * c.dz) < c.length / 2 && Math.abs(-rx * c.dz + rz * c.dx) < c.width / 2; };
@@ -580,14 +584,14 @@ async function start() {
     await pause(either('Shaking the snow', 'Opening the curtains')); await openGlobe(now);
   };
   /** Forget everything found, and begin again. */
-  const startOver = async () => { opening.stop(); if (TRYING) return afresh(TRYING); /* the real game is left as it was */ found.clear(); keepFound(found); actions.forget(); tally(); purse.forget(); tokens.reset(); quest.forget(); trials.reset(); if (SAVED) { carry(false); try { sessionStorage.setItem(FILMED, '1'); } catch { /* it is only a film */ } return afresh(''); } await backToStart(true); };
+  const startOver = async () => { opening.stop(); if (TRYING) return afresh(TRYING); /* the real game is left as it was */ found.clear(); keepFound(found); actions.forget(); tally(); purse.forget(); tokens.reset(); quest.forget(); trials.reset(); life.reset(); if (SAVED) { carry(false); try { sessionStorage.setItem(FILMED, '1'); } catch { /* it is only a film */ } return afresh(''); } await backToStart(true); };
   await pause(either('Shaking the snow', 'Opening the curtains')); await openGlobe();
   { const eye = camera.clone(); eye.layers.set(ROOM_LAYER); for (const { group } of [...Object.values(taverns), hallView, redRoom]) renderer.compileAsync(group, eye, scene).catch(() => {}); } // only the rooms: the rest of the town is never seen by their light
-  onionView.begin();
+  onionView.begin(); grateful?.load();
   const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e)).then(() => Promise.all([portrait.load(BASE, renderer), ...Object.values(SPEECHES).flat().map((s) => sound.record(voice(s)))])).catch((e) => console.warn('The Beast has lost his tongue:', e));
   const finds = new Finds(town.finds, BASE, { renderer, scene, camera, anisotropy: aniso }); seek = finds;
   const stirring = arms.load(BASE, renderer, scene, camera).catch((e) => console.warn('Nothing stirs in the lake:', e));
-  if (params.has('test')) window.newent = { warp, teleport, jump, landing, doorway, doorwayView, shared, mats, pubMats, heavens, moon, ambient, get ascent() { return ascent; }, readyAscent, enough, ending, bigTop, bigTopView, open, intoLight, finale, redRoom, fetchEnding, stand, opening, PUZZLES, quest, halls, hallView, trials, ways, gates, life, onions, onionView, startOver, actions, collection, showCollection, machines, playGame, purse, tokens, brass, get game() { return game; }, patrons, carousel, owls, crows, birds, train, raptors, grounds, haunting, mouths, taverns, clubbers, clubShow, shops, fronts, doors, swap, globe, found, rooms, finds, town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, lake, deep, arms, patches, cull, recentre, post, built, orbs, wisps, fires, beast, him, waking, prepareSpeech, SPEECHES, stirring, meeting, portrait, sound, HOME, get title() { return title; }, get arriving() { return arriving; }, QUALITY, level, play: () => { arrive(1); }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
+  if (params.has('test')) window.newent = { grateful, warp, teleport, jump, landing, doorway, doorwayView, shared, mats, pubMats, heavens, moon, ambient, get ascent() { return ascent; }, readyAscent, enough, ending, bigTop, bigTopView, open, intoLight, finale, redRoom, fetchEnding, stand, opening, PUZZLES, quest, halls, hallView, trials, ways, gates, life, onions, onionView, startOver, actions, collection, showCollection, machines, playGame, purse, tokens, brass, get game() { return game; }, patrons, carousel, owls, crows, birds, train, raptors, grounds, haunting, mouths, taverns, clubbers, clubShow, shops, fronts, doors, swap, globe, found, rooms, finds, town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, lake, deep, arms, patches, cull, recentre, post, built, orbs, wisps, fires, beast, him, waking, prepareSpeech, SPEECHES, stirring, meeting, portrait, sound, HOME, get title() { return title; }, get arriving() { return arriving; }, QUALITY, level, play: () => { arrive(1); }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
   else renderer.setAnimationLoop(frame);
 }
 

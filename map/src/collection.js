@@ -6,11 +6,11 @@
  */
 const REACH = 2.6, CHEST = 1.3; // metres from its edge; how high up the smallest things can still be looked at, so nobody has to stare at the ground
 
-/** How many are enough, for every ending that asks for them. Any of them will do. */
+/** How many open the ending at the Onion Fayre. Any of them will do. */
 export const NEEDED = 5;
 
-/** How many the ending still to be built will ask for: 'hoard' in world/wins.js. */
-export const HOARD = 10;
+/** How many it takes, with every puzzle solved as well, to have done everything; and, without, for the ending at the birds of prey centre. */
+export const FULL = 10;
 
 /** How near you must be, in metres, before the map shows where one still to be found is. */
 export const SEEN = 10;
@@ -42,6 +42,4 @@ export class Collection {
   /** The ones still to be found that are close to `p` {x, z}: pale blue dots on the map. */
   near(p) { return this.left.filter((f) => Math.hypot(f.x - p.x, f.z - p.z) <= SEEN); }
   get size() { return this.got.length; }
-  get enough() { return this.size >= NEEDED; }
-  get hoard() { return this.size >= HOARD; }
 }
