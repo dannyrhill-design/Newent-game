@@ -15,11 +15,10 @@ def above(name, a, b, moon=1.3, **k):
 import statues
 for i, (n_, a_, b_) in enumerate(statues.GOLD): ORDER.append((n_, a_, b_)); SHOTS[n_] = (lambda i: lambda s, a, b: statues.gold(s, a, b, i))(i)
 def chamber(name, a, b, breaks=None, liquid=None, light=1., **k):
-    import room; s = film_scene(name, a, b, **{**dict(fog=0, snow=0, sky=0., exposure=.15, look='AgX - Medium High Contrast'), **k}); c = bpy.data.collections.get('Chamber')
-    if not c: c = bpy.data.collections.new('Chamber'); room.chamber(c)
-    s.collection.children.link(c); c = own(s); return s, c, room
+    import room; s = film_scene(name, a, b, **{**dict(fog=0, snow=0, sky=0., exposure=.15, look='AgX - Medium High Contrast'), **k})
+    import rooms; s['room'] = 1.; s.collection.children.link(rooms.hub()); c = own(s); return s, c, room
 def lit(s, c, room, k=1.):
-    room.torches(c, s, k); spot(c, (0, 0, 8.6), (0, 0, 0), (1, .70, .55), 70 * k, .55, .9, .5, 'From the dome'); l = lamp(c, (0, 0, 3.), (.42, .50, 1), 5 * k, 2.5, 'Cold air'); l.data.use_shadow = False
+    import rooms; rooms.light(s, c, 'hub', .8 * k, .55 * k); l = lamp(c, (0, 0, 3.), (.42, .50, 1), 5 * k, 2.5, 'Cold air'); l.data.use_shadow = False
 BREAK, RISE = 47., 60.
 @shot('02 the seven vials', 35, 43)
 def seven(s, a, b):
@@ -57,11 +56,11 @@ def giant(name, a, b, pts, lens=28, fires=True, keyed=1., **k):
     if keyed: key_on_him(s, c, keyed)
     return s, c
 @shot('09 a hand over the edge', 108, 118)
-def hand(s, a, b): return giant(s, a, b, [(a, (10, H.edge - 11, 2.6), (1, H.edge, 1.5)), (b, (15, H.edge - 21, 3.4), (0, H.edge + 1, 9))], 26, False, shake=[(110.5, 1.2, 1.), (112.6, 1.2, 1.)])[0]
+def hand(s, a, b): return giant(s, a, b, [(a, (24, H.edge - 16, 15), (1, H.edge, 1)), (b, (22, H.edge - 26, 14), (0, H.edge + 1, 9))], 26, False, shake=[(110.5, 1.2, 1.), (112.6, 1.2, 1.)])[0]
 @shot('10 he climbs out', 118, 129)
 def climbs(s, a, b): return giant(s, a, b, [(a, (22, -56, 5), (0, -12, 10)), (b, (17, -62, 5), (0, S[1], 16))], 26, False, shake=[(122, .8, 1.5), (126, .8, 1.5)])[0]
 @shot('11 thirty metres', 129, 140)
-def stands(s, a, b): return giant(s, a, b, [(a, (9, -52, 4), (0, S[1], 24)), (133, (15, -62, 6), (0, S[1], 20)), (b, (62, -112, 34), (0, S[1], 17))], 26, False)[0]
+def stands(s, a, b): return giant(s, a, b, [(a, (-14, -56, 9), (0, S[1], 24)), (133, (4, -66, 10), (0, S[1], 20)), (b, (62, -112, 34), (0, S[1], 17))], 26, False)[0]
 @shot('12 the roar', 140, 152)
 def roar(s, a, b): return giant(s, a, b, [(a, (9, -52, 21), (0, S[1], 26)), (142, (7, -47, 22), (0, S[1], 27.5)), (b, (13, -58, 17), (0, S[1], 27))], 27, False, shake=[(141, 1., 1.), (142, 2., 5.)])[0]
 @shot('13 fire in his hands', 152, 161)
@@ -84,7 +83,7 @@ def spire(s, a, b): return burning_town(s, a, b, [(a, (138, 176, 17), (66, 90, 2
 @shot('14 he laughs', 198, 207)
 def laughs(s, a, b): return burning_town(s, a, b, [(a, (22, -86, 8), (0, S[1], 33)), (b, (15, -74, 7), (0, S[1], 38))], 24, shake=[(198.9, .5, 1), (201.2, .4, 1), (203.6, .4, 1)])
 @shot('14 newent burns', 207, 224)
-def burns(s, a, b): return burning_town(s, a, b, [(a, (128, -150, 58), (18, 24, 22)), (b, (196, -232, 104), (34, 50, 22))], 26)
+def burns(s, a, b): return burning_town(s, a, b, [(a, (128, -150, 58), (18, 24, 22)), (b, (150, -170, 64), (32, 44, 22))], 26)
 ANNOUNCE = 'The Forsaken has returned.\nThe destruction of Newent is complete,\nas was prophesied.'
 @shot('15 the announcement', 224, 237)
 def announce(s, a, b): return card(s, a, b, ANNOUNCE, a + 1.5, b - 1.6)

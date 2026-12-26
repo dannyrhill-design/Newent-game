@@ -63,4 +63,3 @@ def pool(c, kind, begins, finest=None):
     """Baked liquid (blood.py), its first frame at `begins` seconds of the film; the finest bake there is, unless told."""
     import blood; n = finest or max(int(d.split('-')[1]) for d in os.listdir(f'{where.WORK}/blood') if d.startswith(kind + '-')); K = blood.KINDS[kind]; me = bpy.data.meshes.new(f'Blood {kind}'); me.materials.append(liquid()); o = bpy.data.objects.new(me.name, me); o.location = K['at']; c.objects.link(o); o['liquid'] = f'{kind}-{n}'; o['liquid_from'] = fr(begins); o['liquid_last'] = K['frames']; o['liquid_size'] = max(K['size']); return o
 STONE, FLOOR = 'stone_brick_wall_001', 'concrete_wall_006'
-def dusty(c, s): pass

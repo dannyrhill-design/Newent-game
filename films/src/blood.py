@@ -29,7 +29,7 @@ def keys(f, path, pts):
         if c.data_path.endswith(path):
             for k in c.keyframe_points: k.interpolation = 'CONSTANT'
 def build(kind, cells):
-    K = KINDS[kind]; bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.fps = 24; s.frame_start = 1; s.frame_end = K['frames']; s.gravity = (0, 0, -9.81 if kind == 'run' else -5.2)  # the column is not of this world, and falls slowly
+    K = KINDS[kind]; bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.fps = 24; s.frame_start = 1; s.frame_end = K['frames']; s.gravity = (0, 0, -9.81 if kind == 'run' else -3.2)  # the column is not of this world, and falls slowly
     x, y, z = (v / 2 for v in K['size']); d = mesh('Pool', [(a * x, b * y, c * z) for c in (-1, 1) for b in (-1, 1) for a in (-1, 1)], [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)]); d.location = K['at']; d.modifiers.new('Fluid', 'FLUID').fluid_type = 'DOMAIN'; D = d.modifiers['Fluid'].domain_settings
     D.domain_type = 'LIQUID'; D.resolution_max = cells; D.use_adaptive_timesteps = True; D.cfl_condition = 4; D.timesteps_max = 6; D.cache_directory = f'{where.WORK}/blood/{kind}-{cells}'; D.cache_type = 'ALL'; D.cache_resumable = False; D.cache_frame_start = 1; D.cache_frame_end = K['frames']; D.use_mesh = True; D.mesh_scale = 2; D.mesh_generator = 'IMPROVED'; D.mesh_particle_radius = 1.7; D.mesh_concave_upper = 3.5; D.mesh_concave_lower = .4; D.mesh_smoothen_pos = 1; D.mesh_smoothen_neg = 1; D.use_flip_particles = False; D.particle_radius = 1.2; D.use_collision_border_top = False
     for side in ('front', 'back', 'left', 'right'): setattr(D, f'use_collision_border_{side}', False)
@@ -38,11 +38,11 @@ def build(kind, cells):
     if kind == 'run':
         for i in range(7):
             a = i * 2 * math.pi / 7 + math.pi / 2; c, q = math.cos(a), math.sin(a); p = lathe(f'Plinth {i}', [(0, -.4), (.34, -.4), (.34, TALL), (0, TALL)], 40, (R_RING * c, R_RING * q)); flow(p, 'EFFECTOR', effector_type='COLLISION')
-            e = lathe(f'Vial {i}', [(0, VIAL - .10), (.075, VIAL - .10), (.075, VIAL + .06), (0, VIAL + .06)], 24, (R_RING * c - c * .02, R_RING * q - q * .02)); f = flow(e, 'FLOW', flow_type='LIQUID', flow_behavior='INFLOW', use_initial_velocity=True); up = 2.6; v = 3.55; f.velocity_coord = (-c * v, -q * v, up); t0 = 14 + i % 3; keys(f, 'use_inflow', [(1, False), (t0, True), (150 - i * 4, False)])
+            e = lathe(f'Vial {i}', [(0, VIAL - .10), (.075, VIAL - .10), (.075, VIAL + .06), (0, VIAL + .06)], 24, (R_RING * c - c * .02, R_RING * q - q * .02)); f = flow(e, 'FLOW', flow_type='LIQUID', flow_behavior='INFLOW', use_initial_velocity=True); up = 2.6; v = 3.55; f.velocity_coord = (-c * v, -q * v, up); t0 = 14 + i % 3; keys(f, 'use_inflow', [(1, False), (t0, True), (92 - i * 3, False)])
     else:
         w = lathe('Already there', [(0, -DEEP + .02), (R_BOWL * .8, -DEEP + .02), (R_BOWL * .95, -.10), (0, -.10)]); flow(w, 'FLOW', flow_type='LIQUID', flow_behavior='GEOMETRY')
-        e = lathe('Spring', [(0, -DEEP + .1), (1.2, -DEEP + .1), (1.2, -DEEP + .42), (0, -DEEP + .42)]); f = flow(e, 'FLOW', flow_type='LIQUID', flow_behavior='INFLOW', use_initial_velocity=True); keys(f, 'use_inflow', [(1, False), (12, True), (400, False)])
-        for t, v in ((1, 4.), (12, 4.), (20, 17.), (300, 17.), (400, 12.)): f.velocity_coord = (0, 0, v); e.keyframe_insert('modifiers["Fluid"].flow_settings.velocity_coord', frame=t)
+        e = lathe('Spring', [(0, -DEEP + .1), (1.0, -DEEP + .1), (1.0, -DEEP + .42), (0, -DEEP + .42)]); f = flow(e, 'FLOW', flow_type='LIQUID', flow_behavior='INFLOW', use_initial_velocity=True); keys(f, 'use_inflow', [(1, False), (12, True), (400, False)])
+        for t, v in ((1, 4.), (12, 4.), (20, 23.), (330, 23.), (400, 14.)): f.velocity_coord = (0, 0, v); e.keyframe_insert('modifiers["Fluid"].flow_settings.velocity_coord', frame=t)
         n = 48; dome = [(0, 11.2)] + [(6.4 * k / n, 9.0 - (6.4 * k / n) ** 2 * .040) for k in range(n, 0, -1)] + [(0, 9.0)]; dome = [(0, 11.2), (6.4, 11.2)] + dome[1:]; o = lathe('Dome', dome); flow(o, 'EFFECTOR', effector_type='COLLISION')
     bpy.context.view_layer.objects.active = d; d.select_set(True); return s, d, D
 if __name__ == '__main__':

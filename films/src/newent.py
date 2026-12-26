@@ -45,6 +45,7 @@ def sky():
     turn = nt.add('ShaderNodeVectorRotate', {'Vector': q, 'Angle': nt.m('MULTIPLY', t, .012)}, rotation_type='Z_AXIS').outputs[0]; warp = nt.add('ShaderNodeTexNoise', {'Vector': turn, 'Scale': .9, 'Detail': 3}).outputs[1]; q2 = nt.add('ShaderNodeVectorMath', {0: turn, 1: nt.add('ShaderNodeVectorMath', {0: warp, 1: (1.5, 1.5, 0)}, operation='MULTIPLY').outputs[0]}).outputs[0]; f = nt.noise(q2, 1.1, 8, .6)
     lit = nt.ss(f, .40, .72); c = nt.mix(lit, (.0015, .0012, .0025), (.034, .0055, .0050)); c = nt.mix(nt.m('MULTIPLY', nt.ss(f, .60, .80), .8), c, (.17, .030, .012)); low = nt.ss(z, .30, -.02); c = nt.mix(nt.m('MULTIPLY', low, .75), c, (.050, .0085, .0062))
     m = nt.m('MAXIMUM', nt.add('ShaderNodeVectorMath', {0: d, 1: nt.attr('moon', 'VIEW_LAYER').outputs['Vector']}, operation='DOT_PRODUCT').outputs[1], 0); c = nt.mix(1, c, nt.add('ShaderNodeCombineColor', {i: nt.m('MULTIPLY', nt.m('ADD', nt.m('MULTIPLY', nt.ss(m, .9995, .9997), .5), nt.m('MULTIPLY', nt.m('POWER', m, 90), .07)), v) for i, v in enumerate((1.5, .22, .10))}).outputs[0], 'ADD')
+    c = nt.mix(nt.attr('room', 'VIEW_LAYER').outputs['Fac'], c, (.0022, .0018, .0020))
     A = nt.add('ShaderNodeBackground', {0: c, 1: 1.}); B = nt.add('ShaderNodeBackground', {0: (.080, .066, .088, 1), 1: nt.m('MULTIPLY', nt.attr('sky', 'VIEW_LAYER').outputs['Fac'], .55)}); nt.put(nt.add('ShaderNodeOutputWorld').inputs[0], nt.add('ShaderNodeMixShader', {0: nt.add('ShaderNodeLightPath').outputs['Is Camera Ray'], 1: B.outputs[0], 2: A.outputs[0]}).outputs[0]); return w
 
 def rock():
