@@ -84,6 +84,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Mini map that marks the rooms and finds you have found, and dots for the finds still hidden | Built |
 | Arcade machines | Built: one in each pub, each with a full game of its own |
 | Game tokens | Built: thirty about the town, needed to play any machine |
+| Teleporting to anywhere on the map for five tokens | Built |
 | Fruit machines and gold coins | Built: one machine in each pub. A gold coin is the fare to the door in the lake |
 | Life, shown as a portrait that decays, onions and game over | Built |
 | Space bar actions | Built. They collect the finds, start the machines, do one thing in each shop, and work the bell and the ferry |
@@ -171,6 +172,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | **Space** | Do what the screen says, when you are looking at something you can use |
 | **C** | Collection |
 | **M** | Bigger map |
+| **T** | Teleport, with five game tokens or more |
 | **Q** | Quit a puzzle. It asks first |
 | **Esc** or **P** | Pause |
 | **Space** or **Enter** during the opening flight, and also **Escape** during the intro | Skip it |
@@ -766,6 +768,12 @@ Every game on every machine in the pubs takes one token, and so does carrying on
 
 ![Tokens in the town and on the map, the machines in the three pubs, and Harvest Gold being played](pictures/tokens-and-fruit-machines.jpg)
 
+### Teleporting
+
+With five tokens or more a **Teleport** button appears under the mini map, and **T** does the same. The whole round town fills the screen, with everything the bigger map shows, and the town waits. A ring marks where the player would come down, with the name of the street. A click goes there and takes five tokens. On a touch screen the ring follows the finger and the jump is made on letting go; sliding off the map first changes nothing. The arrow keys and Enter work too. **Cancel**, Escape or **T** closes it and costs nothing.
+
+The player comes down on a road or path if there is one within 7 m of the place chosen, or else on the nearest open ground: never in a wall, in the lake, or in a yard with no way out. A click on a building leads to the street by it, not inside. Teleporting works from inside pubs, shops and lobbies, but not in a puzzle, in the maze, on the ferry, in the Red Room, or while meeting the Beast. With fewer than five tokens **T** says how many there are.
+
 ### Fruit machines and gold coins
 
 A fruit machine stands beside each arcade machine: **Midnight Reels** in the George, **Harvest Gold** in the Black Dog and **Lemon Twist** in the Red Lion. A token buys three spins. Between spins the arrow keys hold reels, and now and then the last spin is followed by a nudge that wins. Three alike on the middle line wins a **gold coin**. One go in eight wins, by chance and however it is played: it is settled when the token goes in. The player can win more than one coin, and they are kept: the Beast wants to see one before he will ferry the player to the door in the lake.
@@ -1236,6 +1244,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | "How to play": an ancient document read along by an old wizard |
 | | The hidden finds show on the mini map as pale blue dots, so that they are easier to find |
 | | Red onions are back as poison, still taking 10. The rest of the new life rules stay |
+| | Teleporting: five game tokens take you anywhere on the map |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 

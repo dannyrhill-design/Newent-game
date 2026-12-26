@@ -1,6 +1,6 @@
 /** The little map in the corner: a drawing of the town, and an arrow for the player. */
 import { flowerURL } from './flowers.js';
-import { AREA, MIDDLE, OUTLINE } from './world/area.js';
+import { AREA, MIDDLE, OUTLINE, past } from './world/area.js';
 
 const SCALE = 1.5, SPAN = 230, ALL = AREA.x1 - AREA.x0 + 16; // drawing pixels per metre; metres across the small map, and the big one, which shows the whole round town
 const ROAD = { secondary: 8, tertiary: 7, residential: 6, unclassified: 5.5, service: 3.5 };
@@ -63,12 +63,24 @@ const tent = (g) => {
 /** A puzzle solved: its flower. */
 const drawn = {}, picture = (kind) => (drawn[kind] ??= Object.assign(new Image(), { src: flowerURL(kind) })), bloom = (g, x, y, s, kind) => { const i = picture(kind); if (!i.complete || !i.naturalWidth) return; const r = 10 * s; g.save(); g.shadowColor = 'rgba(0, 0, 0, .95)'; g.shadowBlur = 5 * s; g.drawImage(i, x - r, y - r, r * 2, r * 2); g.restore(); };
 
+/** Where you are about to go: a ring with a dot in it. */
+function target(g, x, y, s) { for (const [w, c] of [[6, '#11161a'], [2.6, '#fff']]) { g.strokeStyle = c; g.lineWidth = w * s; g.beginPath(); g.arc(x, y, 11 * s, 0, 7); g.stroke(); } dot(g, x, y, s * 1.3, '#fff'); }
+
 export class MiniMap {
   /** `shapes`: building outlines `{pts, name}`; `places`: `{x, z, name}`; `street(x, z)`: the name of the street there. */
   constructor(el, data, shapes, places, street, trails = [], forest = []) {
     this.el = el; this.canvas = el.querySelector('canvas'); this.label = el.querySelector('span'); this.town = drawTown(data, shapes, trails, forest);
-    this.places = places; this.street = street; this.big = false; this.wait = 0; this.name = null;
+    this.places = places; this.street = street; this.big = false; this.wait = 0; this.name = null; this.mark = null;
   }
+
+  /** The whole town on another canvas, for choosing a place on. `mark`, { x, z }, is drawn as a target. */
+  copy(canvas) { return Object.assign(Object.create(MiniMap.prototype), this, { canvas, label: {}, big: true, mark: null }); }
+
+  /** Is this in the town? */
+  holds(x, z) { return past(x, z) < 0; }
+
+  /** What is under a point of the screen, { x, z }, on a big map. null off the town. */
+  place(px, py) { const b = this.canvas.getBoundingClientRect(), k = ALL / b.width, x = MIDDLE[0] + (px - b.left - b.width / 2) * k, z = MIDDLE[1] + (py - b.top - b.height / 2) * k; return this.holds(x, z) ? { x, z } : null; }
 
   /** Small in the corner, or the whole neighbourhood with names. */
   toggle() { this.big = !this.big; this.el.classList.toggle('big', this.big); this.el.setAttribute('aria-pressed', this.big); this.wait = 0; }
@@ -85,6 +97,7 @@ export class MiniMap {
     if (this.big) this.names(g, mx, mz, px / span, ratio, px, [{ x: me.x - 14 * ratio, y: me.y - 14 * ratio, w: 28 * ratio, h: 28 * ratio }, ...[...spots, ...gems, ...solved].map((p) => ({ x: p.x - 9 * ratio, y: p.y - 11 * ratio, w: 18 * ratio, h: 22 * ratio }))]);
     for (const { items, colour, big } of dots) if (colour) for (const i of items) { const p = this.spot(i, mx, mz, px / span, ratio, px); if (!p.off || big) dot(g, p.x, p.y, ratio * (big ? 1.5 : 1), colour); }
     for (const p of spots) door(g, p.x, p.y, ratio); for (const p of gems) gem(g, p.x, p.y, ratio); for (const p of solved) bloom(g, p.x, p.y, ratio, p.flower); if (beast) { const p = this.spot(beast, mx, mz, px / span, ratio, px); wings(g, p, ratio); } for (const d of dots) if (d.bell || d.tent) for (const i of d.items) calling(g, this.spot(i, mx, mz, px / span, ratio, px), ratio, d.pulse, d.bell ? bell : tent);
+    if (this.mark) { const p = this.spot(this.mark, mx, mz, px / span, ratio, px); target(g, p.x, p.y, ratio); }
     g.translate(me.x, me.y); g.rotate(-yaw); g.scale(ratio, ratio); // north is up; the arrow turns with the player
     g.fillStyle = 'rgba(255, 214, 140, .2)'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 34, -Math.PI / 2 - 0.55, -Math.PI / 2 + 0.55); g.fill();
     g.beginPath(); g.moveTo(0, -9); g.lineTo(6.5, 7); g.lineTo(0, 3.6); g.lineTo(-6.5, 7); g.closePath(); g.lineWidth = 2.5; g.strokeStyle = '#11161a'; g.stroke(); g.fillStyle = '#ff7a4d'; g.fill();

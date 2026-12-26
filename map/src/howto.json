@@ -18,6 +18,8 @@
 
   { "is": "head", "text": "Of Tokens and Gold" },
   { "is": "text", "picture": "coin", "text": "Gather the brass tokens that hang in the air. Small gold dots mark them on your map. Each token buys one turn on a machine in the George, the Black Dog or the Red Lion. The arcade games are for your pleasure, but the fruit machines may pay you a coin of real gold. Keep one safe. You may yet meet a ferryman who will not work for nothing." },
+  { "is": "text", "for": "keys", "text": "And if your feet are weary, tokens can carry you. When you hold five, press T, and the whole map will open before you. Click upon any place, and you will be there." },
+  { "is": "text", "for": "touch", "text": "And if your feet are weary, tokens can carry you. When you hold five, tap the teleport button, and the whole map will open before you. Touch any place, and you will be there." },
 
   { "is": "head", "text": "Of Staying Alive" },
   { "is": "text", "picture": "skull", "text": "Mind the portrait in the corner. It is you, and it fades a little with every minute. Walk into a green onion, and you will feel better, but never touch a red one, for it is poison. Meet the Beast, and you will be quite well again. But keep away from the scarecrows, who move when you are not looking, and beware of the birds that dive from the sky. If your portrait becomes a bare skull, the game is over, and all that you have found is lost." },
