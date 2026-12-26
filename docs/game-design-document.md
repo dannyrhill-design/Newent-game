@@ -694,6 +694,8 @@ From the moment "You saved Newent" has been read, the whole town is in bright su
 | **Streets and rooms** | Rubbish, cracks, dead leaves, fallen furniture | Swept, mended and put straight |
 | **Land and lake** | Bare trees, dead grass, dark water | Leaves and cherry blossom, mown grass with daisies and spring flowers, clear blue water |
 | **Fayre, birds, railway** | Rotten stalls, a fallen marquee, cages with holes | The whole fair painted and put up again (`places/fair`), fresh boards |
+| **People** | Nobody | Some 750 townspeople in every street, by the lake, in the Shambles and at the fair, of whom the nearest 40 (phones) to 160 are shown. Those within about 30 metres turn to you and wave, some cheering or clapping, and those close by say thank you, one at a time, aloud and in words over their heads. They step out of your way |
+| **Life** | A portrait that decays | None: no portrait, no onions, nothing lost, and no game over. It is full again after Start over |
 | **In the air** | Glowing orbs, snow | Butterflies, hummingbirds and blossom |
 | **Trees with faces** | Watch and whisper | Look contented, and are silent |
 | **Threats** | Time, red onions, scarecrows that move and drain life, birds that dive | None, and time costs nothing. The scarecrows stand still and the birds only fly |
@@ -849,12 +851,13 @@ Wind and distant howls, creaks, footsteps that change on stone, wood and snow, t
 
 ### Voices
 
-Only five voices in the game are recordings, and all of them are synthetic speech made for it:
+Only six voices in the game are recordings, and all of them are synthetic speech made for it:
 
 - **The opening announcement.** A low, slow English voice with a whisper close behind it. The echo of a vast room swells up before each sentence and hangs on after it, and each sentence comes back three times, further off and duller.
 - **The old wizard.** He reads "How to play": a mix of two English voices, deep and slow, with the slight quaver of age and no echo, so that every word is clear.
 - **Madame Vesper.** Her two hundred questions, spoken by a mix of two English voices, slowed a little so that she sounds lower and older. She also has three cheers, with clapping, and three cackles. The cackles are built from her own "ha" and the claps from noise; none is a recording of a person.
 - **The Beast.** Twelve lines: one to open the puzzles, two hints for each, and one of thanks, all reshaped into a big, happy, monstrous voice.
+- **The townspeople.** 22 lines of thanks from women, men and children, heard in the streets once Newent is saved. The children are grown-up voices played faster and higher.
 - **The trees.** 23 recordings of 20 phrases. The echo of a large room swells up *before* each phrase and stops dead with the last word, like the Black Lodge in Twin Peaks. Whispers come from the tree itself, are quiet, carry about 18 m at most, are heard more often from behind, and are sometimes passed from tree to tree. At most two speak at once.
 
 | Heard most | The rest |
@@ -1260,6 +1263,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Red onions are back as poison, still taking 10. The rest of the new life rules stay |
 | | Teleporting: five game tokens take you anywhere on the map |
 | | The inside of the church is a soft, psychedelic van Gogh Sistine Chapel, with an inflatable octopus for an altar. The gallery, hymn boards and hanging cross are gone |
+| **26 December** | Once Newent is saved there is no health system, and the streets are full of people who wave and thank you |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
