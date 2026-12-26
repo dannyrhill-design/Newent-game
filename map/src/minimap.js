@@ -85,7 +85,7 @@ export class MiniMap {
   /** Small in the corner, or the whole neighbourhood with names. */
   toggle() { this.big = !this.big; this.el.classList.toggle('big', this.big); this.el.setAttribute('aria-pressed', this.big); this.wait = 0; }
 
-  /** `beast`: { x, z } or null. `found`: the rooms you have been in, and `got`: the things you have collected, { x, z, name }. `dots`: what is lying about, [{ items: [{ x, z }], colour, big, bell, tent, pulse }]; the big ones show at the rim when they are off the map. `blooms`: the puzzles solved, { x, z, flower }; they take the place of the doorway there. */
+  /** `beast`: { x, z } or null. `found`: the rooms you have been in, and `got`: the things you have collected, { x, z, name }. `dots`: what is lying about, [{ items: [{ x, z }], colour, big, bell, tent, pulse, near }]; the big ones show at the rim when they are off the map, and the near ones on top of the arrow. `blooms`: the puzzles solved, { x, z, flower }; they take the place of the doorway there. */
   update(dt, x, z, yaw, beast = null, found = [], got = [], dots = [], blooms = []) {
     if ((this.wait -= dt) > 0) return; this.wait = 0.05;
     const c = this.canvas, ratio = Math.min(2, devicePixelRatio || 1), px = Math.round(c.clientWidth * ratio); if (!px) return;
@@ -95,12 +95,13 @@ export class MiniMap {
     g.drawImage(canvas, 0, 0, canvas.width, canvas.height, mid - X(mx) * k, mid - Z(mz) * k, canvas.width * k, canvas.height * k); g.globalAlpha = 1;
     const place = (list) => list.map((f) => this.spot(f, mx, mz, px / span, ratio, px)).filter((p) => this.big || !p.off), solved = blooms.map((f) => ({ ...this.spot(f, mx, mz, px / span, ratio, px), flower: f.flower })).filter((p) => this.big || !p.off), spots = place(found.filter((f) => !blooms.some((b) => b.place === f.name))), gems = place(got);
     if (this.big) this.names(g, mx, mz, px / span, ratio, px, [{ x: me.x - 14 * ratio, y: me.y - 14 * ratio, w: 28 * ratio, h: 28 * ratio }, ...[...spots, ...gems, ...solved].map((p) => ({ x: p.x - 9 * ratio, y: p.y - 11 * ratio, w: 18 * ratio, h: 22 * ratio }))]);
-    for (const { items, colour, big } of dots) if (colour) for (const i of items) { const p = this.spot(i, mx, mz, px / span, ratio, px); if (!p.off || big) dot(g, p.x, p.y, ratio * (big ? 1.5 : 1), colour); }
+    for (const { items, colour, big, near } of dots) if (colour && !near) for (const i of items) { const p = this.spot(i, mx, mz, px / span, ratio, px); if (!p.off || big) dot(g, p.x, p.y, ratio * (big ? 1.5 : 1), colour); }
     for (const p of spots) door(g, p.x, p.y, ratio); for (const p of gems) gem(g, p.x, p.y, ratio); for (const p of solved) bloom(g, p.x, p.y, ratio, p.flower); if (beast) { const p = this.spot(beast, mx, mz, px / span, ratio, px); wings(g, p, ratio); } for (const d of dots) if (d.bell || d.tent) for (const i of d.items) calling(g, this.spot(i, mx, mz, px / span, ratio, px), ratio, d.pulse, d.bell ? bell : tent);
     if (this.mark) { const p = this.spot(this.mark, mx, mz, px / span, ratio, px); target(g, p.x, p.y, ratio); }
-    g.translate(me.x, me.y); g.rotate(-yaw); g.scale(ratio, ratio); // north is up; the arrow turns with the player
+    g.save(); g.translate(me.x, me.y); g.rotate(-yaw); g.scale(ratio, ratio); // north is up; the arrow turns with the player
     g.fillStyle = 'rgba(255, 214, 140, .2)'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 34, -Math.PI / 2 - 0.55, -Math.PI / 2 + 0.55); g.fill();
-    g.beginPath(); g.moveTo(0, -9); g.lineTo(6.5, 7); g.lineTo(0, 3.6); g.lineTo(-6.5, 7); g.closePath(); g.lineWidth = 2.5; g.strokeStyle = '#11161a'; g.stroke(); g.fillStyle = '#ff7a4d'; g.fill();
+    g.beginPath(); g.moveTo(0, -9); g.lineTo(6.5, 7); g.lineTo(0, 3.6); g.lineTo(-6.5, 7); g.closePath(); g.lineWidth = 2.5; g.strokeStyle = '#11161a'; g.stroke(); g.fillStyle = '#ff7a4d'; g.fill(); g.restore();
+    for (const { items, colour, near } of dots) if (colour && near) for (const i of items) { const p = this.spot(i, mx, mz, px / span, ratio, px); dot(g, p.x, p.y, ratio * 1.2, colour); } // these only show close by, where the arrow would hide them
     const name = this.street(x, z); if (name !== this.name) { this.name = name; this.label.textContent = name; }
   }
 

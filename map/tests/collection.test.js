@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Actions } from '../src/actions.js';
-import { Collection, NEEDED, called } from '../src/collection.js';
+import { Collection, HOARD, NEEDED, SEEN, called } from '../src/collection.js';
 import { FINDS } from '../src/world/lakeside.js';
 
 const store = () => { const s = { o: { has: [], done: [] }, read: () => s.o, write: (o) => (s.o = o) }; return s; };
@@ -28,4 +28,14 @@ test('every find has a picture, a line about it and a name that reads well', () 
 test('any five are enough', () => {
   assert.equal(NEEDED, 5); let at; const actions = new Actions(undefined, store()), c = new Collection(FINDS.map((f, i) => ({ ...f, ...stand, x: i * 40 })), actions, { eye: () => at });
   [9, 2, 7, 4, 0].forEach((k, i) => { assert.equal(c.size, i); assert.equal(c.enough, false); at = facing({ x: k * 40 }); actions.look(at); actions.press(); }); assert.equal(c.size, 5); assert.equal(c.enough, true);
+});
+
+test('after five you can go on to ten, and every one of them', () => {
+  assert.equal(HOARD, 10); assert.ok(FINDS.length >= HOARD); let at; const actions = new Actions(undefined, store()), c = new Collection(FINDS.map((f, i) => ({ ...f, ...stand, x: i * 40 })), actions, { eye: () => at });
+  FINDS.forEach((f, k) => { assert.equal(c.hoard, k >= 10); at = facing({ x: k * 40 }); actions.look(at); actions.press(); assert.equal(c.size, k + 1); }); assert.equal(c.hoard, true);
+});
+
+test('the map shows one still to be found only from ten metres', () => {
+  assert.equal(SEEN, 10); const actions = new Actions(undefined, store()), at = facing(), c = new Collection(FINDS.map((f, i) => ({ ...f, ...stand, x: i * 40 })), actions, { eye: () => at });
+  assert.deepEqual(c.near({ x: 0, z: 10.1 }), []); assert.deepEqual(c.near({ x: 0, z: 9.9 }).map((f) => f.id), ['david']); actions.look(at); actions.press(); assert.deepEqual(c.near({ x: 0, z: 0 }), []);
 });

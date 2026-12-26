@@ -9,6 +9,12 @@ const REACH = 2.6, CHEST = 1.3; // metres from its edge; how high up the smalles
 /** How many are enough, for every ending that asks for them. Any of them will do. */
 export const NEEDED = 5;
 
+/** How many the ending still to be built will ask for: 'hoard' in world/wins.js. */
+export const HOARD = 10;
+
+/** How near you must be, in metres, before the map shows where one still to be found is. */
+export const SEEN = 10;
+
 /** "David", but "the bird bath". */
 export const called = (f) => (f.proper ? f.name : `the ${f.name[0].toLowerCase()}${f.name.slice(1)}`);
 
@@ -32,8 +38,10 @@ export class Collection {
 
   has(id) { return this.actions.has.has(`find-${id}`); }
   get got() { return this.finds.filter((f) => this.has(f.id)); }
-  /** The ones still to be found: pale blue dots on the mini map. */
   get left() { return this.finds.filter((f) => !this.has(f.id)); }
+  /** The ones still to be found that are close to `p` {x, z}: pale blue dots on the map. */
+  near(p) { return this.left.filter((f) => Math.hypot(f.x - p.x, f.z - p.z) <= SEEN); }
   get size() { return this.got.length; }
   get enough() { return this.size >= NEEDED; }
+  get hoard() { return this.size >= HOARD; }
 }

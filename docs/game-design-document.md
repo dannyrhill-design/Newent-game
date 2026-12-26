@@ -81,7 +81,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Eleven hidden finds to collect | Built. Any five of them bring up the big top at the Onion Fayre |
 | Snow, mist, moonlight, reflections | Built |
 | Generated music for 13 areas and the Red Room, pub bands, the last scene's tune, effects, tree whispers | Built |
-| Mini map that marks the rooms and finds you have found, and dots for the finds still hidden | Built |
+| Mini map that marks the rooms and finds you have found, and a dot for a hidden find within 10 metres | Built |
 | Arcade machines | Built: one in each pub, each with a full game of its own |
 | Game tokens | Built: thirty about the town, needed to play any machine |
 | Teleporting to anywhere on the map for five tokens | Built |
@@ -208,7 +208,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 ### Mini map
 
-Round, see-through, north at the top, 230 m across. **M** opens the whole round town with names. It shows the player as an arrow, the Beast as a small pair of green-yellow wings (with a pointer at the rim when he is further off), every building the player has been inside as a lit doorway, every find still hidden as a small pale blue dot, every find collected as a small pale gem, the flower of each puzzle solved in place of its building's doorway, the game tokens lying about as small gold dots, and, once they are there, the door in the lake and the ferry bell in red.
+Round, see-through, north at the top, 230 m across. **M** opens the whole round town with names. It shows the player as an arrow, the Beast as a small pair of green-yellow wings (with a pointer at the rim when he is further off), every building the player has been inside as a lit doorway, a find still hidden as a small pale blue dot once you are within 10 metres of it, every find collected as a small pale gem, the flower of each puzzle solved in place of its building's doorway, the game tokens lying about as small gold dots, and, once they are there, the door in the lake and the ferry bell in red.
 
 ![The bigger map, taken when life was still a bar](pictures/round-map.jpg)
 
@@ -409,7 +409,7 @@ They are spread over the whole town, so that looking for them means exploring it
 | Shell bird bath | `bird-bath-2` | A stone shell, with the sea nowhere near. |
 | Staddle stone bird bath | `bird-bath-3` | It once kept rats out of a grain store. |
 
-**Collecting.** Look at any part of a find from close by and the screen offers "Collect David", or "Collect the bird bath". The space bar adds it, with a chime and a note such as "David, 1 of 5. Press C to see your collection." The thing itself stays where it stands, so a puzzle can still use it. The fifth says that you have enough, and the last that you have them all.
+**Collecting.** Look at any part of a find from close by and the screen offers "Collect David", or "Collect the bird bath". The space bar adds it, with a chime and a note such as "David, 1 of 5. Press C to see your collection." The thing itself stays where it stands, so a puzzle can still use it. The fifth says that you have enough and that there are more to find. After that the count goes on to ten, which is meant to bring about another ending, still to be built. The last says that you have them all.
 
 ![The collection](pictures/collection.jpg)
 
@@ -557,7 +557,7 @@ At nothing the screen says **Game Over** and what did it. **Start again** does t
 ### Progress today
 
 - **Rooms found** are remembered and shown on the map: nine to find.
-- **Finds collected** are remembered, shown in the collection and marked on the map: eleven to find, five needed.
+- **Finds collected** are remembered, shown in the collection and marked on the map: eleven to find, five needed, and ten for an ending still to be built (`hoard` in `map/src/world/wins.js`).
 - **Items.** Each find collected counts as something the player has, so an action can ask for it, for example with `needs: 'find-david'`. Nothing asks for one yet.
 - **Tokens and gold coins** are counted under the mini map.
 - **Puzzles solved** are remembered, and shown as flowers on the screen and the map: five to solve. The fifth brings up [the door in the lake](#the-ending).
@@ -1154,7 +1154,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 231 automatic tests in about half a minute. All 231 passed on 25 December 2026.
+`npm test` in `map/` runs 234 automatic tests in about half a minute. All 234 passed on 26 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1260,6 +1260,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Red onions are back as poison, still taking 10. The rest of the new life rules stay |
 | | Teleporting: five game tokens take you anywhere on the map |
 | | The inside of the church is a soft, psychedelic van Gogh Sistine Chapel, with an inflatable octopus for an altar. The gallery, hymn boards and hanging cross are gone |
+| **26 December** | The map shows a hidden find only from within 10 metres. Collecting goes on past five to ten, ready for another ending |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 

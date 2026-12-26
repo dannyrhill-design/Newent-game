@@ -22,3 +22,7 @@ test('which ending it was is kept, and forgotten by starting over; an older save
   const store = memory(null), q = new Quest(['a'], store); assert.equal(q.ended, ''); q.save('fair'); q.save('full'); assert.equal(new Quest(['a'], store).ended, 'fair'); q.forget(); assert.equal(new Quest(['a'], store).ended, '');
   assert.equal(new Quest(['a'], memory({ saved: true })).ended, 'lake'); assert.equal(new Quest(['a'], memory({ saved: true, ended: 'x' })).ended, 'lake');
 });
+
+test('ten finds are ready for an ending of their own, and until it is built nothing is lost by finding them', () => {
+  for (const puzzles of [true, false]) { assert.equal(winning({ puzzles, finds: true, hoard: true }, { ...READY, hoard: true }), 'hoard'); assert.equal(winning({ puzzles, finds: true, hoard: true }, { ...READY, hoard: false }), puzzles ? 'full' : 'fair'); }
+});
