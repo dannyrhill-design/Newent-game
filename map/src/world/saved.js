@@ -5,11 +5,11 @@
  * No drawing code in here.
  *
  * Neither the saved town nor the endings can be reached without playing for them. Only while the game is being worked on, under
- * `npm run dev`, do `?ending`, `?fair`, `?full` and `?saved` open them; the built game takes no notice of any.
+ * `npm run dev`, do `?ending`, `?fair`, `?birds`, `?full` and `?saved` open them; the built game takes no notice of any.
  */
 export const KEY = 'newent-puzzles'; // where quest.js keeps how far the player has got
 
-export const TRIALS = ['ending', 'fair', 'full', 'saved'];
+export const TRIALS = ['ending', 'fair', 'birds', 'full', 'saved'];
 /** What the page's address asks to be shown: one of TRIALS or nothing. `dev`: whether anybody may ask. */
 export const asked = ({ search = '' } = {}, dev = false) => (dev && TRIALS.find((k) => new URLSearchParams(search).has(k))) || '';
 

@@ -9,18 +9,23 @@ function plumage(m, anisotropy) {
   m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(.8, 1., 1.25) * .11;'); };
 }
 
+/** One bird of a kind, in its three states: `full` for close to, `air` for far off and flying, `sat` for far off and perched. `p` has its parts by name. */
+export function bird(kit, kind) {
+  const o = new THREE.Group(), copy = (n) => { const c = clone(kit.of.get(`raptor-${kind}${n}`)); c.position.set(0, 0, 0); c.traverse((m) => { if (m.isMesh) m.castShadow = false; }); o.add(c); const p = {}; c.traverse((k) => { const id = k.name.replace(/_\d+$/, ''); p[id] ??= k; }); return { c, p }; };
+  const full = copy(''), air = copy('-air'), sat = copy('-sat'); for (const v of [full, air]) for (const k of ['wing-l', 'wing-r', 'tip-l', 'tip-r']) if (v.p[k]) v.p[k].rotation.order = 'ZYX'; return { o, full, air, sat };
+}
+
+/** Its wings, for `q`: { flap, beat, claws, sweep, sit }. `whole`: the full bird, whose wings bend in the middle. */
+export function wings(p, q, whole) {
+  const f = q.flap * Math.sin(q.beat), up = 0.10 + 0.62 * f + 0.5 * q.claws * (1 - q.sweep), back = 0.72 * q.sweep + 0.9 * q.sit, tip = 0.05 + q.flap * (0.12 + 0.55 * Math.sin(q.beat - 0.9));
+  for (const [k, s] of [['l', 1], ['r', -1]]) { p[`wing-${k}`].rotation.set(0, s * back * (whole ? 1 : 1.25), s * up); if (whole) p[`tip-${k}`].rotation.set(0, s * (1.15 * q.sweep + 1.1 * q.sit), s * (tip - 0.1)); }
+}
+
 /** Draws the birds of world/raptors.js from models/places/raptors.json. Returns what moves them: (eye, far, dt). */
 export function drawRaptors(kit, birds, group, anisotropy) {
   for (const o of kit.of.values()) if (o.isMesh) for (const m of [o.material].flat()) plumage(m, anisotropy);
-  const all = birds.list.map((q) => {
-    const o = new THREE.Group(), copy = (n) => { const c = clone(kit.of.get(`raptor-${q.kind}${n}`)); c.position.set(0, 0, 0); c.traverse((m) => { if (m.isMesh) m.castShadow = false; }); o.add(c); const p = {}; c.traverse((k) => { const id = k.name.replace(/_\d+$/, ''); p[id] ??= k; }); return { c, p }; };
-    o.matrixAutoUpdate = false; group.add(o); const full = copy(''), air = copy('-air'), sat = copy('-sat'); for (const v of [full, air]) for (const k of ['wing-l', 'wing-r', 'tip-l', 'tip-r']) if (v.p[k]) v.p[k].rotation.order = 'ZYX'; return { q, o, full, air, sat };
-  });
+  const all = birds.list.map((q) => { const b = bird(kit, q.kind); b.o.matrixAutoUpdate = false; group.add(b.o); return { q, ...b }; });
   const size = new THREE.Vector3(LARGER, LARGER, LARGER), turn = new THREE.Euler(0, 0, 0, 'YXZ'), feathers = loose(group);
-  const wings = (p, q, whole) => {
-    const f = q.flap * Math.sin(q.beat), up = 0.10 + 0.62 * f + 0.5 * q.claws * (1 - q.sweep), back = 0.72 * q.sweep + 0.9 * q.sit, tip = 0.05 + q.flap * (0.12 + 0.55 * Math.sin(q.beat - 0.9));
-    for (const [k, s] of [['l', 1], ['r', -1]]) { p[`wing-${k}`].rotation.set(0, s * back * (whole ? 1 : 1.25), s * up); if (whole) p[`tip-${k}`].rotation.set(0, s * (1.15 * q.sweep + 1.1 * q.sit), s * (tip - 0.1)); }
-  };
   birds.seen = true; birds.shed = (q) => feathers.burst(q);
   return (eye, far, dt) => {
     feathers.update(dt);

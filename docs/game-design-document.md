@@ -69,6 +69,7 @@ One story runs under both games. **The Forsaken** lies in the red clay beneath N
 | The film of a new game | This was Newent: a small town, and a merry one. But in the clay beneath it lay something older than the stars. The Forsaken. He dreamed of glass, and of winter without end. And Newent went dark, inside the dream. |
 | The lake ending | The five flowers are awake, and their roots go deep. Far below, the Forsaken felt them close about him, and for the first time in all his ages, he was afraid. He is not dead. Such things do not die. But he sleeps, and this day belongs to Newent. |
 | The Onion Fayre ending | He wanted Newent to forget. A town that forgets itself is easily swallowed. But you went out into the dark, and brought back the lovely things, one by one, and the town remembered its own name. So let them dance. Far below, the Forsaken hears the music, and cannot bear the sound. |
+| The ending at the birds of prey centre | The last train left Newent long ago, and never found its way out. Round and round it goes, along the edge of his dream, looking for a door. Tonight it has a passenger who knows where one is. The Forsaken learned every road and every name. But he dreams with his face to the clay, and he forgot the sky. The birds did not. They have been waiting to show you. |
 | The ending for doing everything | You did all that could be done. Five flowers wake, and their roots close over the Forsaken like a fist. His watchers in the fields let go their shape, and are only straw, and wings. The music he silenced is playing again. And the names he had learned are called from door to door, by those who own them. There is the glass he dreamed about you. Look how thin it is. The dream is broken. And if, some winter's night, you feel the ground listening, do not kneel. |
 
 ## 2. What is built and what is not
@@ -447,7 +448,7 @@ They are spread over the whole town, so that looking for them means exploring it
 
 ![The Onion Fayre](pictures/onion-fayre.jpg)
 
-**The Birds of Prey Centre**, ruined, on the north bank. Fourteen owls of five kinds (barn, tawny, eagle, snowy and grey), nine on perches and five in cages. Above and around them are 32 birds of prey of six kinds (kestrel, peregrine, goshawk, buzzard, red kite and golden eagle), some sitting on the roofs, benches and posts and some circling. Now and then one dives at the player.
+**The Birds of Prey Centre**, ruined, on the north bank. Fourteen owls of five kinds (barn, tawny, eagle, snowy and grey), nine on perches and five in cages. Above and around them are 32 birds of prey of six kinds (kestrel, peregrine, goshawk, buzzard, red kite and golden eagle), some sitting on the roofs, benches and posts and some circling. Now and then one dives at the player, until [the eagle](#the-ending-at-the-birds-of-prey-centre) has risen.
 
 ![An owl at the Birds of Prey Centre](pictures/owls.jpg)
 
@@ -512,7 +513,7 @@ His model also has movements the map does not use yet: dropping to all fours, pr
 | **Birds of prey** | Sit, circle, change places, call, and one at a time dive at the player | The first dive comes 5 to 9 seconds after arriving, then one every 7 to 14 seconds. A cry gives at least 1.6 seconds' warning. For the last 0.6 seconds the bird no longer follows, so stepping aside dodges it. No dives inside the hut or away from the centre |
 | **Owls** | Turn their heads to keep watching you, blink and hoot | Heads turn up to 135 degrees |
 | **Crows** | Fly up when you come close and drift back later | |
-| **The ghost train** | Engine and coach, 40.6 m long, with passengers | A bell and singing rails 7.5 seconds ahead. Passes at 9.5 m/s and never stops. Goes straight through the player, who feels a chill. Back after 38 to 75 seconds if you stay |
+| **The ghost train** | Engine and coach, 40.6 m long, with passengers | A bell and singing rails 7.5 seconds ahead. Passes at 9.5 m/s and never stops, but for [one ending](#the-ending-at-the-birds-of-prey-centre). Goes straight through the player, who feels a chill. Back after 38 to 75 seconds if you stay |
 | **The figure at the window** | Stands at the Market House window for a few seconds when the moon is out | Gone if you come within 6 m |
 | **The figure in the mist** | Stands 15 to 28 m away. After you have seen it and looked away, it is gone, and turns up elsewhere | Vanishes with a whisper if you come within 9 m |
 | **Orbs** | Hover, amble and dart like fireflies | Go out on touching anything, and return 2.5 to 6 m away within about two seconds. They keep clear of the door and the ferry |
@@ -618,16 +619,16 @@ The player has 3 and a half minutes, the owner's choice. Pretend newcomers have 
 
 **Start over and Game Over** forget which puzzles are solved and shut the doors again.
 
-### Three ways to save Newent
+### Four ways to save Newent
 
 | Ending | Open when | Status |
 |---|---|---|
 | **The lake** | All five puzzles are solved, and fewer than ten finds collected | Built, below |
 | **The Onion Fayre** | Five finds or more are collected, and puzzles are left | Built, [below](#the-ending-at-the-onion-fayre) |
 | **Everything** | All five puzzles are solved, and ten finds collected | Built, [below](#the-ending-for-doing-everything) |
-| **The birds of prey centre** | Ten finds or more are collected, and puzzles are left | Still to be designed and built. Until then the Onion Fayre stays open |
+| **The birds of prey centre** | Ten finds or more are collected, and puzzles are left | Built, [below](#the-ending-at-the-birds-of-prey-centre) |
 
-A game has one ending. Once it has been seen, none of the others opens until the player chooses Start over. If the door is already up in the lake when the tenth find is collected, it goes down again and the third ending takes its place; a crossing already begun is finished. Until an ending is in the game, the player is given the best that is. The rule is in `map/src/world/wins.js`.
+A game has one ending. Once it has been seen, none of the others opens until the player begins again. [The front page](#searching-for-the-other-endings) then says how many are left and offers to search for them. If the door is already up in the lake when the tenth find is collected, it goes down again and the third ending takes its place; a crossing already begun is finished. Until an ending is in the game, the player is given the best that is. The rule is in `map/src/world/wins.js`.
 
 During an ending everything is taken off the screen: in the Red Room only the way to walk and the action prompt are left, and in the last scene only the last words.
 
@@ -687,6 +688,26 @@ The times are in `map/src/world/finale.js`, and the music is written to them: a 
 
 The rules of the big top are in `map/src/world/way.js`, which any ending can use for a way in that rises out of the ground, and the times and the flight in `map/src/world/fair-finale.js`. The fair with its people is one piece, `map/src/build/celebration.js`, so that another scene can show it too. On Low quality there are fewer people and lighter models.
 
+### The ending at the birds of prey centre
+
+![The eagle rising, the train at the halt, the ride over the roofs, the eagle ahead, flying with the birds, and the fireworks](pictures/birds-ending.jpg)
+
+1. **The eagle.** When the tenth find is collected and there are puzzles left to do, the ground shakes, and a building shaped like an eagle with its wings outstretched rises at the centre: 23 m high and about 40 m across, feathered in two thousand plates of bronze and oak, on a round stone tower with its doors shut. It takes 14 seconds, wherever the player is, and it is marked on the map. From then on the birds of prey do no harm.
+2. **The train.** The ghost train is heard braking. The screen and the narrator say "The train has stopped. Find it." It waits at Culver Street Halt, whistling every 17 seconds. After a minute and a half of looking it is shown on the map.
+3. **Aboard.** "Climb aboard the engine" begins the last scene.
+
+| Seconds | What happens |
+|---|---|
+| 0 to 50 | From the front of the engine: out of the halt, up on to rails of light over the rooftops, and once round the whole town, slowly at first and at 68 m/s (150 mph) by the end. The eagle goes by once on the way. At the second sight of it the train leaves the rails and runs into its breast |
+| 50 to 53 | White, and out of the top of it into a blue sky in a cloud of feathers |
+| 53 to 80 | Flying over the lake and the town with fourteen eagles, kites, buzzards, goshawks, peregrines and kestrels |
+| 80 to 91 | The sun goes down, the lamps come on, and you come to rest behind the eagle with the town beyond it |
+| 90 on | Night and fireworks, as after the lake |
+| 108 | "You saved Newent" |
+| 112 | Space, Enter, a click or a tap goes on |
+
+With Steady lights on, the ride does not shake or lean, the view widens less, and the crash is a slow fade to white. The rules, the course and the times are in `map/src/world/birds.js`.
+
 ### The ending for doing everything
 
 ![The doorway, a flower opening, scarecrows bursting into butterflies, the fair, Church Street, and the globe breaking](pictures/full-ending.jpg)
@@ -709,6 +730,19 @@ The rules of the big top are in `map/src/world/way.js`, which any ending can use
 Each change of scene is hidden in a short white flash; with Steady lights on, or if the computer asks for reduced motion, the camera moves less. On a phone held upright the scarecrows are filmed from another side, so that they stand one behind another. On Low quality there are fewer people, butterflies and leaves.
 
 The places are the real ones from the game, not copies. The thaw is a circle that spreads over the ground: inside it every material shows its clean, sunny side, and things that belong only to the ruin or only to the mended town go or come as it passes. The times, the camera and the paths of the people are in `map/src/world/revival.js`, the doorway's rules in `map/src/world/doorway.js`.
+
+### Searching for the other endings
+
+After any ending the front page says how many of the four have been found and asks "Do you want to search for them?" It never says what they are. **Not now** leaves the saved town as it is. **Yes, search** begins a new game: puzzles, finds, tokens and coins are forgotten, and Newent goes back into the dark. Once the player is in the street, the narrator says what was done last time and what to do now:
+
+| Last time | What he says first | Then sends them after |
+|---|---|---|
+| The lake | The puzzles were solved, but you did not find the lost things. | The fair, the birds, everything |
+| The Onion Fayre | You found the lost things, but the puzzles were left undone. | The lake, the birds, everything |
+| The birds of prey centre | Ten lost things were found, but the puzzles were never solved. | The lake, everything, the fair |
+| Everything | You did everything there was to do. But there are other ways out of the dark. | The lake, the fair, the birds |
+
+It is the first in the row that has not been seen. For the lake he says "You need to do the puzzles. All five of them." When all four have been found, the front page says so and asks nothing. Which have been seen is kept apart from the game, so Start over does not forget it. The rules are in `map/src/world/endings.js`.
 
 ### The town once it is saved
 
@@ -1198,7 +1232,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 |---|---|
 | Walking | Every street can be reached; walls hold; every room can be entered and left; nobody can wade into the lake or leave through the glass |
 | Placing | Nothing stands in a road or on a path; every find can be reached; the Shambles can be walked through |
-| Behaviour | The Beast waves and speaks once; scarecrows never move in view; owls never turn too far; the train never stops; the tentacle is gone in ten seconds |
+| Behaviour | The Beast waves and speaks once; scarecrows never move in view; owls never turn too far; the train never stops, except when the ending at the birds of prey centre calls it; the tentacle is gone in ten seconds |
 | Weather | Snow and clear spells both come; no lightning remains |
 | Music | Moods add up and never jump; any two share a scale; every pub song is new |
 | Whispers and actions | Never more than two voices; actions are offered only in sight and in reach |
