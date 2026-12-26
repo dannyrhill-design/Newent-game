@@ -29,5 +29,26 @@
     { "at": 60, "text": "There is the glass he dreamed about you. Look how thin it is." },
     { "at": 72.8, "text": "The dream is broken." },
     { "at": 82, "text": "And if, some winter's night, you feel the ground listening, do not kneel." }
+  ],
+  "train": [
+    { "at": 0.6, "text": "The train has stopped. Find it." }
+  ],
+  "birds": [
+    { "at": 5, "text": "The last train left Newent long ago, and never found its way out." },
+    { "at": 13, "text": "Round and round it goes, along the edge of his dream, looking for a door." },
+    { "at": 27, "text": "Tonight it has a passenger who knows where one is." },
+    { "at": 58, "text": "The Forsaken learned every road and every name." },
+    { "at": 64, "text": "But he dreams with his face to the clay, and he forgot the sky." },
+    { "at": 71, "text": "The birds did not. They have been waiting to show you." }
+  ],
+  "seek": [
+    { "at": 0, "id": "did-lake", "text": "The puzzles were solved, but you did not find the lost things." },
+    { "at": 0, "id": "did-fair", "text": "You found the lost things, but the puzzles were left undone." },
+    { "at": 0, "id": "did-birds", "text": "Ten lost things were found, but the puzzles were never solved." },
+    { "at": 0, "id": "did-full", "text": "You did everything there was to do. But there are other ways out of the dark." },
+    { "at": 0, "id": "try-lake", "text": "You need to do the puzzles. All five of them." },
+    { "at": 0, "id": "try-fair", "text": "This time, find five of the lost things, and go to the Onion Fayre." },
+    { "at": 0, "id": "try-birds", "text": "This time, walk past the circus. Find ten of the lost things, and leave the puzzles be." },
+    { "at": 0, "id": "try-full", "text": "This time, do it all. Solve every puzzle, and find ten of the lost things." }
   ]
 }
