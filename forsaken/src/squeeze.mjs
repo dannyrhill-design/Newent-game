@@ -21,6 +21,12 @@ for (const m of doc.meshes) for (const p of m.primitives) {
     else if (k === 'NORMAL') { const f = new Float32Array(used * 4); for (let v = 0; v < used; v++) for (let c = 0; c < 3; c++) f[v * 4 + c] = q[v * 3 + c] / 127; out[k] = acc(pack(E.encodeFilterOct(f, used, 4, 8), used, 4, 'ATTRIBUTES', 'OCTAHEDRAL'), used, same); }
     else { const size = q.BYTES_PER_ELEMENT * n, w = size % 4 ? wide(q, n, n + (4 - size % 4) / q.BYTES_PER_ELEMENT) : q; out[k] = acc(pack(bytes(w), used, (size + 3) & ~3, 'ATTRIBUTES'), used, same); }
   }
+  for (const tg of p.targets ?? []) for (const [k, i] of Object.entries(tg)) { // face shapes: only the corners that move are listed
+    const a = doc.accessors[i], { sparse, ...rest } = a; if (!sparse) { accessors.push({ ...rest, count: used }); tg[k] = accessors.length - 1; continue; }
+    const get = (q, A, n) => { const v = doc.bufferViews[q.bufferView], o = (v.byteOffset || 0) + (q.byteOffset || 0), out = new A(sparse.count * n); new Uint8Array(out.buffer).set(bin.subarray(o, o + out.byteLength)); return out; }, id = get(sparse.indices, T[sparse.indices.componentType], 1), val = get(sparse.values, T[a.componentType], 3);
+    const list = [...id].map((v, j) => [remap[v], j]).filter(([v]) => v !== 0xffffffff).sort((x, y) => x[0] - y[0]), I = new T[sparse.indices.componentType](list.map(([v]) => v)), V = new T[a.componentType](list.flatMap(([, j]) => [...val.subarray(j * 3, j * 3 + 3)]));
+    accessors.push({ ...rest, count: used, sparse: { count: list.length, indices: { bufferView: raw(bytes(I)), componentType: sparse.indices.componentType }, values: { bufferView: raw(bytes(V)) } } }); tg[k] = accessors.length - 1;
+  }
   const big = used > 65535, I = big ? idx : Uint16Array.from(idx); p.attributes = out; p.indices = acc(pack(bytes(I), idx.length, big ? 4 : 2, 'TRIANGLES'), idx.length, { componentType: big ? 5125 : 5123, type: 'SCALAR' });
 }
 const keep = (i) => { if (!moved.has(i)) { const a = doc.accessors[i], n = N[a.type], d = read(i), size = d.BYTES_PER_ELEMENT * n, { bufferView, byteOffset, count, ...rest } = a; moved.set(i, size % 4 === 0 && count > 8 ? acc(pack(bytes(d), count, size, 'ATTRIBUTES'), count, rest) : acc(raw(bytes(d)), count, rest)); delete views.at(-1).byteStride; } return moved.get(i); };
