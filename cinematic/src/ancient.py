@@ -74,14 +74,21 @@ def pyre(c, z0):
     bag.wood('char', [(0, .45, z0 - .3), (0, .50, z0 + 7.0)], .16, k=20, bend=.004); bag.wood('char', [(-2.0, .45, z0 + 4.6), (2.0, .45, z0 + 4.65)], .10, k=14); o = bag.make('Pyre', c); e = bpy.data.objects.new('The pyre', None); c.objects.link(e)
     for q in o: q.parent = e
     return e
-def bonfire(s, c, move='roar', start=1, light=2600.):
+def bonfire(s, c, move='roar', start=1, light=2600., high=7.4, power=5.0):
     """Pyre, effigy, flames, smoke, sparks and the light they give. Everything hangs on one empty, so that the ground can swallow it."""
     z0 = at(0, 0); e = bpy.data.objects.new('Bonfire', None); c.objects.link(e); py = pyre(c, z0); py.parent = e; ef, arm = effigy(c, move, start=start, base=(0, -.1, z0 + .9)); ef.parent = e; n = s.frame_end
-    F = [fire('Great fire', (0, 0, z0 + .1), 1.75, 7.4, 5.0, c, seed=1, tongues=1.25)] + [fire(f'Fire {i}', (1.55 * math.cos(a), 1.55 * math.sin(a), z0), .62, h, 5.5, c, seed=2 + i, tongues=1.) for i, (a, h) in enumerate(((.4, 3.2), (1.7, 2.6), (2.9, 3.6), (4.1, 2.4), (5.3, 3.1)))]
+    F = [fire('Great fire', (0, 0, z0 + .1), 1.75, high, power, c, seed=1, tongues=1.25)] + [fire(f'Fire {i}', (1.55 * math.cos(a), 1.55 * math.sin(a), z0), .62, h, 5.5, c, seed=2 + i, tongues=1.) for i, (a, h) in enumerate(((.4, 3.2), (1.7, 2.6), (2.9, 3.6), (4.1, 2.4), (5.3, 3.1)))]
     for q in F: q.parent = e
     sm_ = smoke('Great smoke', (0, 0, z0 + 5.5), 1.6, 22, .5, c, speed=2.6, lean=(.30, .12), seed=9, colour=(.35, .30, .27)); sp = [sparks('Embers', (0, 0, z0 + 1.0), c, 900, 1.5, 15, .33, .014, 3.5, (4., 1.4, 0), 1), sparks('Fine embers', (0, 0, z0 + .5), c, 1500, 2.2, 8, .55, .007, 2.5, (2., .6, 0), 2)]
     for q in [sm_, *sp]: q.parent = e
     for i, (h, k, r_) in enumerate(((2.0, .55, .9), (4.6, .45, .8))): l = lamp(c, (0, 0, z0 + h), (1, .36, .085), light * k, r_, 'Firelight'); l.parent = e; flicker(l.data, n, light * k * 39.5, i, .16)
+    # the lamps stand inside him: they light the village, and two of his own light him from below
+    no = bpy.data.collections.new(s.name + ' his body'); [no.objects.link(o) for o in arm.children_recursive if o.type == 'MESH']
+    for l in [o for o in c.objects if o.type == 'LIGHT' and o.name.startswith('Firelight')]:
+        l.light_linking.receiver_collection = no
+        for q in no.collection_objects: q.light_linking.link_state = 'EXCLUDE'
+    his = bpy.data.collections.new(s.name + ' lit from below'); [his.objects.link(o) for o in arm.children_recursive if o.type == 'MESH']
+    for i, (x, y, h, k) in enumerate(((-1.6, -3.0, 1.6, 420), (2.6, -1.6, 2.6, 260), (0., 2.8, 5.4, 300))): l = lamp(c, (x, y, z0 + h), (1, .34, .08), k, .5, 'On him'); l.parent = e; l.light_linking.receiver_collection = his; flicker(l.data, n, k * 39.5, 7 + i, .22)
     return e, arm
 def night_(s, snow=.62, fall=True):
     s['snow'] = snow; s['fog'] = .011; s['fog_colour'] = [.030, .036, .050]; s['fog_low'] = at(0, 0) + 1.; m = Vector((-.45, .75, .42)); heavens(s, m, (.35, .42, .55), (.030, .036, .050), (.004, .006, .013), ((.006, .008, .014), (.045, .055, .078)), .50, .5, .55, (.055, .075, .13), .3); sunlight(s, m, (.55, .70, 1), .55); s.view_settings.exposure = .85
@@ -160,9 +167,9 @@ def night(pit=False):
         P0, P1 = [(10.75 * math.cos(a) , 10.75 * math.sin(a)) for a in (-1.98, -1.52)]; g = at(3, -9); q0, q1 = [(7.75 * math.cos(a), 7.75 * math.sin(a)) for a in (-2.03, -1.43)]; t0, t1 = [(9.1 * math.cos(a), 9.1 * math.sin(a)) for a in (-1.93, -1.50)]
         cam(s, [(0, (*q0, g + 1.42), (*t0, g + 1.17)), (2.4, (*q1, g + 1.40), (*t1, g + 1.17))], 45, fstop=2.2, hand=.12)
         # 8: his face in the fire
-        s = stage('08 the effigy screams'); night_(s); c = common(s); bonfire(s, c, 'roar', -14, 2600.); z0 = at(0, 0); r = R0(8)
+        s = stage('08 the effigy screams'); night_(s); c = common(s); bonfire(s, c, 'roar', -14, 2600., 5.4, 3.6); s.view_settings.exposure = .5; z0 = at(0, 0); r = R0(8)
         for i, (a, b_) in enumerate(ring(4, 30, 8.6, 12.5)): p = someone_(c, GROWN[i % 6], ('cower', 'hold', 'cry')[i % 3], a, b_, facing(a, b_, 0, 0), offset=r.uniform(0, 7)); (torch(c, p, 'R', 22., i, 100) if i % 3 and i % 2 else None)
-        cam(s, [(0, (-3.0, -13.6, z0 + 1.35), (0, 0, z0 + 4.4), 32), (2.4, (-1.0, -10.4, z0 + 2.0), (0, 0, z0 + 5.6), 40), (4.0, (.2, -8.6, z0 + 3.4), (0, 0, z0 + 5.95), 50)], 32, hand=.4)
+        cam(s, [(0, (-3.0, -13.6, z0 + 1.35), (0, 0, z0 + 4.4), 32), (2.0, (-1.0, -10.8, z0 + 4.0), (0, 0, z0 + 5.4), 36), (4.0, (.3, -8.4, z0 + 7.0), (0, 0, z0 + 6.2), 44)], 32, hand=.4)
     else:
         # 9: and the ground took him
         s = stage('09 the ground opens'); night_(s); c = common(s); e, arm = bonfire(s, c, 'throw', 1, 2600.); r = R0(9); n = s.frame_end; fr = np.arange(1, n + 1); t = (fr - 1) / 24; v_ = np.clip(t - 1.9, 0, 9); z = -.35 * sm(0, .8, t - 1.1) - 1.15 * v_ ** 1.9; ti = .05 * sm(0, .8, t - 1.1) + .16 * sm(0, 3, v_); sh = .02 * np.sin(t * 57) * (t > 1.1); bake(e, fr, {'location': np.stack([sh, -.1 * v_, z], 1), 'rotation_euler': np.stack([ti, .06 * np.sin(t * 2.1) * (v_ > 0), 0 * t], 1)})

@@ -35,7 +35,7 @@ def _weeds_apart():
     def scatter(s, objs, name, c, keep=None):
         if name != 'Trees and plants': return sc(s, objs, name, c, keep)
         both = lambda f: (lambda a, b: f(a, b) & (keep(a, b) if keep else True)); wild = [o for o in objs if o['tag'] == 'flora']; sc(s, [o for o in objs if o['tag'] != 'flora'], name, c, keep); sc(s, wild, 'Wild plants', c, both(lambda a, b: ~near(a, b))); return sc(s, wild, 'Weeds', coll('Town weeds', bpy.data.collections['Town']), both(near))
-    TS.scatter = scatter; pl = TS.plain; late = lambda o: o['tag'] == 'street' or (o['tag'] == 'ground' and o.get('name') == 'lines')
+    TS.scatter = scatter; pl = TS.plain; late = lambda o: o['tag'] == 'street' or o.get('name') == 'red' or (o['tag'] == 'ground' and o.get('name') == 'lines')
     def plain(s, objs, name, c, *a, **k):
         if name != 'Buildings': return pl(s, objs, name, c, *a, **k)
         pl(s, [o for o in objs if late(o)], 'Street things', coll('Town street things', bpy.data.collections['Town']), *a, **k); return pl(s, [o for o in objs if not late(o)], name, c, *a, **k)
@@ -113,10 +113,10 @@ def grow_group():
     g = bpy.data.node_groups.new('Grow', 'GeometryNodeTree'); g.is_modifier = True; I = g.interface; I.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry'); I.new_socket('Takes', in_out='INPUT', socket_type='NodeSocketFloat'); I.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry'); nt = NT(g); i, o = nt.add('NodeGroupInput'), nt.add('NodeGroupOutput')
     def at_(n): q = nt.add('GeometryNodeInputNamedAttribute', data_type='FLOAT'); q.inputs['Name'].default_value = n; return next(x for x in q.outputs if x.enabled and x.name == 'Attribute')
     t = nt.m('DIVIDE', nt.m('SUBTRACT', nt.add('GeometryNodeInputSceneTime').outputs['Frame'], 1.), 24.); born, foot = at_('born'), at_('foot'); u = nt.m('DIVIDE', nt.m('SUBTRACT', t, born), i.outputs['Takes'], clamp=True); k = nt.m('SUBTRACT', 1., nt.m('POWER', nt.m('SUBTRACT', 1., u), 3.)); p = nt.add('GeometryNodeInputPosition').outputs[0]; s = nt.add('ShaderNodeSeparateXYZ', {0: p}).outputs; z = nt.m('ADD', nt.m('SUBTRACT', foot, 1.2), nt.m('MULTIPLY', nt.m('ADD', nt.m('SUBTRACT', s[2], foot), 1.2), k)); P = nt.add('ShaderNodeCombineXYZ', {0: s[0], 1: s[1], 2: z}).outputs[0]; sp = nt.add('GeometryNodeSetPosition', {'Geometry': i.outputs[0], 'Position': P}); de = nt.add('GeometryNodeDeleteGeometry', {'Geometry': sp.outputs[0], 'Selection': nt.m('LESS_THAN', t, born)}, domain='POINT'); nt.put(o.inputs[0], de.outputs[0]); return g
-def growing(born_of, colls=('Town buildings', 'Town plants', 'Town places'), takes=.9):
+def growing(born_of, colls=('Town buildings', 'Town street things', 'Town places'), takes=.9):
     """Every building gets the moment it is put up. born_of(x, y) -> seconds, for arrays of places."""
     from scipy import ndimage as nd
-    objs = [o for k in colls for o in bpy.data.collections[k].all_objects if o.type == 'MESH' and len(o.data.vertices)]; pts = []
+    objs = [o for k in colls if k in bpy.data.collections for o in bpy.data.collections[k].all_objects if o.type == 'MESH' and len(o.data.vertices)]; pts = []
     for o in objs: v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', v); pts.append(v.reshape(-1, 3))
     allp = np.vstack([p for o, p in zip(objs, pts) if o.name.startswith('Buildings')]); lo = allp[:, :2].min(0) - 4; n = np.ceil((allp[:, :2].max(0) + 4 - lo) / .8).astype(int); H = np.zeros(n, bool); i = ((allp[:, :2] - lo) / .8).astype(int); H[i[:, 0], i[:, 1]] = True; lab, m = nd.label(H, np.ones((3, 3))); big = np.bincount(lab.ravel()); print('separate buildings', m); cell = 13.
     def cluster(p):
@@ -125,7 +125,7 @@ def growing(born_of, colls=('Town buildings', 'Town plants', 'Town places'), tak
     ids, _ = cluster(allp); u, inv = np.unique(ids, return_inverse=True); cnt = np.bincount(inv); mid = np.stack([np.bincount(inv, allp[:, k]) / cnt for k in (0, 1)], 1); foot = np.full(len(u), 1e9); np.minimum.at(foot, inv, allp[:, 2]); T_ = born_of(mid[:, 0], mid[:, 1]); look = dict(zip(u.tolist(), range(len(u))))
     from scipy.spatial import cKDTree; tr = cKDTree(mid)
     for o, p in zip(objs, pts):
-        if o.name.startswith('Buildings') or o.name.startswith('Lamp'): d, _ = cluster(p); k = np.array([look.get(q, -1) for q in d.tolist()]); bad = k < 0; k[bad] = tr.query(p[bad, :2])[1] if bad.any() else 0; b, f = T_[k], foot[k]
+        if o.name.startswith('Buildings') or o.name.startswith(('Lamp', 'Street')): d, _ = cluster(p); k = np.array([look.get(q, -1) for q in d.tolist()]); bad = k < 0; k[bad] = tr.query(p[bad, :2])[1] if bad.any() else 0; b, f = T_[k], foot[k]
         else: b = born_of(p[:, 0], p[:, 1]) + .5; f = p[:, 2]
         o.data.attributes.new('born', 'FLOAT', 'POINT').data.foreach_set('value', b.astype(np.float32)); o.data.attributes.new('foot', 'FLOAT', 'POINT').data.foreach_set('value', f.astype(np.float32)); md = o.modifiers.new('Grow', 'NODES'); md.node_group = grow_group(); getattr(md.properties.inputs, next(q for q in md.node_group.interface.items_tree if q.name == 'Takes').identifier).value = takes
         if len(o.modifiers) > 1: o.modifiers.move(len(o.modifiers) - 1, 0)
