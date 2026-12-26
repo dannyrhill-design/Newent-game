@@ -124,7 +124,7 @@ function attempt(seed) {
   });
   if (tunnels.some((t) => t.length < 7.4)) return null;
   // a vial in one room of each kind, none near the start and as far from one another as they will go
-  const vials = {}; for (const style of [...VIALS].sort(() => r() - 0.5)) { const able = rooms.filter((o) => o.style === style && o.ring >= 2), far = (o) => Math.min(300, ...Object.values(vials).map((v) => Math.hypot(v.x - o.x, v.z - o.z))) * r.range(0.75, 1); if (!able.length) return null; vials[style] = able.sort((p, q) => far(q) - far(p))[0]; } for (const o of Object.values(vials)) o.vial = true;
+  const vials = {}; const order = [...VIALS]; for (let i = order.length; i-- > 1;) { const j = r.int(0, i); [order[i], order[j]] = [order[j], order[i]]; } for (const style of order) { const able = rooms.filter((o) => o.style === style && o.ring >= 2), far = (o) => Math.min(300, ...Object.values(vials).map((v) => Math.hypot(v.x - o.x, v.z - o.z))) * r.range(0.75, 1); if (!able.length) return null; vials[style] = able.sort((p, q) => far(q) - far(p))[0]; } for (const o of Object.values(vials)) o.vial = true;
   const radius = Math.max(...rooms.slice(1).map((o) => Math.hypot(o.far + o.d / 2, o.w / 2)));
   return { seed, rooms, tunnels, radius, vials: Object.fromEntries(Object.entries(vials).map(([k, o]) => [k, o.id])) };
 }
