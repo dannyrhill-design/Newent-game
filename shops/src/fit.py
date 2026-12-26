@@ -229,7 +229,7 @@ def sack(h=.55, r=.2, seed=0):
 # ---------- the room ----------
 class Room:
     """Four walls, a floor, a ceiling and what stands in them. Everything solid is noted for the game."""
-    def __init__(s, id, w, d, h, door, seed=1): s.id, s.w, s.d, s.h, s.door = id, w, d, h, door; s.node = Node(id); s.solids = []; s.lamps = []; s.key = None; s.fill = [.05, .045, .04]; s.haze = .25; s.q = rng(seed); s.act = None
+    def __init__(s, id, w, d, h, door, seed=1): s.id, s.w, s.d, s.h, s.door = id, w, d, h, door; s.node = Node(id); s.solids = []; s.lamps = []; s.key = None; s.fill = [.05, .045, .04]; s.haze = .25; s.q = rng(seed); s.act = None; s.more = []
     def add(s, g, p=(0, 0, 0), turn=0., solid=None, tall=None):
         """Sets a G down. `solid`: (w, d) of ground it takes, or None. `tall` is its height."""
         R = rot(0, 0, turn) if turn else None; g.at(p, R).into(s.node)
@@ -300,14 +300,14 @@ def shade(root, rays=28, reach=1.1, strength=.80, skip=('glow', 'web', 'jar', 'd
     return root
 
 
-BRIGHT = dict(games=1.9, coffins=1.8, clocks=1.6, mourning=1.3, birds=1.5, books=1.5, boots=1.5, apothecary=1.4, gifts=1.4, eyes=1.2)  # how much more light each shop needs than its lamps say, as seen in the game
+BRIGHT = dict(games=1.9, coffins=1., clocks=1.6, mourning=1.3, birds=1.5, books=1.5, boots=1.5, apothecary=1.4, gifts=1.4, eyes=1.2)  # how much more light each shop needs than its lamps say, as seen in the game
 def finish(room, act=None):
     """Writes model/<id>.glb and returns what the game needs to know about the room."""
     x = room.door['x']; room.lamp((x * .8, 1.5, min(2.7, room.h - .5)), np.array(room.key['colour']) * [1, .92, .8], 3.2, 6)  # so that nobody comes in blind
     k = BRIGHT.get(room.id, 1); room.fill = [round(v * 1.5 * k, 4) for v in room.fill]
     for l in room.lamps: l['power'] = round(l['power'] * k, 2)
     g = Glb('Made in Blender for Newent in 3D.'); shade(room.node); L.far = False; i = g.node(room.node); g.save(f'{lib.OUT}/{room.id}.glb'); print(f'{room.id}: {g.tris(i)} triangles, {len(room.solids)} solids, {len(room.lamps)} lamps', flush=True)
-    return dict(solids=room.solids, lamps=room.lamps, key=room.key, fill=room.fill, haze=room.haze, **(dict(act=room.act) if room.act else {}))
+    return dict(solids=room.solids, lamps=room.lamps, key=room.key, fill=room.fill, haze=room.haze, **(dict(act=room.act) if room.act else {}), **(dict(more=room.more) if room.more else {}))
 
 
 # ---------- things made elsewhere ----------
@@ -347,4 +347,6 @@ def room(id, seed):
 
 
 def spot(r, at, to, angle, col, power, reach, **k): r.key = dict(at=[at[0], at[2], -at[1]], to=[to[0], to[2], -to[1]], angle=angle, colour=list(col), power=power, reach=reach, **k)
-def does(r, at, size, does, says, **k): r.act = dict(at=[round(at[0], 3), round(at[2], 3), round(-at[1], 3)], size=size, does=does, says=says, **k)
+def does(r, at, size, does, says, **k):
+    """What the space bar does here. A second one in the same room goes into `more`, with a `name`."""
+    a = dict(at=[round(at[0], 3), round(at[2], 3), round(-at[1], 3)], size=size, does=does, says=says, **k); r.more.append(a) if r.act else setattr(r, 'act', a)
