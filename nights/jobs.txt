@@ -1,0 +1,3 @@
+# The night's work, first line first. Take the # away from a line only once Danny has approved that film's preview.
+# name | folder | command | finished film(s), separated by ;
+# trailer | C:\Claude\cinematic-trailer | render.bat | the-newent-horror-cinematic-2560.mp4
