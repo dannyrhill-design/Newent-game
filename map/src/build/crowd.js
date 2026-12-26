@@ -41,8 +41,8 @@ export class Crowd {
   /** file: 'crowd' for the townspeople of the endings, 'club' for the night out in Chamber 22. */
   static async load(base, { file = 'crowd', ...options } = {}) { const { scene, parser } = await packed(`${base}models/crowd/`, `${file}.json`), crowd = new Crowd(options); await crowd.unpack(scene, parser); return crowd; }
 
-  /** max: how many people can be shown at once. near: metres within which the detailed copies are drawn. */
-  constructor({ max = 200, shadows = true, near = 14, seed = 7 } = {}) { this.max = max; this.shadows = shadows; this.near = near; this.r = rng(seed); this.group = new THREE.Group(); this.group.name = 'crowd'; this.people = []; this.rings = []; this.beat = null; this.clock = 0; this.order = []; this.drawn = { near: 0, far: 0 }; }
+  /** max: how many people can be shown at once. near: metres within which the detailed copies are drawn. soften: white clothes are toned down, for bright sunshine. */
+  constructor({ max = 200, shadows = true, near = 14, seed = 7, soften = false } = {}) { this.soften = soften; this.max = max; this.shadows = shadows; this.near = near; this.r = rng(seed); this.group = new THREE.Group(); this.group.name = 'crowd'; this.people = []; this.rings = []; this.beat = null; this.clock = 0; this.order = []; this.drawn = { near: 0, far: 0 }; }
 
   async unpack(scene, parser) {
     const info = scene.userData.people ? scene : scene.getObjectByName('crowd'), { bones, parents, people } = info.userData, n = bones.length, data = await Promise.all(people.map((p) => parser.getDependency('accessor', p.moves)));
@@ -70,11 +70,11 @@ export class Crowd {
     const kit = (joints) => {
       const defines = { BONES: n.toFixed(1), JOINTS: joints }, uniforms = { uMoves: { value: moves }, uDye: { value: dye } };
       const seen = new THREE.MeshStandardMaterial({ map, roughness: 0.86, alphaTest: joints > 2 ? 0.4 : 0.28, side: THREE.DoubleSide }), depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.4, side: THREE.DoubleSide });
-      for (const m of [seen, depth]) { Object.assign(m.defines ??= {}, defines); m.customProgramCacheKey = () => `crowd-${joints}-${m.type}`; }
+      for (const m of [seen, depth]) { Object.assign(m.defines ??= {}, defines); m.customProgramCacheKey = () => `crowd-${joints}-${m.type}-${this.soften}`; }
       seen.onBeforeCompile = (s) => {
         Object.assign(s.uniforms, uniforms);
         s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${HEAD}\n attribute vec3 aTop, aLow; varying vec3 vTop, vLow;`).replace('#include <beginnormal_vertex>', 'mat4 crowdPose = posed(); vTop = aTop; vLow = aLow; vec3 objectNormal = mat3(crowdPose) * normal;').replace('#include <begin_vertex>', BEGIN);
-        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n uniform sampler2D uDye; varying vec3 vTop, vLow;').replace('#include <map_fragment>', '#include <map_fragment>\n vec3 dye = texture2D(uDye, vMapUv).rgb; diffuseColor.rgb *= mix(vec3(1.), vTop, dye.r) * mix(vec3(1.), vLow, dye.g);');
+        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n uniform sampler2D uDye; varying vec3 vTop, vLow;').replace('#include <map_fragment>', '#include <map_fragment>\n vec3 dye = texture2D(uDye, vMapUv).rgb; diffuseColor.rgb *= mix(vec3(1.), vTop, dye.r) * mix(vec3(1.), vLow, dye.g);' + (this.soften ? ' diffuseColor.rgb *= mix(1., .4, smoothstep(.22, .95, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b))));' : ''));
       };
       depth.onBeforeCompile = (s) => { Object.assign(s.uniforms, uniforms); s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${HEAD}`).replace('#include <begin_vertex>', `mat4 crowdPose = posed(); ${BEGIN}`); };
       this.materials.push(seen); return { seen, depth };
