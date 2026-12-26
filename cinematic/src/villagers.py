@@ -92,7 +92,7 @@ def moves(f):
     KN = lambda sg, z=-.44: dict(at=(sg * .11 * k, .075 * k, z * k), pitch=72, yaw=sg * 4, knee=(sg * .14, -.75, .65))
     def bowed(t, b=1.):
         """Kneeling, bent to the ground."""
-        q = w('n', t, .1, .3) * 2; h = lambda sg: hd(sg, (.17, .05 + .75 * (1 - b), .56 - .22 * (1 - b)), (-.1, -.12, 1), (0, -1, 0), 'flat', (.9, .1, -.4)); return dict(hips=(0, (.34 + .05 * (1 - b)) * k, (-.16 * b) * k), hipr=(42 * b, 0, 0), spine=(50 * b + q, 0, 0), neck=(6 * b, 0, 0), head=(14 * b, 0, 0), handL=h(1), handR=h(-1), footL=KN(1, -.50), footR=KN(-1, -.50), face=sorry(t))
+        q = w('n', t, .1, .3) * 2; h = lambda sg: hd(sg, (.17, .05 + .42 * (1 - b), .56 - .30 * (1 - b)), (-.1, -.12 - .5 * (1 - b), 1), (0, -1, 0), 'flat', (.9 - .55 * (1 - b), .1 - .7 * (1 - b), -.4 - .3 * (1 - b))); return dict(hips=(0, (.34 + .05 * (1 - b)) * k, (-.16 * b) * k), hipr=(42 * b, 0, 0), spine=(50 * b + q, 0, 0), neck=(6 * b, 0, 0), head=(14 * b, 0, 0), handL=h(1), handR=h(-1), footL=KN(1, -.50), footR=KN(-1, -.50), face=sorry(t))
     def kneel(t):
         """Stands, sinks to both knees, and bows. Four seconds, then still."""
         a, b = float(ease(np.clip((t - .3) / 1.5, 0, 1))), float(ease(np.clip((t - 1.7) / 1.8, 0, 1))); s, m = watch(0.), bowed(0., 0.); z = bowed(0., 1.); m['footL'] = {**m['footL']}; g = lambda p, q, x: _mix(p, q, x)

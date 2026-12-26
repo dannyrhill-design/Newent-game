@@ -41,8 +41,8 @@ def plates(c, moving=None):
     return out
 def shaft(c, glow=1.):
     """The dark place below: broken rock going down, and a light nobody lit."""
-    n, k = 420, 160; a = np.arange(n) / n * 6.2832; t = np.linspace(0, 1, k); A, Tt = np.meshgrid(a, t); D = Tt ** 1.3 * 34; q = np.stack([np.cos(A).ravel() * 3, np.sin(A).ravel() * 3, D.ravel() * .55], 1); R_ = PIT + .16 + (fbm(q, 5, 3) * 1.1 + .5 * np.abs(fbm(q * 2.1, 4, 8))).reshape(A.shape) * sm(0, .08, Tt) + 1.6 * sm(0, .5, Tt); X, Y = np.cos(A) * R_, np.sin(A) * R_; z0 = Z(X[0], Y[0]); V_ = np.stack([X, Y, z0[None] - D - .0], -1).reshape(-1, 3); i = np.arange(n * k).reshape(k, n); f = np.stack([i[:-1], i[1:], np.roll(i[1:], -1, 1), np.roll(i[:-1], -1, 1)], -1).reshape(-1, 4)[:, ::-1]; mesh4('Shaft', V_, f, stuff('earth'), None, dict(deep=(D / 6).ravel().clip(0, 1)), c)
-    m, nt = material('Below'); p = nt.add('ShaderNodeTexCoord').outputs['Object']; v = nt.add('ShaderNodeTexVoronoi', {0: scaled(nt, nt.add('ShaderNodeVectorMath', {0: p, 1: nt.add('ShaderNodeTexNoise', {0: p}).outputs[1]}).outputs[0], .5)}, feature='DISTANCE_TO_EDGE').outputs[0]; e = nt.add('ShaderNodeEmission', {0: (1, .10, .015, 1), 1: nt.m('MULTIPLY', nt.ss(v, .25, 0., .15, 1.), 14. * glow)}); output(nt, e.outputs[0]); surface('Below', [(-16, -16, -32), (16, -16, -32), (16, 16, -32), (-16, 16, -32)], [(0, 1, 2, 3)], m, coll=c)
+    n, k = 420, 160; a = np.arange(n) / n * 6.2832; t = np.linspace(0, 1, k); A, Tt = np.meshgrid(a, t); D = Tt ** 1.5 * 60; q = np.stack([np.cos(A).ravel() * 3, np.sin(A).ravel() * 3, D.ravel() * .55], 1); R_ = PIT + .16 + (fbm(q, 5, 3) * 1.1 + .5 * np.abs(fbm(q * 2.1, 4, 8))).reshape(A.shape) * sm(0, .08, Tt) + 1.6 * sm(0, .5, Tt); X, Y = np.cos(A) * R_, np.sin(A) * R_; z0 = Z(X[0], Y[0]); V_ = np.stack([X, Y, z0[None] - D - .0], -1).reshape(-1, 3); i = np.arange(n * k).reshape(k, n); f = np.stack([i[:-1], i[1:], np.roll(i[1:], -1, 1), np.roll(i[:-1], -1, 1)], -1).reshape(-1, 4)[:, ::-1]; mesh4('Shaft', V_, f, stuff('earth'), None, dict(deep=(D / 6).ravel().clip(0, 1)), c)
+    m, nt = material('Below'); p = nt.add('ShaderNodeTexCoord').outputs['Object']; v = nt.add('ShaderNodeTexVoronoi', {0: scaled(nt, nt.add('ShaderNodeVectorMath', {0: p, 1: nt.add('ShaderNodeTexNoise', {0: p}).outputs[1]}).outputs[0], .5)}, feature='DISTANCE_TO_EDGE').outputs[0]; e = nt.add('ShaderNodeEmission', {0: (1, .10, .015, 1), 1: nt.m('MULTIPLY', nt.ss(v, .09, 0., .02, 1.), 0. * glow)}); output(nt, e.outputs[0]); surface('Below', [(-16, -16, -57), (16, -16, -57), (16, 16, -57), (-16, 16, -57)], [(0, 1, 2, 3)], m, coll=c)
 def _earth():
     m, nt = material('earth'); MADE['earth'] = m; w = nt.add('ShaderNodeNewGeometry').outputs['Position']; p = nt.add('ShaderNodeTexCoord').outputs['Object']; d = nt.attr('deep').outputs['Fac']; n = nt.noise(p, 2.4, 6, .65); f = nt.noise(p, 26, 4, .7); lay = nt.noise(scaled(nt, p, (.5, .5, 5)), 1., 4); c = ramp(nt, n, (.3, (.045, .024, .015)), (.7, (.16, .075, .042))); c = nt.mix(nt.ss(lay, .5, .62), c, (.10, .070, .048)); c = nt.mix(nt.ss(d, .10, .02), c, (.030, .022, .015)); st = nt.add('ShaderNodeTexVoronoi', {0: scaled(nt, p, 5)}).outputs[0]; c = nt.mix(nt.ss(st, .20, .12), c, (.20, .17, .14)); dress(nt, times_(nt, c, nt.m('ADD', .6, f)), .9, nt.m('ADD', nt.m('MULTIPLY', n, .10), nt.m('MULTIPLY', f, .02)), snow=False); return m
 _earth()
@@ -109,7 +109,7 @@ def day():
     v = build(); sun = Vector((.80, .50, .16)); warm = (1., .62, .34)
     def sky(s, fog=.0016, low=(.50, .40, .34), ex=.55, k=3.2, cover=.55): s['snow'] = 0.; s['fog'] = fog; s['fog_colour'] = list(low); s['fog_low'] = at(0, 0) - 1.; heavens(s, sun, (1., .58, .30), low, (.10, .15, .25), ((.14, .14, .17), (.72, .54, .42)), cover, 1., 1., (.24, .29, .40)); sunlight(s, sun, warm, k, .012); s.view_settings.exposure = ex; s.collection.children.link(v)
     # 1: down out of the morning over the woods
-    s = stage('01 the valley'); sky(s, .0011); c = own(s)
+    s = stage('01 the valley'); sky(s, .00065); s.view_settings.look = 'AgX - Punchy'; c = own(s)
     for i, k in enumerate((0, 1, 3, 5, 7, 11)): x, y, a, _ = HUTS[k]; smoke(f'Hearth smoke {i}', (x, y, at(x, y) + 4.2), .42, 19, 2.2, c, speed=.8, lean=(-.35, -.12), seed=20 + i, colour=(.75, .72, .70))
     r = R0(5)
     for i in range(14): x, y = r.uniform(-14, 14), r.uniform(-45, 18); p = someone_(c, ALL[i % 8], 'trudge', x, y, 0, offset=i * .3); a = r.uniform(0, 6.28); walk(p, [(x, y), (x + 9 * math.cos(a), y + 9 * math.sin(a))], frames=180, z=Z)
@@ -123,7 +123,7 @@ def day():
         if kind == 'staff': b.wood('bark', [(0, 0, -1.02), (.02, 0, .55)], .016, k=20, seed=8, bend=.02); hand(p, e, 'R')
         if kind == 'sticks': [b.wood('bark', [(-.5 + .02 * i, .03 * (i % 4), .03 * (i // 4)), (.5 + .015 * i, .03 * (i % 4) + .02, .03 * (i // 4))], .012, k=6, seed=i) for i in range(16)]; e.parent = p['at']; e.location = (0, -.38, 1.0)
         for o in b.make(kind, c): o.parent = e
-    P = someone_(c, 'edith', 'carry', -2.4, -9.2, face=True, close=True); walk(P, [(-2.4, -9.2), (.6, -18), (1.4, -28)], .86, frames=180, z=Z); props(P, 'basket')
+    P = someone_(c, 'edith', 'carry', -2.6, -6.5, face=True, close=True); walk(P, [(-2.6, -6.5), (-1.2, -18), (1.4, -28)], .62, frames=180, z=Z); props(P, 'basket')
     P = someone_(c, 'wulfric', 'trudge', 2.9, -11.5, face=True, close=True); walk(P, [(2.9, -11.5), (2.2, 0), (0, 12)], .8, frames=180, z=Z)
     P = someone_(c, 'osric', 'carry', 1.7, 3.5, face=True); walk(P, [(1.7, 3.5), (2.6, -8), (2.2, -20)], .9, frames=180, z=Z); props(P, 'sticks')
     P = someone_(c, 'wystan', 'walk', -1.2, -1., face=True); walk(P, [(-1.2, -1), (-1.7, -12), (-1, -24)], 1., frames=180, z=Z)
@@ -176,7 +176,7 @@ def night(pit=False):
         for i, (a, b_) in enumerate(ring(4, 40, 9.2, 13.5)): p = someone_(c, ALL[i % 8], ('cower', 'cry', 'hold', 'cower')[i % 4], a, b_, facing(a, b_, 0, 0), offset=r.uniform(0, 7)); (torch(c, p, 'R', 22., i, 170) if i % 4 in (1, 2) else None)
         z0 = at(0, 0)
         for i in range(3): l = lamp(c, (0, 0, z0 - 10 - 6 * i), (1, .13, .03), 1500., 2.5, 'From below'); l.light_linking.receiver_collection = bpy.data.collections[s.name + ' his body']; key(l.data, 'energy', [(T(1.1), 0.), (T(2.6), 200. * 39.5), (T(5.4), 340. * 39.5), (T(6.6), 150. * 39.5)])
-        smoke('Dust', (0, 0, z0 - 3), 4.4, 15, .06, c, speed=3.2, lean=(.15, .05), seed=50, colour=(.45, .36, .30)); sparks('From the pit', (0, 0, z0 - 4), c, 1600, 6., 17, .30, .013, 4., (3., 1., 0), 7)
+        smoke('Dust', (0, 0, z0 - 3), 4.4, 15, .025, c, speed=3.2, lean=(.15, .05), seed=50, colour=(.45, .36, .30)); sparks('From the pit', (0, 0, z0 - 4), c, 1600, 6., 17, .30, .013, 4., (3., 1., 0), 7)
         cam(s, [(0, (-8.5, -15.6, z0 + 2.6), (0, 0, z0 + 3.4), 26), (2.2, (-7.4, -13.4, z0 + 4.2), (0, 0, z0 + 2.2), 26), (4.6, (-4.6, -10.6, z0 + 7.6), (0, .5, z0 - 2.5), 26), (6.6, (-2.4, -7.4, z0 + 10.2), (0, .3, z0 - 9), 28)], 26, hand=.8)
 def main():
     which, out = sys.argv[1], sys.argv[2]; day() if which == 'day' else night(which == 'pit')
