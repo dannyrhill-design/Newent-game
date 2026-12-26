@@ -84,7 +84,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | Mini map that marks the rooms and finds you have found, and a dot for a hidden find within 10 metres | Built |
 | Arcade machines | Built: one in each pub, each with a full game of its own |
 | Game tokens | Built: thirty about the town, needed to play any machine |
-| Teleporting to anywhere on the map for five tokens | Built |
+| Teleporting to anywhere on the map for five tokens, and one more each time after | Built |
 | Fruit machines and gold coins | Built: one machine in each pub. A gold coin is the fare to the door in the lake |
 | Life, shown as a portrait that decays, onions and game over | Built |
 | Space bar actions | Built. They collect the finds, start the machines, do one thing in each shop, and work the bell and the ferry |
@@ -172,7 +172,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 | **Space** | Do what the screen says, when you are looking at something you can use |
 | **C** | Collection |
 | **M** | Bigger map |
-| **T** | Teleport, with five game tokens or more |
+| **T** | Teleport, with enough game tokens: five the first time, one more each time after |
 | **Q** | Quit a puzzle. It asks first |
 | **Esc** or **P** | Pause |
 | **Space** or **Enter** during the opening flight, and also **Escape** during the intro | Skip it |
@@ -223,7 +223,7 @@ Everything is kept in the player's own browser and nothing is sent anywhere.
 | `newent-doings` | Things the player has, finds collected, and actions already done |
 | `newent-life` | How much life the player has, and which rules have been explained |
 | `newent-puzzles` | Whether the Beast has opened the puzzles, which are solved, whether the door has risen from the lake, and whether Newent has been saved |
-| `newent-purse` | How many game tokens and gold coins the player has |
+| `newent-purse` | How many game tokens and gold coins the player has, and how often they have teleported |
 | `newent-arcade-…` | The best scores on each arcade machine |
 
 **Start over** forgets the rooms, collection, actions, tokens, gold coins and puzzles solved, picks a new street and plays the intro. If Newent had been saved, it is dark, snowy and ruined again. If anything would be lost it says what, and asks first. Settings and arcade scores are kept.
@@ -784,9 +784,11 @@ Every game on every machine in the pubs takes one token, and so does carrying on
 
 ### Teleporting
 
-With five tokens or more a **Teleport** button appears under the mini map, and **T** does the same. The whole round town fills the screen, with everything the bigger map shows, and the town waits. A ring marks where the player would come down, with the name of the street. A click goes there and takes five tokens. On a touch screen the ring follows the finger and the jump is made on letting go; sliding off the map first changes nothing. The arrow keys and Enter work too. **Cancel**, Escape or **T** closes it and costs nothing.
+The first jump takes five tokens, and each one after takes one more than the last: five, six, seven and so on. **Start over** puts it back to five. With enough tokens a **Teleport** button showing the price appears under the mini map, and **T** does the same. The whole round town fills the screen, with everything the bigger map shows, and the town waits. A ring marks where the player would come down, with the name of the street. A click goes there and takes the tokens. On a touch screen the ring follows the finger and the jump is made on letting go; sliding off the map first changes nothing. The arrow keys and Enter work too. **Cancel**, Escape or **T** closes it and costs nothing.
 
-The player comes down on a road or path if there is one within 7 m of the place chosen, or else on the nearest open ground: never in a wall, in the lake, or in a yard with no way out. A click on a building leads to the street by it, not inside. Teleporting works from inside pubs, shops and lobbies, but not in a puzzle, in the maze, on the ferry, in the Red Room, or while meeting the Beast. With fewer than five tokens **T** says how many there are.
+The player comes down on a road or path if there is one within 7 m of the place chosen, or else on the nearest open ground: never in a wall, in the lake, or in a yard with no way out. A click on a building leads to the street by it, not inside. Teleporting works from inside pubs, shops and lobbies, but not in a puzzle, in the maze, on the ferry, in the Red Room, or while meeting the Beast. With too few tokens **T** says what it takes and how many there are.
+
+A jump takes a little over four seconds. The tokens paid come out as a turning wheel while gold dust winds up round the player and the town twists; where they meet, a hole opens on a tunnel of gold and blue light; then the new place opens from the middle, and the player comes down into it in a ring of dust. The health, the map and the buttons are hidden meanwhile, and nothing can be walked into. With **Steady lights** on, or a device set to reduce motion, it is a plain fade instead.
 
 ### Fruit machines and gold coins
 
@@ -1158,7 +1160,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 239 automatic tests in about half a minute. All 239 passed on 26 December 2026.
+`npm test` in `map/` runs 242 automatic tests in about half a minute. All 242 passed on 26 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1266,6 +1268,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | The inside of the church is a soft, psychedelic van Gogh Sistine Chapel, with an inflatable octopus for an altar. The gallery, hymn boards and hanging cross are gone |
 | **26 December** | The map shows a hidden find only from within 10 metres. The ending for doing everything takes all five puzzles and ten finds, instead of five |
 | | Once Newent is saved there is no health system, and the streets are full of people who wave and thank you |
+| | Teleporting gets an animation, and each jump costs one token more than the last |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 

@@ -1,8 +1,10 @@
 /**
- * Teleporting: for five game tokens you can go anywhere on the map. This is the map that fills the screen while you
+ * Teleporting: for a few game tokens you can go anywhere on the map: five the first time, and one more each time after. This is the map that fills the screen while you
  * choose. Where a jump comes down is worked out in world/landing.js, and `main.js` makes it.
  */
 export const FARE = 5;
+/** What the next one costs, after so many. */
+export const fare = (jumps) => FARE + jumps;
 const STRIDE = 8; // metres for each press of an arrow key
 
 /**
@@ -15,9 +17,8 @@ export function bindTeleport({ map, draw, find, name, from }) {
   const paint = () => { due = 0; if (!now) return; atlas.wait = 0; atlas.mark = spot; draw(atlas); }, soon = () => { due ||= requestAnimationFrame(paint); };
   const point = (p) => { aim = p; spot = p && find(p.x, p.z); where.textContent = spot ? name(spot.x, spot.z) : ''; canvas.style.cursor = spot ? 'pointer' : ''; soon(); };
   const shut = () => { now = null; down = null; el.hidden = true; cancelAnimationFrame(due); due = 0; };
-  const leave = () => { if (!now || now.going) return; const { done } = now; shut(); done(null); };
-  const go = async () => { if (!now || now.going || !spot) return; const { done } = now, to = spot; now.going = true; el.classList.add('going'); where.textContent = `Going to ${name(to.x, to.z)}`; await new Promise((r) => requestAnimationFrame(() => setTimeout(r))); /* so that this can be read */ try { await done(to); } finally { shut(); } };
-  const free = () => now && !now.going, over = (e) => atlas.place(e.clientX, e.clientY);
+  const end = (to) => { if (!now) return; const { done } = now; shut(); done(to); }, leave = () => end(null), go = () => { if (spot) end(spot); };
+  const free = () => !!now, over = (e) => atlas.place(e.clientX, e.clientY);
   // a mouse shows the place as it moves; a finger shows it while it is down, and goes when it lifts. Sliding off the map first changes your mind
   canvas.addEventListener('pointerdown', (e) => { if (!free() || e.button) return; down = e.pointerId; canvas.setPointerCapture?.(e.pointerId); point(over(e)); });
   canvas.addEventListener('pointermove', (e) => { if (free() && (down === null || down === e.pointerId)) point(over(e)); });
@@ -35,7 +36,7 @@ export function bindTeleport({ map, draw, find, name, from }) {
   }, true);
   return {
     get on() { return !!now; },
-    /** `done(to)`: told where to go, and may take its time; or null if nobody went. */
-    open(tokens, touch, done) { if (now) return; now = { done, going: false }; spot = aim = null; el.classList.remove('going'); where.textContent = ''; words.textContent = `${touch ? 'Touch the map, and let go where you want to be.' : 'Click where you want to be.'} It takes ${FARE} of your ${tokens} tokens.`; el.hidden = false; canvas.focus({ preventScroll: true }); paint(); },
+    /** `done(to)`: told where to go, or null if nobody went. */
+    open(price, tokens, touch, done) { if (now) return; now = { done }; spot = aim = null; where.textContent = ''; words.textContent = `${touch ? 'Touch the map, and let go where you want to be.' : 'Click where you want to be.'} It takes ${price === tokens ? `all ${price}` : `${price} of your ${tokens}`} tokens${price === tokens ? ' you have' : ''}.`; el.hidden = false; canvas.focus({ preventScroll: true }); paint(); },
   };
 }

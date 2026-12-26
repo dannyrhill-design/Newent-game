@@ -89,15 +89,27 @@ export class Post {
         if (k > .02) f /= k; else f = wide(vUv); // a twig that fell between all four: look further
         gl_FragColor = vec4(min(texture2D(tScene, vUv).rgb, vec3(40.)) * f.a + f.rgb, 1.);
       }` });
-    this.final = new THREE.ShaderMaterial({ uniforms: { tColor: { value: null }, uTime: { value: 0 }, uExposure: { value: 2.1 }, uFade: { value: 0 }, uDread: { value: 0 }, uJoy: { value: 0 }, uWhite: { value: 0 } }, vertexShader: VERT, depthTest: false, depthWrite: false, fragmentShader: `
+    this.final = new THREE.ShaderMaterial({ uniforms: { tColor: { value: null }, uTime: { value: 0 }, uExposure: { value: 2.1 }, uFade: { value: 0 }, uDread: { value: 0 }, uJoy: { value: 0 }, uWhite: { value: 0 }, uWarp: { value: 0 }, uTunnel: { value: 0 }, uTrip: { value: 0 }, uSink: { value: 0 }, uWide: { value: 1 } }, vertexShader: VERT, depthTest: false, depthWrite: false, fragmentShader: `
       varying vec2 vUv; uniform sampler2D tColor; uniform float uTime, uExposure, uFade, uDread, uJoy, uWhite; // uJoy: the last scene's clear, bright colours in place of the night's grey ones
       vec3 aces(vec3 v){ v = mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777) * v; vec3 a = v * (v + .0245786) - .000090537, b = v * (.983729 * v + .4329510) + .238081; return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602) * (a / b), 0., 1.); }
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      // teleporting (warp.js): the town wrung round its middle by uWarp, and a tunnel of light that spreads from the middle as uTunnel goes to 1 (uSink 1), and later opens on the new place from the middle as it goes back (uSink 0)
+      uniform float uWarp, uTunnel, uTrip, uWide, uSink;
+      vec3 tunnel(vec2 p){
+        float r = length(p) + .001, a = atan(p.y, p.x), l = log(r), far = smoothstep(.015, .2, r);
+        float b1 = .5 + .5 * sin(5. * a + 6. * l - uTrip * 9.), b2 = .5 + .5 * sin(-3. * a + 9. * l - uTrip * 13. + 1.6 * sin(2. * a + uTrip * 2.));
+        vec2 g = vec2(a / 6.2832 * 60., l * 3.5 - uTrip * 9.), id = floor(g), f = fract(g) - .5; id.x = mod(id.x, 60.); float s = step(.8, h(id)) * smoothstep(.22, 0., abs(f.x)) * smoothstep(.5, 0., abs(f.y));
+        vec3 v = vec3(.010, .016, .05) + vec3(1., .5, .1) * (pow(b1, 5.) * .5 + pow(b2, 8.) * .4) + vec3(.12, .25, .8) * pow(1. - b1, 3.) * .28 + vec3(1., .88, .66) * s * .9;
+        return v * far * smoothstep(1.5, .35, r) + vec3(1., .78, .45) * (exp(-r * 11.) * 1.2 + exp(-r * 3.) * .12);
+      }
       void main(){
-        vec2 c = vUv - .5; float r = dot(c, c), ab = (.0016 + .006 * uDread) * r;
-        vec3 col = vec3(texture2D(tColor, vUv + c * ab * 4.).r, texture2D(tColor, vUv).g, texture2D(tColor, vUv - c * ab * 4.).b) * uExposure;
+        vec2 c = vUv - .5, uv = vUv, q = c * vec2(uWide, 1.); float r = dot(c, c), ab = (.0016 + .006 * uDread + .05 * uWarp) * r, qr = length(q);
+        if (uWarp > 0.) { float t = uWarp * 3.4 * exp(-qr * 2.4), cs = cos(t), sn = sin(t); uv = clamp(mat2(cs, sn, -sn, cs) * q * (1. - .35 * uWarp * exp(-qr * 2.)) / vec2(uWide, 1.) + .5, .001, .999); }
+        vec3 col = vec3(texture2D(tColor, uv + c * ab * 4.).r, texture2D(tColor, uv).g, texture2D(tColor, uv - c * ab * 4.).b) * uExposure;
         col *= 1. - r * (1.05 * (1. - .7 * uJoy) + uDread); col = aces(col); float l = dot(col, vec3(.2126, .7152, .0722));
         col = mix(vec3(l), col, .84 + .2 * uJoy - .4 * uDread); col = max(mix(col, col * vec3(.93, 1.0, 1.07), smoothstep(.35, .0, l) * (1. - uJoy)), 0.);
+        if (uWarp > 0.) col = mix(col, l * vec3(1.5, .95, .45), .55 * uWarp) + vec3(.9, .45, .1) * uWarp * .12 * smoothstep(.1, .9, qr);
+        if (uTunnel > 0.) { float e = mix(-.4, 1.3, abs(uTunnel - 1. + uSink)), m = abs(uSink - smoothstep(e, e + .3, qr + .035 * sin(5. * atan(q.y, q.x) + uTrip * 8.))); col = mix(col, tunnel(q), m) + vec3(1., .62, .2) * m * (1. - m) * 2.2; }
         col = mix(col, vec3(.060, .072, .088), uFade); col = mix(col, vec3(1., .985, .95), uWhite); col = pow(col, vec3(1. / 2.2)); col += (h(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * .028 * (1. - .6 * uJoy);
         gl_FragColor = vec4(col, 1.);
       }` });
@@ -113,7 +125,7 @@ export class Post {
     this.scene = new THREE.WebGLRenderTarget(w, h, { ...o, samples: this.samples, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) });
     const hw = Math.max(1, w >> 1), hh = Math.max(1, h >> 1);
     this.half = new THREE.WebGLRenderTarget(hw, hh, { ...o, depthBuffer: false }); this.fine = new THREE.WebGLRenderTarget(hw, hh, { ...o, depthBuffer: false }); this.mix = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: false });
-    this.blend.uniforms.uPx.value.set(1 / hw, 1 / hh); this.bloom.setSize(w, h);
+    this.blend.uniforms.uPx.value.set(1 / hw, 1 / hh); this.bloom.setSize(w, h); this.final.uniforms.uWide.value = w / h;
   }
 
   pass(material, target) { this.quad.material = material; this.renderer.setRenderTarget(target); this.quad.render(this.renderer); }
