@@ -333,7 +333,7 @@ Each is bigger inside than out, with its own light and music that ignore the nig
 The brief: the inside of the church as a psychedelic van Gogh reading of the Sistine Chapel, in a soft and bendy room, with an altar that is an inflatable but unsettling sea octopus, realistic and psychedelic at once.
 
 - **The room** is built straight and then bent: nothing moves at your feet, where the walls you bump into are, and more and more does towards the vault. It stays inside the real church, which a test checks.
-- **The paint** is laid stroke by stroke by `chapel/`, along the edges of the picture and round the eddies of a night sky. In the game it creeps, changes colour slowly, and the walls breathe. "Calm motion" in the menu stops all of that.
+- **The paint** is laid stroke by stroke by `chapel/`, along the edges of the picture and round the eddies of a night sky. In the game it creeps, changes colour slowly, and the walls breathe. "Steady lights" in the menu stops all of that.
 - **The octopus** has welded seams, a valve with its stopper in, two rows of suckers down each arm, and spots that open and close in waves. Its eyes follow you and blink. The two arms beside the curtain are solid; the way between them is clear.
 - **The Gold Lobby** and the picture puzzle behind the curtain are as they were.
 
@@ -1154,7 +1154,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 222 automatic tests in about half a minute. All 222 passed on 25 December 2026.
+`npm test` in `map/` runs 231 automatic tests in about half a minute. All 231 passed on 25 December 2026.
 
 | Covers | Examples |
 |---|---|

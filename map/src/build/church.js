@@ -153,7 +153,7 @@ export function church(b, terrain, physics) {
   const lights = [...churchFittings(shell.inside, local, F, (x0, x1, z0, z1, y0, y1) => physics.addBox({ ...at((x0 + x1) / 2, (z0 + z1) / 2), dx: C.dx, dz: C.dz, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, y0: base + F + y0 - 0.3, y1: base + F + y1, seeThrough: true })), [T.x, 3.2, mz, 8]]
     .map(([x, y, z, power]) => ({ ...at(x, z), y: base + y, power, room: "St Mary's Church" })); for (const [z, tint] of [[-15.4, [0.25, 0.9, 1]], [-9, [1, 0.25, 0.75]]]) lights.push({ ...at(28.6, z), y: base + F + 2.6, power: 5, tint, room: "St Mary's Church" }); lights.push({ ...at(T.x + 1.95, T.z + H + 0.55), y: base + 3, power: 3.4 });
 
-  soften(shell.inside, local, (x, z) => Math.max(...HALLS.map((h) => (x > h.x0 && x < h.x1 && z > h.z0 && z < h.z1 ? h.eave + h.rise * (1 - Math.abs(2 * z - h.z0 - h.z1) / (h.z1 - h.z0)) - 0.15 : -Infinity))));
+  soften(shell.inside, local, (x, z) => Math.max(...HALLS.map((h) => (x > h.x0 && x < h.x1 && z > h.z0 && z < h.z1 ? h.eave + h.rise * (1 - Math.abs(2 * z - h.z0 - h.z1) / (h.z1 - h.z0)) - 0.3 : -Infinity))));
 
   // --- walls you can't walk through, floors you can stand on
   const gapX = (z0, z1, x0, x1, top, holes) => { let x = x0; for (const [a, c] of [...holes, [x1, x1]]) { if (a > x) solid(x, a, z0, z1, top); x = c; } }, gapZ = (x0, x1, z0, z1, top, holes) => { let z = z0; for (const [a, c] of [...holes, [z1, z1]]) { if (a > z) solid(x0, x1, z, a, top); z = c; } };
