@@ -83,7 +83,8 @@ One story runs under both games. **The Forsaken** lies in the red clay beneath N
 | Nine buildings to go into, each with a door of its own style | Built. Five of them lead to a puzzle |
 | The Shambles maze and the Living Forest | Built |
 | Twelve shops in the Shambles to go into | Built, each with a space bar action. They are ready for puzzles |
-| The great doorway in the Coffin Maker | Built, and shut |
+| The great doorway in the Coffin Maker | Built. Opens once the grave of the Vile One has been read |
+| The Newent Catacombs, a second game below the first | Built, but for its two ending films |
 | The catacombs behind it | **Planned** |
 | Three pubs, bigger inside than out, with 28 customers | Built |
 | Onion Fayre, Birds of Prey Centre, scarecrow fields, ghost railway halt | Built |
@@ -382,7 +383,7 @@ Each has a street door that shows its trade, a room a little bigger than its hou
 | The Clock Mender | dozens of clocks, a case of watches, a great clockwork turning on the back wall | Listen to the watches |
 | The Butcher | white tiles, carcasses on rails, a pig's head on the counter | Look the pig in the eye |
 | The Apothecary | hundreds of bottles, a jar of leeches, a crocodile under the ceiling | Tap on the leech jar |
-| The Coffin Maker | a hall far bigger than its house: a workshop at the front, coffins racked up both walls, one on trestles whose lid lifts, and at the end a great bronze doorway, shut | Lift the lid; Try the great doors |
+| The Coffin Maker | a hall far bigger than its house: a workshop at the front, coffins racked up both walls, one on trestles whose lid lifts, and at the end a great bronze doorway | Lift the lid; Try the great doors |
 | Glass Eyes | two hundred eyes that follow you, and one very large one | Stare back |
 | The Museum of Board Games | a floor that is a chessboard, with pieces as tall as you, and a spirit board | Put a finger on the planchette |
 | The Bird Stuffer | owls and crows under glass domes | Tap on the glass |
@@ -399,7 +400,13 @@ Each has a street door that shows its trade, a room a little bigger than its hou
 
 At the end of the Coffin Maker stands a doorway after Rodin's *The Gates of Hell*, about six metres wide and nine tall, some 1.4 times the size of the real one. Figures fall and climb over both doors and the posts beside them. The Thinker sits above, under a row of heads, and three Shades stand on top. Firelight shows through the crack between the doors. The shop is 14 by 18.5 metres and 11.5 high, so that the doorway towers over you.
 
-**Planned:** it is the way into the catacombs, which are not built yet. Until then the doors stay shut: try them, and something on the other side tries them too.
+It is the way down to the catacombs. The doors stay shut until you have read the one red gravestone in St Mary's churchyard, "The Vile One", which warns you to resist. Until then something on the other side tries them too. They open on an old brass lift, and its assistant tells you what going down means. **Stay Above** shuts the doors again; **Continue Below** begins the second game.
+
+#### The Newent Catacombs and The Triumph of the Forsaken
+
+Below you are on the other side: you serve the Forsaken, and have one hour to find seven vials of blood in eighty rooms. There is no health and nothing else to collect. The rooms lie in a rough circle, new in every game, each with two doors or more, some joined by tunnels. They come in 24 styles of seven kinds: French palaces, old churches, painted rooms, glasshouses, an English manor, children's play rooms and water rooms, one of each kind hiding a vial. There a statue of Him points towards it. The map shows only what you have seen: a vial's room is red, and green once you have it. Souls wander the rooms, and those with a question mark over their heads tell you where to look. All seven vials bring the triumph; an hour gone brings the failure. Both then return you to the town.
+
+How it is built: [`catacombs/README.md`](../catacombs/README.md).
 
 ![The Coffin Maker and the great doorway](pictures/coffin-maker-gates.jpg)
 
@@ -1329,6 +1336,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Once Newent is saved there is no health system, and the streets are full of people who wave and thank you |
 | | Teleporting gets an animation, and each jump costs one token more than the last |
 | | A doorway after Rodin's *Gates of Hell* in the Coffin Maker, for catacombs to come. The shop becomes a hall, bigger inside than out, so that the doorway is imposing |
+| | The Newent Catacombs: a second game below the first, reached by a lift behind the great doorway. A page of its own, so that neither game holds the other in memory |
 | | The opening and the endings are told as one cosmic horror story with the catacombs, from the side of those who resist the Forsaken. The film and the three endings get a narrator |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.

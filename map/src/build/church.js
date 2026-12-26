@@ -276,6 +276,7 @@ export function churchyard(b, terrain, physics) {
       physics.addBox({ x, z, dx: -C.dz, dz: C.dx, hx: w / 2, hz: 0.1, y0: y - 1, y1: y + h, seeThrough: true });
     }
   }
+  const vile = vileOne(b, terrain, physics, (x, z) => free(x, z, 0.75), taken);
   // war memorial: a tall cross on steps by the path
   const m = { x: 93.6, z: -98.4 }, my = terrain.height(m.x, m.z);
   b.frame(frameAt(m.x, my, m.z, C.dx, C.dz));
@@ -307,6 +308,27 @@ export function churchyard(b, terrain, physics) {
     const a = s > 0 ? 1.9 : 1.2; b.m.multiply(new THREE.Matrix4().makeRotationY(s > 0 ? a : -a).setPosition(-s * 0.33, 0, 0)); if (s < 0) b.m.multiply(new THREE.Matrix4().makeRotationZ(-0.09));
     for (let i = 0; i < 8; i++) b.box('iron', -s * (0.08 + i * 0.17), 0.95, 0, 0.024, 1.6, 0.024); for (const h of [0.3, 1.1, 1.65]) b.box('iron', -s * 0.67, h, 0, 1.3, 0.04, 0.04);
   }
+  return { vile };
+}
+
+/** The grave that unlocks the way to the catacombs: dark red among the grey, at the back of the churchyard, a red ember at its foot, and the only one that faces the church. */
+function vileOne(b, terrain, physics, free, taken) {
+  const near = [71, -139], spot = Array.from({ length: 160 }, (_, i) => { const a = i * 2.4, r = 0.55 * Math.sqrt(i); return [near[0] + Math.cos(a) * r, near[1] + Math.sin(a) * r]; }).find(([x, z]) => free(x, z)); if (!spot) throw new Error('No room for the Vile One');
+  const [x, z] = spot, y = terrain.height(x, z), RED = [1.25, 0.09, 0.07], DEEP = [0.62, 0.05, 0.045]; taken.push([x, z, 1.1]);
+  b.frame(frameAt(x, y, z, C.dz, -C.dx));
+  b.box('stone', 0, 0.06, 0, 1.12, 0.3, 0.42, null, DEEP); b.box('stone', 0, 0.86, 0, 0.8, 1.36, 0.17, null, RED); const top = (k) => [0.4 * (1 - k), 1.54 + 0.34 * (1 - (1 - k) ** 2) ]; // a head drawn up to a point
+  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const [u0, v0] = top(i / 5), [u1, v1] = top((i + 1) / 5), p = (u, v, w) => [s * u, v, w], o = s > 0 ? (q) => q : (q) => q.slice().reverse(); b.quad('stone', ...o([p(0, 1.54, 0.085), p(u0, v0, 0.085), p(u1, v1, 0.085), p(0, 1.54, 0.085)]), undefined, RED); b.quad('stone', ...o([p(0, 1.54, -0.085), p(0, 1.54, -0.085), p(u1, v1, -0.085), p(u0, v0, -0.085)]), undefined, RED); b.quad('stone', ...o([p(u0, v0, 0.085), p(u0, v0, -0.085), p(u1, v1, -0.085), p(u1, v1, 0.085)]), undefined, RED); }
+  for (const s of [-1, 1]) { b.box('stone', s * 0.47, 0.72, 0, 0.13, 1.1, 0.2, null, DEEP); b.box('stone', s * 0.47, 1.34, 0, 0.17, 0.14, 0.24, null, DEEP, 0.55); }
+  b.quad('vile', [-0.36, 0.42, 0.088], [0.36, 0.42, 0.088], [0.36, 1.5, 0.088], [-0.36, 1.5, 0.088], [[0, 0], [1, 0], [1, 1], [0, 1]], [1, 1, 1]);
+  physics.addBox({ x, z, dx: C.dz, dz: -C.dx, hx: 0.56, hz: 0.22, y0: y - 1, y1: y + 1.8, seeThrough: true }); b.m.identity(); return { x, y: y + 1.05, z, fire: { x: x + C.dx * 0.6, y: y + 0.3, z: z + C.dz * 0.6, power: 0.55, tint: [1, 0.16, 0.08] } };
+}
+
+/** The words cut into it. */
+export function vileWords() {
+  const c = Object.assign(document.createElement('canvas'), { width: 256, height: 384 }), g = c.getContext('2d'); g.clearRect(0, 0, 256, 384); g.textAlign = 'center'; g.textBaseline = 'middle';
+  const cut = (t, y, size, wide = 236) => { g.font = `700 ${size}px Georgia, "Times New Roman", serif`; g.fillStyle = '#5c1712'; g.fillText(t, 129.5, y + 2, wide); g.fillStyle = '#d9a566'; g.fillText(t, 128, y, wide); };
+  cut('HERE LIES', 118, 26); cut('THE', 172, 44); cut('VILE ONE', 224, 58); cut('MAY HE NEVER WAKE', 290, 21); g.strokeStyle = '#d9a566'; g.lineWidth = 3; g.beginPath(); g.ellipse(128, 52, 46, 22, 0, 0, 7); g.moveTo(128, 34); g.lineTo(128, 70); g.moveTo(40, 318); g.lineTo(216, 318); g.stroke(); // a shut eye with a slit in it
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.35, roughness: 0.6, vertexColors: true, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.05, polygonOffset: true, polygonOffsetFactor: -1 });
 }
 
 /** One gravestone standing (or fallen) in the current frame. Returns its size, or null if it is flat. */

@@ -1,0 +1,5 @@
+{
+  "base": "https://media.thenewenthorror.uk/catacombs/",
+  "triumph": { "length": 280, "sizes": [1440, 1080, 720] },
+  "failure": { "length": 48, "sizes": [1440, 1080, 720] }
+}

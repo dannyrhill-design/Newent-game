@@ -59,7 +59,8 @@ import { share } from './fx/lights.js';
 import { marketHouse } from './build/marketHouse.js';
 import { groundMask, water, MASK_SPAN } from './build/ground.js';
 import { signAtlas, kiosk, ringSeat, boundaryWalls, models, debris } from './build/props.js';
-import { church, churchyard } from './build/church.js';
+import { church, churchyard, vileWords } from './build/church.js';
+import { WayBelow, fromBelow } from './below.js';
 import { ChapelPaint } from './fx/chapel.js';
 import { Octopus } from './fx/octopus.js';
 import { ivy, treeKit, evergreenKit, litterKit } from './build/vegetation.js';
@@ -132,6 +133,9 @@ export const QUALITY = {
   ultra: { mirror: 2048, glass: 2048, ratio: 2, least: 1.5, steps: 48, samples: 8, moon: 8192, snow: 36000, plants: 1.4, lamps: 12, far: 240, views: 4096, still: true },
 };
 
+/** Just outside a door, looking at it. */
+const outside = ({ x, z, nx, nz }) => ({ x: x + nx * 1.1, z: z + nz * 1.1, yaw: Math.atan2(nx, nz) });
+
 async function start() {
   const ui = bindUI(), saved = ui.settings;
   const level = QUALITY[params.get('q')] ? params.get('q') : saved.quality, Q = QUALITY[level];
@@ -164,8 +168,8 @@ async function start() {
   const box = { x: 6.3, z: 4.05 }; kiosk(street, box.x, terrain.height(box.x, box.z), box.z, 2.4, physics);
   ringSeat(street, 8.7, terrain.height(8.7, 5.6), 5.6, physics); add(street.build(mats), -10, -90, 250);
   await pause('Ringing the changes');
-  const minster = new Batch(), yard = new Batch(), stMary = church(minster, terrain, physics); churchyard(yard, terrain, physics);
-  fires.push(...stMary.lights, ...mh.lights);
+  const minster = new Batch(), yard = new Batch(), stMary = church(minster, terrain, physics), { vile } = churchyard(yard, terrain, physics); mats.vile = vileWords();
+  fires.push(...stMary.lights, ...mh.lights, vile.fire);
   hung.push(...hall.doors, ...minster.doors); const gates = new StreetDoors(hung, mats); for (const d of gates.list) add(d.group, d.place.x, d.place.z, 2, 110);
   const nave = minster.build(mats), panes = nave.children.filter((o) => o.name === 'moonglass'); add(nave, 88, -118, 30, 320); const paint = new ChapelPaint(BASE, stMary.floor, aniso, (t) => renderer.initTexture(t)), altar = new Octopus(stMary.frame, level), chapel = minster.inside.build(paint.mats, { castShadow: false }); chapel.add(altar.group); add(chapel, 88, -118, 20, 30); add(yard.build(mats), 97, -112, 48);
   for (const t of rows.values()) {
@@ -180,7 +184,7 @@ async function start() {
   /** Repaint the ground map when the player nears the edge of the last one. */
   const repaint = (x, z) => { const at = gu.gAt.value, room = MASK_SPAN / 2 - Q.far - 12; if (Math.max(Math.abs(at.x - x), Math.abs(at.y - z)) < room) return; at.set(Math.round(x), Math.round(z)); mask.draw(at.x, at.y); gu.gMask.value.needsUpdate = true; };
   const stream = new Stream(scene); const orbs = new Orbs({ homes: town.orbs, surface: town.surface, physics, trees: town.lakeTrees }), wisps = new OrbLights(orbs, terrain, town.surface); if (!SAVED) add(wisps.group, 78, -252, 215, Q.far); const beast = new Beast({ seed: 1 + Math.floor(Math.random() * 1e6), spots: network(town.trails, (x, z) => town.stroll(x, z) && terrain.roadEdge(x, z) > 1.5 && !physics.blocked(x, z, 0.45)), physics, terrain }), him = new BeastView(beast); scene.add(him.group); const wood = treeKit(terrain, mats.bark, renderer); fillStream(stream, { town, terrain, mats, signs, plates, gltf, far: Q.far, plants: Q.plants, kits: { trees: wood, giants: giantKit(terrain, mats.bark), flora: floraKit(terrain, gltf.fern_02), dark: evergreenKit(terrain), living: livingKit(mats.bark), litter: litterKit(terrain, physics, Q.plants) } });
-  const begins = startingPlaces(terrain, physics), HOME = ENDING ? onTheBank(endingPlaces(terrain.lake, town.decks)) : TRYING === 'birds' ? { x: -14, z: -300, yaw: -1.03 } : pickStart(begins, physics, terrain, Math.random, beast.pos); // somewhere different every visit
+  let came = fromBelow(); const begins = startingPlaces(terrain, physics), HOME = came ? outside(lane.doors.coffins) : ENDING ? onTheBank(endingPlaces(terrain.lake, town.decks)) : TRYING === 'birds' ? { x: -14, z: -300, yaw: -1.03 } : pickStart(begins, physics, terrain, Math.random, beast.pos); // somewhere different every visit
   /** Have everything round a spot built before it is seen. */
   const ready = (x, z) => { repaint(x, z); stream.update(x, z); while (stream.work(1000)); };
   await pause(either('Letting it rot', 'Mowing the grass')); repaint(HOME.x, HOME.z); stream.update(HOME.x, HOME.z); for (let k = 0; stream.work(60) && k < 400; k++) await new Promise((q) => setTimeout(q));
@@ -313,7 +317,7 @@ async function start() {
   let glow = 1, bright = saved.brightness ?? 1; function brighten(k = bright) { bright = k; post.final.uniforms.uExposure.value = (ascent?.on && ascent.exposure ? ascent.exposure : ascent?.on || sunny() ? SAVED ? 1.9 * glow : 1.55 : 4.4) * k; }
   if (!SAVED) brighten();
   addEventListener('keydown', (e) => { if (!player.enabled || e.repeat) return; if (e.code === 'KeyM') map.toggle(); if (e.code === 'KeyC') showCollection(); });
-  document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && player.enabled && !player.touch && !game) ui.pause(); });
+  document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && player.enabled && !player.touch && !game && below.state !== 'asking') ui.pause(); });
   canvas.addEventListener('pointerdown', () => { if (playing && player.enabled && !player.touch && !game && !document.pointerLockElement) lockMouse(); });
 
   // look at something and press the space bar
@@ -388,7 +392,9 @@ async function start() {
   };
   ui.onJump(jump); addEventListener('keydown', (e) => { if (e.code === 'KeyT' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) jump(); });
 
-  for (const s of Object.values(shops.all)) { for (const a of [s.fit.act, ...(s.fit.more || [])]) if (a) actions.add({ id: `shop-${s.id}${a.name ? `-${a.name}` : ''}`, at: () => shops.at(s.id, a), size: a.size, reach: 1.9, when: () => doors.inside?.id === s.id, does: a.does, says: a.says, run: () => { if (a.opens) s.movers.toggle(a.opens); if (sound.ctx) sound.close(() => (a.sound === 'rumble' ? sound.burst(sound.brown, 'lowpass', 140, 40, 1.4, 2.6, 0, 0.5) : a.sound === 'tick' ? [...Array(14).keys()].forEach((i) => sound.tick(i % 3, i * 0.11))  : sound.creak(0.05))); } }); }
+  for (const s of Object.values(shops.all)) { for (const a of [s.fit.act, ...(s.fit.more || [])]) if (a && a.name !== 'gates') actions.add({ id: `shop-${s.id}${a.name ? `-${a.name}` : ''}`, at: () => shops.at(s.id, a), size: a.size, reach: 1.9, when: () => doors.inside?.id === s.id, does: a.does, says: a.says, run: () => { if (a.opens) s.movers.toggle(a.opens); if (sound.ctx) sound.close(() => (a.sound === 'rumble' ? sound.burst(sound.brown, 'lowpass', 140, 40, 1.4, 2.6, 0, 0.5) : a.sound === 'tick' ? [...Array(14).keys()].forEach((i) => sound.tick(i % 3, i * 0.11))  : sound.creak(0.05))); } }); }
+  // the way down to the catacombs: the red grave, the great doorway, the lift and the choice (below.js)
+  const below = new WayBelow({ actions, shops, sound, ui, mats: pubMats, stone: vile, renderer, scene, camera, leave: (to) => { location.href = to; }, hold: (on, mouse) => { if (on) { player.held = true; player.keys.clear(); player.vel.set(0, 0, 0); actions.look(null); if (mouse && document.pointerLockElement) document.exitPointerLock(); } else { player.held = false; if (player.enabled && !player.touch) lockMouse(); } } }); below.at = () => doors.inside?.id;
   const flick = (t, s) => { const a = Math.sin(t * 7.1 + s) * Math.sin(t * 3.3 + s * 2) + Math.sin(t * 23.7 + s * 3) * 0.35; const cut = Math.sin(t * 0.37 + s) * Math.sin(t * 0.91 + s * 1.7); return cut > 0.62 ? (a > 0.3 ? 0.5 : 0.04) : 0.86 + a * 0.1; };
   const lampGlow = new THREE.Color(0xffb878), lampCol = new THREE.Color(1, 0.62, 0.30), uL = flurry.u.uLamp.value, uC = flurry.u.uLampCol.value;
 
@@ -495,7 +501,7 @@ async function start() {
     for (const [f, back, up] of [[headlamp, -1.2, 1.9], [cab, 7.4, 2.1]]) { const z = train.at - back; Object.assign(f, train.running && z > LINE.z0 && z < LINE.z1 + 3 ? { x: LINE.put(LINE.x, z)[0], z: LINE.put(LINE.x, z)[1], y: train.y(z) + up } : { y: -50, z: 9999 }); }
   };
   let title = null, arriving = 1; const DOWN = 4.8;
-  const arrive = (k = 0) => { quieten(1); if (title?.on) { title.dispose(); if (!SAVED) { brighten(); post.final.uniforms.uJoy.value = 0; } } playing = true; arriving = k; fade = k < 1 ? 1 : 0; fadeTo = 0; if (k >= 1) { player.held = false; ui.meeting(false); } };
+  const arrive = (k = 0) => { quieten(1); if (title?.on) { title.dispose(); if (!SAVED) { brighten(); post.final.uniforms.uJoy.value = 0; } } playing = true; arriving = k; fade = k < 1 ? 1 : 0; fadeTo = 0; if (k >= 1) { player.held = false; ui.meeting(false); if (came) ui.note('Newent Above. The lift has gone back down without you.'); came = null; } };
   // the film that begins a new game: the town as it was, the globe closing over it, and the ruin coming in. Its picture is `title`'s, its times are in world/film.js
   let score = null;
   /** Its music, from wherever it has got to. A browser allows none before the first click or key. */
@@ -521,6 +527,7 @@ async function start() {
     clock += dt; wx.update(dt); if (playing) { conclude(dt); player.update(dt); doors.update(dt, player); halls.update(dt, player); if (player.enabled) trials.update(dt); gates.update(dt, player.pos); if (him.ready) beast.push(player.pos); } else player.sync(0);
     if (arriving < 1) { arriving = Math.min(1, arriving + real / DOWN); if (arriving < 1) descend(camera, arriving); else arrive(1); }
     if (warp.on) { warp.update(Math.min(real, 0.1), player.pos, camera, canvas.height); camera.position.y += warp.lift; camera.fov = wide * warp.wide; camera.updateProjectionMatrix(); }
+    if (playing) { below.update(dt); below.carry(camera); }
     camera.updateMatrixWorld();
     // the glass at the edge of the world
     globe.update(dt, clock, player, camera.position, wx.moon); sinceKnock += dt; if (playing && globe.near < 0.5) { if (!touched) { touched = true; sinceKnock = 0; sound.glass(); ui.note('Glass. The whole town is under it.'); } } else if (globe.near > 1.2 && sinceKnock > 1.5) touched = false;
@@ -562,7 +569,7 @@ async function start() {
     if (playing && player.enabled && !player.held) live(dt); if (!pub) onionView.update(dt, camera.position, calm);
     if (playing && !pub && !SAVED) watcher.update(dt, camera, wx.moon);
     const wd = watcher.roamer.visible ? watcher.roamer.position.distanceTo(camera.position) : 99, dread = Math.max(Math.max(0, 1 - (wd - 9) / 9) * 0.6, pub || SAVED ? 0 : train.chill); post.final.uniforms.uDread.value += (dread - post.final.uniforms.uDread.value) * Math.min(1, dt * 1.5);
-    post.final.uniforms.uFade.value = Math.max(fade, warp.veil, meeting.fade, doors.veil, halls.veil, ending.veil, bigTop.veil, doorway.veil); sound.update(dt, { snow: wx.snow, covered: covered(), time: T, church: toChurch(), moods: mood, fine: SAVED }); if (SAVED) summer(dt);
+    post.final.uniforms.uFade.value = Math.max(fade, warp.veil, meeting.fade, doors.veil, below.veil, halls.veil, ending.veil, bigTop.veil, doorway.veil); sound.update(dt, { snow: wx.snow, covered: covered(), time: T, church: toChurch(), moods: mood, fine: SAVED }); if (SAVED) summer(dt);
     if (lifted >= 0 && player.enabled) { lifted += dt; const k = Math.min(1, lifted / WHITE); post.final.uniforms[how === 'birds' ? 'uFade' : 'uWhite'].value = k * k; if (k === 1 && !ascent && how === 'birds' && lifted > WHITE + 0.1) readyAscent().catch((e) => { console.error(e); location.reload(); }); if (k === 1 && ascent?.compiled) beginAscent(); }
   }
   // the people of the saved town, out in the streets to thank you
@@ -604,7 +611,7 @@ async function start() {
   /** Back at the snow globe, to begin from a new place with everything found and solved as it was. */
   const backToStart = async (now = false) => {
     player.enabled = false; document.body.dataset.state = 'loading'; ui.meeting(false); if (document.pointerLockElement) document.exitPointerLock(); await pause('Turning it over'); endAscent();
-    if (title?.on) title.dispose(); warp.stop(); ui.warping(false); playing = false; arriving = 1; room = null; doors.reset(); player.ride(null); ending.reset(); finale.reset(); bigTop.reset(); doorway.reset(); hush(); roost.reset(); stand(null); meeting.reset(); sound.music?.duck?.(false); ui.caption(''); ui.note(''); player.held = false;
+    if (title?.on) title.dispose(); warp.stop(); ui.warping(false); playing = false; arriving = 1; room = null; doors.reset(); player.ride(null); ending.reset(); finale.reset(); bigTop.reset(); doorway.reset(); below.reset(); hush(); roost.reset(); stand(null); meeting.reset(); sound.music?.duck?.(false); ui.caption(''); ui.note(''); player.held = false;
     beast.slipAway(camera.position); orbs.scatter(); Object.assign(HOME, pickStart(begins, physics, terrain, Math.random, player.pos)); player.place(HOME.x, HOME.z, HOME.yaw, 0.04); life.reset(); raptors.reset(); ui.drain((drinking = false)); for (const k of Object.values(onions)) k.reset(); freshOnions(HOME);
     await pause(either('Letting it rot', 'Mowing the grass')); repaint(HOME.x, HOME.z); stream.update(HOME.x, HOME.z); for (let k = 0; stream.work(60) && k < 400; k++) await new Promise((q) => setTimeout(q)); cull(HOME.x, HOME.z); recentre(HOME.x, HOME.z);
     await pause(either('Shaking the snow', 'Opening the curtains')); await openGlobe(now);
@@ -617,7 +624,7 @@ async function start() {
   const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e)).then(() => Promise.all([portrait.load(BASE, renderer), ...Object.values(SPEECHES).flat().map((s) => sound.record(voice(s)))])).catch((e) => console.warn('The Beast has lost his tongue:', e));
   const finds = new Finds(town.finds, BASE, { renderer, scene, camera, anisotropy: aniso }); seek = finds;
   const stirring = arms.load(BASE, renderer, scene, camera).catch((e) => console.warn('Nothing stirs in the lake:', e));
-  if (params.has('test')) window.newent = { roost, eagleView, seen, tell, get aside() { return aside; }, get lifted() { return lifted; }, warp, grateful, teleport, jump, landing, doorway, doorwayView, shared, mats, pubMats, heavens, moon, ambient, get ascent() { return ascent; }, readyAscent, enough, ending, bigTop, bigTopView, open, intoLight, finale, redRoom, fetchEnding, stand, opening, narration, PUZZLES, quest, halls, hallView, trials, ways, gates, life, onions, onionView, startOver, actions, collection, showCollection, machines, playGame, purse, tokens, brass, get game() { return game; }, patrons, carousel, owls, crows, birds, train, raptors, grounds, haunting, mouths, taverns, clubbers, clubShow, shops, fronts, doors, swap, globe, found, rooms, finds, town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, lake, deep, arms, patches, cull, recentre, post, built, orbs, wisps, fires, beast, him, waking, prepareSpeech, SPEECHES, stirring, meeting, portrait, sound, HOME, get title() { return title; }, get arriving() { return arriving; }, QUALITY, level, play: () => { arrive(1); }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
+  if (params.has('test')) window.newent = { below, vile, roost, eagleView, seen, tell, get aside() { return aside; }, get lifted() { return lifted; }, warp, grateful, teleport, jump, landing, doorway, doorwayView, shared, mats, pubMats, heavens, moon, ambient, get ascent() { return ascent; }, readyAscent, enough, ending, bigTop, bigTopView, open, intoLight, finale, redRoom, fetchEnding, stand, opening, narration, PUZZLES, quest, halls, hallView, trials, ways, gates, life, onions, onionView, startOver, actions, collection, showCollection, machines, playGame, purse, tokens, brass, get game() { return game; }, patrons, carousel, owls, crows, birds, train, raptors, grounds, haunting, mouths, taverns, clubbers, clubShow, shops, fronts, doors, swap, globe, found, rooms, finds, town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, lake, deep, arms, patches, cull, recentre, post, built, orbs, wisps, fires, beast, him, waking, prepareSpeech, SPEECHES, stirring, meeting, portrait, sound, HOME, get title() { return title; }, get arriving() { return arriving; }, QUALITY, level, play: () => { arrive(1); }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
   else renderer.setAnimationLoop(frame);
 }
 
