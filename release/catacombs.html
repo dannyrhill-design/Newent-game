@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Newent Catacombs and The Triumph of the Forsaken</title>
+<meta name="description" content="Eighty rooms under the town of Newent, seven vials of blood, and one hour.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23120606'/><path d='M8 2c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z' fill='%23b01c14'/></svg>">
+  <script type="module" crossorigin src="./assets/catacombs-PYXcafr5.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/catacombs-CqeTNtbc.css">
+</head>
+<body data-state="loading">
+<canvas id="view" aria-label="The Newent Catacombs"></canvas>
+<form id="menu">
+  <header><h1><span>The Newent Catacombs</span><small>and The Triumph of the Forsaken</small></h1><p>You serve Him now. Seven vials of blood lie hidden in eighty rooms. Find them within the hour, and He will rise.</p></header>
+  <div class="go"><button id="enter" disabled>Go below</button><button id="again" type="button" hidden>Start over</button><button id="home" type="button">Back to Newent Above</button></div>
+  <div id="load"><span id="status" role="status">Going down</span><i><b id="bar"></b></i></div>
+  <p class="keys mouse"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>Space</kbd> do what it says <kbd>M</kbd> bigger map <kbd>Esc</kbd> stop</p>
+  <p class="keys touch">The joystick walks and turns you. Drag anywhere else to look around. Tap what it says to do it, and the map to make it bigger.</p>
+  <p class="keys">Where a statue of Him stands, a vial is near: look where He points. Souls with a question mark will tell you where to go. Rooms that hide a vial are red on the map, and turn green once you have it.</p>
+  <label class="check"><input type="checkbox" name="calm"><span>Steady lights<small>Candles and torches stop flickering, and nothing shakes.</small></span></label>
+  <label class="check touch"><input type="checkbox" name="steer"><span>One-thumb walking<small>The joystick turns you as you walk.</small></span></label>
+  <label class="check touch"><input type="checkbox" name="flip"><span>Reverse looking around</span></label>
+  <label class="check touch"><input type="checkbox" name="swap"><span>Joystick on the right</span></label>
+  <fieldset>
+    <label>Picture quality<select name="quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra, for strong computers</option></select></label>
+    <label>Volume<input type="range" name="volume" min="0" max="1" step="0.05"></label>
+    <label>Music<input type="range" name="music" min="0" max="1" step="0.05"></label>
+    <label>Look speed<input type="range" name="sensitivity" min="0.3" max="2.5" step="0.1"></label>
+    <label>Brightness<input type="range" name="brightness" min="0.6" max="2.2" step="0.1"></label>
+  </fieldset>
+  <footer><span id="fps"></span><a href="./credits.html">Sources and credits</a></footer>
+</form>
+<div id="top"><b id="clock" role="timer">60:00</b><ul id="vials" aria-label="Vials found"></ul></div>
+<p id="note" role="status"></p>
+<button id="act" type="button" hidden><kbd>Space</kbd><span></span></button>
+<p id="caption" aria-live="assertive"></p>
+<button id="map" type="button" aria-label="Map. Press to make it bigger or smaller" aria-pressed="false"><canvas></canvas><span></span></button>
+<nav><button id="pause" type="button" aria-label="Stop, and open the menu">Stop</button></nav>
+<div id="film"></div><button id="skip" type="button" hidden>Skip</button><button id="close" type="button" hidden>Close, and go back to Newent</button>
+</body>
+</html>
