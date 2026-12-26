@@ -9,6 +9,7 @@ films. Stop it whenever you like: run it again and it goes on where it stopped.
     --step 1           every frame; 2 gives half as many, for a try-out that still moves
     --samples 24       more is cleaner and slower
     --shots "roar,pit" only shots with these words in their names
+    --hours 22-10      only make frames between these hours of the day; outside them it stops by itself
     --test             one frame from the middle of every shot
     --join             only make the films from the frames already there
 
@@ -20,7 +21,10 @@ FILMS = json.load(open(os.path.join(HOME, 'shots.json')))   # each film's shots 
 def choices():
     p = argparse.ArgumentParser()
     for n, d in (('--width', 2560), ('--step', 1), ('--samples', 24)): p.add_argument(n, type=int, default=d)
-    p.add_argument('--shots', default=''); p.add_argument('--test', action='store_true'); p.add_argument('--join', action='store_true'); p.add_argument('--cycles', action='store_true'); return p.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
+    p.add_argument('--shots', default=''); p.add_argument('--hours', default=''); p.add_argument('--test', action='store_true'); p.add_argument('--join', action='store_true'); p.add_argument('--cycles', action='store_true'); return p.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
+def allowed(a):
+    if not a.hours: return True
+    x, y = map(int, a.hours.split('-')); h = time.localtime().tm_hour; return x <= h < y if x < y else h >= x or h < y
 def whole(path):
     """Is this picture finished? One that was cut short by a stop is made again."""
     try:
@@ -45,6 +49,7 @@ def render(a, folder):
         if not L: continue
         ready(s, a); first, last = s.frame_start, s.frame_end; os.makedirs(os.path.dirname(name(folder, s['film'], s.name, 1)), exist_ok=True)
         for f in L:
+            if not allowed(a): return print(f'Outside {a.hours}: stopped before frame {f} of {s.name}. Run it again to go on.', flush=True)
             t = time.time(); p = name(folder, s['film'], s.name, f); s.frame_start = s.frame_end = f; s.render.filepath = p[:-9] + '#####'; bpy.ops.render.render(animation=True, scene=s.name); made += 1
             if not whole(p): sys.exit(f'Frame {f} of {s.name} could not be written')
             print(f'{s.name}, frame {f}: {time.time() - t:.1f} s. {made} of {total} done, about {(time.time() - t0) / made * (total - made) / 3600:.1f} hours left in this file', flush=True)
