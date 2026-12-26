@@ -11,6 +11,10 @@ from mathutils import Matrix, Quaternion, Vector
 from shotlib import *
 from times import FPS, SHOTS
 SPAN = {n: (a, b) for n, a, b in SHOTS}
+def _no_snow_means_none():
+    """The first trailer's snow always whitens the distance; here a scene may have no snow at all."""
+    g = group_snow(); nt = NT(g); o = next(n for n in nt.n if n.type == 'GROUP_OUTPUT'); l = o.inputs[0].links[0]; src = l.from_socket; nt.l.remove(l); nt.put(o.inputs[0], nt.m('MULTIPLY', src, nt.ss(scene_value(nt, 'snow').outputs['Fac'], .0, .22)))
+_no_snow_means_none()
 def T(t): return t * 24 + 1.   # a moment, in seconds into the shot, as a step
 
 
@@ -54,3 +58,9 @@ def still(s, path, t=None, w=960, spp=24, crop=None):
     s.frame_start = s.frame_end = f; r.filepath = path + '~'; bpy.ops.render.render(animation=True, scene=s.name); os.replace(f'{path}~{f:04d}.jpg', path); s.frame_start, s.frame_end = 1, s['pictures']
 def quality(s, spp):
     c = s.cycles; c.samples = spp; c.use_adaptive_sampling = spp > 64; c.adaptive_threshold = .02; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 10; c.diffuse_bounces = 4; c.glossy_bounces = 5; c.transmission_bounces = 8; c.volume_bounces = 1; c.transparent_max_bounces = 32; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4; c.sample_clamp_direct = 0; c.volume_step_rate = 1.; c.volume_max_steps = 256
+def save(path):
+    """Leaves out the scene Blender starts with, and packs every picture in."""
+    for s in list(bpy.data.scenes):
+        if s.name not in SPAN: bpy.data.scenes.remove(s)
+    for s in bpy.data.scenes: quality(s, 256); s.render.use_motion_blur = True; s.render.motion_blur_shutter = .5; s.frame_start, s.frame_end = 1, s['pictures']
+    bpy.context.window.scene = bpy.data.scenes[0]; bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(path), compress=True); print(path, os.path.getsize(path) // 10 ** 6, 'MB', flush=True)
