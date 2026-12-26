@@ -1,0 +1,13 @@
+DirectoryIndex index.html
+Options -Indexes
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTP_HOST} !^(www\.)?thenewenthorror\.uk(:[0-9]+)?$ [NC]
+RewriteRule ^ - [R=404,L]
+</IfModule>
+<IfModule mod_headers.c>
+Header set Cache-Control "no-cache"
+<FilesMatch "\.webp$">
+Header set Cache-Control "public, max-age=86400"
+</FilesMatch>
+</IfModule>
