@@ -55,10 +55,10 @@ def flames(s, c, n=900, seed=3):
         if 'teeth' in o.name or 'irons' in o.name: continue
         me = o.data; k = len(me.vertices); m = min(k, int(n * dict(mantle=.34, robe=.22, hands=.12).get(o.name.split()[-1].split('.')[0], .2))); i = np.sort(rng.choice(k, m, False)); B = np.empty(k, np.float32); me.attributes['burn'].data.foreach_get('value', B); q = o.copy(); q.data = me.copy(); q.data.materials.clear(); q.animation_data_clear(); q.name = 'Flames on ' + o.name
         import bmesh; b = bmesh.new(); b.from_mesh(q.data); b.verts.ensure_lookup_table(); keep = np.zeros(k, bool); keep[i] = True; bmesh.ops.delete(b, geom=[b.verts[j] for j in np.where(~keep)[0]], context='VERTS'); b.to_mesh(q.data); b.free(); B = B[i]; k = m
-        on = BURN + 1.7 + B * (LAUGH - BURN - 2.) + rng.uniform(0, .6, k); size = rng.uniform(.05, .15, k) * np.where(rng.uniform(0, 1, k) < .12, 1.9, 1); at = dict(p_on=on, p_off=np.full(k, 1e6), p_life=rng.uniform(.8, 1.9, k), p_phase=rng.uniform(0, 1, k), p_from=size * .7, p_to=size * 1.35, p_seed=rng.uniform(0, 1, k), p_heat=np.full(k, .32))
+        on = BURN + 1.7 + B * (LAUGH - BURN - 2.) + rng.uniform(0, .6, k); size = rng.uniform(.05, .15, k) * np.where(rng.uniform(0, 1, k) < .12, 1.9, 1); at = dict(p_on=on, p_off=np.full(k, 1e6), p_life=rng.uniform(.8, 1.9, k), p_phase=rng.uniform(0, 1, k), p_from=size * .7, p_to=size * 1.35, p_seed=rng.uniform(0, 1, k), p_heat=np.full(k, .19))
         for a, v in at.items(): q.data.attributes.new(a, 'FLOAT', 'POINT').data.foreach_set('value', v.astype(np.float32))
         q.data.attributes.new('p_rise', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', np.c_[np.zeros((k, 2)), rng.uniform(.03, .13, k)].astype(np.float32).ravel()); c.objects.link(q); q.visible_shadow = False; q.hide_render = False; fire.dress(q, s.camera, 'flame'); 
-    for z, r, w, cn in ((1.35, .5, 1., 2600), (.7, .6, .8, 1500)): l = lamp(c, (0, -.35, z), (1, .40, .11), 1, 2.5, 'His own light'); l.data.use_shadow = False; l.parent = h['root']; l.matrix_parent_inverse.identity(); flicker(l, s, cn, [(0, 0), (BURN + 2, 0), (BURN + 6, .25), (LAUGH, 1), (999, 1.6)], .15, z)
+    for z, r, w, cn in ((1.35, .5, 1., 1000), (.7, .6, .8, 700)): l = lamp(c, (0, -.35, z), (1, .40, .11), 1, 2.5, 'His own light'); l.data.use_shadow = False; l.parent = h['root']; l.matrix_parent_inverse.identity(); flicker(l, s, cn, [(0, 0), (BURN + 2, 0), (BURN + 6, .25), (LAUGH, 1), (999, 1.6)], .15, z)
 def into(s, c, burning=True):
     s.collection.children.link(him()['c'])
     if burning: flames(s, c)

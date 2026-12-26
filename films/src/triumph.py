@@ -56,11 +56,13 @@ def giant(name, a, b, pts, lens=28, fires=True, keyed=1., **k):
     if keyed: key_on_him(s, c, keyed)
     return s, c
 @shot('09 a hand over the edge', 108, 118)
-def hand(s, a, b): return giant(s, a, b, [(a, (24, H.edge - 16, 15), (1, H.edge, 1)), (b, (22, H.edge - 26, 14), (0, H.edge + 1, 9))], 26, False, shake=[(110.5, 1.2, 1.), (112.6, 1.2, 1.)])[0]
+def hand(s, a, b):
+    on = lambda deg, out, up: (lambda q: (N.MID[0] + (float(N.rim(np.array(q))) + out) * math.cos(q), N.MID[1] + (float(N.rim(np.array(q))) + out) * math.sin(q), up))(math.radians(deg))  # along the edge of the pit
+    return giant(s, a, b, [(a, on(-12, -2.5, 5), (0, H.edge + 2, -14)), (115, on(-24, -1.5, 5.5), (0, H.edge, -7)), (b, on(-30, .5, 6.5), (0, H.edge - 4, .5))], 20, False, shake=[(110, .6, .8), (112, .6, .8), (116, 2., 1.6)])[0]
 @shot('10 he climbs out', 118, 129)
 def climbs(s, a, b): return giant(s, a, b, [(a, (22, -56, 5), (0, -12, 10)), (b, (17, -62, 5), (0, S[1], 16))], 26, False, shake=[(122, .8, 1.5), (126, .8, 1.5)])[0]
 @shot('11 thirty metres', 129, 140)
-def stands(s, a, b): return giant(s, a, b, [(a, (-14, -56, 9), (0, S[1], 24)), (133, (4, -66, 10), (0, S[1], 20)), (b, (62, -112, 34), (0, S[1], 17))], 26, False)[0]
+def stands(s, a, b): return giant(s, a, b, [(a, (-14, -56, 9), (0, S[1], 24)), (133, (4, -66, 10), (0, S[1], 20)), (b, (58, -108, 40), (0, S[1], 17))], 26, False)[0]
 @shot('12 the roar', 140, 152)
 def roar(s, a, b): return giant(s, a, b, [(a, (9, -52, 21), (0, S[1], 26)), (142, (7, -47, 22), (0, S[1], 27.5)), (b, (13, -58, 17), (0, S[1], 27))], 27, False, shake=[(141, 1., 1.), (142, 2., 5.)])[0]
 @shot('13 fire in his hands', 152, 161)
@@ -83,7 +85,7 @@ def spire(s, a, b): return burning_town(s, a, b, [(a, (138, 176, 17), (66, 90, 2
 @shot('14 he laughs', 198, 207)
 def laughs(s, a, b): return burning_town(s, a, b, [(a, (22, -86, 8), (0, S[1], 33)), (b, (15, -74, 7), (0, S[1], 38))], 24, shake=[(198.9, .5, 1), (201.2, .4, 1), (203.6, .4, 1)])
 @shot('14 newent burns', 207, 224)
-def burns(s, a, b): return burning_town(s, a, b, [(a, (128, -150, 58), (18, 24, 22)), (b, (150, -170, 64), (32, 44, 22))], 26)
+def burns(s, a, b): return burning_town(s, a, b, [(a, (104, -118, 44), (14, 18, 22)), (b, (130, -146, 58), (32, 44, 22))], 26)
 ANNOUNCE = 'The Forsaken has returned.\nThe destruction of Newent is complete,\nas was prophesied.'
 @shot('15 the announcement', 224, 237)
 def announce(s, a, b): return card(s, a, b, ANNOUNCE, a + 1.5, b - 1.6)
