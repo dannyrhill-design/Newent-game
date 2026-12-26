@@ -1,0 +1,7 @@
+(async()=>{const N=window.newent, R={}; for(const k of ['roadhouse','tavern','gastro']){ const t=N.taverns[k],o=new Out(k); o.add(t.group,'room'); R[k]=await o.done(); await o.post('extra.json',JSON.stringify({lamps:t.lamps,key:t.key,fill:t.fill})); }
+const H=N.hallView,L=await import('/src/world/lobbies.js'),M=await import('/src/world/maze.js'),P=await import('/src/build/posy.js');
+const o=new Out('lobby'); H.lobby.position.set(0,0,0); o.add(H.lobby,'room'); o.objs=o.objs.filter(q=>q.name!=='motes'); R.lobby=await o.done();
+const z=new Out('maze'); H.maze.position.set(0,0,0); z.add(H.maze,'room'); R.maze=await z.done(); const mid=(a)=>M.middle(...a);
+await z.post('extra.json',JSON.stringify({bulbs:H.bulbs,goal:mid(M.GOAL),entry:mid(M.ENTRY),W:M.W,H:M.H,half:M.HALF,depth:M.DEPTH,curtains:M.curtains(),LOBBY:L.LOBBY,MAZE:L.MAZE,TABLE:L.TABLE,PUZZLES:L.PUZZLES}));
+const F=new Out('posies'); const X={}; for(const kind of [...new Set(L.PUZZLES.map(p=>p.flower))]){ const p=new P.Posy(kind,H.petals,{life:0,drop:0.22}); X[kind]={steps:[]}; const n=49; for(let i=0;i<n;i++){ p.set(i/(n-1)); const g=p.mesh.geometry; if(!i){ X[kind].idx=F.buf(Uint32Array.from(g.index.array)); X[kind].uv=F.buf(Float32Array.from(g.attributes.uv.array)); } X[kind].steps.push([F.buf(Float32Array.from(g.attributes.position.array)),F.buf(Float32Array.from(g.attributes.normal.array)),F.buf(Float32Array.from(g.attributes.color.array))]); } }
+await F.post('posies.json',JSON.stringify(X)); R.posies=await F.done(); return R; })()
