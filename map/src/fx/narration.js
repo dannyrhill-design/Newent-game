@@ -10,7 +10,7 @@ export const script = (scene, takes) => WORDS[scene].map((l, i) => { if (takes[i
 export const lineAt = (lines, t) => lines.find((l) => t >= l.at && t < l.at + l.long)?.text ?? '';
 
 /**
- * The narrator, over the film that begins a new game and over the three endings. Every line has its own recording and starts
+ * The narrator, over the film that begins a new game and over the endings. Every line has its own recording and starts
  * at its own second of the scene, so the voice keeps with the picture however slowly that is drawn.
  */
 export class Narration {
