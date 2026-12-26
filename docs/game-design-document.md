@@ -1333,7 +1333,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Teleporting: five game tokens take you anywhere on the map |
 | | The inside of the church is a soft, psychedelic van Gogh Sistine Chapel, with an inflatable octopus for an altar. The gallery, hymn boards and hanging cross are gone |
 | **26 December** | The map shows a hidden find only from within 10 metres. The ending for doing everything takes all five puzzles and ten finds, instead of five |
-| **26 December** | Green onions are as many as the red ones, half as big again, and glow, because they were too easy to miss |
+| | Green onions are as many as the red ones, half as big again, and glow, because they were too easy to miss |
 | | Once Newent is saved there is no health system, and the streets are full of people who wave and thank you |
 | | Teleporting gets an animation, and each jump costs one token more than the last |
 | | A doorway after Rodin's *Gates of Hell* in the Coffin Maker, for catacombs to come. The shop becomes a hall, bigger inside than out, so that the doorway is imposing |
