@@ -572,7 +572,7 @@ The player has life, from 100 at the start of a game down to nothing. No number 
 |---|---|---|
 | **Time** | -1 a minute | Everywhere, indoors too, except in the puzzle lobbies, the curtain maze and the puzzles, on the ferry and in the Red Room. Nothing is lost while the game is paused, or at an arcade or fruit machine |
 | **Red onion** | -10 | Poison. Walk into one and it bursts. 48 are out at once, only where there is room to walk round them |
-| **Green onion** | +10 | Walk into one. 26 are out at once. At full life it is left standing for later |
+| **Green onion** | +10 | Walk into one. 48 are out at once, as many as the red ones, and each glows green on the ground around it. At full life it is left standing for later |
 | **Bird of prey** | -5 | When a diving bird strikes. Loose feathers, a thump of wings and a red flash |
 | **Scarecrow** | -1 a second | Within 4 m of any scarecrow, however many there are. The edges of the picture redden and a heart beats |
 | **The Beast** | +50 | Given when his close-up ends |
@@ -1226,7 +1226,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 242 automatic tests in about half a minute. All 242 passed on 26 December 2026.
+`npm test` in `map/` runs 296 automatic tests in about half a minute. All 296 passed on 26 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1333,6 +1333,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | Teleporting: five game tokens take you anywhere on the map |
 | | The inside of the church is a soft, psychedelic van Gogh Sistine Chapel, with an inflatable octopus for an altar. The gallery, hymn boards and hanging cross are gone |
 | **26 December** | The map shows a hidden find only from within 10 metres. The ending for doing everything takes all five puzzles and ten finds, instead of five |
+| **26 December** | Green onions are as many as the red ones, half as big again, and glow, because they were too easy to miss |
 | | Once Newent is saved there is no health system, and the streets are full of people who wave and thank you |
 | | Teleporting gets an animation, and each jump costs one token more than the last |
 | | A doorway after Rodin's *Gates of Hell* in the Coffin Maker, for catacombs to come. The shop becomes a hall, bigger inside than out, so that the doorway is imposing |

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Life, RULES } from '../src/life.js';
+import { Life, RULES, OUT } from '../src/life.js';
 import { Pickups } from '../src/world/pickups.js';
 
 const shelf = (o = { told: [] }) => { const s = { o, read: () => s.o, write: (v) => (s.o = v) }; return s; };
@@ -43,4 +43,8 @@ test('at nothing the game is over, once, and nothing more happens until a new on
 
 test('life is remembered between visits, and each lesson is given once', () => {
   const s = shelf(), l = new Life(s); l.add(-30); assert.ok(l.first('green')); assert.ok(!l.first('green')); const again = new Life(s); assert.equal(again.shown, 70); assert.ok(!again.first('green'));
+});
+
+test('there are as many green onions about as red ones', () => {
+  assert.ok(OUT.green >= OUT.red, `${OUT.green} green, ${OUT.red} red`);
 });
