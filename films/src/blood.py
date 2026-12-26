@@ -1,10 +1,12 @@
 """The blood, as a real liquid (Blender's FLIP solver): blood.py <run|column> [finer] bakes one of the two pools of it into
 work/blood/<name>-<cells>/, a mesh for every frame. It goes on where it stopped."""
-import sys, os, time, json; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', '..', 'trailer', 'src')]; import bpy, math, numpy as np, where
-if not bpy.app.binary_path or 'blender' not in os.path.basename(bpy.app.binary_path).lower(): import mantafix
+import sys, os, time, json, types; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', '..', 'trailer', 'src')]; import bpy, math, numpy as np
+try: import where
+except ImportError: where = types.SimpleNamespace(WORK=HERE)   # in the folder that goes to the computer that renders
+if os.path.exists(os.path.join(HERE, 'mantafix.py')) and 'blender' not in os.path.basename(bpy.app.binary_path or '').lower(): import mantafix
 R_RING, R_BOWL, DEEP, TALL = 4.2, 2.0, .55, 1.1     # the plinths' ring, the sunken disc, how deep it is, the plinths' height
 VIAL = 1.38                                         # how high the blood stands when a vial breaks
-KINDS = dict(run=dict(size=(9.4, 9.4, 2.6), at=(0, 0, 2.6 / 2 - DEEP - .1), cells=150, start=1, frames=240), column=dict(size=(9.0, 9.0, 9.9), at=(0, 0, 9.9 / 2 - DEEP - .1), cells=120, start=1, frames=500))
+KINDS = dict(run=dict(size=(9.4, 9.4, 2.6), at=(0, 0, 2.6 / 2 - DEEP - .1), cells=200, start=1, frames=330), column=dict(size=(9.0, 9.0, 9.9), at=(0, 0, 9.9 / 2 - DEEP - .1), cells=150, start=1, frames=500))
 def mesh(name, V, F): me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
 def lathe(name, prof, n=72, at=(0, 0)):
     """A solid turned from its outline (r, z), listed so that it closes on the axis."""
@@ -24,7 +26,7 @@ def flow(o, kind, **k):
     return f
 def keys(f, path, pts):
     for t, v in pts: setattr(f, path, v); f.id_data.keyframe_insert(f'modifiers["Fluid"].flow_settings.{path}', frame=t)
-    from shotlib import curves # on or off, nothing in between: a halfway value counts as off
+    A = f.id_data.animation_data.action; curves = lambda _: [c for l in A.layers for s in l.strips for g in s.channelbags for c in g.fcurves]   # on or off, nothing in between: a halfway value counts as off
     for c in curves(f.id_data):
         if c.data_path.endswith(path):
             for k in c.keyframe_points: k.interpolation = 'CONSTANT'
@@ -46,6 +48,6 @@ def build(kind, cells):
         n = 48; dome = [(0, 11.2)] + [(6.4 * k / n, 9.0 - (6.4 * k / n) ** 2 * .040) for k in range(n, 0, -1)] + [(0, 9.0)]; dome = [(0, 11.2), (6.4, 11.2)] + dome[1:]; o = lathe('Dome', dome); flow(o, 'EFFECTOR', effector_type='COLLISION')
     bpy.context.view_layer.objects.active = d; d.select_set(True); return s, d, D
 if __name__ == '__main__':
-    kind = sys.argv[1]; cells = int(sys.argv[2]) if len(sys.argv) > 2 else KINDS[kind]['cells']; n = int(sys.argv[3]) if len(sys.argv) > 3 else KINDS[kind]['frames']; KINDS[kind]['frames'] = n; s, d, D = build(kind, cells); t = time.time(); print(bpy.ops.fluid.bake_all(), 'baked', round(time.time() - t), 's')
+    q = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]; kind = q[0]; cells = int(q[1]) if len(q) > 1 else KINDS[kind]['cells']; n = int(q[2]) if len(q) > 2 else KINDS[kind]['frames']; KINDS[kind]['frames'] = n; s, d, D = build(kind, cells); t = time.time(); print(bpy.ops.fluid.bake_all(), 'baked', round(time.time() - t), 's')
     for f in range(1, n + 1, max(1, n // 10)): s.frame_set(f); m = d.evaluated_get(bpy.context.evaluated_depsgraph_get()).data; z = np.empty(len(m.vertices) * 3, np.float32); m.vertices.foreach_get('co', z); z = z.reshape(-1, 3); print(f, len(z), (np.round(z.min(0), 2), np.round(z.max(0), 2)) if len(z) else '')
     sys.stdout.flush(); os._exit(0)

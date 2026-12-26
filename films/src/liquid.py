@@ -17,3 +17,6 @@ def step(scene, *_):
 def ready(folder):
     global FOLDER
     FOLDER = folder; bpy.app.handlers.frame_change_pre[:] = [h for h in bpy.app.handlers.frame_change_pre if h.__name__ != 'step']; bpy.app.handlers.frame_change_pre.append(step)
+def finest(kind):
+    """The finest of the bakes of this liquid that are finished."""
+    L = [int(d.split('-')[1]) for d in os.listdir(FOLDER) if d.startswith(kind + '-') and os.path.isdir(f'{FOLDER}/{d}/mesh')] if os.path.isdir(FOLDER) else []; return max(L, default=0)
