@@ -16,7 +16,7 @@ export class RideSounds extends ShowSounds {
 
   /** Every frame of the ride: `going` is { speed, s, on }, metres a second and metres. */
   ride({ speed, s, on }) {
-    const now = this.c.currentTime, k = Math.min(1, speed / 65), { roll, wind, sing } = this.loops, set = (p, v, slow = 0.12) => p.setTargetAtTime(v, now, slow); set(roll.g.gain, on ? 0.25 + 1.5 * k : 0); set(roll.f.frequency, 110 + 260 * k); set(wind.g.gain, on ? 0.34 * k ** 1.6 : 0.03); set(wind.f.frequency, 380 + 900 * k); set(sing.g.gain, on ? 0.16 * k * k : 0); set(sing.f.frequency, 2300 + 1500 * k);
+    const now = this.c.currentTime, k = Math.min(1, speed / 65), { roll, wind, sing } = this.loops, set = (p, v, slow = 0.12) => p.setTargetAtTime(v, now, slow); set(roll.g.gain, on ? 0.14 + 0.5 * k : 0); set(roll.f.frequency, 110 + 260 * k); set(wind.g.gain, on ? 0.2 * k ** 1.6 : 0.03); set(wind.f.frequency, 380 + 900 * k); set(sing.g.gain, on ? 0.09 * k * k : 0); set(sing.f.frequency, 2300 + 1500 * k);
     if (!on) return; const apart = CHUFF * (1 + 1.6 * k); // no more than ten or so a second, however fast it goes
     if (s - this.gone > apart || s < this.gone) { this.gone = s; this.chuff(k); } if (k > 0.3 && Math.floor(s / 90) !== this.blown) { if (this.blown !== undefined && Math.floor(s / 90) % 4 === 0) this.whistle(0.55); this.blown = Math.floor(s / 90); }
   }
@@ -29,7 +29,7 @@ export class RideSounds extends ShowSounds {
 
   /** One of the birds round you says so. */
   cry() {
-    const kind = Math.floor(Math.random() * 3), pan = some(-0.8, 0.8), v = some(0.03, 0.07), one = (f0, f1, len, at, a = 1) => { this.note('sine', f0, f1, v * a, len, pan, at, 0.02); this.note('sawtooth', f0, f1, v * a * 0.22, len, pan, at, 0.02); };
+    const kind = Math.floor(Math.random() * 3), pan = some(-0.8, 0.8), v = some(0.06, 0.13), one = (f0, f1, len, at, a = 1) => { this.note('sine', f0, f1, v * a, len, pan, at, 0.02); this.note('sawtooth', f0, f1, v * a * 0.22, len, pan, at, 0.02); };
     if (kind === 0) { one(2300, 1750, 0.55, 0); for (let i = 0; i < 4; i++) one(1850 + i * 40, 2150 + i * 30, 0.13, 0.55 + i * 0.14, 0.7); } else if (kind === 1) for (let i = 0; i < 3; i++) one(1480, 960, 0.26, i * 0.3); else one(2550, 1350, 0.9, 0);
   }
   /** Every frame of the flight. `day`: how much of it is left. */

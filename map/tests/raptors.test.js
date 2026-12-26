@@ -29,3 +29,5 @@ test('nobody is hunted away from the centre, or while not to be touched, or unde
   assert.equal(run(make(), 90, () => feet(mx, mz + 130)).cry, 0); assert.equal(run(make(), 90, () => null).cry, 0);
   const hut = plan.of('mews-hut')[0], n = run(make(), 90, () => feet(hut.x, hut.z)); assert.equal(n.hit, 0, `${n.hit} hits in the hut`);
 });
+
+test('once the eagle has risen they never dive again, and fly higher', () => { const r = make(9); let dives = 0; r.onCry = (q, dive) => { if (dive) dives++; }; r.onStrike = () => dives++; r.tame = true; for (let i = 0; i < 12000; i++) r.update(0.05, feet(mx, mz)); assert.equal(dives, 0); r.tame = false; for (let i = 0; i < 12000; i++) r.update(0.05, feet(mx, mz)); assert.ok(dives > 0); });

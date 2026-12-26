@@ -109,8 +109,8 @@ export const SKY = { white: 3.2, dusk: 30, dark: 41.5, first: 40.5, words: 58, p
 /** And of the whole scene, from the first turn of the wheels. `gallop`, `race`, `soar`: only for the music. */
 export const TIMES = { depart: 0, gallop: 15, race: 33, crash: RIDE, soar: RIDE + 2.6, ...Object.fromEntries(Object.entries(SKY).map(([k, v]) => [k, v + RIDE])) };
 
-/** Seconds; then where you are, x and z, and metres over the eagle's own ground. Straight up out of the roof, over the lake and the town, round, and back to hang over the centre. */
-const E = EAGLE, WAY = [[0, E.x, E.z, 13], [3, E.x + 2, E.z + 2, 27], [7, E.x + 16, E.z + 26, 52], [12, 58, -234, 64], [17, 112, -150, 60], [22, 178, -168, 66], [27, 196, -262, 76], [32, 128, -344, 88], [38, 52, -392, 98], [48, 24, -424, 106], [62, 16, -442, 112], [140, 8, -462, 116]];
+/** Seconds; then where you are, x and z, and metres over the eagle's own ground. Straight up out of the roof, over the lake and the town, round, and back to hang behind the eagle's shoulder with the town beyond it. */
+const E = EAGLE, WAY = [[0, E.x, E.z, 13], [3, E.x + 2, E.z + 2, 27], [7, E.x + 16, E.z + 26, 52], [12, 58, -234, 64], [17, 112, -150, 60], [22, 178, -168, 66], [27, 196, -262, 76], [32, 134, -372, 84], [38, 74, -428, 78], [48, 22, -446, 68], [62, 6, -452, 66], [140, -8, -462, 70]];
 const place = (u) => { const [x, z, y] = through(WAY, u); return { x, z, y }; };
 /** What you look at once it gets dark: the middle of the town. */
 export const HEART = { x: 64, z: -118 };
