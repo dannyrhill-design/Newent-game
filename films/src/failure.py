@@ -9,7 +9,7 @@ def fall(m, r):
     """The dome goes first, from its crown outwards, then the walls and pillars all round."""
     d = np.hypot(m[:, 0], m[:, 1]); up = m[:, 2] > 4.3; a = np.arctan2(m[:, 1], m[:, 0]); w = np.where(up, 21.5 + d * .50 + 1.6 * np.sin(a * 2 + 1) + r.exponential(.9, len(m)), 25.5 + (np.sin(a * 1.5) + 1) * 2.4 - m[:, 2] * .22 + r.exponential(.5, len(m))); w = np.where((m[:, 2] < .3) | ((np.hypot(m[:, 0], m[:, 1]) < 5.2) & (m[:, 2] < 1.4)), 1e9, w); return w, np.c_[-m[:, :2] * .10 * r.uniform(0, 1.5, (len(m), 1)) + r.normal(0, .5, (len(m), 2)), r.uniform(-1, .3, len(m))]
 def quake(name, a, b, pts, lens, **k):
-    s = film_scene(name, a, b, fog=0, snow=0, sky=0., exposure=.9, look='AgX - Medium High Contrast'); c = bpy.data.collections.get('Falling chamber')
+    s = film_scene(name, a, b, fog=0, snow=0, sky=0., exposure=.9 if a > 26 else 1.75, look='AgX - Medium High Contrast'); c = bpy.data.collections.get('Falling chamber')
     s['room'] = 1.
     if not c:
         import rooms; c = bpy.data.collections.new('Falling chamber'); w = rooms.hub(); s.collection.children.link(w); bpy.context.window.scene = s; bpy.context.view_layer.update()
@@ -21,7 +21,7 @@ def quake(name, a, b, pts, lens, **k):
                 if n in ('ashlar', 'goldmosaic'): x.data.materials.append(room.surface('Chamber stone', (.42, .38, .34), .8, tex=room.STONE, size=2.6)); m = x.modifiers['Thick']; m.material_offset = m.material_offset_rim = 1
         s.collection.children.unlink(w)
     s.collection.children.link(c); c = triumph.own(s); shoot(s, name, pts, lens, hand=1., shake=[(q, v, 2.4) for q, v in ((16, 1.6), (18, 1.3), (20, 1.8), (21.6, 2.4), (23.5, 2.2), (25.5, 2.8), (27.5, 2.6), (29.5, 3.), (31.5, 3.2)) if q < b])
-    import rooms; rooms.light(s, c, 'hub', .8, .5, out=24.5, steady=[(0, 1), (16, 1), (16.3, .4), (17, 1), (18.1, .3), (19, .8), (21.5, .5), (24, .5), (28, .3), (99, .25)]); l = spot(c, (0, 0, 14), (0, 0, 0), (.62, .70, 1), 1, .55, .7, .5, 'Light from above'); q = lamp(c, (0, 0, 5.), (.60, .62, .80), 26, 3., 'Air of the room'); q.data.use_shadow = False; flicker(l, s, 650, [(0, 0), (22.3, 0), (24.5, 1), (99, 1)], .05); r = np.random.default_rng(5); n = 420; q = r.uniform(0, 6.283, n); d = 10.4 * np.sqrt(r.uniform(0, 1, n)); w = r.uniform(16, 33, n); fire.puffs('Falling dust', c, s.camera, 'dust', np.c_[d * np.cos(q), d * np.sin(q), r.uniform(1, 8.5, n)], w, w + .4, r.uniform(2.5, 5, n), np.c_[r.normal(0, 1, (n, 2)), r.uniform(-4, -1, n)], (1.2, r.uniform(3.5, 6.5, n)), heat=0., phase=0., seed=5); return s
+    import rooms; rooms.light(s, c, 'hub', .8, .5, out=24.5, steady=[(0, 1), (16, 1), (16.3, .4), (17, 1), (18.1, .3), (19, .8), (21.5, .5), (24, .5), (28, .3), (99, .25)]); l = spot(c, (0, 0, 14), (0, 0, 0), (.62, .70, 1), 1, .55, .7, .5, 'Light from above'); q = lamp(c, (0, 0, 5.), (.60, .62, .80), 26, 3., 'Air of the room'); q.data.use_shadow = False; flicker(l, s, 650, [(0, 0), (22.3, 0), (24.5, 1), (99, 1)], .05); r = np.random.default_rng(5); n = 1000; q = r.uniform(0, 6.283, n); d = 10.4 * np.sqrt(r.uniform(0, 1, n)); w = r.uniform(16, 33, n); fire.puffs('Falling dust', c, s.camera, 'dust', np.c_[d * np.cos(q), d * np.sin(q), np.minimum(r.uniform(2, 9, n), 8.6 - d * .33)], w, w + .4, r.uniform(2.5, 5, n), np.c_[r.normal(0, 1, (n, 2)), r.uniform(-4, -1, n)], (1.6, r.uniform(4., 7.5, n)), heat=.62, phase=0., seed=5); return s
 def shot(n, a, b):
     ORDER.append((n, a, b)); return lambda f: SHOTS.setdefault(n, f)
 @shot('02 the ground shakes', t, 21.5)
