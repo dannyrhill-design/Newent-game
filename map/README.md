@@ -39,7 +39,8 @@ A walkable, abandoned Newent at night: the centre round the Market House and St 
 - `src/teleport.js`: teleporting for five game tokens (`FARE`): the map that fills the screen, for a mouse, a finger or the arrow keys. `src/world/landing.js` finds where you come down: on a road or path if one is near, never in a wall, the lake or a yard with no way out. `atWill` in `main.js` says when it can be done.
 - `src/found.js`: remembers, in the browser, which rooms the player has found, for the mini map.
 - `src/world/start.js`: picks a different street to begin on each visit.
-- `src/build/interiors.js`: the insides of the Circle Club and St Mary's. Rooms are filed with `physics.addRoom`, and `physics.roomAt` says which one you are in, ready for the puzzles.
+- `src/build/chapel.js`, `src/fx/chapel.js`: the soft Sistine Chapel inside St Mary's, how it bends and how its paint moves. `src/build/octopus.js`, `src/fx/octopus.js`: the octopus over the altar. The pictures come from `chapel/` in the repository.
+- `src/build/interiors.js`: the insides of the Circle Club and what stands in St Mary's. Rooms are filed with `physics.addRoom`, and `physics.roomAt` says which one you are in, ready for the puzzles.
 - `src/build/venues.js`: Chamber 22 and Newent Library, outside and in; where they stand is `VENUES` in `layout.js`. The other venues are `src/build/inns.js` (Black Dog, Red Lion, and the George, which stands in its terrace with `enter: 'george'`) and `src/build/surgery.js` (Holts Health Centre).
 - `src/build/furnish.js`: tables, chairs, bar counters, fireplaces, see-through windows and hipped roofs, for any room. `src/build/art.js`: painted signs, pictures and posters, drawn in code.
 - `tools/pack_beast.py`: turns a new `beast-of-newent.glb` into the files in `public/models/beast`, and `beast-face.glb` into `public/models/beast-face`. `tools/pack_speeches.py`: brings in his voice and writes `src/world/speeches.js` (usage at the top of each file).

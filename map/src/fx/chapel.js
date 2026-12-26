@@ -5,7 +5,7 @@ import { weatherise } from './materials.js';
  * The paint inside St Mary's: brush strokes that creep along their own swirls, colours that drift, and walls that breathe.
  * The pictures are only fetched once you come near the church. With calm motion on, all of it holds still.
  */
-const dream = { uDream: { value: 0 }, uGlow: { value: 1 }, uFloor: { value: 0 } };
+const dream = { uDream: { value: 0 }, uGlow: { value: 1 }, uShade: { value: 1 }, uFloor: { value: 0 } };
 
 /** Everything in the room sways by the same rule, so nothing comes apart. Used by the octopus too. */
 export const BREATHE = /* glsl */`
@@ -19,14 +19,14 @@ function dreamy(o, { size = [1, 1], glow = 0.3, creep = 0.09, drift = 0.35, reli
   return weatherise(m, { porous: 0.1, snow: 0, key: `chapel-${key}` }, (s) => {
     Object.assign(s.uniforms, dream);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uDream, uFloor;${BREATHE}`).replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += breathe(transformed);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uDream, uGlow; float lum_;${TURN}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uDream, uGlow, uShade; float lum_;${TURN}`)
       .replace('#include <map_fragment>', /* glsl */`
         const vec2 size_ = vec2(${size.map((v) => v.toFixed(3)).join(', ')}); vec2 m_ = vMapUv * size_;
         vec2 eddy_ = vec2(sin(m_.y * 1.9 + sin(m_.x * 1.3) * 1.4), cos(m_.x * 1.7 + sin(m_.y * 1.1 + 2.) * 1.5)) * ${creep.toFixed(3)} / size_;
         float a_ = fract(uDream * .05), b_ = fract(a_ + .5); // the same picture twice, each carried a little way and let go while the other shows
         vec4 paint_ = mix(texture2D(map, vMapUv + eddy_ * (a_ - .5)), texture2D(map, vMapUv + eddy_ * (b_ - .5)), abs(a_ * 2. - 1.));
         paint_.rgb = turnHue(paint_.rgb, ${drift.toFixed(2)} * sin(uDream * .16 + m_.x * .33 + m_.y * .27) );
-        diffuseColor *= paint_; lum_ = dot(paint_.rgb, vec3(.3, .59, .11));`)
+        paint_.rgb *= uShade; diffuseColor *= paint_; lum_ = dot(paint_.rgb, vec3(.3, .59, .11));`)
       .replace('#include <normal_fragment_maps>', /* glsl */`
         { vec3 sx_ = dFdx(vViewPosition), sy_ = dFdy(vViewPosition), r1_ = cross(sy_, normal), r2_ = cross(normal, sx_); float d_ = dot(sx_, r1_); vec2 h_ = vec2(dFdx(lum_), dFdy(lum_)) * ${(0.02 * relief).toFixed(4)}; float near_ = 1. - smoothstep(2.5, 9., length(vViewPosition)); near_ *= smoothstep(.12, .55, abs(dot(normal, normalize(vViewPosition)))); normal = normalize(abs(d_) * normal + sign(d_) * near_ * (h_.x * r1_ + h_.y * r2_)); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * diffuseColor.rgb * uGlow * ${glow.toFixed(3)};`);
@@ -58,7 +58,7 @@ export class ChapelPaint {
     for (const [m, name] of this.maps) (got[name] ??= loader.loadAsync(`${this.base}tex/chapel/${name}.webp`).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = this.anisotropy; this.onPicture?.(t); return t; })).then((t) => { m.map.dispose(); m.map = t; }, () => { this.asked = false; }); // the next step you take asks again
   }
 
-  /** `near`: metres from the church. `dark`: how much of its own light the paint needs, less by day. */
-  update(dt, near, calm, glow = 1) { if (near < 70) this.load(); if (!calm) dream.uDream.value += dt; dream.uGlow.value = glow; }
+  /** `near`: metres from the church. `sunny`: the saved town by day, when the light in here is many times stronger and the paint is made darker to match. */
+  update(dt, near, calm, sunny = false) { if (near < 70) this.load(); if (!calm) dream.uDream.value += dt; dream.uGlow.value = sunny ? 1.6 : 1; dream.uShade.value = sunny ? 0.36 : 1; }
 }
 export { dream };

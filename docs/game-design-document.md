@@ -107,7 +107,7 @@ The names of streets, shops and public buildings are real. The ruin is not: noth
 
 ![The Market House](pictures/market-house.jpg)
 
-**The Market House and the church.** The old Market House stands on its oak posts, with one candle burning upstairs. Wooden steps lead up to its door, and through it, where a council chamber ought to be, is a square room hung with blue curtains, with a zigzag floor and dead sunflowers in a vase. At St Mary's you go in through the tower to a long dark nave with moonlight falling through the south windows, and the bell strikes when it feels like it. Each time you enter somewhere new the screen says its name and "It's on your map now", and a small lit door appears on the mini map.
+**The Market House and the church.** The old Market House stands on its oak posts, with one candle burning upstairs. Wooden steps lead up to its door, and through it, where a council chamber ought to be, is a square room hung with blue curtains, with a zigzag floor and dead sunflowers in a vase. At St Mary's you go in through the tower, and the church you expect is not there: it is a soft, bendy Sistine Chapel as if van Gogh had painted it in a fever. The walls lean and breathe, the paint creeps along its own swirls, a river of night sky runs up the aisle, and at the far end an inflatable octopus the size of a room sits over the gold curtain and follows you with its eyes. Outside, the bell strikes when it feels like it. Each time you enter somewhere new the screen says its name and "It's on your map now", and a small lit door appears on the mini map.
 
 ![St Mary's Church](pictures/st-marys.jpg)
 
@@ -282,7 +282,7 @@ Five of them hide the way to a [puzzle](#the-five-puzzles).
 | Room | Inside |
 |---|---|
 | **The Market House** | Open below on oak posts. Steps up to a door that leads straight to the blue lobby. The council chamber behind it, with its horseshoe of tables and one candle, can now only be seen through the windows |
-| **St Mary's Church** | Tower porch, nave, gallery, chancel and south chapel, with pews, organ, pulpit, font, stands of candles, the tomb of a knight and lady, and the foot of a Saxon cross |
+| **St Mary's Church** | Outside, the real church. Inside, a soft, bending Sistine Chapel in the manner of van Gogh: painted vault with the Creation of Adam, prophets and sibyls, the Last Judgment on the west wall, starry chancel and south chapel, with pews, organ, pulpit, font, stands of candles, the tomb of a knight and lady, and the foot of a Saxon cross. The altar is an inflatable octopus over the way to the puzzle. See [The chapel in St Mary's](#the-chapel-in-st-marys) |
 | **The Circle Club** | A bar, the last nine pins of a skittle alley, and seven stools in a ring round a candle, with an eighth place left empty |
 | **Chamber 22** | The former United Reformed Church of 1846. Inside, far bigger than the building, is a night club after Prince's Glam Slam in Minneapolis as it was about 1990; see [The club in Chamber 22](#the-club-in-chamber-22) |
 | **Newent Library** | A reading room with bookcases, one of them fallen, a counter with a date stamp, a children's corner, dead computers and one book left open |
@@ -325,6 +325,17 @@ Each is bigger inside than out, with its own light and music that ignore the nig
 ![The George](pictures/george.jpg)
 ![The Black Dog](pictures/black-dog.jpg)
 ![The Red Lion](pictures/red-lion.jpg)
+
+### The chapel in St Mary's
+
+![The nave, the octopus, the ceiling and the west wall](pictures/chapel.jpg)
+
+The brief: the inside of the church as a psychedelic van Gogh reading of the Sistine Chapel, in a soft and bendy room, with an altar that is an inflatable but unsettling sea octopus, realistic and psychedelic at once.
+
+- **The room** is built straight and then bent: nothing moves at your feet, where the walls you bump into are, and more and more does towards the vault. It stays inside the real church, which a test checks.
+- **The paint** is laid stroke by stroke by `chapel/`, along the edges of the picture and round the eddies of a night sky. In the game it creeps, changes colour slowly, and the walls breathe. "Calm motion" in the menu stops all of that.
+- **The octopus** has welded seams, a valve with its stopper in, two rows of suckers down each arm, and spots that open and close in waves. Its eyes follow you and blink. The two arms beside the curtain are solid; the way between them is clear.
+- **The Gold Lobby** and the picture puzzle behind the curtain are as they were.
 
 ### The club in Chamber 22
 
@@ -1059,7 +1070,9 @@ Thirteen photo-scanned surfaces from Poly Haven in `tex/`, 9.4 MB. Each has a co
 | Timber | `medieval_wood`, `old_planks_02` |
 | Roofs | `clay_roof_tiles_03`, `grey_roof_01` |
 
-Shop signs, inn signs, posters, paintings, neon, leaves and bark are painted in code.
+Five paintings in `tex/chapel/`, 4.4 MB, cover the inside of St Mary's and are fetched only when you come near it. They begin from public domain works in the Metropolitan Museum's open collection and from figures posed on MakeHuman bodies, all CC0.
+
+Shop signs, inn signs, posters, other paintings, neon, leaves and bark are painted in code.
 
 ### Data, voices and lettering
 
@@ -1088,6 +1101,7 @@ The survey covers a 2 km square with a height every 4 m. Only the part inside th
 | Madame Vesper's questions | `python3 puzzles/voice/speak.py <folder with the voice models>` | Must be run again for any question that is changed: she stays silent for words she has not recorded, and a test fails |
 | Her cheers, claps and cackles | `python3 puzzles/voice/replies.py <folder with the voice models>` | Her hands and shoulders move by the same `timing.json` |
 | The Beast's speeches | `beast/voice/speak.py`, then `map/tools/pack_speeches.py` | Also writes the captions |
+| The paintings inside St Mary's | `chapel/all.sh` | Needs `people/get-data.sh` first. The room's shape is in `map/src/build/chapel.js`, the octopus in `map/src/build/octopus.js` |
 | The church puzzle's picture | `beast/src/puzzle_picture.py` | |
 | Tentacle | `tentacle/all.sh` | |
 | The Beast's ferry movements | `python3 beast/src/punt.py`, then `map/tools/add_moves.py` | Added to the finished model, bone by bone. The pole's course is in both `punt.py` and `map/src/build/ending.js`, and must match |
@@ -1245,6 +1259,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | The hidden finds show on the mini map as pale blue dots, so that they are easier to find |
 | | Red onions are back as poison, still taking 10. The rest of the new life rules stay |
 | | Teleporting: five game tokens take you anywhere on the map |
+| | The inside of the church is a soft, psychedelic van Gogh Sistine Chapel, with an inflatable octopus for an altar. The gallery, hymn boards and hanging cross are gone |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 

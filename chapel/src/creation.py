@@ -1,5 +1,5 @@
 """The two hands that nearly meet: the Creation of Adam, posed with the CC0 MakeHuman bodies in people/ and drawn in Blender.
-Only a study for paint.py to paint over: writes work/creation.png (with the empty parts left clear)."""
+Only a study for pictures.py to paint over: writes work/creation.png (with the empty parts left clear)."""
 import os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', '..', 'people', 'src'))

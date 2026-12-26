@@ -19,14 +19,14 @@ function skin(level) {
     Object.assign(s.uniforms, dream);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${MOVE}`).replace('#include <begin_vertex>', '#include <begin_vertex>\nvBody = aBody; vSkin = position; transformed = swell(position, normal);');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', /* glsl */`#include <common>
-      uniform float uDream, uGlow; varying vec4 vBody; varying vec3 vSkin; float high_;
+      uniform float uDream, uGlow, uShade; varying vec4 vBody; varying vec3 vSkin; float high_;
       vec3 h33(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
       // spots: how far from the middle of the nearest one, how far from its edge, and which one it is
       vec3 cells(vec3 p){ vec3 i = floor(p), f = fract(p); float a = 9., b = 9., w = 0.; for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++){ vec3 o = vec3(x, y, z), h = h33(i + o), d = o + h - f; float q = dot(d, d); if (q < a){ b = a; a = q; w = h.x; } else if (q < b) b = q; } return vec3(sqrt(a), sqrt(b) - sqrt(a), w); }
       vec3 dye(float t){ return .5 + .5 * cos(6.2832 * (t + vec3(0., .33, .67))); }`)
       .replace('#include <map_fragment>', /* glsl */`
         { float t = uDream, along = vBody.x, id = vBody.y, under = smoothstep(.55, .95, cos(vBody.z * 6.2832)) * step(.002, along);
-          vec3 q = vSkin + .25 * sin(vSkin.yzx * 2.1 + t * .12) + .05 * sin(vSkin.zxy * 13.) + .025 * sin(vSkin.yzx * 31.); vec3 big = cells(q * 3.1), small = cells(q * 11.);
+          vec3 q = vSkin + .25 * sin(vSkin.yzx * 2.1 + t * .12) + .05 * sin(vSkin.zxy * 13.) + .025 * sin(vSkin.yzx * 31.); vec3 big = cells(q * 3.1), small = ${level === 'low' ? 'vec3(.5, .5, 0.)' : 'cells(q * 11.)'};
           float wave = sin(dot(vSkin, vec3(1.1, 1.7, .8)) * 1.5 - t * .9 + big.z * 2.) * .5 + .5; // the flush that runs over it
           float hue = .55 + .30 * wave + .22 * sin(vSkin.y * .7 + t * .17) + .10 * big.z + id * .02;
           vec3 base = mix(vec3(.30, .035, .06), dye(hue) * vec3(.95, .55, .9), .72), spot = dye(hue + .42) * vec3(1., .8, .5) + .05;
@@ -40,7 +40,7 @@ function skin(level) {
             float n = along < .002 ? 8. : 4., pole = along < .002 ? smoothstep(.0002, .0005, along) * smoothstep(.0018, .00145, along) : 1., u = abs(fract(vBody.z * n + (along < .002 ? 0. : .5)) - .5) / n * (along < .002 ? 7. : 1.6), run = along < .002 ? vSkin.y * 1. : along * 7.; float seam = smoothstep(.030, .012, u), pull = smoothstep(.22, .02, u) * (1. - seam);
             if (id > 8.5){ seam = 0.; pull = 0.; float w = fract(dot(vSkin, vec3(.6, 1., .8)) * 1.6); seam = smoothstep(.05, .02, abs(w - .5)); pull = 0.; }
             c = mix(c, c * .45 + vec3(.10, .02, .08), seam * pole); seam *= pole; pull *= pole; high_ += seam * .012 - pull * .016 * (.5 + .5 * sin(run * 62.)); }
-          diffuseColor.rgb = clamp(c, 0., 1.4); }`)
+          diffuseColor.rgb = clamp(c, 0., 1.4) * uShade; }`)
       .replace('#include <normal_fragment_maps>', /* glsl */`
         { vec3 sx_ = dFdx(vViewPosition), sy_ = dFdy(vViewPosition), r1_ = cross(sy_, normal), r2_ = cross(normal, sx_); float d_ = dot(sx_, r1_); vec2 h_ = vec2(dFdx(high_), dFdy(high_)) * (1. - smoothstep(7., 18., length(vViewPosition))); normal = normalize(abs(d_) * normal + sign(d_) * (h_.x * r1_ + h_.y * r2_)); }`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * diffuseColor.rgb * .16 * uGlow;');
@@ -54,11 +54,11 @@ function eye() {
   m.userData.u = { uLid: { value: 0 }, uWide: { value: 0.5 } };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, dream, m.userData.u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = normalize(position);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; uniform float uDream, uGlow, uWide; float gleam_;').replace('#include <map_fragment>', /* glsl */`
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; uniform float uDream, uGlow, uShade, uWide; float gleam_;').replace('#include <map_fragment>', /* glsl */`
       { vec2 p = vAt.xy; float r = length(p), a = atan(p.y, p.x); float fibre = .5 + .5 * sin(a * 38. + 5. * sin(a * 7.) + r * 9.);
         vec3 iris = mix(vec3(1., .46, .015), vec3(.55, .02, .10), smoothstep(.25, .66, r + .08 * sin(uDream * .5))) * (.35 + .65 * fibre); iris = mix(iris, vec3(.10, 1., .75) * .8, .5 * smoothstep(.06, .0, abs(r - .40 - .05 * sin(uDream * .8))));
         vec3 c = mix(iris, vec3(.46, .36, .22), smoothstep(.70, .76, r)); c *= mix(1., .12, smoothstep(.06, .0, abs(r - .72)));
-        float bar = max(abs(p.x) - .52, abs(p.y + .06 * cos(p.x * 5.)) - mix(.09, .20, uWide)); c = mix(c, vec3(.004), smoothstep(.02, -.01, bar)); if (vAt.z < 0.) c = vec3(.5, .2, .3); gleam_ = smoothstep(-.01, .03, bar) * step(r, .72); diffuseColor.rgb = c; }`)
+        float bar = max(abs(p.x) - .52, abs(p.y + .06 * cos(p.x * 5.)) - mix(.09, .20, uWide)); c = mix(c, vec3(.004), smoothstep(.02, -.01, bar)); if (vAt.z < 0.) c = vec3(.5, .2, .3); gleam_ = smoothstep(-.01, .03, bar) * step(r, .72); diffuseColor.rgb = c * uShade; }`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * gleam_ * .45 * uGlow;');
   }; return m;
 }
