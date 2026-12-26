@@ -16,7 +16,7 @@ def lapse():
     def born(x, y):
         """Church, market, then street by street outwards."""
         x, y = np.asarray(x, float), np.asarray(y, float); d = np.hypot(x - 10, y - 25); dc = np.hypot(x - church[0], y - church[1]); t = 2.6 + 5.6 * np.clip(d / 210, 0, 1) ** .85 + .9 * np.random.default_rng(1).normal(0, .5, len(x)); t = np.where(dc < 24, 1.3 + .02 * dc, t); return np.clip(np.where(np.hypot(x, y) < 9, 2.2, t), 1.2, 9.6)
-    growing(born); s = town_scene('10 the town grows', 0., 0., 0., .0012, lights=False); key(s, '["paved"]', [(T(1.5), 0.), (T(8.5), 1.)]); w, l = day_sky(s, (.45, -.62, .55), 3.4, .1, .45); c = own(s); n = s.frame_end; f = np.arange(1, n + 1); t = (f - 1) / 24
+    growing(born); s = town_scene('10 the town grows', 0., 0., 0., .0012, lights=False); leave_out(s, 'Town street things'); key(s, '["paved"]', [(T(1.5), 0.), (T(8.5), 1.)]); w, l = day_sky(s, (.45, -.62, .55), 3.4, .1, .45); c = own(s); n = s.frame_end; f = np.arange(1, n + 1); t = (f - 1) / 24
     # the sun goes round and round, and the clouds stream over
     az = -.9 + 2.05 * 6.2832 * ease_(t / 12.2); el = np.radians(38 + 9 * np.sin(az)); D = np.stack([np.cos(az) * np.cos(el), np.sin(az) * np.cos(el), np.sin(el)], 1); l.rotation_mode = 'QUATERNION'; Q = []; pv = None
     for d in D:
@@ -51,7 +51,8 @@ def bell_tower():
     for x in (-.95, .88, 2.68):
         b.plank('timber', (x, -1.3, 1.62), (x, 1.3, 1.62), .20, .24, 1); [b.plank('timber', (x, sy * 1.25, 0), (x, sy * .75, 1.55), .20, .20, 2) for sy in (-1, 1)]; b.plank('timber', (x, 0, 0), (x, 0, 1.52), .20, .20, 3)
     for y in np.arange(-3, 3.2, .24): b.plank('timber', (-3.4, y, -.03), (4.8, y, -.03), .23, .06, int(y * 50))
-    for i_ in range(11): z = .5 + i_ * .27; b.plank('timber', (-1.4, 2.9, z), (3.2, 2.9, z), .30, .035, i_, up=(0, .7, .7))
+    [b.plank('timber', (x, -3.2, 3.28), (x, 3.2, 3.28), .16, .22, int(x * 9)) for x in np.arange(-3.2, 4.9, .62)]; [b.plank('timber', (-3.6, y, 3.42), (5, y, 3.42), .235, .04, int(y * 31)) for y in np.arange(-3.1, 3.3, .24)]
+    for i_ in range(12): z = .23 + i_ * .27; b.plank('timber', (-1.4, 2.9, z), (3.2, 2.9, z), .30, .035, i_, up=(0, .7, .7))
     w = [(-3.4, 3.05, 0, 2.0, 5), (3.2, 3.05, 0, 1.6, 5)]; [b.add('stone', *wallblock((x0, 2.95, z0), (dx, .5, h))) for x0, _, z0, dx, h in w]; b.add('stone', *wallblock((-3.9, -3, 0), (.5, 6.4, 5))); b.add('stone', *wallblock((4.8, -3, 0), (.5, 6.4, 5))); b.make('Bell chamber', c); sunlight(s, (.35, .86, .36), (1, .80, .50), 9., .004); area(c, (-2.6, -2.6, 3.2), (0, 0, 1.), (.55, .70, 1), 60, 2.); mist = box('Dusty air', (-3.3, -3, 0), (4.7, 2.85, 4.6), _dust(.05), c); s.view_settings.exposure = .7
     cam(s, [(0, B(-2.05, -2.35, .75), B(.2, .1, 1.1)), (1.8, B(-1.65, -2.45, 1.0), B(.35, .1, 1.05))], 24, hand=.3); return s
 def _dust(d):
@@ -99,20 +100,23 @@ def blocked(x, z, h=1.0, r=.42):
         V_, F = np.vstack(V_), np.vstack(F); near = np.hypot(V_[F[:, 0], 0] - 45, V_[F[:, 0], 1] - 45) < 130; _b['T'] = BVHTree.FromPolygons(V_.tolist(), F[near].tolist())
     p = V(x, G(x, z) + h, z); return _b['T'].find_nearest(p, r)[0] is not None or _b['T'].ray_cast(p, Vector((0, 0, 1)), 40)[0] is not None and _b['T'].ray_cast(p, Vector((0, 0, 1)), 40)[3] < 2.0
 def sun():
-    build(); S = bpy_set(); paints(); bell_tower(); sd = (-.30, -.62, .50)
+    build(); S = bpy_set(); paints(); sd = (-.50, -.42, .72); r = R0(4)
+    # 11: the bells
+    bell_tower()
     # 12: the market of old
-    s = town_scene('12 the market', 0., 0., .62, .004, lights=False); day_sky(s, (.62, -.55, .42), 4.0, .15, .5, (.66, .62, .56)); c = own(s); leafage(S, c, (10, 0), 60); r = R0(4)
+    s = town_scene('12 the market', 0., 0., .22, .004, lights=False); leave_out(s, 'Town street things'); day_sky(s, (.62, -.55, .42), 4.0, .15, .5, (.66, .62, .56)); s.view_settings.look = 'AgX - Punchy'; c = own(s); leafage(S, c, (10, 0), 60)
     for i, (x, z, a) in enumerate(((9.6, 5.2, -.6), (12.8, 1.0, -.9), (7.0, 8.6, -.4), (15.5, 8.4, 2.4))): stall(c, x, z, a, i)
     old_ = ('aldred', 'wulfric', 'osric', 'edith', 'mildred', 'godgifu', 'wystan', 'aelfgifu'); throng(c, 26, (11.5, 5), (4.5, 4), 3, [(17.6, 7.6, 1.7)] + [(x, z, 1.35) for x, z in ((9.6, 5.2), (12.8, 1.), (7., 8.6), (15.5, 8.4))], old_, ('chat', 'watch', 'carry', 'chat', 'walk')); g0 = goods(); [group_of(f'Goods {i}', g0, c, V(x, G(x, z), z), i) for i, (x, z) in enumerate(((11.4, 6.6), (14.6, 2.9), (8.3, 10)))]
     cam(s, [(0, g_(18.4, 8.6, 1.5), (3, 3.2, -1)), (1.6, g_(17.3, 7.7, 1.9), (2, 3.4, -1.4))], 26, hand=.4)
     # 13: a name called at dusk
-    s = town_scene('13 called home', 0., 0., .8, .010, (.24, .14, .12), lights=False); heavens(s, (.9, .45, .06), (1, .42, .16), (.55, .22, .13), (.05, .06, .13), ((.05, .045, .07), (.42, .19, .14)), .55, 1., 1., (.16, .15, .24)); sunlight(s, (.9, .45, .10), (1, .45, .20), 1.1, .02); s.view_settings.exposure = .75; c = own(s); street_lights(s, c, (55, -50), 40, k=1.2); d = np.array([.77, -.64]); P0 = np.array([43.5, -34.]); w_ = folk(c, 'wystan', 'walk', *P0, face=False, close=True, speed=1.5); stroll(w_, [tuple(P0), tuple(P0 + d * 9)], 1.5); a_ = folk(c, 'aelfgifu', 'walk', *(P0 + [.75, 1.1]), speed=1.6, offset=.3); stroll(a_, [tuple(P0 + [.75, 1.1]), tuple(P0 + [.75, 1.1] + d * 9)], 1.6); M = P0 + d * 10.6; mo = folk(c, 'edith', 'cry', *M, yaw(*M, *P0), face=True, close=True); lamp(c, V(*g_(M[0] + 1.0 * d[0], M[1] + 1.0 * d[1], 2.1)), (1, .55, .2), 60, .15, 'Open door'); L = lantern_(c); hand(mo, L, 'R')
-    cam(s, [(0, g_(*(P0 - d * 3.4), .75), g_(*(P0 + d * 6), 1.35)), (3.4, g_(*(P0 - d * .8), .95), g_(*(P0 + d * 9), 1.5))], 30, fstop=2.8, focus=[(1, 4.), (T(3.4), 7.5)], hand=.35)
+    s = town_scene('13 called home', 0., 0., .5, .012, (.24, .14, .12), lights=False); leave_out(s, 'Town street things'); heavens(s, (.9, .45, .06), (1, .42, .16), (.55, .22, .13), (.05, .06, .13), ((.05, .045, .07), (.42, .19, .14)), .55, 1., 1., (.16, .15, .24)); s.view_settings.exposure = 1.15; c = own(s); L_ = lambda x, z: np.array([51 + .8827 * x + .4699 * z, -45 - .4699 * x + .8827 * z]); d = np.array([-.8827, .4699]); P0 = L_(-1.2, -22.4); P1 = L_(-.4, -21.75)
+    w_ = folk(c, 'wystan', 'walk', *P0, face=False, close=True, speed=1.7); stroll(w_, [tuple(P0), tuple(P0 + d * 9)], 1.7); a_ = folk(c, 'aelfgifu', 'walk', *P1, close=True, speed=1.6, offset=.3); stroll(a_, [tuple(P1), tuple(P1 + d * 9)], 1.6); M = L_(-11.4, -22.0); mo = folk(c, 'edith', 'cry', *M, yaw(*M, *P0), face=True, close=True); L = lantern_(c); hand(mo, L, 'R'); [lamp(c, V(*g_(*L_(x, z), 2.6)), (1, .50, .18), k, .10, 'Lit window') for x, z, k in ((-.8, -21.4, 26), (-6.2, -23.1, 34), (-10.6, -21.3, 60), (-13.5, -23.0, 40), (-18.5, -22.4, 70))]; area(c, V(*g_(*L_(-24, -22.2), 7)), V(*g_(*L_(-8, -22.2), 1)), (1, .42, .20), 900, 3, 'Last of the sun')
+    cam(s, [(0, g_(*L_(2.0, -22.3), .85), g_(*L_(-7, -22.2), 1.45)), (3.4, g_(*L_(-2.6, -22.3), 1.05), g_(*L_(-11, -22.1), 1.55))], 28, fstop=2.8, focus=[(1, 3.6), (T(3.4), 6.)], hand=.35)
     # 14: 2027
-    s = town_scene('14 the prosperous town', 0., 0., 1., .0022, lights=False); day_sky(s, sd, 4.2, .1); c = own(s); leafage(S, c, (40, -30), 95); throng(c, 34, (12, 3), (7, 5), 11, [(19.5, 10, 1.6)]); bunting(c)
-    cam(s, [(0, g_(23.5, 11.5, 2.2), (4, 3.4, -2)), (3.0, g_(18.6, 9.6, 3.4), (3, 3.2, -3))], 26, hand=.3)
+    s = town_scene('14 the prosperous town', 0., 0., 1., .0010, lights=False); day_sky(s, sd, 6.5, .55, .36); s.view_settings.look = 'AgX - Punchy'; c = own(s); leafage(S, c, (40, -30), 95); throng(c, 34, (12, 3), (7, 5), 11, [(19.5, 10, 1.6)]); bunting(c)
+    cam(s, [(0, g_(22.4, 11.6, 2.2), (2, 3.3, 1)), (3.0, g_(18.0, 9.4, 3.4), (1, 3.2, -1))], 26, hand=.3)
     # 15: they walk among us
-    s = town_scene('15 the cloaked figures', 0., 0., 1., .0030, lights=False); day_sky(s, sd, 3.6, .0, .55); c = own(s); leafage(S, c, (40, -30), 95); A = np.array([13.5, 5.2]); D = np.array([.80, .42]); D /= np.linalg.norm(D); sid = np.array([-D[1], D[0]])
+    s = town_scene('15 the cloaked figures', 0., 0., 1., .0030, lights=False); day_sky(s, sd, 5.5, .55, .48); s.view_settings.look = 'AgX - Punchy'; c = own(s); leafage(S, c, (40, -30), 95); A = np.array([13.5, 5.2]); D = np.array([.80, .42]); D /= np.linalg.norm(D); sid = np.array([-D[1], D[0]])
     for i, (a, b_) in enumerate(((0, 0), (-1.5, 1.15), (-1.7, -1.2), (-3.4, .2))): q = A + D * a + sid * b_; p = folk(c, 'cloaked', 'glide', *q, close=True, offset=i * .4); stroll(p, [tuple(q), tuple(q + D * 7)], .55)
     lane_ = [(A[0] + D[0] * k, A[1] + D[1] * k, 1.35) for k in np.arange(-4, 7, .8)]; throng(c, 30, (12, 4), (6, 5), 5, lane_ + [(20.5, 9.2, 1.5)], moves=('chat', 'walk', 'stand', 'walk', 'browse', 'chat'))
     cam(s, [(0, g_(20.9, 9.6, 1.25), g_(12, 4.4, 1.6)), (3.0, g_(20.2, 9.1, 1.35), g_(14, 5.4, 1.65))], 42, fstop=2.4, focus=[(1, 8.6), (T(3), 5.2)], hand=.35)
@@ -255,8 +259,12 @@ def dome():
             if far and d < 250: q = lamp(c, V(px, tp + .8, pz), (1, .46, .16), 1, .5, 'Glow from above', 45); key(q.data, 'energy', [(1, 3000.), (F(3), 9000.), (F(7), 16000.)])
         if not far: fl = weather.snowfall(s, follow=.85); weather.resize(fl, [(1, .009), (F(1.6), .009), (F(3.2), 0.)])
         else: e = bpy.data.objects.new('Middle of the globe', None); e.location = V(globe.MX, globe.LIFT, globe.MZ); c.objects.link(e); b = weather.snowfall(s, 9000, (560, 560, 560), (9, 5, -14), .75, 7, e, globe.BALL - 6); weather.resize(b, [(1, 0.), (F(2.4), 0.), (F(4.6), .75)])
+def only(fn, shots):
+    """The same function with just the shots asked for, each of which starts at a comment such as '# 12:'."""
+    import inspect, re
+    head, *parts = re.split(r'(?m)^(?=    # \d\d: )', inspect.getsource(fn)); g = globals(); exec(head + ''.join(p for p in parts if p[6:8] in shots), g); return g[fn.__name__]
 def main():
-    which, out = sys.argv[1], sys.argv[2]; bpy.ops.wm.read_factory_settings(use_empty=True); import addon_utils; addon_utils.enable('cycles', default_set=True); import kit; kit._no_snow_means_none(); village.MADE.clear(); dict(lapse=lapse, sun=sun, fall=fall, night=night, dome=dome)[which](); print('BUILT', flush=True)
+    which, out = sys.argv[1], sys.argv[2]; bpy.ops.wm.read_factory_settings(use_empty=True); import addon_utils; addon_utils.enable('cycles', default_set=True); import kit; kit._no_snow_means_none(); village.MADE.clear(); fn = dict(lapse=lapse, sun=sun, fall=fall, night=night, dome=dome)[which]; shots = {q[:2] for q in sys.argv[6:]} if out == '-' else set(os.environ.get('SHOTS', '').split()); (only(fn, shots) if shots and which in ('sun', 'fall', 'night') else fn)(); print('BUILT', flush=True)
     if out == '-':
         pic, w, spp = sys.argv[3], int(sys.argv[4]), int(sys.argv[5])
         for q in sys.argv[6:]: n, t = q.split('@'); s = next(s for s in bpy.data.scenes if s.name.startswith(n)); still(s, f'{pic}{n}-{t}.jpg', float(t), w, spp); print('STILL', n, t, flush=True)

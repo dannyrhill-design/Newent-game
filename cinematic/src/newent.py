@@ -27,9 +27,23 @@ def aged_ground(m):
     nt = NT(m.node_tree); b = next(n for n in nt.n if n.type == 'BSDF_PRINCIPLED'); i = b.inputs['Base Color']; src = i.links[0].from_socket; mask = next(n for n in nt.n if n.type == 'TEX_IMAGE' and n.image and 'mask' in n.image.name); s = nt.add('ShaderNodeSeparateColor', {0: mask.outputs[0]}); mul, add = lambda a, b: nt.m('MULTIPLY', a, b), lambda a, b: nt.m('ADD', a, b); hard = add(add(s.outputs[0], s.outputs[1]), s.outputs[2]); hard = nt.ss(hard, .3, .6); p = nt.add('ShaderNodeNewGeometry').outputs['Position']; n1, n2 = nt.noise(p, .4, 5, .6), nt.noise(p, 6., 5, .7); grass = times_(nt, nt.mix(nt.ss(n1, .3, .7), (.055, .105, .024, 1), (.115, .145, .042, 1)), add(.55, mul(n2, .9))); street = nt.add('ShaderNodeHueSaturation', {'Color': src, 'Saturation': .9, 'Value': 1.9}).outputs[0]; clean = nt.mix(hard, grass, street); track = nt.mix(nt.ss(mul(s.outputs[0], add(.5, n1)), .35, .6), nt.mix(nt.ss(n1, .35, .65), (.085, .088, .036, 1), (.13, .105, .055, 1)), times_(nt, (.15, .11, .075, 1), add(.5, n2)))
     sn = next(n for n in nt.n if n.type == 'GROUP' and n.node_tree and n.node_tree.name == 'Newent snow').outputs[0]; c = nt.mix(SV(nt, 'rot'), nt.mix(SV(nt, 'paved'), track, clean), src); c = nt.mix(mul(sn, nt.m('SUBTRACT', 1, SV(nt, 'rot'))), c, (.60, .65, .74)); nt.put(i, c); r = b.inputs['Roughness']; rs = r.links[0].from_socket; nt.put(r, nt.m('MAXIMUM', rs, nt.m('SUBTRACT', .74, mul(SV(nt, 'rot'), .74))))
 WHERE = [(3, -2), (80, -85), (60, -60), (100, -120), (30, -63), (60, -170), (110, -345), (45, -215), (130, -240), (0, 40), (30, 20)]
+def _weeds_apart():
+    """What has grown wild between the houses goes in a collection of its own: the prosperous town has none."""
+    from nlib import Set as TS
+    if getattr(TS, 'weeded', 0): return
+    TS.weeded = 1; sc = TS.scatter; near = lambda a, b: np.hypot(np.asarray(a) - 45, np.asarray(b) + 40) < 135
+    def scatter(s, objs, name, c, keep=None):
+        if name != 'Trees and plants': return sc(s, objs, name, c, keep)
+        both = lambda f: (lambda a, b: f(a, b) & (keep(a, b) if keep else True)); wild = [o for o in objs if o['tag'] == 'flora']; sc(s, [o for o in objs if o['tag'] != 'flora'], name, c, keep); sc(s, wild, 'Wild plants', c, both(lambda a, b: ~near(a, b))); return sc(s, wild, 'Weeds', coll('Town weeds', bpy.data.collections['Town']), both(near))
+    TS.scatter = scatter; pl = TS.plain; late = lambda o: o['tag'] == 'street' or (o['tag'] == 'ground' and o.get('name') == 'lines')
+    def plain(s, objs, name, c, *a, **k):
+        if name != 'Buildings': return pl(s, objs, name, c, *a, **k)
+        pl(s, [o for o in objs if late(o)], 'Street things', coll('Town street things', bpy.data.collections['Town']), *a, **k); return pl(s, [o for o in objs if not late(o)], name, c, *a, **k)
+    TS.plain = plain
+def tidy(s): leave_out(s, 'Town weeds'); leave_out(s, 'Town litter'); return s
 def build(where_=WHERE, talking=(1, 6, 9), fill=True):
     """The whole town, with the years put into its materials. Returns its Set."""
-    F = places.DATA['faces']; S, x = town.build(where_, talking=[(F[i]['x'], F[i]['z']) for i in talking]); top = bpy.data.collections['Town']
+    _weeds_apart(); F = places.DATA['faces']; S, x = town.build(where_, talking=[(F[i]['x'], F[i]['z']) for i in talking]); top = bpy.data.collections['Town']
     for i in talking: talker(i, coll('Town talking trees', top), S)
     places.lights(top)
     if fill: f0 = bpy.context.scene.render.fps; bpy.context.scene.render.fps = 24; places.fill(top); bpy.context.scene.render.fps = f0
@@ -50,10 +64,11 @@ def folk(c, who, move, x, z, yaw=0., **k):
     """A person in the town, in the game's x and z. yaw 0 looks towards +z."""
     return person(c, who, move, x, -z, G(x, z), yaw, **k)
 def stroll(p, pts, speed=1., frames=400): return walk(p, [(x, -z) for x, z in pts], speed, 1, frames, z=lambda x, y: G(x, -y))
-TF = [f'tf-woman-{i}' for i in range(1, 9)] + [f'tf-man-{i}' for i in range(1, 9)] + [f'tf-child-{i}' for i in range(1, 5)]
+TF = [n for n in [f'tf-woman-{i}' for i in range(1, 9)] + [f'tf-man-{i}' for i in range(1, 9)] + [f'tf-child-{i}' for i in range(1, 5)] if os.path.exists(f'{WORK}/people/{n}.glb')]
 def town_scene(name, rot=0., snow=0., paved=1., fog=.002, fog_colour=(.60, .66, .74), lights=True, **k):
     s = stage(name, fog=fog, fog_colour=fog_colour, snow=snow, **k); s['rot'] = float(rot); s['paved'] = float(paved); s.collection.children.link(bpy.data.collections['Town'])
     if not lights: leave_out(s, 'Town lights')
+    if not rot: tidy(s)
     return s
 def own(s): c = bpy.data.collections.new(s.name + ' own'); s.collection.children.link(c); return c
 def day_sky(s, sun=(.45, -.62, .55), k=3.6, ex=.15, cover=.42, low=(.60, .68, .78)):
