@@ -192,7 +192,7 @@ def maze(s, n):
     for ob in S.plain(S.meta['objs'], 'maze', c):
         for q in ob.data.materials:
             dye(q, (.03, .10, .62))
-    for b in (b for b in x['bulbs'] if -8 < b[2] < -2): lamp(c, V(b[0], b[1] - .25, b[2]), (1, .78, .5), 7, .05, 'Maze bulb', 9)
+    for b in (b for b in x['bulbs'] if -8 < b[2] < -2): lamp(c, V(b[0], b[1] - .25, b[2]), (1, .78, .5), 7, .05, 'Maze bulb', 9).data.shadow_maximum_resolution = .01  # always the same detail, or the light flickers as the camera passes
     # only the lamps beside this passage: with all of them the shadows do not fit in the card's memory and light leaks in and out
     for x_ in range(-14, 16, 4): lamp(c, V(x_, 2.2, -5), (.62, .74, 1), .5, .5, 'Maze glow', 7).data.use_shadow = False
     camera(s, 'Maze', [(1, (13.6, 1.5, -5.0), (6, 1.45, -5.0)), (n * .6, (5.6, 1.5, -5.0), (-2, 1.4, -5.1)), (n, (-.4, 1.5, -5.0), (-8, 1.4, -5.2))], 21, hand=1.0); return s
