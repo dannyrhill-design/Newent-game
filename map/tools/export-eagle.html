@@ -1,0 +1,13 @@
+<!-- The eagle building for the films: open through vite (npm run dev in map/) as /tools/export-eagle.html; go() gives eagle.glb in base64, facts() the text of eagle.json. See birds/README.md. -->
+<!doctype html><meta charset="utf-8"><script type="module">
+import * as THREE from 'three';
+import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
+import { canvas } from '/src/fx/title.js';
+import { eagle } from '/src/build/eagle.js';
+import { EAGLE, soar, FLOCK, wing } from '/src/world/birds.js';
+canvas.finer = 6; const { group, feathers } = eagle(), root = new THREE.Group(); let k = 0;
+const one = new THREE.Mesh(feathers.geometry, feathers.material.clone()); one.name = 'blade'; group.remove(feathers);
+for (const o of [...group.children]) { o.name = ['oak','horn','claw','eyes','pupil','stone','doors','panes'][k++]; if (o.geometry.attributes.uv === undefined) console.log('no uv'); root.add(o); } root.add(one);
+window.go = async () => { const b = await new GLTFExporter().parseAsync(root, { binary: true, onlyVisible: false, maxTextureSize: 4096 }); let s = ''; const u = new Uint8Array(b); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+window.facts = () => ({ EAGLE, m: Array.from(feathers.instanceMatrix.array, (v) => +v.toFixed(4)), c: Array.from(feathers.instanceColor.array, (v) => +v.toFixed(4)), soar: Array.from({ length: 63 }, (_, i) => soar(i, true)) }); console.log('ready');
+</script>
