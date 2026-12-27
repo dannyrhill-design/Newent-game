@@ -114,7 +114,7 @@ One story runs under both games. **The Forsaken** lies in the red clay beneath N
 
 ## 3. A visit to Newent, as it plays today
 
-**How it happened.** The front page shows the snow globe, with **New game**. Pressing it plays the intro, with its music. It begins with Newent in full daylight, whole and in blossom, with fields and hills all round and no globe. A ring of light goes round the town and the glass grows up out of it, the country beyond crumbles away, and there is the town in a globe on a table. Then the snow and the ruin creep in from the rim until the middle has gone too, and the view goes straight on down into the town. It takes 20 seconds and can be skipped, and a narrator tells the story over it, with captions. **Start over**, and **Start again** after Game Over, are new games too, so they play it again. A game already begun has **Continue** in place of **New game**, and goes in without it.
+**How it happened.** The front page shows the snow globe, with **Start**. Pressing it plays the intro, with its music. It begins with Newent in full daylight, whole and in blossom, with fields and hills all round and no globe. A ring of light goes round the town and the glass grows up out of it, the country beyond crumbles away, and there is the town in a globe on a table. Then the snow and the ruin creep in from the rim until the middle has gone too, and the view goes straight on down into the town. It takes 20 seconds and can be skipped, and a narrator tells the story over it, with captions. **Restart**, and **Start again** after Game Over, are new games too, so they play it again. A game already begun has **Continue** in place of **New game**, and goes in without it.
 
 **The globe.** The front page then shows a snow globe on a wooden stand in a dark room, with NEWENT on a brass plate and snow falling inside. Look closely and the model under the glass is the whole game world. The title, "The Newent Horror", is in thorny letters, and under it: "The town and its lake, some time after everyone left." From there the view drops through the glass and down into a street. On the way a deep, echoing voice says: *"Do not kneel to the Forsaken. Solve the puzzles, and save Newent from eternal darkness. Seek the Beast. He can help."* It is a different street every time.
 
@@ -197,7 +197,9 @@ One story runs under both games. **The Forsaken** lies in the red clay beneath N
 
 ### Screens
 
-- **Front page.** Title, **New game** (**Continue** if one has been begun, **Go back out** when paused), **Start over** unless there is nothing to start over, **Collection** with how many have been found, settings, key list, sources and credits.
+- **Front page.** Title, **Start** (**Return to game** if one has been begun, or when paused), **Restart** unless there is nothing to restart, **How to play**, **About the game**, and three settings: Image settings, Volume and Brightness.
+- **More options.** A second page of the menu: the endings left to find, once one has been seen, **Collection** with how many have been found, the other settings, key list, sources and credits.
+- **About the game.** Who made it, a contact address, the version and its date.
 - **How to play.** A button on the front page and the pause menu unrolls an ancient parchment: the goal, the controls (for keys or for touch, whichever the player has), the Beast, the puzzles, the finds, tokens and gold, staying alive, and that there are three endings, without giving them away. An old wizard reads it aloud in about three minutes, and each word lights up as he says it, with the page moving along. It can be paused, begun again, or read from any word by clicking on it. It is illustrated with engravings made from pictures of the game. The game stands still and silent meanwhile.
 - **The flight in.** From the globe to the street takes about ten seconds. The announcement begins with it, with its words shown as a caption, and ends over the street. It can be skipped, and the voice then carries on over the street. Opening the menu, starting over or meeting the Beast ends it.
 - **In the game.** The portrait that shows how much life is left, with a row of five flowers by it once the puzzles are open, grey until each is solved; the round mini map with the name of the street, the count of tokens and gold coins under it once there are any, short notes at the bottom, and the space bar prompt when there is one.
@@ -213,8 +215,8 @@ One story runs under both games. **The Forsaken** lies in the red clay beneath N
 | Setting | Choices | At first |
 |---|---|---|
 | Steady lights | On or off. Stops lamps flickering, and makes [the last scene](#the-ending) gentler | Off, or on if the computer asks for reduced motion |
-| Weather | Comes and goes, Clear, Light snow | Comes and goes |
-| Picture quality | Low, Medium, High, Ultra | Medium, or Low on touch screens |
+| Image settings | Mobile or Desktop. Mobile is the Low quality with lighter snow. There is no weather setting of its own | Desktop, or Mobile on touch screens |
+| Desktop detail (under More options) | Standard, High, Ultra. Standard is the Medium quality | Standard |
 | Volume, Music | Sliders | 80% and 70% |
 | Look speed, Brightness | Sliders | 1 |
 | One-thumb walking (touch screens only) | On or off. On, the joystick turns you; off, it steps sideways | On |
@@ -241,7 +243,7 @@ Everything is kept in the player's own browser and nothing is sent anywhere.
 | `newent-purse` | How many game tokens and gold coins the player has, and how often they have teleported |
 | `newent-arcade-…` | The best scores on each arcade machine |
 
-**Start over** forgets the rooms, collection, actions, tokens, gold coins and puzzles solved, picks a new street and plays the intro. If Newent had been saved, it is dark, snowy and ruined again. If anything would be lost it says what, and asks first. Settings and arcade scores are kept.
+**Restart** forgets the rooms, collection, actions, tokens, gold coins and puzzles solved, picks a new street and plays the intro. If Newent had been saved, it is dark, snowy and ruined again. If anything would be lost it says what, and asks first. Settings and arcade scores are kept.
 
 ## 6. The world
 
@@ -581,7 +583,7 @@ The player has life, from 100 at the start of a game down to nothing. No number 
 
 Onions lie along the streets, paths and haunted places, in new spots on every visit. One that is used up is replaced somewhere else, after 60 seconds for a red one and 75 for a green one, and never within 45 m of the player. None lies within 12 m of where the player starts. Indoors only time takes life. The first time each danger is met, a short line explains it.
 
-At nothing the screen says **Game Over** and what did it. **Start again** does the same as Start over: rooms, finds, tokens, gold coins and solved puzzles are forgotten, and the player begins somewhere new with 100 life. All the numbers are in `RULES` in `map/src/life.js`.
+At nothing the screen says **Game Over** and what did it. **Start again** does the same as Restart: rooms, finds, tokens, gold coins and solved puzzles are forgotten, and the player begins somewhere new with 100 life. All the numbers are in `RULES` in `map/src/life.js`.
 
 ### Progress today
 
@@ -742,17 +744,17 @@ After any ending the front page says how many of the four have been found and as
 | The birds of prey centre | Ten lost things were found, but the puzzles were never solved. | The lake, everything, the fair |
 | Everything | You did everything there was to do. But there are other ways out of the dark. | The lake, the fair, the birds |
 
-It is the first in the row that has not been seen. For the lake he says "You need to do the puzzles. All five of them." When all four have been found, the front page says so and asks nothing. Which have been seen is kept apart from the game, so Start over does not forget it. The rules are in `map/src/world/endings.js`.
+It is the first in the row that has not been seen. For the lake he says "You need to do the puzzles. All five of them." When all four have been found, More options says so and asks nothing. Which have been seen is kept apart from the game, so Restart does not forget it. The rules are in `map/src/world/endings.js`.
 
 ### The town once it is saved
 
 ![The square, the lake, the High Street, the fayre, the forest and the churchyard in sunshine](pictures/saved-town.jpg)
 
-From the moment "You saved Newent" has been read, the whole town is in bright sunshine and clean, on every visit until the player chooses Start over.
+From the moment "You saved Newent" has been read, the whole town is in bright sunshine and clean, on every visit until the player chooses Restart.
 
 | | Before | Once saved |
 |---|---|---|
-| **Sky and air** | Night, moonlight, mist and snow | A summer's day: sun, blue sky, a few clouds, clear air with only the blue of distance. The Weather setting is hidden |
+| **Sky and air** | Night, moonlight, mist and snow | A summer's day: sun, blue sky, a few clouds, clear air with only the blue of distance. No snow |
 | **Buildings** | Broken and boarded windows, holes in roofs, grime, crooked signs | Whole windows with curtains, mended roofs, clean walls, straight signs, bright doors, striped awnings, flowers in pots, baskets and boxes |
 | **Streets and rooms** | Rubbish, cracks, dead leaves, fallen furniture | Swept, mended and put straight |
 | **Land and lake** | Bare trees, dead grass, dark water | Leaves and cherry blossom, mown grass with daisies and spring flowers, clear blue water |
@@ -767,7 +769,7 @@ From the moment "You saved Newent" has been read, the whole town is in bright su
 
 The Beast still strolls and waves, the carousel turns, the train passes, and the pubs, shops, puzzles, tokens and machines are as they were. The lobbies, the Red Room and the pubs keep their own light, and the glass wall stands where it did, with hills to be seen in it. The front page shows the globe in daylight.
 
-A town is built one way or the other as the page opens, so the last scene and Start over open the page afresh. The rule is in `map/src/world/saved.js`. It too has to be earned: only under `npm run dev` does `?saved` open it.
+A town is built one way or the other as the page opens, so the last scene and Restart open the page afresh. The rule is in `map/src/world/saved.js`. It too has to be earned: only under `npm run dev` does `?saved` open it.
 
 ### The four table puzzles
 
@@ -846,7 +848,7 @@ Every game on every machine in the pubs takes one token, and so does carrying on
 
 ### Teleporting
 
-The first jump takes five tokens, and each one after takes one more than the last: five, six, seven and so on. **Start over** puts it back to five. With enough tokens a **Teleport** button showing the price appears under the mini map, and **T** does the same. The whole round town fills the screen, with everything the bigger map shows, and the town waits. A ring marks where the player would come down, with the name of the street. A click goes there and takes the tokens. On a touch screen the ring follows the finger and the jump is made on letting go; sliding off the map first changes nothing. The arrow keys and Enter work too. **Cancel**, Escape or **T** closes it and costs nothing.
+The first jump takes five tokens, and each one after takes one more than the last: five, six, seven and so on. **Restart** puts it back to five. With enough tokens a **Teleport** button showing the price appears under the mini map, and **T** does the same. The whole round town fills the screen, with everything the bigger map shows, and the town waits. A ring marks where the player would come down, with the name of the street. A click goes there and takes the tokens. On a touch screen the ring follows the finger and the jump is made on letting go; sliding off the map first changes nothing. The arrow keys and Enter work too. **Cancel**, Escape or **T** closes it and costs nothing.
 
 The player comes down on a road or path if there is one within 7 m of the place chosen, or else on the nearest open ground: never in a wall, in the lake, or in a yard with no way out. A click on a building leads to the street by it, not inside. Teleporting works from inside pubs, shops and lobbies, but not in a puzzle, in the maze, on the ferry, in the Red Room, or while meeting the Beast. With too few tokens **T** says what it takes and how many there are.
 
@@ -871,7 +873,7 @@ On a touch screen: **Spin**, **Reel 1**, **Reel 2**, **Reel 3** and **Leave**.
 - **Lamps.** Every lamp, candle and orb is known to the game, but only the nearest few (3 to 12, depending on quality) are real lights at any moment. Each fades before it gives up its turn, so nothing blinks off.
 - **Mist.** Real volume, not a flat fade. It pools in low ground, drifts, glows round lamps and shows shafts of moonlight between buildings.
 - **Snow.** Small flakes sway and tumble, and stop at roofs so that none fall indoors. Snow lies on the ground, roofs and ledges, deepens while it falls and slowly thins.
-- **Weather.** On "Comes and goes", snowy spells of 60 to 150 seconds alternate with clear ones of 25 to 70, at random. There is no rain, lightning or thunder; both were tried and taken out.
+- **Weather.** It follows the image settings: Mobile gets fewer flakes and lighter falls than Desktop. Snowy spells of 60 to 150 seconds alternate with clear ones of 25 to 70, at random. There is no rain, lightning or thunder; both were tried and taken out.
 - **Water.** The lake reflects the real scene, with ripples, scum, floating leaves and a shallow edge.
 - **The last scene** turns all of this round: blue sky, sunshine, green and blossom pink, strong colour and hardly any grain. Then a sunset, and a warm night lit by windows and fireworks.
 - **Finish.** Film-like tone, glow round bright things, slightly drained colour, dark corners and fine grain. A "dread" effect drains colour further for moments that should feel wrong, such as the train passing through you or the figure in the mist standing close.
@@ -1078,7 +1080,7 @@ The game is about 15,000 lines across its source, tests and tools. The [map READ
 | Town drawn to | 125 m | 170 m | 210 m | 240 m |
 | Lake / glass reflection | none | 896 / 768 | 1280 / 1152 | 2048 / 2048 |
 
-On all but Ultra the picture shrinks a little when the game drops under 42 frames a second and grows back above 57. Ultra never does, and suggests High if it falls below 24. Adding `?q=low`, `medium`, `high` or `ultra` to the address forces a level.
+On all but Ultra the picture shrinks a little when the game drops under 42 frames a second and grows back above 57. Ultra never does, and suggests High if it falls below 24. On the front page Mobile is Low, and Desktop is Medium unless Desktop detail says High or Ultra. Adding `?q=low`, `medium`, `high` or `ultra` to the address forces a level.
 
 **What it costs.** Figures noted while the areas were being built: an ordinary street view was 1.1 to 1.6 million triangles in 650 to 900 drawing calls. The heaviest views, in the forest, Church Street and the Market Square, reach about 2.2 to 2.5 million triangles and up to 1,800 calls.
 
@@ -1226,7 +1228,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 296 automatic tests in about half a minute. All 296 passed on 26 December 2026.
+`npm test` in `map/` runs 297 automatic tests in about half a minute. All 297 passed on 27 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1251,7 +1253,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | The last scene | The flight never jumps, sinks or spins; the town is in view by day and for the first firework; music and fireworks keep the same clock; fewer fireworks with Steady lights |
 | The big top | The green it stands on is level, clear and inside the glass; it comes only when its ending is open; nobody walks through its sides; the Red Room can be entered and left; its last scene never jumps or spins and keeps the fair in view |
 | The doorway and its last scene | The doorway stands where it can be reached, somewhere else each time, and nobody walks through its sides; the scenes come in order with every change hidden; the camera is never in a wall; the glass is cut into pieces with none missing |
-| The saved town | It comes only with the last scene, is remembered, and Start over ends it; the fine day stays fine; the bright music takes the place of the lonely |
+| The saved town | It comes only with the last scene, is remembered, and Restart ends it; the fine day stays fine; the bright music takes the place of the lonely |
 | Privacy | Nothing can ask for a microphone or camera |
 
 Adding `?test` to the address gives developers a `window.newent` object for looking at the running game.
@@ -1339,6 +1341,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | A doorway after Rodin's *Gates of Hell* in the Coffin Maker, for catacombs to come. The shop becomes a hall, bigger inside than out, so that the doorway is imposing |
 | | The Newent Catacombs: a second game below the first, reached by a lift behind the great doorway. A page of its own, so that neither game holds the other in memory |
 | | The opening and the endings are told as one cosmic horror story with the catacombs, from the side of those who resist the Forsaken. The film and the three endings get a narrator |
+| **27 December** | A cleaner front page, with everything else under More options. Mobile or Desktop replaces the four picture qualities and the weather setting. An About page |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
