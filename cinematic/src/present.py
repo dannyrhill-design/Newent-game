@@ -16,11 +16,11 @@ def lapse():
     def born(x, y):
         """Church, market, then street by street outwards."""
         x, y = np.asarray(x, float), np.asarray(y, float); d = np.hypot(x - 10, y - 25); dc = np.hypot(x - church[0], y - church[1]); t = 2.6 + 5.6 * np.clip(d / 210, 0, 1) ** .85 + .9 * np.random.default_rng(1).normal(0, .5, len(x)); t = np.where(dc < 24, 1.3 + .02 * dc, t); return np.clip(np.where(np.hypot(x, y) < 9, 2.2, t), 1.2, 9.6)
-    growing(born); s = town_scene('10 the town grows', 0., 0., 0., .00035, lights=False); s.view_settings.look = 'AgX - Punchy'; key(s, '["paved"]', [(T(1.5), 0.), (T(8.5), 1.)]); w, l = day_sky(s, (.45, -.62, .55), 7.5, .85, .45); c = own(s); n = s.frame_end
+    growing(born); s = town_scene('10 the town grows', 0., 0., 0., .00035, lights=False); s.view_settings.look = 'AgX - Punchy'; key(s, '["paved"]', [(T(1.5), 0.), (T(8.5), 1.)]); w, l = day_sky(s, (.45, -.62, .55), 7.5, .70, .62, (.74, .56, .40)); s['fog'] = .0011; l.data.color = (1, .80, .56); c = own(s); n = s.frame_end
     gx, gz = np.meshgrid(np.arange(-150, 190, 1.), np.arange(-260, 110, 1.)); i = np.arange(gx.size).reshape(gx.shape); mud, nt = material('Under the kerbs'); q = nt.add('ShaderNodeBsdfDiffuse', {0: (.075, .070, .035, 1)}); output(nt, q.outputs[0]); surface('Under the kerbs', np.stack([gx.ravel(), -gz.ravel(), G(gx.ravel(), gz.ravel()) - .14], 1), np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4), mud, coll=c)
     f = np.arange(1, n + 1); t = (f - 1) / 24
     # the sun goes round and round, and the clouds stream over
-    az = -.9 + 2.05 * 6.2832 * ease_(t / 12.2); el = np.radians(38 + 9 * np.sin(az)); D = np.stack([np.cos(az) * np.cos(el), np.sin(az) * np.cos(el), np.sin(el)], 1); l.rotation_mode = 'QUATERNION'; Q = []; pv = None
+    az = -.9 + 2.05 * 6.2832 * ease_(t / 12.2); el = np.radians(19 + 6 * np.sin(az)); D = np.stack([np.cos(az) * np.cos(el), np.sin(az) * np.cos(el), np.sin(el)], 1); l.rotation_mode = 'QUATERNION'; Q = []; pv = None
     for d in D:
         q = Vector(d).to_track_quat('Z', 'Y')
         if pv is not None and q.dot(pv) < 0: q = -q
@@ -34,7 +34,7 @@ def lapse():
     for i, (x, z, a) in enumerate(((-6, 8, .4), (10, 12, 2.2), (22, 2, 3.), (16, -14, 4.4), (-4, -16, 5.5), (-18, -4, 1.2), (30, 18, 2.7), (4, 28, .2), (-14, 24, 1.), (36, -8, 4.), (44, 8, 3.4), (-30, 10, 1.5), (26, 34, 2.4), (52, -24, 4.9), (-24, -22, .8))):
         gy = G(x, z); e = group_of(f'Old house {i}', H[i % 2], c, (x, -z, gy), a, 1.); t0 = 1.6 + .16 * i + r.uniform(0, .5); key(e, 'location', [(T(t0), gy), (T(t0 + .7), gy - 5.2)], index=2)
     leafage(bpy_set(), c, (20, 0), 200, 120, 2)
-    cam(s, [(0, (-20, 24, 58), (12, 4, -4)), (4.0, (4, 33, 74), (22, 3, -14)), (8.4, (46, 62, 104), (38, 0, -42)), (12.2, (74, 112, 150), (50, 0, -78))], 27)
+    cam(s, [(0, (-20, 13, 54), (12, 7, -4)), (4.0, (2, 20, 68), (22, 8, -14)), (8.4, (42, 42, 98), (38, 7, -42)), (12.2, (70, 82, 142), (50, 6, -78))], 27)
 _S = {}
 def bpy_set(): return _S['S']
 def ease_(x): x = np.clip(x, 0, 1); return x + .08 * np.sin(2 * np.pi * x) / (2 * np.pi)
