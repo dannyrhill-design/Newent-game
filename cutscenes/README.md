@@ -1,6 +1,6 @@
 # The game's cut scenes as films
 
-The Beast's twelve lines, the five bouquets coming back to life, and the opening, rendered beforehand at the highest
+The Beast's lines, the five bouquets coming back to life, and the opening, rendered beforehand at the highest
 quality: photorealistic but not ray traced (Blender's EEVEE; Danny, 27 December 2026), 2560 x 1440, 30 a second. The
 pictures the opening borrows from the trailer are ray traced. `render.bat --cycles` makes ray traced pictures of the rest,
 which take many times longer, in a folder of their own.
@@ -8,7 +8,7 @@ which take many times longer, in a folder of their own.
 | File | What it makes |
 | --- | --- |
 | `src/flowers.mjs`, `src/flowers.py` | The five lobbies. The flowers are the game's own (`map/src/build/posy.js`), three times as fine |
-| `src/beast.py` | The Beast from his sculpture, every hair a hair, moving as in the game (`beast/src/face.py`) |
+| `src/beast.py` | The Beast from his sculpture, every hair a hair, moving as in the game (`beast/src/acting.py`) |
 | `render/dream.py` | The opening's last shot, made out of the trailer's `cinematic-town-dome.blend` |
 | `render/films.py` | Which pictures of the cinematic trailer the opening borrows |
 | `src/tell.py`, `src/sound.py` | The narrator's new lines; the opening's soundtrack |
@@ -31,5 +31,5 @@ The flower films are silent, because the game plays its own sound to them.
 ## In the game
 
 `map/src/reels.js` plays them. Put the finished files where `base` in `map/public/films/films.json` says, and name them in
-its `films`: `opening`, `sunflower`, `carnation`, `rose`, `tulip`, `daffodil`, `beast-puzzles-are-open`, `beast-market-1` and
+its `films`: `opening`, `sunflower`, `carnation`, `rose`, `tulip`, `daffodil`, `beast-puzzles-are-open`, `beast-where-market` and
 so on, each as `NAME-1440.mp4`, `-1080` and `-720`. Until then the list is empty and the game shows its own scenes.
