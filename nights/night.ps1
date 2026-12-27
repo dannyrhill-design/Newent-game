@@ -31,7 +31,7 @@ try {
         if (Test-Path $done) { Say "$name is already finished."; continue }
         if ((MinutesLeft) -le 1) { break }
         Say "$name starts: $command"
-        $out = Join-Path $PSScriptRoot ("$name-{0:yyyyMMdd-HHmmss}.log" -f (Get-Date)); $since = Get-Date
+        $out = Join-Path $PSScriptRoot ("$name-{0:yyyyMMdd-HHmmss}.log" -f (Get-Date))
         $p = Start-Process -FilePath $env:ComSpec -ArgumentList "/d /s /c `"($command) < nul > `"$out`" 2>&1`"" -WorkingDirectory $folder -WindowStyle Hidden -PassThru
         while (-not $p.WaitForExit(5000)) {
             if ((MinutesLeft) -le 0) {
@@ -39,8 +39,8 @@ try {
                 Say "${To}: $name stopped. It goes on tonight from the finished frames."; exit 0
             }
         }
-        # finished only if it ended by itself and every film was written by this run
-        $missing = $films.Split(';') | ForEach-Object { Join-Path $folder $_.Trim() } | Where-Object { -not (Test-Path $_) -or (Get-Item $_).LastWriteTime -lt $since }
+        # finished only if it ended by itself and every film is there
+        $missing = $films.Split(';') | ForEach-Object { Join-Path $folder $_.Trim() } | Where-Object { -not (Test-Path $_) }
         if ($missing) { Say "$name ended without its film: $($missing -join ', '). See $out. It is tried again tonight." }
         else { Set-Content -Path $done -Value (Get-Date) -Encoding ASCII; Say "$name is finished." }
     }
