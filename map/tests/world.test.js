@@ -20,7 +20,8 @@ import { Deep, CLIPS } from '../src/world/deep.js';
 import { Player } from '../src/player.js';
 import { AREA, MIDDLE, past } from '../src/world/area.js';
 import { CIRCLE } from '../src/world/arrange.js';
-import { GROUNDS } from '../src/world/grounds.js';
+import { GROUNDS, groundAt } from '../src/world/grounds.js';
+import { LINE, under } from '../src/world/line.js';
 import { planShambles } from '../src/world/shambles.js';
 import { Actions } from '../src/actions.js';
 import { Collection } from '../src/collection.js';
@@ -280,7 +281,7 @@ test('the finds are spread over the whole town, so that five cannot be had from 
   const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z); for (const f of town.finds) for (const g of town.finds) if (f !== g) assert.ok(far(f, g) > 60, `${f.id} and ${g.id}: ${far(f, g).toFixed(0)} m`);
   assert.ok(town.finds.filter((f) => town.byLake(f.x, f.z)).length <= 3, 'most are away from the lake'); for (const f of town.finds) assert.ok(past(f.x, f.z) < -10, `${f.id} is well inside the glass`);
   for (const f of town.finds) { const near = town.finds.map((g) => far(f, g)).sort((a, b) => a - b); assert.ok(near[4] > 110, `five round ${f.id} within ${near[4].toFixed(0)} m`); }
-  for (const g of Object.values(GROUNDS)) for (const f of town.finds) assert.ok(!inPoly(g.bounds, f.x, f.z), `${f.id} leaves ${g.name} free`);
+  for (const g of Object.values(GROUNDS)) for (const f of town.finds) assert.ok(groundAt(f.x, f.z) !== Object.keys(GROUNDS).find((k) => GROUNDS[k] === g), `${f.id} leaves ${g.name} free`);
 });
 
 test('nothing grows, lies or stands on a road or a path', () => {
@@ -334,4 +335,9 @@ test('every find can be collected from the ground round it, looking at its foot,
     }
     assert.ok(sides >= 6, `${f.id}: room to stand on ${sides} sides`);
   }
+});
+
+test('nothing stands on the railway but the train', () => {
+  const clear = (x, z, what) => { const [u, v] = LINE.take(x, z); assert.ok(Math.abs(u) > 1.9 || under(v, 1), `${what} on the rails, ${v.toFixed()} m along`); };
+  for (const c of chunks) { for (const p of c.props) if (Number.isFinite(p.x)) clear(p.x, p.z, p.kind); for (const p of c.cars) clear(p.x ?? p[0], p.z ?? p[1], 'a car'); for (const p of [...c.trees, ...c.evergreens]) clear(p[0], p[1], 'a tree'); for (const p of c.lamps) clear(p.x ?? p[0], p.z ?? p[1], 'a lamp'); }
 });

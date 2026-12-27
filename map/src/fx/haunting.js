@@ -1,4 +1,4 @@
-import { LINE } from '../world/grounds.js';
+import { LINE, under } from '../world/line.js';
 
 /** The sounds of the four places (the carousel's organ is in organ.js): owls, straw underfoot, and the train. `sound` is the game's Sound. */
 export class Haunting {
@@ -23,10 +23,12 @@ export class Haunting {
   caw(o) { const s = this.s; if (!s.ctx) return; const { k, pan } = s.from(o.x, o.z), n = 2 + Math.floor(Math.random() * 2), f = 520 + Math.random() * 90; for (let i = 0; i < n; i++) { s.slide('sawtooth', f, f * 0.72, 0.05 * k, 0.24, pan, i * 0.36, 0.03); s.burst(s.white, 'bandpass', 1500, 1000, 0.2 * k, 0.24, pan, 0.03, i * 0.36); } for (let i = 0; i < 7; i++) s.burst(s.brown, 'lowpass', 700, 200, 0.4 * k, 0.09, pan, 0.02, i * 0.13); }
   notice(o, d) { const s = this.s; if (!s.ctx || d > 9) return; s.slide('sine', 61, 38, 0.32, 1.5, 0, 0, 0.02); s.creak(0.05, 0); }
 
-  place(z) { const [x, at] = LINE.put(LINE.x, Math.max(LINE.z0, Math.min(LINE.z1, z))), e = this.s.ear || { x, z: at }, dz = at - e.z, d = Math.hypot(x - e.x, dz); return { k: 1 / (1 + (d / 22) ** 1.6), pan: (((x - e.x) * Math.cos(e.yaw || 0) - dz * Math.sin(e.yaw || 0)) / (d || 1)) * 0.8 }; }
-  /** A bell on the platform, and the rails beginning to sing. */
-  due() { const s = this.s; if (!s.ctx) return; const { k, pan } = this.place((LINE.platform.z0 + LINE.platform.z1) / 2); for (let i = 0; i < 9; i++) for (const [f, v] of [[1046, 0.07], [2637, 0.03]]) s.slide('sine', f, f * 0.998, v * k, 0.7, pan, i * 0.42, 0.003); s.burst(s.white, 'bandpass', 3100, 4300, 0.035 * k, 7.4, pan, 6.5); this.whistle(4.6, 0.35); }
-  whistle(delay = 0, loud = 1) { const s = this.s; if (!s.ctx) return; const { k, pan } = this.place(LINE.z0); for (const [f, v] of [[587, 0.13], [698, 0.11], [880, 0.08]]) for (const [at, len] of [[0, 1.5], [1.7, 2.3]]) s.slide('triangle', f * 0.985, f * (at ? 0.93 : 1), v * k * loud, len, pan, delay + at, 0.12); s.burst(s.white, 'bandpass', 2300, 1900, 0.07 * k * loud, 3.6, pan, 0.2, delay); }
+  place(z) { const [x, at] = LINE.put(0, z), deep = under(z, 4) ? 0.35 : 1, e = this.s.ear || { x, z: at }, dz = at - e.z, d = Math.hypot(x - e.x, dz); return { k: deep / (1 + (d / 22) ** 1.6), pan: (((x - e.x) * Math.cos(e.yaw || 0) - dz * Math.sin(e.yaw || 0)) / (d || 1)) * 0.8 }; }
+  /** The rails beginning to sing where you are. */
+  sing(z) { const s = this.s; if (!s.ctx) return; const { k, pan } = this.place(z); s.burst(s.white, 'bandpass', 3100, 4300, 0.05 * k, 7.4, pan, 6.5); }
+  /** The bell on the platform. */
+  due() { const s = this.s; if (!s.ctx) return; const { k, pan } = this.place((LINE.platform.z0 + LINE.platform.z1) / 2); for (let i = 0; i < 9; i++) for (const [f, v] of [[1046, 0.07], [2637, 0.03]]) s.slide('sine', f, f * 0.998, v * k, 0.7, pan, i * 0.42, 0.003); s.burst(s.white, 'bandpass', 3100, 4300, 0.035 * k, 7.4, pan, 6.5); }
+  whistle(delay = 0, loud = 1, from = LINE.platform.z1) { const s = this.s; if (!s.ctx) return; const { k, pan } = this.place(from); for (const [f, v] of [[587, 0.13], [698, 0.11], [880, 0.08]]) for (const [at, len] of [[0, 1.5], [1.7, 2.3]]) s.slide('triangle', f * 0.985, f * (at ? 0.93 : 1), v * k * loud, len, pan, delay + at, 0.12); s.burst(s.white, 'bandpass', 2300, 1900, 0.07 * k * loud, 3.6, pan, 0.2, delay); }
   /** The ghost train's brakes, which nobody has ever heard, and the sigh when it stands still. */
   brakes() { const s = this.s; if (!s.ctx) return; const { k, pan } = this.place((LINE.platform.z0 + LINE.platform.z1) / 2), v = 0.35 + 0.65 * k; for (const [f, a] of [[1870, 0.05], [2490, 0.035], [3120, 0.02]]) s.slide('sawtooth', f, f * 0.86, a * v, 6.5, pan, 0, 1.2); s.burst(s.white, 'bandpass', 2600, 1700, 0.16 * v, 6.8, pan, 1.5); }
   halted() { const s = this.s; if (!s.ctx) return; const { k, pan } = this.place(LINE.platform.z1), v = 0.35 + 0.65 * k; s.burst(s.brown, 'lowpass', 300, 60, 1.4 * v, 0.7, pan, 0.01); for (const at of [0.5, 2.2]) s.burst(s.white, 'highpass', 2400, 4200, 0.16 * v, 1.5, pan, 0.1, at); }

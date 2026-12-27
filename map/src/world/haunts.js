@@ -1,4 +1,4 @@
-import { LINE, railY } from './grounds.js';
+import { LINE, railY, under } from './line.js';
 import { rng } from './rng.js';
 
 /**
@@ -102,35 +102,37 @@ export class Crows {
   }
 }
 
-export const TRAIN = { long: 40.6, speed: 9.5, warn: 7.5, wheel: 0.705 };
-export const HALT = 104; // where along the line its front stops, by the far end of the platform
-const BRAKE = 1.1; // metres a second it loses each second
+export const TRAIN = { long: 40.6, speed: 9.5, warn: 7.5, wheel: 0.705, hurry: 22 }; // `hurry`: how fast it comes when it has been called
+export const HALT = 141; // where along the line its front stops, by the far end of the platform
+const BRAKE = 1.1, NEAR = 58; // metres a second it loses each second; metres from the line at which it matters to you
+/** Where it whistles: before Culver Street, out in the west, and as it comes out from under the fayre. */
+const CALLS = [50, 340, LINE.tunnel[1] + 6, 1190];
 /**
- * The train. It comes when somebody is near the line, and never stops. `at` is where its front buffers are along the track.
- * Only for the ending at the birds of prey centre does it stop: `call()` brings it to the platform, wherever anybody is, and there it stays until `release()`.
+ * The train. It goes round and round the town (line.js) and never stops. `at` is where its front buffers are along the track.
+ * Only for the ending at the birds of prey centre does it stop: `call()` hurries it to the platform, wherever anybody is, and there it stays until `release()`.
  */
 export class GhostTrain {
-  constructor(seed = 8) { Object.assign(this, { r: rng(seed), step: 'away', left: 5, at: -99, arm: 0, runs: 0, chill: 0, called: false }); }
+  constructor(seed = 8) { const r = rng(seed); Object.assign(this, { at: r.range(0, LINE.long), speed: TRAIN.speed, waiting: false, arm: 0, laps: 0, chill: 0, called: false, warned: false }); }
 
-  get x() { return LINE.x; }
   y(z) { return railY(z); }
-  /** It is there to be seen, moving or not. `hidden`: you are on it. */
-  get running() { return !this.hidden && (this.step === 'running' || this.waiting); }
-  get waiting() { return this.step === 'waiting'; }
-  call() { if (this.called) return; this.called = true; if (this.step === 'away') this.left = Math.min(this.left, 0.5); }
-  release() { this.called = false; if (this.waiting) this.step = 'running'; }
+  /** It is there to be seen, if it is not in the tunnel. `hidden`: you are on it. */
+  get running() { return !this.hidden; }
+  call() { this.called = true; }
+  release() { this.called = false; this.waiting = false; }
+  /** Metres from its front to `z`, the way it goes. */
+  togo(z) { return LINE.ahead(this.at, z); }
 
   update(dt, eye) {
-    this.chill = Math.max(0, this.chill - dt * 0.45); this.arm = ease(this.arm, this.step === 'away' ? 0 : 1, dt * 3);
-    if (eye) { const [x, z] = LINE.take(eye.x, eye.z); eye = { x, z, y: eye.y }; }
-    const near = eye && Math.abs(eye.x - LINE.x) < 58 && eye.z > LINE.z0 - 35 && eye.z < LINE.z1 + 10;
-    if (this.step === 'away') { if (this.called) this.left = Math.min(this.left, 6); if ((near || this.called) && (this.left -= dt) < 0) { this.step = 'due'; this.left = TRAIN.warn; this.onDue?.(); } return; }
-    if (this.step === 'due') { if ((this.left -= dt) < 0) { this.step = 'running'; this.at = LINE.z0 - 1; this.runs++; this.met = false; this.onRun?.(); } return; }
-    if (this.waiting) return;
-    const was = this.at, togo = HALT - this.at, stops = this.called && togo > -0.5; this.at += (stops ? Math.min(TRAIN.speed, Math.max(0.3, Math.sqrt(2 * BRAKE * Math.max(0, togo)))) : TRAIN.speed) * dt; if (stops && was < HALT - 41 && this.at >= HALT - 41) this.onBrake?.();
-    if (stops && this.at >= HALT) { this.at = HALT; this.step = 'waiting'; this.onStop?.(); return; }
-    const beat = (TURN * TRAIN.wheel) / 4; if (Math.floor(this.at / beat) !== Math.floor(was / beat)) this.onBeat?.(clamp(this.at - 3, LINE.z0, LINE.z1));
-    if (eye && !this.met && Math.abs(eye.x - LINE.x) < 1.55 && eye.y < this.y(eye.z) + 4 && this.at > eye.z && this.at - TRAIN.long < eye.z) { this.met = true; this.chill = 1; this.onThrough?.(); }
-    if (this.at - TRAIN.long > LINE.z1) { this.step = 'away'; this.left = this.r.range(38, 75); this.at = -99; this.onGone?.(); }
+    this.chill = Math.max(0, this.chill - dt * 0.45); const togo = this.togo(HALT); this.arm = ease(this.arm, togo < 190 || this.waiting ? 1 : 0, dt * 3);
+    if (this.waiting) { this.speed = 0; return; }
+    const want = this.called ? Math.min(TRAIN.hurry, Math.max(0.3, Math.sqrt(2 * BRAKE * togo))) : TRAIN.speed; this.speed = want < this.speed ? Math.max(want, this.speed - 4 * dt) : Math.min(want, this.speed + 1.5 * dt);
+    const step = this.speed * dt, was = this.at, passes = (z) => LINE.ahead(was, z) < step && LINE.ahead(was, z) >= 0; if (this.called && togo > 42 && togo - step <= 42) this.onBrake?.();
+    if (this.called && step >= togo) { this.at = HALT; this.waiting = true; this.onStop?.(); return; }
+    this.at = LINE.wrap(was + step); if (this.at < was) this.laps++;
+    if (passes(HALT - 45 - TRAIN.warn * TRAIN.speed)) this.onDue?.(); for (const z of CALLS) if (passes(z)) this.onCall?.(z);
+    const beat = (TURN * TRAIN.wheel) / 4; if (Math.floor(this.at / beat) !== Math.floor(was / beat)) this.onBeat?.(LINE.wrap(this.at - 3));
+    if (!eye) return; const [x, z] = LINE.take(eye.x, eye.z), near = Math.abs(x) < NEAR && !under(z), off = this.togo(z), warn = TRAIN.warn * TRAIN.speed;
+    if (near && off < warn && !this.warned) { this.warned = true; this.onNear?.(); } if (off > warn + 20) this.warned = false;
+    const on = LINE.ahead(z, this.at) < TRAIN.long; if (!on) this.met = false; else if (!this.met && !under(z) && Math.abs(x) < 1.55 && eye.y < this.y(z) + 4) { this.met = true; this.chill = 1; this.onThrough?.(); }
   }
 }

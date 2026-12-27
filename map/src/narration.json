@@ -31,15 +31,17 @@
     { "at": 82, "text": "And if, some winter's night, you feel the ground listening, do not kneel." }
   ],
   "train": [
-    { "at": 0.6, "text": "The train has stopped. Find it." }
+    { "at": 0.6, "text": "The train has stopped at Culver Street. Find it." }
   ],
   "birds": [
-    { "at": 5, "text": "The last train left Newent long ago, and never found its way out." },
-    { "at": 13, "text": "Round and round it goes, along the edge of his dream, looking for a door." },
-    { "at": 27, "text": "Tonight it has a passenger who knows where one is." },
-    { "at": 58, "text": "The Forsaken learned every road and every name." },
-    { "at": 64, "text": "But he dreams with his face to the clay, and he forgot the sky." },
-    { "at": 71, "text": "The birds did not. They have been waiting to show you." }
+    { "at": 3, "text": "See what the dark has made of the last train." },
+    { "at": 18, "text": "It left Newent long ago, and never found its way out." },
+    { "at": 26, "text": "Round and round it goes, along the edge of his dream, looking for a door." },
+    { "at": 35, "text": "Down it goes, beneath the Onion Fayre, as near to him as any rails dare run." },
+    { "at": 46, "text": "But tonight it has a passenger who knows where one is." },
+    { "at": 71, "text": "The Forsaken learned every road and every name." },
+    { "at": 77, "text": "But he dreams with his face to the clay, and he forgot the sky." },
+    { "at": 84, "text": "The birds did not. They have been waiting to show you." }
   ],
   "seek": [
     { "at": 0, "id": "did-lake", "text": "The puzzles were solved, but you did not find the lost things." },

@@ -43,7 +43,7 @@ The pictures are from the game itself, taken on 23 and 24 December 2026.
 
 ## 1. The game in brief
 
-Newent is a real market town in Gloucestershire. In the game it is night, it is snowing, and everyone has gone. You walk its real streets, go into its buildings, and find that not everything has left: trees with faces whisper nonsense, scarecrows come closer when you look away, a train passes through a station that never existed, and something very large lives in the lake.
+Newent is a real market town in Gloucestershire. In the game it is night, it is snowing, and everyone has gone. You walk its real streets, go into its buildings, and find that not everything has left: trees with faces whisper nonsense, scarecrows come closer when you look away, a train that is partly alive circles the town, through a station that never existed, and something very large lives in the lake.
 
 **The town is shut inside a snow globe, and that is its curse.** The game opens with the globe closing over it, and anyone who walks far enough meets the glass.
 
@@ -69,7 +69,7 @@ One story runs under both games. **The Forsaken** lies in the red clay beneath N
 | The film of a new game | This was Newent: a small town, and a merry one. But in the clay beneath it lay something older than the stars. The Forsaken. He dreamed of glass, and of winter without end. And Newent went dark, inside the dream. |
 | The lake ending | The five flowers are awake, and their roots go deep. Far below, the Forsaken felt them close about him, and for the first time in all his ages, he was afraid. He is not dead. Such things do not die. But he sleeps, and this day belongs to Newent. |
 | The Onion Fayre ending | He wanted Newent to forget. A town that forgets itself is easily swallowed. But you went out into the dark, and brought back the lovely things, one by one, and the town remembered its own name. So let them dance. Far below, the Forsaken hears the music, and cannot bear the sound. |
-| The ending at the birds of prey centre | The last train left Newent long ago, and never found its way out. Round and round it goes, along the edge of his dream, looking for a door. Tonight it has a passenger who knows where one is. The Forsaken learned every road and every name. But he dreams with his face to the clay, and he forgot the sky. The birds did not. They have been waiting to show you. |
+| The ending at the birds of prey centre | See what the dark has made of the last train. It left Newent long ago, and never found its way out. Round and round it goes, along the edge of his dream, looking for a door. Down it goes, beneath the Onion Fayre, as near to him as any rails dare run. But tonight it has a passenger who knows where one is. The Forsaken learned every road and every name. But he dreams with his face to the clay, and he forgot the sky. The birds did not. They have been waiting to show you. |
 | The ending for doing everything | You did all that could be done. Five flowers wake, and their roots close over the Forsaken like a fist. His watchers in the fields let go their shape, and are only straw, and wings. The music he silenced is playing again. And the names he had learned are called from door to door, by those who own them. There is the glass he dreamed about you. Look how thin it is. The dream is broken. And if, some winter's night, you feel the ground listening, do not kneel. |
 
 ## 2. What is built and what is not
@@ -88,7 +88,7 @@ One story runs under both games. **The Forsaken** lies in the red clay beneath N
 | The Newent Catacombs, a second game below the first | Built, but for its two ending films |
 | The catacombs behind it | **Planned** |
 | Three pubs, bigger inside than out, with 28 customers | Built |
-| Onion Fayre, Birds of Prey Centre, scarecrow fields, ghost railway halt | Built |
+| Onion Fayre, Birds of Prey Centre, scarecrow fields, circular railway and Culver Street Station | Built |
 | The town in sunshine, clean and mended, once it is saved | Built |
 | Birds of prey that dive at the player | Built |
 | Spoken announcement of the quest, during the opening flight | Built |
@@ -139,7 +139,7 @@ One story runs under both games. **The Forsaken** lies in the red clay beneath N
 
 **Mind your face.** A portrait hangs in the corner, in an old gilt frame. It is you, and it is not well: the longer you stay out, the paler it gets, until the skin goes and the bone shows. The green onions in the street do you good, the red ones that glow are poison, and the Beast puts you right altogether. Near a scarecrow the edges of the picture redden and a heart begins to beat. At the Birds of Prey Centre a cry overhead means it is time to step aside.
 
-**The edges.** In a field north of the lake a rotting carousel turns by itself to a broken organ. On the north bank fourteen owls turn their heads to keep watching you. Among the houses to the east there are scarecrows on poles, and when you look back one of the poles is empty. At the south edge of town a bell rings on an abandoned platform, the rails begin to sing, and a pale train goes through without stopping.
+**The edges.** In a field north of the lake a rotting carousel turns by itself to a broken organ. On the north bank fourteen owls turn their heads to keep watching you. Among the houses to the east there are scarecrows on poles, and when you look back one of the poles is empty. Just inside the glass a railway runs all the way round the town, and dives under the Onion Fayre. At Culver Street, the only station, a lamp is lit beside an armchair and red curtains hang from ribs. The rails begin to sing, and something with bone legs, a face and a round mouth full of teeth goes through without stopping.
 
 **The glass.** The world is a circle, 510 m across, with the Market House south-west of its middle. Keep walking in any direction and the mist thins to a wall of curved glass. There is a knock as you touch it. "Glass. The whole town is under it." Someone in a coat and hat is reflected there. At first the reflection moves as you do.
 
@@ -262,7 +262,7 @@ A player's progress is kept in their own browser and is not sent anywhere. The w
 | 5 | The Red Lion | 14 | The Birds of Prey Centre |
 | 6 | The Shambles | 15 | Scarecrows at The Butts |
 | 7 | Chamber 22 | 16 | Scarecrows at The Crofts |
-| 8 | Newent Library | 17 | Culver Street Halt |
+| 8 | Newent Library | 17 | Culver Street Station |
 | 9 | The Circle Club | | |
 
 ### The round map
@@ -271,7 +271,7 @@ The real Newent is long and thin. The world inside the globe is a circle of 255 
 
 - **The middle of town stays exactly where it is.** Everything is measured from the Market House.
 - **The lake** is lifted out with its banks, turned by about 25 degrees and set down along the north of the town, close behind the forest.
-- **The scarecrow fields** are moved in from the far end of Court Road, and the railway runs east to west along the south.
+- **The scarecrow fields** are moved in from the far end of Court Road, and the railway runs in a ring just inside the glass, 1.5 km round, under the Onion Fayre by a tunnel and over the streets by level crossings.
 - **Left out:** streets that led only to more streets (Foley Road, Onslow Road and Hills View), and the printing works at the edge.
 - **New paths** are laid across the joins, so that every place can be walked to.
 
@@ -462,7 +462,7 @@ They are spread over the whole town, so that looking for them means exploring it
 
 ![A scarecrow that has moved](pictures/scarecrow.jpg)
 
-**Culver Street Halt.** A platform, shelter, signal, tunnel mouth and level crossing on the line of the old railway. The timetable's last train, 13 July 1959, is the true date Newent's railway closed, and 1885 on the tunnel is the year it opened. The halt itself is invented.
+**Culver Street Station.** The only station on the line, half a waiting room out of a David Lynch dream and half the inside of something in the manner of H. R. Giger. A roof of ribs hangs from a backbone, with ringed hoses and stretched skin between; under it are red velvet curtains, a black and white zigzag floor, two armchairs, a standard lamp, a television showing only snow, a red telephone, a ticket window in a pod, and a clock that runs backwards. The station itself is invented. The line is drawn on the maps, dotted where it is underground.
 
 ![The ghost train](pictures/ghost-train.jpg)
 
@@ -517,7 +517,7 @@ His model also has movements the map does not use yet: dropping to all fours, pr
 | **Birds of prey** | Sit, circle, change places, call, and one at a time dive at the player | The first dive comes 5 to 9 seconds after arriving, then one every 7 to 14 seconds. A cry gives at least 1.6 seconds' warning. For the last 0.6 seconds the bird no longer follows, so stepping aside dodges it. No dives inside the hut or away from the centre |
 | **Owls** | Turn their heads to keep watching you, blink and hoot | Heads turn up to 135 degrees |
 | **Crows** | Fly up when you come close and drift back later | |
-| **The ghost train** | Engine and coach, 40.6 m long, with passengers | A bell and singing rails 7.5 seconds ahead. Passes at 9.5 m/s and never stops, but for [one ending](#the-ending-at-the-birds-of-prey-centre). Goes straight through the player, who feels a chill. Back after 38 to 75 seconds if you stay |
+| **The ghost train** | An engine and two carriages, all of bone, hide and hoses. The engine has a pale face over a lamprey's mouth, and walks its wheels round with bone legs. The passengers press at the skin of the carriages from inside. The last one has a tail with a sting | Circles the town for ever, just inside the glass. The rails sing before it comes. Never stops, but for [one ending](#the-ending-at-the-birds-of-prey-centre). Goes straight through the player, who feels a chill. |
 | **The figure at the window** | Stands at the Market House window for a few seconds when the moon is out | Gone if you come within 6 m |
 | **The figure in the mist** | Stands 15 to 28 m away. After you have seen it and looked away, it is gone, and turns up elsewhere | Vanishes with a whisper if you come within 9 m |
 | **Orbs** | Hover, amble and dart like fireflies | Go out on touching anything, and return 2.5 to 6 m away within about two seconds. They keep clear of the door and the ferry |
@@ -697,18 +697,19 @@ The rules of the big top are in `map/src/world/way.js`, which any ending can use
 ![The eagle rising, the train at the halt, the ride over the roofs, the eagle ahead, flying with the birds, and the fireworks](pictures/birds-ending.jpg)
 
 1. **The eagle.** When the tenth find is collected and there are puzzles left to do, the ground shakes, and a building shaped like an eagle with its wings outstretched rises at the centre: 23 m high and about 40 m across, feathered in two thousand plates of bronze and oak, on a round stone tower with its doors shut. It takes 14 seconds, wherever the player is, and it is marked on the map. From then on the birds of prey do no harm.
-2. **The train.** The ghost train is heard braking. The screen and the narrator say "The train has stopped. Find it." It waits at Culver Street Halt, whistling every 17 seconds. After a minute and a half of looking it is shown on the map.
-3. **Aboard.** "Climb aboard the engine" begins the last scene.
+2. **The train.** The ghost train is heard braking. The screen and the narrator say "The train has stopped at Culver Street. Find it." It hurries round to Culver Street Station and waits there, whistling every 17 seconds. After a minute and a half of looking it is shown on the map.
+3. **Aboard.** "Climb on to its back" begins the last scene.
 
 | Seconds | What happens |
 |---|---|
-| 0 to 50 | From the front of the engine: out of the halt, up on to rails of light over the rooftops, and once round the whole town, slowly at first and at 68 m/s (150 mph) by the end. The eagle goes by once on the way. At the second sight of it the train leaves the rails and runs into its breast |
-| 50 to 53 | White, and out of the top of it into a blue sky in a cloud of feathers |
-| 53 to 80 | Flying over the lake and the town with fourteen eagles, kites, buzzards, goshawks, peregrines and kestrels |
-| 80 to 91 | The sun goes down, the lamps come on, and you come to rest behind the eagle with the town beyond it |
-| 90 on | Night and fireworks, as after the lake |
-| 108 | "You saved Newent" |
-| 112 | Space, Enter, a click or a tap goes on |
+| 0 to 13 | A close look at the train as it stands breathing at the platform: along its side past the passengers' faces, round to its own face, and up to its mouth. It roars |
+| 13 to 63 | From the engine's back: a whole lap of the town on its own rails, through the tunnel under the fayre, slowly at first and at 68 m/s (150 mph) by the end, then up on to rails of light over the rooftops. The eagle goes by once on the way. At the second sight of it the train leaves the rails and runs into its breast |
+| 63 to 66 | White, and out of the top of it into a blue sky in a cloud of feathers |
+| 66 to 93 | Flying over the lake and the town with fourteen eagles, kites, buzzards, goshawks, peregrines and kestrels |
+| 93 to 104 | The sun goes down, the lamps come on, and you come to rest behind the eagle with the town beyond it |
+| 103 on | Night and fireworks, as after the lake |
+| 121 | "You saved Newent" |
+| 125 | Space, Enter, a click or a tap goes on |
 
 With Steady lights on, the ride does not shake or lean, the view widens less, and the crash is a slow fade to white. The rules, the course and the times are in `map/src/world/birds.js`.
 
@@ -1110,8 +1111,8 @@ Everything below is in [`map/public/`](../map/public/). It comes to about 309 MB
 | Birds of Prey Centre | `places/mews` | 122,506 in all | 15.5 MB | This project |
 | Birds of prey, six kinds | `places/raptors` | 9,400 each near, about 630 to 870 far | 6.6 MB | This project |
 | Scarecrows and crow | `places/scarecrows` | 228,265 in all | 18.4 MB | This project |
-| Ghost train | `places/train` | 100,334 in all | 7.0 MB | This project |
-| Culver Street Halt | `places/halt` | 55,795 in all | 6.0 MB | This project |
+| Ghost train | `src/build/creature.js` | Made by code | None | This project |
+| Railway and Culver Street Station | `src/build/railway.js` | Made by code | None | This project |
 | David | `finds` | 110,000 / 10,998 | 59.5 MB for all eleven finds | Scan the World, adapted |
 | Venus de Milo | `finds` | 80,000 / 8,000 | | Scan the World, adapted |
 | Timber pergola | `finds` | 30,784 / 4,600 | | This project |
@@ -1231,13 +1232,13 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 312 automatic tests in about half a minute. All 312 passed on 27 December 2026.
+`npm test` in `map/` runs 317 automatic tests in about half a minute. All 317 passed on 27 December 2026.
 
 | Covers | Examples |
 |---|---|
 | Walking | Every street can be reached; walls hold; every room can be entered and left; nobody can wade into the lake or leave through the glass |
 | Placing | Nothing stands in a road or on a path; every find can be reached; the Shambles can be walked through |
-| Behaviour | The Beast waves and speaks once; scarecrows never move in view; owls never turn too far; the train never stops, except when the ending at the birds of prey centre calls it; the tentacle is gone in ten seconds |
+| Behaviour | The Beast waves and speaks once; scarecrows never move in view; owls never turn too far; the train has an engine and two carriages and never stops, except when the ending at the birds of prey centre calls it; the tentacle is gone in ten seconds |
 | Weather | Snow and clear spells both come; no lightning remains |
 | Music | Moods add up and never jump; any two share a scale; every pub song is new |
 | Whispers and actions | Never more than two voices; actions are offered only in sight and in reach |

@@ -6,7 +6,7 @@ import { Lake } from './lake.js';
 import { trim, past } from './area.js';
 import { relief } from './arrange.js';
 import { clearPlot } from './shambles.js';
-import { clearGrounds, levelled } from './grounds.js';
+import { bedded, clearGrounds, levelled } from './grounds.js';
 
 const HALF_WIDTH = { secondary: 3.1, tertiary: 3.0, residential: 2.6, unclassified: 2.3, service: 1.8 };
 const KERBED = new Set(['secondary', 'tertiary', 'residential', 'unclassified']);
@@ -68,6 +68,7 @@ export class Terrain {
   bank(x, z) {
     let y = this.survey(x, z); if (this.lake) y = this.lake.shape(x, z, y);
     for (const b of this.levels) { const rx = x - b.x, rz = z - b.z, u = rx * b.dx + rz * b.dz, out = Math.hypot(Math.max(0, Math.abs(u) - b.hx), Math.max(0, Math.abs(-rx * b.dz + rz * b.dx) - b.hz)); if (out < b.fade) { const to = b.y0 + (b.y1 - b.y0) * Math.min(1, Math.max(0, (u / b.hx + 1) / 2)); y = to + (y - to) * smooth(0, b.fade, out); } }
+    y = bedded(x, z, y);
     for (const b of this.sunk) { const rx = x - b.x, rz = z - b.z; if (y > b.y && Math.abs(rx * b.dx + rz * b.dz) < b.hx && Math.abs(-rx * b.dz + rz * b.dx) < b.hz) y = b.y; }
     return y;
   }

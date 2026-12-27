@@ -1,6 +1,7 @@
 /** The little map in the corner: a drawing of the town, and an arrow for the player. */
 import { flowerURL } from './flowers.js';
 import { AREA, MIDDLE, OUTLINE, past } from './world/area.js';
+import { LINE, under } from './world/line.js';
 
 const SCALE = 1.5, SPAN = 230, ALL = AREA.x1 - AREA.x0 + 16; // drawing pixels per metre; metres across the small map, and the big one, which shows the whole round town
 const ROAD = { secondary: 8, tertiary: 7, residential: 6, unclassified: 5.5, service: 3.5 };
@@ -19,6 +20,11 @@ function drawTown(data, shapes, trails, forest) {
   g.setLineDash([3, 4]); g.strokeStyle = '#6b6a60'; g.lineWidth = 1.2 * S; for (const p of data.paths) { trace(p); g.stroke(); } g.setLineDash([]);
   g.strokeStyle = '#d8c48c'; g.lineWidth = 2.2 * S; for (const p of trails) { trace(p); g.stroke(); }
   for (const [extra, colour] of [[1.6, '#11161a'], [0, '#7d7a6e']]) for (const r of data.roads) { if (!ROAD[r.cls]) continue; trace(r.pts); g.strokeStyle = colour; g.lineWidth = (ROAD[r.cls] + extra) * S; g.stroke(); }
+  // the railway: a dark line with sleepers across it, and only dots where it is under the fayre; and its one platform
+  const rail = (deep) => { let run = []; const runs = [run]; for (let z = 0; z <= LINE.long + 4; z += 4) { if (under(z, 0) === deep) run.push(LINE.put(0, z)); else if (run.length) runs.push((run = [])); } return runs.filter((r) => r.length > 1); };
+  const lay = (runs, colour, wide, dash) => { g.strokeStyle = colour; g.lineWidth = wide * S; g.lineCap = 'butt'; g.setLineDash(dash.map((q) => q * S)); for (const r of runs) { trace(r); g.stroke(); } g.setLineDash([]); g.lineCap = 'round'; };
+  lay(rail(false), '#11161a', 3.4, []); lay(rail(false), '#c9b8a0', 3.4, [0.9, 2.1]); lay(rail(false), '#8d8478', 1.1, []); lay(rail(true), 'rgba(201, 184, 160, .5)', 1.2, [2, 5]);
+  const P = LINE.platform; trace([[P.x, P.z0], [P.x, P.z1], [P.x - P.deep, P.z1], [P.x - P.deep, P.z0]].map(([x, z]) => LINE.put(x, z)), true); g.fillStyle = '#b3282d'; g.fill();
   for (const { pts, name } of shapes) { trace(pts, true); g.fillStyle = name ? '#d9b26a' : '#a39c8a'; g.fill(); }
   g.restore(); trace(OUTLINE, true); g.strokeStyle = 'rgba(216, 196, 140, .5)'; g.lineWidth = 2; g.stroke();
   return { canvas: c, X, Z };

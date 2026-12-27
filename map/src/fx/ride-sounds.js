@@ -11,7 +11,11 @@ export class RideSounds extends ShowSounds {
   /** Two blasts of the whistle, close by. `loud`: of 1. */
   whistle(loud = 1, delay = 0) { for (const [f, v] of [[587, 0.13], [698, 0.11], [880, 0.08], [1174, 0.03]]) for (const [at, len] of [[0, 0.7], [0.95, 2.2]]) this.note('triangle', f * 0.985, f * (at ? 0.95 : 1), v * loud, len, 0, delay + at, 0.09); this.puff(this.s.white, 'bandpass', 2300, 1900, 0.09 * loud, 3, 0, delay, 0.15); }
   /** Climbing aboard: a foot on the iron, then the steam let in. */
-  board() { this.puff(this.s.brown, 'lowpass', 420, 120, 0.9, 0.16, 0); this.note('triangle', 210, 180, 0.05, 0.5, 0, 0, 0.002); this.puff(this.s.white, 'highpass', 2600, 4200, 0.16, 2.6, -0.4, 0.5, 0.2); this.puff(this.s.white, 'highpass', 2900, 4600, 0.16, 2.6, 0.4, 0.8, 0.2); this.whistle(0.8, 1.1); }
+  board() { this.puff(this.s.brown, 'lowpass', 420, 120, 0.9, 0.16, 0); this.note('triangle', 210, 180, 0.05, 0.5, 0, 0, 0.002); this.puff(this.s.white, 'highpass', 2600, 4200, 0.16, 2.6, -0.4, 0.5, 0.2); this.puff(this.s.white, 'highpass', 2900, 4600, 0.16, 2.6, 0.4, 0.8, 0.2); }
+  /** It breathes in, and out, all along its length. */
+  breathe() { const { white, brown } = this.s; this.puff(white, 'bandpass', 380, 900, 0.16, 1.5, -0.2, 0, 0.7); this.puff(white, 'bandpass', 700, 240, 0.24, 1.9, 0.2, 1.6, 0.3); this.puff(brown, 'lowpass', 160, 70, 0.7, 2, 0, 1.6, 0.4); }
+  /** And this is what it has instead of a whistle, from close to. */
+  roar() { const { white, brown } = this.s; for (const [f, g, v] of [[74, 52, 0.3], [111, 71, 0.2], [157, 98, 0.13], [622, 370, 0.05], [940, 505, 0.035]]) this.note('sawtooth', f, g, v, 1.9, 0, 0.02 * (f % 7), 0.12); this.puff(brown, 'lowpass', 700, 90, 1.8, 1.9, 0, 0, 0.1); this.puff(white, 'bandpass', 1500, 420, 0.4, 1.8, 0, 0, 0.12); }
   chuff(k) { const side = (this.odd = !this.odd) ? 0.3 : -0.3; this.puff(this.s.white, 'bandpass', some(560, 760) + 300 * k, 260, 0.62 - 0.3 * k, 0.22 - 0.1 * k, side, 0, 0.01); this.puff(this.s.brown, 'lowpass', 190 + 80 * k, 60, 1.1 - 0.4 * k, 0.24 - 0.1 * k, side * 0.5, 0, 0.008); }
 
   /** Every frame of the ride: `going` is { speed, s, on }, metres a second and metres. */

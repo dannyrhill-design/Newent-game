@@ -15,7 +15,8 @@ export const noise = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) *
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
 
-export function canvas(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); return c; }
+export function canvas(w, h, draw) { const c = document.createElement('canvas'), k = canvas.finer, g = c.getContext('2d'); c.width = w * k; c.height = h * k; if (k !== 1) g.scale(k, k); draw(g); return c; }
+canvas.finer = 1; // more than that only for tools/export-train.html
 export function picture(c, more = {}) { return Object.assign(new THREE.CanvasTexture(c), { colorSpace: THREE.SRGBColorSpace, anisotropy: 8 }, more); }
 
 /** Triangles with colours and pictures on them, gathered into one piece. */
