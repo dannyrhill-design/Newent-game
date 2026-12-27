@@ -15,7 +15,7 @@ export function bindScreen(settings) {
   return {
     on: (o) => Object.assign(on, o), state, is, pause, get settings() { return s; }, map,
     progress: (k, label) => { $('#bar').style.transform = `scaleX(${Math.min(1, k)})`; if (label) $('#status').textContent = label; },
-    ready: (goingOn) => { state('ready'); const b = $('#enter'); b.disabled = false; b.textContent = goingOn ? 'Continue' : 'Go below'; $('#again').hidden = !goingOn; b.focus({ preventScroll: true }); },
+    ready: (goingOn, says) => { state('ready'); const b = $('#enter'); b.disabled = false; b.textContent = says || (goingOn ? 'Continue' : 'Go below'); $('#again').hidden = !goingOn; b.focus({ preventScroll: true }); },
     fail: (m) => { state('failed'); $('#status').textContent = m; },
     clock: (t, late) => { const c = $('#clock'); if (c.textContent !== t) c.textContent = t; c.classList.toggle('late', late); },
     vials: (n, fresh) => { [...vials.children].forEach((li, i) => { li.className = `${i < n ? 'full' : ''}${fresh && i === n - 1 ? ' fresh' : ''}`; }); vials.setAttribute('aria-label', `${n} of 7 vials found`); },

@@ -4,14 +4,17 @@
  * the other as the page opens, so finishing the last scene, and starting over, open the page afresh.
  * No drawing code in here.
  *
- * Neither the saved town nor the endings can be reached without playing for them. Only while the game is being worked on, under
- * `npm run dev`, do `?ending`, `?fair`, `?birds`, `?full`, `?journey` and `?saved` open them; the built game takes no notice of any.
+ * Neither the saved town nor the endings can be reached from the game without playing for them. Under `npm run dev`, `?ending`, `?fair`,
+ * `?birds`, `?full`, `?journey` and `?saved` open the last part of each; the built game takes no notice of those. The page
+ * public/endings.html, which nothing links to, shows each scene by itself with `?show=lake` and so on, anywhere. Either way nothing is kept or counted.
  */
 export const KEY = 'newent-puzzles'; // where quest.js keeps how far the player has got
 
 export const TRIALS = ['ending', 'fair', 'birds', 'full', 'journey', 'saved'];
-/** What the page's address asks to be shown: one of TRIALS or nothing. `dev`: whether anybody may ask. */
-export const asked = ({ search = '' } = {}, dev = false) => (dev && TRIALS.find((k) => new URLSearchParams(search).has(k))) || '';
+/** Which of the endings (world/wins.js), or `saved`, `?show=` asks for, or ''. */
+export const shown = ({ search = '' } = {}) => { const s = new URLSearchParams(search).get('show'); return ['lake', 'fair', 'birds', 'full', 'journey', 'saved'].includes(s) ? s : ''; };
+/** What the page's address asks to be tried: one of TRIALS or nothing. `dev`: whether anybody may ask. */
+export const asked = ({ search = '' } = {}, dev = false) => shown({ search }).replace('lake', 'ending') || (dev && TRIALS.find((k) => new URLSearchParams(search).has(k))) || '';
 
 /** True if the town should be the saved one: what is being tried, what has been kept, and the window's name. */
 export const isSaved = (trying, kept, name = '') => trying === 'saved' || (trying === '' && (kept?.saved === true || name === NAME));
@@ -26,6 +29,8 @@ export const kept = () => { try { return JSON.parse(localStorage.getItem(KEY)); 
 const page = typeof location === 'undefined' ? null : location; // the tests have none: they see the town as it was
 /** One of TRIALS while a part of the game is only being tried, when nothing is kept, and '' in the real one. */
 export const TRYING = page ? asked(page, import.meta.env?.DEV === true) : '';
+/** The scene to go straight to: see `shown`. */
+export const ALONE = page ? shown(page) : '';
 export let SAVED = !!page && isSaved(TRYING, kept(), globalThis.name);
 
 /** Something gone wrong with `p` chance in the ruined town, and never in the saved one. The same numbers are drawn either way. */

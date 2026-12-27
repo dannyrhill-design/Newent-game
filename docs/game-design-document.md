@@ -676,7 +676,7 @@ During an ending everything is taken off the screen: in the Red Room only the wa
 5. **The Red Room.** Red curtains on every side, a zigzag floor, two black chairs, the Venus, and one light falling from above on the middle of the floor. A gap in the curtains behind leads back to the ferry, which takes the player ashore again.
 6. **The light.** Stepping into it turns everything white, and the last scene begins.
 
-The door, the jetty and the ferry's course are worked out from the shape of the lake, so they follow the map if it changes. The rules are in `map/src/world/ending.js`. The ending has to be played for: the published game has no button or address that opens it. Only while working on the code, under `npm run dev`, does `?ending` at the end of the address begin by the jetty with the door up, the puzzles solved and a coin in the purse. `?fair` and `?full` start with what the other two endings ask for. Nothing done there is kept.
+The door, the jetty and the ferry's course are worked out from the shape of the lake, so they follow the map if it changes. The rules are in `map/src/world/ending.js`. The ending has to be played for: the published game has no button that opens it. (A page for looking at the endings, `map/public/endings.html`, shows only the last scene, and nothing links to it.) Only while working on the code, under `npm run dev`, does `?ending` at the end of the address begin by the jetty with the door up, the puzzles solved and a coin in the purse. `?fair` and `?full` start with what the other two endings ask for. Nothing done there is kept.
 
 ![The last scene: the lake and the town by day, then the fireworks and the words](pictures/finale.jpg)
 
@@ -808,7 +808,7 @@ From the moment "You saved Newent" has been read, the whole town is in bright su
 
 The Beast still strolls and waves, the carousel turns, the train passes, and the pubs, shops, puzzles, tokens and machines are as they were. The lobbies, the Red Room and the pubs keep their own light, and the glass wall stands where it did, with hills to be seen in it. The front page shows the globe in daylight.
 
-A town is built one way or the other as the page opens, so the last scene and Restart open the page afresh. The rule is in `map/src/world/saved.js`. It too has to be earned: only under `npm run dev` does `?saved` open it.
+A town is built one way or the other as the page opens, so the last scene and Restart open the page afresh. The rule is in `map/src/world/saved.js`. It too has to be earned. For looking at the endings alone there is a page that nothing in the game links to, `map/public/endings.html`, which keeps and counts nothing.
 
 ### The four table puzzles
 

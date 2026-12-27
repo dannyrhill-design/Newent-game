@@ -62,7 +62,7 @@ export function bindUI() {
     settings: s, howto, on: (c) => (cb = c), pause, enter,
     progress: (k, label) => { $('#bar').style.transform = `scaleX(${Math.min(1, k)})`; if (label) $('#status').textContent = label; },
     /** The front page. With nothing begun there is only a game to start; otherwise it can be returned to or restarted. */
-    ready: () => { page(false); const fresh = !!cb.fresh?.(); body.dataset.state = 'ready'; $('#enter').textContent = fresh ? 'Start' : 'Return to game'; again.hidden = fresh; $('#enter').focus({ preventScroll: true }); },
+    ready: (says) => { page(false); const fresh = !!cb.fresh?.() || !!says; body.dataset.state = 'ready'; $('#enter').textContent = says || (fresh ? 'Start' : 'Return to game'); again.hidden = fresh; $('#enter').focus({ preventScroll: true }); },
     /** After an ending: how many have been found, and, if any are left, whether to search for them. `f` is called if so. null takes it away. */
     others: (news, f) => { const o = $('#others'), [yes, no] = o.querySelectorAll('button'); o.hidden = !news; $('#more small').textContent = news?.ask ? 'There are endings left to find' : ''; if (!news) return; o.querySelector('h2').textContent = news.title; o.querySelector('p').textContent = news.text; yes.hidden = no.hidden = !news.ask; no.onclick = () => { o.hidden = true; $('#more small').textContent = ''; turn(false); }; yes.onclick = () => { o.hidden = true; $('#more small').textContent = ''; calmDown(); body.dataset.state = 'loading'; f(); }; },
     /** While the film is on. `mute`: the browser allows no sound yet, so there is a button that starts it. */

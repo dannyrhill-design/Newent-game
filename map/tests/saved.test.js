@@ -1,7 +1,7 @@
 // The town once Newent has been saved: how it is remembered, asked for and cleared, and what goes quiet in it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { asked, carry, isSaved, NAME, SAVED, worn, either } from '../src/world/saved.js';
+import { asked, shown, carry, isSaved, NAME, SAVED, worn, either } from '../src/world/saved.js';
 import { Quest } from '../src/quest.js';
 import { sunny, MOOD_NAMES } from '../src/world/moods.js';
 import { Weather } from '../src/fx/weather.js';
@@ -40,4 +40,11 @@ test('the bright mood takes the place of the lonely outdoor ones, and nothing is
 
 test('a fine day stays fine', () => {
   const w = new Weather(rng(5), true); for (let i = 0; i < 4000; i++) { w.update(0.5); assert.ok(w.snow === 0 && w.lie === 0 && w.wet === 0, `snow after ${i / 2} s`); }
+});
+
+test('endings.html can show each scene by itself anywhere, and nothing else can be asked for', async () => {
+  const { ENDINGS } = await import('../src/world/wins.js'), { readFileSync } = await import('node:fs'), page = readFileSync(new URL('../public/endings.html', import.meta.url), 'utf8');
+  for (const how of [...ENDINGS, 'saved']) { assert.equal(shown({ search: `?q=low&show=${how}` }), how); assert.equal(asked({ search: `?show=${how}` }), how === 'lake' ? 'ending' : how); assert.ok(page.includes(`./?show=${how}"`), how); }
+  for (const search of ['', '?show', '?show=toString', '?show=ending', '?lake']) assert.equal(shown({ search }), ''); assert.equal(isSaved('ending', { saved: true }), false);
+  for (const how of ['triumph', 'failure']) assert.ok(page.includes(`./catacombs.html?show=${how}"`)); assert.match(page, /noindex/);
 });

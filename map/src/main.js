@@ -129,7 +129,7 @@ import { foundBefore, keepFound } from './found.js';
 import { nearestFirst } from './fx/order.js';
 import { NAMES } from './world/names.js';
 import { Flyers } from './fx/flyers.js';
-import { SAVED, TRIALS, TRYING, carry, either } from './world/saved.js';
+import { SAVED, ALONE, TRIALS, TRYING, carry, either } from './world/saved.js';
 
 const LANDMARK = /SHAMBLES$|CHURCH|CHAMBER|MARKET HOUSE|LOURDES|LIBRARY|HALL|SCHOOL|HOTEL|LION|DOG|ARMS|HEALTH|FIRE|COMMUNITY|CO-OP|CHAPEL/; // named first when the big map is crowded
 const BASE = import.meta.env.BASE_URL;
@@ -325,7 +325,7 @@ async function start() {
   const counter = new Counter({ on: !TRYING && !params.has('test') });
   ui.on({
     totals: () => counter.totals(),
-    fresh, enter: () => { if (title?.on && fresh() && !watched && !noFilm) return showFilm(true); counter.begin('games'); sound.start(); player.enabled = true; if (ascent?.filmed) reels.hold(false); if (!player.touch) lockMouse(); if (landed) { landed = false; arrive(1); reels.melt(2.6); } else if (title?.on) { player.held = true; ui.meeting(true); title.enter(matchMedia('(prefers-reduced-motion: reduce)').matches); if (!TRYING && !SAVED) opening.begin(); } else playing = true; },
+    fresh, enter: () => { if (title?.on && fresh() && !watched && !noFilm) return showFilm(true); counter.begin('games'); sound.start(); player.enabled = true; if (ascent?.filmed) reels.hold(false); if (!player.touch) lockMouse(); if (landed) { landed = false; arrive(1); reels.melt(2.6); } else if (title?.on && ALONE && !SAVED) { arrive(1); intoLight(ALONE); } else if (title?.on) { player.held = true; ui.meeting(true); title.enter(matchMedia('(prefers-reduced-motion: reduce)').matches); if (!TRYING && !SAVED) opening.begin(); } else playing = true; },
     leave: () => { opening.stop(); if (ascent?.filmed) reels.hold(true); if (ascent?.on || lifted >= 0) sound.ctx?.suspend(); if (title?.on || arriving < 1) arrive(1); player.enabled = false; player.keys.clear(); if (document.pointerLockElement) document.exitPointerLock(); },
     settings: (s) => { sound.setVolume(s.volume, s.music); calm = s.calm; player.sensitivity = s.sensitivity; thumbs(s); brighten(s.brightness); }, quality: () => afresh(TRYING, ['q']),
     progress: () => ({ places: found.size, finds: collection.size, tokens: purse.tokens, coins: purse.coins, reds: purse.reds, solved: quest.solved.size }), collection: () => showCollection(), reading: (on) => sound.game(on, 0), /* the town holds its breath while the old document is read out */ again: () => { sound.start(); startOver().catch((e) => { console.error(e); location.reload(); }); },
@@ -464,6 +464,7 @@ async function start() {
   const seen = new Seen(TRYING ? '' : quest.ended, TRYING ? { read: () => [], write() {} } : undefined); // the endings ever found here
   let how = 'lake', ridden = null; // which of them it is; where the town was last drawn round, on the train
   /** The scene for each ending, all of them made like `Finale`. */
+  const loadEagle = () => eagleView.load(renderer, scene, camera, (m, what) => (/glow|claw/.test(what) ? m : grounds.weather(m) || m), aniso);
   const SCENES = { lake: (o) => new Finale({ ...o, from: ending.at.door }), fair: (o) => new FairFinale({ ...o, items: town.grounds.items, base: BASE }), birds: ({ low, calm: still, ...o }) => new BirdRide({ town: stage(o), view: eagleView, birds: () => grounds.file('raptors'), ...o, low, calm: still }), journey: ({ low, calm: still, ...o }) => new LastTrain({ town: stage(o), reels, items: town.grounds.items, base: BASE, ...o, low, calm: still }), full: ({ low, calm: still, ...o }) => new Revival({ town: stage(o), items: town.grounds.items, base: BASE, low, calm: still }) };
   /** Built while you walk about in the red room, so that it is there when you step into the light. */
   const readyAscent = () => { if (ascent) return ascent.ready; const a = (ascent = SCENES[how]({ terrain, ...wholeTown(), low: level === 'low', calm: calm || matchMedia('(prefers-reduced-motion: reduce)').matches, renderer })); a.onShell = (s, wait, d, pan) => birdsong?.rocket(wait, d, pan); a.onBurst = (s, d, pan) => birdsong?.bang(s, d, pan); a.flyers.onDart = (p, i) => { if (i < 3) birdsong?.hum(Math.max(-1, Math.min(1, p.x / 3))); }; a.update(0, camera.aspect, canvas.height); a.t = 0; return (a.ready = Promise.resolve(a.loaded).then(() => renderer.compileAsync(a.scene, a.eye || a.camera)).then(() => { a.compiled = true; })); };
@@ -481,7 +482,7 @@ async function start() {
   /** Open the page afresh, so that the town is built again for whatever has been kept. `as`: what a developer is trying. */
   const afresh = (as, drop = []) => { const u = new URL(location); for (const k of [...TRIALS, ...drop]) u.searchParams.delete(k); if (as) u.searchParams.set(as, ''); const same = u.search === location.search; if (u.href !== location.href) location.replace(u); if (same) location.reload(); return new Promise(() => {}); };
   /** After the last words: Newent as it is now, in the sunshine. Shown all the same in a preview, or where nothing can be kept. */
-  const wakeUp = async () => { player.enabled = false; document.body.dataset.state = 'loading'; await pause('The sun is coming up'); if (!TRYING) carry(true); return afresh(TRYING && 'saved'); };
+  const wakeUp = async () => { player.enabled = false; if (ALONE) { location.replace(new URL('endings.html', location.href)); return new Promise(() => {}); } document.body.dataset.state = 'loading'; await pause('The sun is coming up'); if (!TRYING) carry(true); return afresh(TRYING && 'saved'); };
   /** Back to how things were before the light. */
   const endAscent = () => { narration.stop(1); music?.stop(1); birdsong?.stop(1); people?.stop(1); music = birdsong = people = null; nextCheer = 0; over = false; lifted = -1; if (ascent) { ascent.dispose(); ascent = null; } ui.saved(); ui.ending(''); sound.game(false); brighten(); Object.assign(post.final.uniforms.uJoy, { value: 0 }); post.final.uniforms.uWhite.value = 0; };
   const enough = () => { if (ascent?.on && !over && player.enabled && ascent.t > ascent.times.press) { over = true; ui.saved(); narration.stop(1.2); music?.stop(1.8); birdsong?.stop(1.8); people?.stop(1.8); music = birdsong = people = null; } }; addEventListener('keydown', (e) => { if (!e.repeat && /^(Space|Enter)$/.test(e.code)) enough(); }); canvas.addEventListener('pointerdown', enough);
@@ -538,7 +539,7 @@ async function start() {
   const conclude = (dt) => { if (journey.due()) conductor.load(renderer, scene, camera, (m) => grounds.weather(m) || m); if (player.enabled) journey.update(dt, playing ? player.pos : null, !player.held && fade < 0.3 && !room && aside === null && lifted < 0 && conductor.ready); train.door = journey.door; journey.push(player.pos); conductor.update(dt, clock, camera.position, Q.far, calm);
     if (ending.due() && him.ready) fetchEnding(); const free = player.enabled && !player.held && fade < 0.3; ending.update(dt, playing && finale.ready && (!room || ending.inRoom) ? player.pos : null, free);
     if (bigTop.due()) { bigTopView.load(BASE, renderer, scene, camera, (m) => grounds.weather(m)); furnish(); } bigTop.update(dt, playing && bigTopView.ready && (!room || bigTop.inRoom) ? player.pos : null, free); if (!room) bigTop.push(player.pos); if (doorway.due()) { doorwayView.load(BASE, renderer, scene, camera); furnish(); } doorway.update(dt, playing && doorwayView.ready && (!room || doorway.inRoom) ? player.pos : null, free); if (!room) doorway.push(player.pos); if (pub === redRoom.room) redRoom.update(clock, canvas.height, calm);
-    if (roost.due()) eagleView.load(renderer, scene, camera, (m, what) => (/glow|claw/.test(what) ? m : grounds.weather(m) || m), aniso); if (eagleView.ready || roost.state !== 'sleep') roost.update(dt, playing ? player.pos : null, free && !doors.inside && !halls.at && aside === null && lifted < 0); raptors.tame = roost.tame; if (!room) roost.push(player.pos); if (eagleView.update(dt, clock, camera.position, Q.far, canvas.height, calm)) moon.shadow.needsUpdate = true; speakUp(dt); };
+    if (roost.due()) loadEagle(); if (eagleView.ready || roost.state !== 'sleep') roost.update(dt, playing ? player.pos : null, free && !doors.inside && !halls.at && aside === null && lifted < 0); raptors.tame = roost.tame; if (!room) roost.push(player.pos); if (eagleView.update(dt, clock, camera.position, Q.far, canvas.height, calm)) moon.shadow.needsUpdate = true; speakUp(dt); };
 
   // before the first step outside: the whole town in its snow globe, then down through the glass to the street
   /** One moment in the four places. */
@@ -667,7 +668,7 @@ async function start() {
     title = new Title({ terrain, ...wholeTown(), home: HOME, mats, renderer, ruin: !SAVED, low: level === 'low' }); title.u.uPetals.value = SAVED ? 1 : 0; clock = 0;
     watched = false; try { if (sessionStorage.getItem(FILMED)) now = true; sessionStorage.removeItem(FILMED); const e = JSON.parse(sessionStorage.getItem(SEEK)); sessionStorage.removeItem(SEEK); if (!SAVED && isErrand(e)) { errand = e; narration.ready('seek').catch(() => {}); } } catch { /* it is only a film */ }
     const film = fresh() && !noFilm; if (film && !unmoving()) { reels.prepare(OPENING); if (now) await reels.wait(OPENING, 6000); } if (film) title.look(0.5, 0.5); await renderer.compileAsync(title.scene, title.camera); if (film) { title.update(0, 0, camera.aspect, camera.fov, post.scene.height); render(); title.look(1, 1); title.sun.shadow.needsUpdate = title.moon.shadow.needsUpdate = true; } // everything drawn once while nobody can see, so that nothing has to be fetched on the way
-    now &&= film; if (now) showFilm(); update(0.016); render(); if (!now) ui.ready(); ui.others(SAVED && !now ? news(seen) : null, () => { sound.start(); errand = { just: quest.ended, next: seen.next(quest.ended) }; startOver().catch((e) => { console.error(e); location.reload(); }); });
+    now &&= film; if (now) showFilm(); update(0.016); render(); if (!now) ui.ready(ALONE && (SAVED ? 'Start' : 'Show the ending')); ui.others(SAVED && !now && !ALONE ? news(seen) : null, () => { sound.start(); errand = { just: quest.ended, next: seen.next(quest.ended) }; startOver().catch((e) => { console.error(e); location.reload(); }); });
   };
   /** Back at the snow globe, to begin from a new place with everything found and solved as it was. */
   const backToStart = async (now = false) => {
@@ -679,6 +680,7 @@ async function start() {
   };
   /** Forget everything found, and begin again. */
   const startOver = async () => { opening.stop(); if (TRYING) return afresh(TRYING); /* the real game is left as it was */ counter.forget('games'); found.clear(); keepFound(found); actions.forget(); tally(); purse.forget(); tokens.reset(); quest.forget(); trials.reset(); life.reset(); if (SAVED) { carry(false); try { sessionStorage.setItem(FILMED, '1'); if (errand) sessionStorage.setItem(SEEK, JSON.stringify(errand)); } catch { /* it is only a film */ } return afresh(''); } await backToStart(true); };
+  if (ALONE === 'birds') await loadEagle();
   await pause(either('Shaking the snow', 'Opening the curtains')); await openGlobe();
   { const eye = camera.clone(); eye.layers.set(ROOM_LAYER); for (const { group } of [...Object.values(taverns), hallView, redRoom]) renderer.compileAsync(group, eye, scene).catch(() => {}); } // only the rooms: the rest of the town is never seen by their light
   onionView.begin(); grateful?.load();
