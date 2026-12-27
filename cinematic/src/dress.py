@@ -77,10 +77,16 @@ class Person:
             if f >= a:
                 d = bpy.context.evaluated_depsgraph_get(); [keep[o.name].append(coords(o.evaluated_get(d).data)) for o in s.cloths]
             if f == a - EASE and s.belted: # the girdle, laid round the cloth once it has settled and before the body moves
-                o = bpy.data.objects['tunic']; me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); q = bpy.data.objects.new('q', me); v, t, u = sew.belt(q, s.waist); bpy.data.objects.remove(q); be = sew.mesh('belt', v, t, u); s.bind(be, 24); s.finish(be, .004, 0)
+                o = bpy.data.objects['tunic']; me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); q = bpy.data.objects.new('q', me); v, t, u = sew.belt(q, s.waist); T0 = coords(me); bpy.data.objects.remove(q); girdle = sew.mesh('belt', v, t, u), np.array(v, float), T0
             if f % 10 == 0: print('picture', f, round(time.time() - t0), 's', flush=True)
+        if s.belted: be, v, T0 = girdle; s.still(be, s.follow(v, T0, np.array(keep['tunic'])), a); s.finish(be, .004, 0)
         for o in s.cloths: s.still(o, np.array(keep[o.name], np.float32), a); s.finish(o)
         s.a, s.b = a, b
+    def follow(s, v, T0, P, k=16, out=.003):
+        """The girdle rides on the very cloth it was laid on."""
+        d, i = Near(T0).query(v, k); w = 1 / (d + .004); w /= w.sum(1, keepdims=True); U = np.unique(i); A = T0[U]; ca = A.mean(0); b0 = (T0[i] * w[..., None]).sum(1); r = b0 - ca; r[:, 2] = 0; off = v - b0 + r / np.linalg.norm(r, axis=1, keepdims=True) * out; Q = []
+        for T in P: B = T[U]; u, _, vt = np.linalg.svd((A - ca).T @ (B - B.mean(0))); D = np.diag([1, 1, np.sign(np.linalg.det(u @ vt))]); R = u @ D @ vt; Q.append((T[i] * w[..., None]).sum(1) + off @ R)
+        return np.array(Q, np.float32)
     def still(s, o, P, a):
         """The solved cloth as a plain list of positions, so nothing is solved twice."""
         import struct; Q = P.copy(); Q[1:-1] = .25 * P[:-2] + .5 * P[1:-1] + .25 * P[2:]; o.modifiers.clear(); f = os.path.join(s.tmp, o.name + '.pc2'); open(f, 'wb').write(struct.pack('<12siiffi', b'POINTCACHE2\0', 1, Q.shape[1], 0., 1., len(Q)) + Q.tobytes()); m = o.modifiers.new('moves', 'MESH_CACHE'); m.cache_format = 'PC2'; m.filepath = f; m.frame_start = a; m.interpolation = 'LINEAR'
