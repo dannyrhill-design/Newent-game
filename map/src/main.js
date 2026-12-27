@@ -123,10 +123,11 @@ import { SAVED, TRIALS, TRYING, carry, either } from './world/saved.js';
 const LANDMARK = /SHAMBLES$|CHURCH|CHAMBER|MARKET HOUSE|LOURDES|LIBRARY|HALL|SCHOOL|HOTEL|LION|DOG|ARMS|HEALTH|FIRE|COMMUNITY|CO-OP|CHAPEL/; // named first when the big map is crowded
 const BASE = import.meta.env.BASE_URL;
 const params = new URLSearchParams(location.search), FILMED = 'newent-film'; // kept for one opening of the page, when a saved town has just been started over
-document.body.classList.toggle('saved', SAVED); if (SAVED) { document.querySelector('header p').textContent = 'The town and its lake, on the morning after you saved them.'; document.querySelector('canvas').setAttribute('aria-label', 'Newent in the sunshine'); document.querySelector('[name=weather]').closest('label').hidden = true; } // it is always fine now
+document.body.classList.toggle('saved', SAVED); if (SAVED) { document.querySelector('header p').textContent = 'The town and its lake, on the morning after you saved them.'; document.querySelector('canvas').setAttribute('aria-label', 'Newent in the sunshine'); }
 const ENDING = TRYING === 'ending', LOOKING = TRYING === 'saved', SOLVED = TRYING && !/^(fair|birds)$/.test(TRYING), lent = (o) => (TRYING ? { read: () => o, write: (v) => { o = v; } } : undefined); // `?ending`, `?fair`, `?birds` and `?full` under `npm run dev` only: to look at one of the last parts of the game, as if what it takes had been done. Nothing of it is kept
+/** "Mobile" on the front page is low; "Desktop" is medium, or what is chosen under More options. `heft`: how hard it snows, 1 if it doesn't say. */
 export const QUALITY = {
-  low: { mirror: 0, glass: 0, ratio: 0.75, steps: 14, samples: 0, moon: 2048, snow: 5000, plants: 0.5, lamps: 3, far: 125 },
+  low: { mirror: 0, glass: 0, ratio: 0.75, steps: 14, samples: 0, moon: 2048, snow: 5000, heft: 0.6, plants: 0.5, lamps: 3, far: 125 },
   medium: { mirror: 896, glass: 768, ratio: 1, steps: 22, samples: 2, moon: 4096, snow: 12000, plants: 0.8, lamps: 5, far: 170 },
   high: { mirror: 1280, glass: 1152, ratio: 1.5, steps: 32, samples: 4, moon: 4096, snow: 20000, plants: 1, lamps: 6, far: 210 },
   // for a computer with a strong graphics card, playing from the local network: nothing held back, and never made smaller to keep up
@@ -261,7 +262,7 @@ async function start() {
   for (const [id, tint, power] of [['roadhouse', [1, 0.12, 0.2], 2.4], ['tavern', [1, 0.5, 0.18], 3], ['gastro', [1, 0.72, 0.42], 1.8], ['glam', [0.75, 0.16, 1], 3]]) { const d = street2[id], b = new Batch(), y = physics.ground(d.x - d.nx * 0.3, d.z - d.nz * 0.3), club = id === 'glam', h = club ? 3.12 : 2.02, w = club ? 0.86 : 0.55; b.frame(frameAt(d.x - d.nx * 0.42, y, d.z - d.nz * 0.42, d.nz, -d.nx)); b.quad('neon', [-w, 0, 0], [w, 0, 0], [w, h, 0], [-w, h, 0], undefined, tint.map((v) => v * (id === 'gastro' ? 0.22 : 0.55))); if (club) { write(b, 'CHAMBER', 3.2, 2.35, 0.56, 0.235, [5.2, 3.7, 0.25]); write(b, '22', 3.2, 1.5, 0.56, 0.62, [5.2, 3.7, 0.25]); fires.push({ x: d.x + d.nz * 3.2 + d.nx * 0.9, y: y + 2.1, z: d.z - d.nx * 3.2 + d.nz * 0.9, power: 2.6, tint: [1, 0.8, 0.12] }); } const g = b.build(pubMats, { castShadow: false }); g.children[0].material = pubMats.neon; add(g, d.x, d.z, 2, 60); fires.push({ x: d.x + d.nx * 0.5, y: y + 1.7, z: d.z + d.nz * 0.5, power, tint }); }
 
   // --- life
-  const sound = new Sound(), wx = new Weather(Math.random, SAVED), player = new Player(camera, physics, canvas), watcher = new Watcher(scene, physics, mh.window); unseen.push(watcher.roamer, watcher.window);
+  const sound = new Sound(), wx = new Weather(Math.random, SAVED, Q.heft), player = new Player(camera, physics, canvas), watcher = new Watcher(scene, physics, mh.window); unseen.push(watcher.roamer, watcher.window);
   window.addEventListener('pointerdown', () => sound.ctx && sound.start());
   // the doorways a joystick is helped through: into the pubs, shops and lobbies, the doors that stand open to the street, and back out of the room you are in
   const doorways = [...doors.list.map(({ out }) => out), ...Object.values(ways), ...gates.list.map(({ place, group: { matrix: { elements: m } } }) => { const n = Math.hypot(m[8], m[10]) || 1; return { x: place.x, z: place.z, y: place.y, nx: m[8] / n, nz: m[10] / n, half: 0.5 }; })];
@@ -270,7 +271,7 @@ async function start() {
   const grounds = new GroundsView(town.grounds, null, BASE, { renderer, scene, camera, terrain, anisotropy: aniso });
   const fronts = new ShopFronts(lane.fronts, BASE, (m) => grounds.weather(m), { renderer, scene, camera }); for (const g of Object.values(fronts.groups)) add(g, g.userData.at[0], g.userData.at[2], 2, 20);
   let fade = 1, fadeTo = 0, sinceCull = 1, sinceKnock = 9, touched = false, scaleK = 1, playing = false, clock = 0, lit = [];
-  sound.setVolume(saved.volume, saved.music); let calm = saved.calm; wx.setMode(saved.weather);
+  sound.setVolume(saved.volume, saved.music); let calm = saved.calm;
   watcher.onVanish = () => sound.whisper(); const deep = new Deep(terrain.lake), arms = new TentacleView(deep, lake); arms.sound = sound.deep; scene.add(arms.group);
   orbs.onTouch = (o) => { const d = Math.hypot(o.x - camera.position.x, o.y - camera.position.y, o.z - camera.position.z); if (d < 14) sound.chime(1 - d / 14); };
   for (const f of town.finds) if (f.light && f.model) { const [u, v, w] = f.light; fires.push({ x: f.x + f.dz * u + f.dx * w, y: f.y + v, z: f.z - f.dx * u + f.dz * w, power: f.glow || 1.5 }); }
@@ -307,7 +308,7 @@ async function start() {
   ui.on({
     fresh, enter: () => { if (title?.on && fresh() && !watched && !noFilm) return showFilm(true); sound.start(); player.enabled = true; if (!player.touch) lockMouse(); if (title?.on) { player.held = true; ui.meeting(true); title.enter(matchMedia('(prefers-reduced-motion: reduce)').matches); if (!TRYING && !SAVED) opening.begin(); } else playing = true; },
     leave: () => { opening.stop(); if (ascent?.on || lifted >= 0) sound.ctx?.suspend(); if (title?.on || arriving < 1) arrive(1); player.enabled = false; player.keys.clear(); if (document.pointerLockElement) document.exitPointerLock(); },
-    settings: (s) => { sound.setVolume(s.volume, s.music); calm = s.calm; if (wx.mode !== s.weather) wx.setMode(s.weather); player.sensitivity = s.sensitivity; thumbs(s); brighten(s.brightness); }, quality: () => afresh(TRYING, ['q']),
+    settings: (s) => { sound.setVolume(s.volume, s.music); calm = s.calm; player.sensitivity = s.sensitivity; thumbs(s); brighten(s.brightness); }, quality: () => afresh(TRYING, ['q']),
     progress: () => ({ places: found.size, finds: collection.size, tokens: purse.tokens, coins: purse.coins, solved: quest.solved.size }), collection: () => showCollection(), reading: (on) => sound.game(on, 0), /* the town holds its breath while the old document is read out */ again: () => { sound.start(); startOver().catch((e) => { console.error(e); location.reload(); }); },
   });
   function thumbs({ flip, swap, steer }) { player.steer = steer; player.flip = flip; player.swap = swap; document.body.classList.toggle('swapped', swap); } // whether the joystick turns you, which way a drag does, and which side the joystick is on
@@ -592,7 +593,7 @@ async function start() {
     if (now - last < 30 && document.body.dataset.state === 'paused') return; // half as often behind the menu, to spare the battery
     const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, raw || 0.016); update(dt, Math.min(0.5, raw || 0.016)); render();
     if (raw < 0.5 && !document.hidden && document.body.dataset.state !== 'paused') { sum += raw; times.push(raw); }
-    if (sum > 2.5) { const fps = times.length / sum, usual = 1 / times.sort((a, b) => a - b)[times.length >> 1]; sum = times.length = 0; ui.fps(fps, scaleK); if (Q.still) { if (fps < 24 && !warned && playing) { warned = true; ui.note('Ultra is heavy going here. High will run more smoothly.'); } return; } const to = fps < 42 ? scaleK * Math.min(0.88, Math.max(0.65, Math.sqrt(usual / 52))) /* far too slow: get there in one step or two, not ten */ : fps > 57 ? scaleK * 1.07 : scaleK, k = Math.min(1, Math.max(0.5, to)); if (Math.abs(k - scaleK) > 0.03) { scaleK = k; resize(); } }
+    if (sum > 2.5) { const fps = times.length / sum, usual = 1 / times.sort((a, b) => a - b)[times.length >> 1]; sum = times.length = 0; ui.fps(fps, scaleK); if (Q.still) { if (fps < 24 && !warned && playing) { warned = true; ui.note('Ultra is heavy going here. Desktop detail High, under More options, will run more smoothly.'); } return; } const to = fps < 42 ? scaleK * Math.min(0.88, Math.max(0.65, Math.sqrt(usual / 52))) /* far too slow: get there in one step or two, not ten */ : fps > 57 ? scaleK * 1.07 : scaleK, k = Math.min(1, Math.max(0.5, to)); if (Math.abs(k - scaleK) > 0.03) { scaleK = k; resize(); } }
   };
   await pause('Listening'); await renderer.compileAsync(scene, camera); update(0.016); render();
   /** Every house, tree and lamp, for the snow globe and for the last scene. */
