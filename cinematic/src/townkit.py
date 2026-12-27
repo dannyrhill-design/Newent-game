@@ -225,9 +225,16 @@ def look(T, out, x, z, yaw, width=1280, samples=32):
     N = -ax.cross(UP); mx = Matrix((ax, N, UP)).transposed().to_4x4(); c0 = Vector((K['x'], -K['z'], K['y'])); mx.translation = c0 + ax * K['length'] / 2 - N * K['width'] / 2
     for o in R:
         if o.name.startswith('MH'): o.matrix_world = mx
+    sk = os.environ.get('STREETS')
+    if sk: import_streets(sk, m)
     g = ground(T, m['setts'].m, x - 28, x + 28, z - 28, z + 28, .05); w = s.world = bpy.data.worlds.new('sky'); w.use_nodes = True; nt = w.node_tree; e = nt.nodes.new('ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(f'{real.SCANS}/sky.hdr'); mp = nt.nodes.new('ShaderNodeMapping'); tc = nt.nodes.new('ShaderNodeTexCoord'); mp.inputs['Rotation'].default_value[2] = math.radians(float(os.environ.get('SUN', 5))); nt.links.new(tc.outputs['Generated'], mp.inputs[0]); nt.links.new(mp.outputs[0], e.inputs[0]); nt.links.new(e.outputs[0], next(n for n in nt.nodes if n.type == 'BACKGROUND').inputs[0])
     b = T['box']; hz = T['height'][int(round(z - b['z0'])) * (b['x1'] - b['x0'] + 1) + int(round(x - b['x0']))]; cd = bpy.data.cameras.new('c'); o = bpy.data.objects.new('c', cd); s.collection.objects.link(o); s.camera = o; cd.lens = float(os.environ.get('LENS', 28)); o.location = (x, -z, hz + 1.65); a = math.radians(yaw); o.rotation_euler = Vector((math.sin(a), math.cos(a), .06)).to_track_quat('-Z', 'Y').to_euler()
     s.render.engine = 'CYCLES'; s.cycles.samples, s.cycles.use_denoising = samples, True; s.render.resolution_x, s.render.resolution_y = width, width * 9 // 16; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = float(os.environ.get('EXP', .4)); s.render.filepath = os.path.abspath(out); bpy.ops.render.render(write_still=True)
+def import_streets(d, m):
+    m['flags'] = m['stone']
+    for n in ('SM_Streets', 'SM_Furniture'):
+        bpy.ops.import_scene.fbx(filepath=f'{d}/{n}.fbx'); o = bpy.context.selected_objects[0]
+        for q in o.material_slots: k = q.material.name[2:].split('.')[0]; q.material = m[k].m if isinstance(m[k], real.M_) else m[k]
 def export(T, out, a=0, b=9999):
     os.makedirs(out, exist_ok=True)
     for p in T['plots'][a:b]:
