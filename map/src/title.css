@@ -1,0 +1,4 @@
+/* The lettering of the titles and headings, in the town, the catacombs and credits.html: Pirata One by Rodrigo Fuenzalida and Nicolas Massi, a modern blackletter, OFL 1.1.
+   To change it, put another in title.woff2 here and in public/ (for credits.html), with its licence in public/title-font-licence.txt, and set size-adjust so that it fills the same room. */
+@font-face { font-family: "Newent Title"; font-display: block; src: url(./title.woff2) format("woff2"); size-adjust: 112%; }
+:root { --title: "Newent Title", "Iowan Old Style", Georgia, serif; }

@@ -1,3 +1,4 @@
+@import "../title.css";
 :root { color-scheme: dark; --bone: #eadfca; --dim: #b3a48e; --line: rgba(234, 223, 202, .24); --blood: #c5251a; font: 16px/1.5 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #0a0505; color: var(--bone); overflow: hidden; overscroll-behavior: none; }
@@ -8,6 +9,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 #menu::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(14, 4, 4, .94), rgba(14, 4, 4, .62) 40%, transparent 72%); }
 :is([data-state=loading], [data-state=failed]) #menu::before { background: radial-gradient(ellipse at 70% 40%, #2a0a08, #0a0505 65%); }
 :is([data-state=playing], [data-state=film]) #menu { pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .8s, visibility 0s .8s; }
+h1, #film h2 { font-family: var(--title); } h1 small { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
 h1 { margin: 0; font-weight: 400; font-size: clamp(2.1rem, 8vw, 3.3rem); line-height: 1.02; text-shadow: 0 0 1.6rem rgba(200, 40, 24, .55), 0 .06em .1em #000; } h1 span { display: block; } h1 small { display: block; margin-top: .5rem; font-size: .42em; color: #d98a72; font-style: italic; }
 header p { margin: .9rem 0 0; font-size: 1.12rem; color: var(--dim); } small { color: var(--dim); }
 .go { display: flex; flex-wrap: wrap; gap: .7rem; } .go button { background: rgba(20, 8, 7, .6); border: 1px solid var(--line); border-radius: 2px; padding: .65rem 1.2rem; font-size: 1.1rem; min-height: 48px; } .go button:hover { border-color: var(--bone); } #enter { background: var(--blood); border-color: transparent; color: #fff6ec; padding-inline: 1.7rem; } #enter:hover { background: #dc3324; } #enter:disabled { display: none; } #again.sure { border-color: var(--blood); }

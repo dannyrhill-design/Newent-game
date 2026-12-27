@@ -879,7 +879,7 @@ On a touch screen: **Spin**, **Reel 1**, **Reel 2**, **Reel 3** and **Leave**.
 - **Water.** The lake reflects the real scene, with ripples, scum, floating leaves and a shallow edge.
 - **The last scene** turns all of this round: blue sky, sunshine, green and blossom pink, strong colour and hardly any grain. Then a sunset, and a warm night lit by windows and fireworks.
 - **Finish.** Film-like tone, glow round bright things, slightly drained colour, dark corners and fine grain. A "dread" effect drains colour further for moments that should feel wrong, such as the train passing through you or the figure in the mist standing close.
-- **Type.** The title is lettered in Eater, a horror face. The words at the very end are in IM Fell English, an old book face. Everything else is a plain book serif in bone white on near-black.
+- **Type.** The titles and headings, in the town and the catacombs, are in Pirata One, a modern take on blackletter. "How to play" keeps the old faces of its parchment. Everything else is a plain book serif in bone white on near-black.
 
 ## 11. Music and sound
 
@@ -1162,7 +1162,7 @@ Shop signs, inn signs, posters, other paintings, neon, leaves and bark are paint
 | Madame Vesper's voice, 200 questions, and the times of every sound | `models/puzzles/voice/` | 4.2 MB |
 | Her three cheers with clapping, and three cackles | `models/puzzles/voice/replies.json` | 143 KB |
 | The Beast's voice, 12 lines | `models/beast-face/voice/` | 1.0 MB |
-| Title and Game Over lettering (Eater) and the last words (IM Fell English), only the letters needed | inside `src/style.css` | small |
+| Lettering of the titles and headings (Pirata One) | `src/title.woff2`, used through `src/title.css`; a copy for the credits page | small |
 
 The survey covers a 2 km square with a height every 4 m. Only the part inside the glass is used.
 
@@ -1218,7 +1218,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Poly Haven | Textures and models | CC0 |
 | MakeHuman and its community | Bodies, some clothes and hair, for the pub customers, arcade characters, fortune teller and life portrait, and the bronze figures of the great doorway | CC0 |
 | BodyParts3D, © The Database Center for Life Science | The skull inside the life portrait, fitted to the head and coloured | CC BY 4.0 |
-| Eater, Rye, Sancreek, Smokum, Cabin, IM Fell English, Press Start 2P, Metal Mania, Uncial Antiqua, Yellowtail, UnifrakturCook | Lettering | SIL Open Font Licence |
+| Pirata One, Rye, Sancreek, Smokum, Cabin, IM Fell English, Press Start 2P, Metal Mania, Uncial Antiqua, Yellowtail, UnifrakturCook | Lettering | SIL Open Font Licence |
 | Wikipedia | Checking the answers to the fortune teller's questions | Facts only; no text is copied |
 | Three.js | Drawing | MIT |
 | meshoptimizer | Unpacking the shops' models | MIT |
@@ -1344,7 +1344,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | A doorway after Rodin's *Gates of Hell* in the Coffin Maker, for catacombs to come. The shop becomes a hall, bigger inside than out, so that the doorway is imposing |
 | | The Newent Catacombs: a second game below the first, reached by a lift behind the great doorway. A page of its own, so that neither game holds the other in memory |
 | | The opening and the endings are told as one cosmic horror story with the catacombs, from the side of those who resist the Forsaken. The film and the three endings get a narrator |
-| **27 December** | A cleaner front page, with everything else under More options. Mobile or Desktop replaces the four picture qualities and the weather setting. An About page, with totals for everyone who plays on the website |
+| **27 December** | A cleaner front page, with everything else under More options. Mobile or Desktop replaces the four picture qualities and the weather setting. The titles in a modern gothic face. An About page, with totals for everyone who plays on the website |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
