@@ -33,6 +33,10 @@
   "train": [
     { "at": 0.6, "text": "The train has stopped at Culver Street. Find it." }
   ],
+  "token": [
+    { "at": 1.7, "text": "What's this?" },
+    { "at": 3.9, "text": "Where can this be used?" }
+  ],
   "birds": [
     { "at": 3, "text": "See what the dark has made of the last train." },
     { "at": 18, "text": "It left Newent long ago, and never found its way out." },

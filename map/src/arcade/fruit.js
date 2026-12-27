@@ -20,7 +20,9 @@ const papers = new Map(), paper = (look) => { let c = papers.get(look); if (!c) 
 
 export class Fruit {
   constructor(synth, id) { this.touch = { stick: false, buttons: [['Reel 1', 'ArrowLeft'], ['Reel 2', 'ArrowDown'], ['Reel 3', 'ArrowRight']], start: 'Spin' }; this.look = LOOKS[id]; this.reels = new Reels(); this.mode = 'rest'; this.t = 0; this.time = 0; this.place = [...this.reels.at]; this.stopped = [true, true, true]; this.bits = new Bits(); this.won = 0; }
-  go(mode) { this.mode = mode; this.t = 0; }
+  go(mode) { this.mode = mode; this.t = 0; if (mode === 'rest' && this.slot && this.reels.red) { this.reels.red = false; this.mode = 'drop'; } }
+  /** Walking off does not lose what was about to fall out. */
+  leave() { if (this.slot && this.reels.red) { this.reels.red = false; this.slot.red?.(); } }
   /** The machine left to itself, for the glass in the pub: only the lamps move. */
   demo(dt) { this.time += dt; this.t += dt; }
   spin(s) {
@@ -43,6 +45,7 @@ export class Fruit {
         if (!this.slide) { if (this.t > 0.9) { const i = r.nudge(); this.slide = { i, t: 0 }; s.sfx('pick'); } break; }
         this.slide.t += dt; this.place[this.slide.i] = r.at[this.slide.i] + Math.max(0, 1 - this.slide.t / 0.3); if (this.slide.t >= 0.3) { this.slide = null; s.sfx('land'); this.pay(s); } break;
       case 'win': if (this.t > 0.25 && this.t < 2.4 && rnd() < dt * 22) this.bits.add(rnd(60, W - 60), rnd(60, 190), 5, { c: ['#fff6c8', '#ffd84a', ...this.look.lamps], v: 70, up: 60, life: 0.8 }); if (Math.floor(this.t * 5) !== this.tick) { this.tick = Math.floor(this.t * 5); if (this.t < 1.6) s.sfx('coin', 0.5); } if (this.t > 2 && press || this.t > 9) { s.stop(); this.go('rest'); this.t = 0.1; } break;
+      case 'drop': if (!this.fallen) { this.fallen = true; s.stop(); s.sfx('land'); s.sfx('coin'); this.slot.red?.(); } else if (this.t > 2.5) { this.fallen = false; this.go('rest'); } break; // the red token: it is the player's now, and the close-up takes over
       case 'lose': if (this.t > 1.5 || (press && this.t > 0.4)) this.go('rest'); break;
     }
   }
@@ -80,6 +83,7 @@ export class Fruit {
       case 'hold': say(says('HOLD ANY WITH THE ARROW KEYS', 'HOLD ANY REEL YOU LIKE'), blink ? says('ENTER TO SPIN AGAIN', 'THEN SPIN AGAIN') : ''); break;
       case 'nudge': say(fast ? 'A NUDGE' : '', 'HOLD YOUR BREATH'); break;
       case 'win': say(fast ? 'YOU WIN A GOLD COIN' : '', this.t > 2 && blink ? says('PRESS ENTER', 'PRESS SPIN') : 'KEEP IT SAFE'); break;
+      case 'drop': say('SOMETHING ELSE FELL OUT', ''); break;
       case 'lose': say('NO LUCK THIS TIME', ''); break;
     }
   }
