@@ -18,7 +18,7 @@ import { Doors, streetDoors, POCKETS } from './world/pockets.js';
 import { StreetDoors } from './build/doors.js';
 import { PubLight, pubMaterials, ROOM_LAYER } from './fx/pub.js';
 import { pubs, write } from './build/pubs.js';
-import { HallsView, curtainWays } from './build/lobbies.js';
+import { HallsView, REVIVAL, curtainWays } from './build/lobbies.js';
 import { Halls, LOBBY, PUZZLES, entrances, hallSolids } from './world/lobbies.js';
 import { Quest } from './quest.js';
 import { Trials } from './trials.js';
@@ -56,6 +56,7 @@ import { CloseUp } from './fx/closeup.js';
 import { Meeting } from './meeting.js';
 import { Counter } from './counter.js';
 import { SPEECHES, caption } from './world/speeches.js';
+import { Reels, wordsAt } from './reels.js';
 import { share } from './fx/lights.js';
 import { marketHouse } from './build/marketHouse.js';
 import { groundMask, water, MASK_SPAN } from './build/ground.js';
@@ -306,10 +307,13 @@ async function start() {
   /** Nothing found, won or begun yet: going out from here is a new game, which begins with the film. `watched`: it has been shown for this one. */
   const fresh = () => !SAVED && !quest.open && !found.size && !collection.size && !purse.tokens && !purse.coins, noFilm = params.has('test') && !params.has('film'); let watched = false;
   const lockMouse = () => { try { canvas.requestPointerLock()?.catch?.(noLock); } catch { noLock(); } };
+  // the cut scenes made beforehand, laid over the game's own. The opening is one too, and ends where you begin: `landed`
+  const reels = new Reels({ base: BASE, host: document.querySelector('#reel'), how: () => ({ quality: level, coarse: matchMedia('(pointer: coarse)').matches }) }), OPENING = 'opening', unmoving = () => matchMedia('(prefers-reduced-motion: reduce)').matches; let landed = false;
+  addEventListener('visibilitychange', () => reels.hold(document.hidden));
   const counter = new Counter({ on: !TRYING && !params.has('test') });
   ui.on({
     totals: () => counter.totals(),
-    fresh, enter: () => { if (title?.on && fresh() && !watched && !noFilm) return showFilm(true); counter.begin('games'); sound.start(); player.enabled = true; if (!player.touch) lockMouse(); if (title?.on) { player.held = true; ui.meeting(true); title.enter(matchMedia('(prefers-reduced-motion: reduce)').matches); if (!TRYING && !SAVED) opening.begin(); } else playing = true; },
+    fresh, enter: () => { if (title?.on && fresh() && !watched && !noFilm) return showFilm(true); counter.begin('games'); sound.start(); player.enabled = true; if (!player.touch) lockMouse(); if (landed) { landed = false; arrive(1); reels.melt(2.6); } else if (title?.on) { player.held = true; ui.meeting(true); title.enter(matchMedia('(prefers-reduced-motion: reduce)').matches); if (!TRYING && !SAVED) opening.begin(); } else playing = true; },
     leave: () => { opening.stop(); if (ascent?.on || lifted >= 0) sound.ctx?.suspend(); if (title?.on || arriving < 1) arrive(1); player.enabled = false; player.keys.clear(); if (document.pointerLockElement) document.exitPointerLock(); },
     settings: (s) => { sound.setVolume(s.volume, s.music); calm = s.calm; player.sensitivity = s.sensitivity; thumbs(s); brighten(s.brightness); }, quality: () => afresh(TRYING, ['q']),
     progress: () => ({ places: found.size, finds: collection.size, tokens: purse.tokens, coins: purse.coins, solved: quest.solved.size }), collection: () => showCollection(), reading: (on) => sound.game(on, 0), /* the town holds its breath while the old document is read out */ again: () => { sound.start(); startOver().catch((e) => { console.error(e); location.reload(); }); },
@@ -462,7 +466,9 @@ async function start() {
   const portrait = new CloseUp(), voice = (s) => `${BASE}models/beast-face/voice/${s.sound}`; let speech = SPEECHES.open[0];
   /** What he says next: the opening line until the puzzles are open, then where to find one that is still to do, never the same line twice running. */
   const nextSpeech = () => { const all = SPEECHES[quest.topic()], fresh = all.filter((s) => s !== speech), from = fresh.length ? fresh : all; return from[Math.floor(Math.random() * from.length)]; };
-  const prepareSpeech = (s) => { speech = s; portrait.say(s.clip); meeting.length = s.length; };
+  /** What he will say, chosen while you are still on your way to him, so that its film is there in time. */
+  let coming = null; const foresee = () => { if (!SPEECHES[quest.topic()].includes(coming)) coming = nextSpeech(); reels.prepare(reelOf(coming)); return coming; }, reelOf = (s) => `beast-${s.clip === 'say_open' ? 'puzzles-are-open' : s.sound.replace('.json', '')}`;
+  const prepareSpeech = (s) => { coming = null; speech = s; portrait.say(s.clip); meeting.length = s.length; };
   const meeting = new Meeting({ length: speech.length, clock: () => sound.said(), speak: (t) => { sound.say(voice(speech), t).catch((e) => console.warn('No voice:', e)); }, hush: () => sound.hush(), moved: () => { ui.meeting(false); beast.slipAway(camera.position); orbs.scatter(); player.held = false; sound.music?.duck?.(false); const more = SAVED ? 0 : Math.round(life.add(RULES.beast, 'beast')); if (more) sound.heal(true); ui.note(`${more ? 'The Beast has given you back all your life. ' : ''}${quest.begin() ? 'The five puzzles are open. ' : ''}He has slipped away. ${ending.up ? 'Ring the bell on the jetty, and he will bring the ferry.' : 'He will be somewhere else by the lake.'}`); } });
 
   // the ending. Its rules are in world/ending.js; here is what you see, hear and can do
@@ -516,17 +522,22 @@ async function start() {
     if (!score.rung && t > FILM.globe) { score.rung = true; if (t < FILM.decay) sounds.globe(); } if (!score.frozen && t > FILM.decay) { score.frozen = true; if (t < FILM.menu - 2) sounds.freeze(FILM.menu - t); } if (t > FILM.menu + 5) quieten(1);
   };
   /** `click`: this comes from a press of the button, so there can be sound, and the mouse can be had for the walk that follows. */
-  const showFilm = (click = false) => { watched = true; narration.begin('film'); fade = 1; title.sun.shadow.needsUpdate = title.moon.shadow.needsUpdate = true; title.play(matchMedia('(prefers-reduced-motion: reduce)').matches); if (click) { sound.start(); if (!player.touch) lockMouse(); } ui.film(true, !sound.ctx); if (sound.ctx) { sound.start(); strike(); } };
+  const showFilm = (click = false) => { watched = true; if (reels.ready(OPENING) && !unmoving()) return showReel(click); narration.begin('film'); fade = 1; title.sun.shadow.needsUpdate = title.moon.shadow.needsUpdate = true; title.play(matchMedia('(prefers-reduced-motion: reduce)').matches); if (click) { sound.start(); if (!player.touch) lockMouse(); } ui.film(true, !sound.ctx); if (sound.ctx) { sound.start(); strike(); } };
+  /** The same story as a film made beforehand. It ends in the snow at the very place where you begin, so there is no flight after it. */
+  const showReel = (click) => {
+    if (click) { sound.start(); if (!player.touch) lockMouse(); } if (sound.ctx) sound.game(true, 0); ui.film(true, !sound.ctx);
+    reels.run(OPENING, { volume: ui.settings.volume, muted: !sound.ctx }, (whole) => { ui.caption(''); if (!whole) return filmOver(); ui.film(false); if (!sound.ctx) { reels.melt(1.2); return ui.ready(); } sound.game(false); landed = true; ui.enter(); });
+  };
   /** From the film straight down into the town, unless nobody has pressed anything yet: then the menu, as browsers allow no sound before that. */
-  const filmOver = () => { ui.film(false); narration.stop(0.8); if (!sound.ctx) return ui.ready(); quieten(2.5); ui.enter(); };
-  ui.onFilm({ skip: () => { if (!title?.film) return; title.finish(); quieten(1.2); filmOver(); }, hear: () => { sound.start(); strike(); } });
+  const filmOver = () => { ui.film(false); narration.stop(0.8); if (!sound.ctx) return ui.ready(); sound.game(false); quieten(2.5); ui.enter(); };
+  ui.onFilm({ skip: () => { if (reels.running) return reels.clear(); if (!title?.film) return; title.finish(); quieten(1.2); filmOver(); }, hear: () => { sound.start(); if (reels.running) { sound.game(true, 0); reels.hear(ui.settings.volume); } else strike(); } });
   const skip = () => { if (player.enabled && (title?.t > 0.5 || (!title?.on && arriving < 1))) arrive(1); }; // no need to sit through it
   addEventListener('keydown', (e) => { if (!e.repeat && /^(Space|Enter)$/.test(e.code)) skip(); }); canvas.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') skip(); });
 
   function update(dt, real = dt) {
-    ui.jump(purse.tokens >= fare(purse.jumps) && atWill(), fare(purse.jumps)); opening.update(); if (ascent?.on) { ascend(Math.min(real, 0.25)); return; }
+    ui.jump(purse.tokens >= fare(purse.jumps) && atWill(), fare(purse.jumps)); if (reels.running) { clock += dt; stream.work(3); ui.caption(wordsAt(reels.t)); return; } opening.update(); if (ascent?.on) { ascend(Math.min(real, 0.25)); return; }
     if (title?.on) { const film = title.film; clock += dt; wx.update(dt); if (!film) stream.work(3); if (film) narration.update(film.t, real); const there = title.update(Math.min(real, 0.1), clock, camera.aspect, camera.fov, post.scene.height); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = Math.max(fade = Math.max(0, fade - dt / 2.2), title.fade); sound.update(dt, { snow: wx.snow, covered: false, time: clock, church: toChurch(), moods: mood, fine: SAVED }); accompany(real); if (film && !title.film) filmOver(); if (there) arrive(title.still ? 0.999 : 0); return; }
-    if (meeting.on) meeting.update(real, playing && !player.enabled); else if (playing && player.enabled && !warp.on && portrait.ready && sound.takes?.has(voice(speech)) && him.ready && !beast.aboard && !ending.dark && fade < 0.05 && meeting.meets(camera.position, beast, physics)) { player.held = true; prepareSpeech(nextSpeech()); meeting.begin(); ui.meeting(true); sound.music?.duck?.(true); }
+    if (meeting.on) meeting.update(real, playing && !player.enabled); else if (playing && player.enabled && !warp.on && portrait.ready && sound.takes?.has(voice(speech)) && him.ready && !beast.aboard && !ending.dark && fade < 0.05 && meeting.meets(camera.position, beast, physics)) { player.held = true; prepareSpeech(foresee()); meeting.begin(); ui.meeting(true); sound.music?.duck?.(true); }
     if (meeting.face) { clock += dt; portrait.update(meeting.t, camera.aspect, clock); ui.caption(meeting.face ? caption(speech, meeting.t) : ''); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = meeting.fade; sound.update(dt, { snow: wx.snow, covered: true, time: clock, church: toChurch(), moods: mood, fine: SAVED }); return; }
     clock += dt; wx.update(dt); if (playing) { conclude(dt); player.update(dt); doors.update(dt, player); halls.update(dt, player); if (player.enabled) trials.update(dt); gates.update(dt, player.pos); if (him.ready) beast.push(player.pos); } else player.sync(0);
     if (arriving < 1) { arriving = Math.min(1, arriving + real / DOWN); if (arriving < 1) descend(camera, arriving); else arrive(1); }
@@ -589,12 +600,19 @@ async function start() {
   const covered = () => { if (room) return true; const c = MARKET_HOUSE, rx = camera.position.x - c.x, rz = camera.position.z - c.z; return Math.abs(rx * c.dx + rz * c.dz) < c.length / 2 && Math.abs(-rx * c.dz + rz * c.dx) < c.width / 2; };
   const render = () => { renderer.info.reset(); if (SAVED && !ascent?.on) { brighten(); post.final.uniforms.uJoy.value = sunny() ? 1 : 0; } if (ascent?.on) { if (ascent.draw) ascent.draw(post, clock); else { ascent.reflect(renderer); post.portrait(ascent.scene, ascent.camera, clock); } } else if (title?.on) { post.final.uniforms.uExposure.value = title.exposure * bright; post.final.uniforms.uJoy.value = title.joy; post.portrait(title.scene, title.camera, clock); } else if (meeting.face) post.portrait(portrait.scene, portrait.camera, clock); else { if (!room) { lake.reflect(renderer, scene, camera); globe.reflect(renderer, scene, camera); } post.render(scene, camera); } };
 
+  /** Lays the film over the scene it was made of, if there is one of either. True if nothing else can be seen. */
+  const cut = () => {
+    if (reels.running) return true; if (meeting.face) return reels.follow(reelOf(speech), meeting.t, 1 - meeting.fade);
+    const t = hallView.playing; if (t !== null && trials.blooming) return reels.follow(hallView.p.flower, t, Math.min(1, t / 0.6, Math.max(0, (REVIVAL - t) / 0.5)) * (1 - fade));
+    if (reels.now) reels.clear(); if (!playing) return false;
+    if (trials.now) reels.prepare(trials.now.p.flower); else if (him.ready && !beast.aboard && Math.hypot(beast.pos.x - player.pos.x, beast.pos.z - player.pos.z) < 45) foresee(); return false;
+  };
   // keep it smooth: drop the picture size a little when frames run long
   let last = 0, sum = 0, warned = false; const times = [];
   const frame = (now) => {
     if (game || ui.howto.open) { last = now; return; }
     if (now - last < 30 && document.body.dataset.state === 'paused') return; // half as often behind the menu, to spare the battery
-    const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, raw || 0.016); update(dt, Math.min(0.5, raw || 0.016)); render();
+    const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, raw || 0.016); update(dt, Math.min(0.5, raw || 0.016)); if (!cut()) render();
     if (raw < 0.5 && !document.hidden && document.body.dataset.state !== 'paused') { sum += raw; times.push(raw); }
     if (sum > 2.5) { const fps = times.length / sum, usual = 1 / times.sort((a, b) => a - b)[times.length >> 1]; sum = times.length = 0; ui.fps(fps, scaleK); if (Q.still) { if (fps < 24 && !warned && playing) { warned = true; ui.note('Ultra is heavy going here. Desktop detail High, under More options, will run more smoothly.'); } return; } const to = fps < 42 ? scaleK * Math.min(0.88, Math.max(0.65, Math.sqrt(usual / 52))) /* far too slow: get there in one step or two, not ten */ : fps > 57 ? scaleK * 1.07 : scaleK, k = Math.min(1, Math.max(0.5, to)); if (Math.abs(k - scaleK) > 0.03) { scaleK = k; resize(); } }
   };
@@ -609,7 +627,7 @@ async function start() {
   const openGlobe = async (now = false) => {
     title = new Title({ terrain, ...wholeTown(), home: HOME, mats, renderer, ruin: !SAVED, low: level === 'low' }); title.u.uPetals.value = SAVED ? 1 : 0; clock = 0;
     watched = false; try { if (sessionStorage.getItem(FILMED)) now = true; sessionStorage.removeItem(FILMED); const e = JSON.parse(sessionStorage.getItem(SEEK)); sessionStorage.removeItem(SEEK); if (!SAVED && isErrand(e)) { errand = e; narration.ready('seek').catch(() => {}); } } catch { /* it is only a film */ }
-    const film = fresh() && !noFilm; if (film) title.look(0.5, 0.5); await renderer.compileAsync(title.scene, title.camera); if (film) { title.update(0, 0, camera.aspect, camera.fov, post.scene.height); render(); title.look(1, 1); title.sun.shadow.needsUpdate = title.moon.shadow.needsUpdate = true; } // everything drawn once while nobody can see, so that nothing has to be fetched on the way
+    const film = fresh() && !noFilm; if (film && !unmoving()) { reels.prepare(OPENING); if (now) await reels.wait(OPENING, 6000); } if (film) title.look(0.5, 0.5); await renderer.compileAsync(title.scene, title.camera); if (film) { title.update(0, 0, camera.aspect, camera.fov, post.scene.height); render(); title.look(1, 1); title.sun.shadow.needsUpdate = title.moon.shadow.needsUpdate = true; } // everything drawn once while nobody can see, so that nothing has to be fetched on the way
     now &&= film; if (now) showFilm(); update(0.016); render(); if (!now) ui.ready(); ui.others(SAVED && !now ? news(seen) : null, () => { sound.start(); errand = { just: quest.ended, next: seen.next(quest.ended) }; startOver().catch((e) => { console.error(e); location.reload(); }); });
   };
   /** Back at the snow globe, to begin from a new place with everything found and solved as it was. */
@@ -628,7 +646,7 @@ async function start() {
   const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e)).then(() => Promise.all([portrait.load(BASE, renderer), ...Object.values(SPEECHES).flat().map((s) => sound.record(voice(s)))])).catch((e) => console.warn('The Beast has lost his tongue:', e));
   const finds = new Finds(town.finds, BASE, { renderer, scene, camera, anisotropy: aniso }); seek = finds;
   const stirring = arms.load(BASE, renderer, scene, camera).catch((e) => console.warn('Nothing stirs in the lake:', e));
-  if (params.has('test')) window.newent = { below, vile, roost, eagleView, seen, tell, get aside() { return aside; }, get lifted() { return lifted; }, warp, grateful, teleport, jump, landing, doorway, doorwayView, shared, mats, pubMats, heavens, moon, ambient, get ascent() { return ascent; }, readyAscent, enough, ending, bigTop, bigTopView, open, intoLight, finale, redRoom, fetchEnding, stand, opening, narration, PUZZLES, quest, halls, hallView, trials, ways, gates, life, onions, onionView, startOver, actions, collection, showCollection, machines, playGame, purse, tokens, brass, get game() { return game; }, patrons, carousel, owls, crows, birds, train, raptors, grounds, haunting, mouths, taverns, clubbers, clubShow, shops, fronts, doors, swap, globe, found, rooms, finds, town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, lake, deep, arms, patches, cull, recentre, post, built, orbs, wisps, fires, beast, him, waking, prepareSpeech, SPEECHES, stirring, meeting, portrait, sound, HOME, get title() { return title; }, get arriving() { return arriving; }, QUALITY, level, play: () => { arrive(1); }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
+  if (params.has('test')) window.newent = { reels, cut, below, vile, roost, eagleView, seen, tell, get aside() { return aside; }, get lifted() { return lifted; }, warp, grateful, teleport, jump, landing, doorway, doorwayView, shared, mats, pubMats, heavens, moon, ambient, get ascent() { return ascent; }, readyAscent, enough, ending, bigTop, bigTopView, open, intoLight, finale, redRoom, fetchEnding, stand, opening, narration, PUZZLES, quest, halls, hallView, trials, ways, gates, life, onions, onionView, startOver, actions, collection, showCollection, machines, playGame, purse, tokens, brass, get game() { return game; }, patrons, carousel, owls, crows, birds, train, raptors, grounds, haunting, mouths, taverns, clubbers, clubShow, shops, fronts, doors, swap, globe, found, rooms, finds, town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, lake, deep, arms, patches, cull, recentre, post, built, orbs, wisps, fires, beast, him, waking, prepareSpeech, SPEECHES, stirring, meeting, portrait, sound, HOME, get title() { return title; }, get arriving() { return arriving; }, QUALITY, level, play: () => { arrive(1); }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
   else renderer.setAnimationLoop(frame);
 }
 

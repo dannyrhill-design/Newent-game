@@ -78,6 +78,7 @@ One story runs under both games. **The Forsaken** lies in the red clay beneath N
 |---|---|
 | Town centre, side streets, forest, lake, glass wall | Built |
 | Snow globe opening, front page, settings, pause, Start over | Built |
+| Cut scenes as films made beforehand: the opening, the Beast's lines, the flowers | The game can play them; the films are not rendered yet, so its own scenes are seen |
 | "How to play", an old document read aloud | Built |
 | Round map, with the places moved to fit inside it | Built |
 | Nine buildings to go into, each with a door of its own style | Built. Five of them lead to a puzzle |
@@ -1025,6 +1026,7 @@ The game is about 15,000 lines across its source, tests and tools. The [map READ
 | Who is where in the club | `CLUBBERS` in `src/world/clubbers.js` |
 | Who sits where in the pubs | `CAST` and `SPOTS` in `src/world/regulars.js` |
 | The intro of a new game | its times in `src/world/film.js`; the picture is `look(rot, globe)` in `src/fx/title.js` |
+| Cut scenes made beforehand | made in `cutscenes/`; played by `src/reels.js`, laid over the game's own scene and in step with it; `public/films/films.json` lists which there are and where. One that is not listed, late or broken leaves the game's scene to be seen |
 | What the narrator says in the film and the endings, and when | `src/narration.json`; after changing words, run `tools/make_narration.py` |
 | The opening announcement | `LINES`, the voice and the echo at the top of `tools/make_opening.py`; how it plays is in `src/fx/opening.js` |
 | The fortune teller's questions | `src/puzzles/questions.js`, then record them with `puzzles/voice/speak.py` |
