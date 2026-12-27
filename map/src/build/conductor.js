@@ -14,7 +14,7 @@ const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)
 const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n), W = [1, 1, 1];
 const SHOULDER = [0.215, 1.74, 0], NECK = 1.86;
 
-function stuffs(treat) {
+export function stuffs(treat) {
   const all = hides(treat), std = (o) => treat(new THREE.MeshStandardMaterial({ vertexColors: true, ...o }));
   return { ...all, coat: std({ color: 0x0d0d12, roughness: 0.62, side: THREE.DoubleSide }), piping: std({ color: 0x8c0f10, roughness: 0.55 }), brass: std({ color: 0xc39a48, roughness: 0.24, metalness: 0.95 }), glow: std({ color: 0x2a1406, emissive: 0xffa040, emissiveIntensity: 5 }) };
 }
