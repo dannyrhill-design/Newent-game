@@ -142,12 +142,13 @@ def market_house(m, L=9.57, W=6.8):
             if i in wins:
                 beam(oak, P(a + .05, mid - .02, .01), P(b - .05, mid - .02, .01), .13, .20, n, .005); slab(lime, P(a, FL + .2, .045), ux, (0, 0, 1), w, mid - FL - .24, 0, 8, 8, .010); lattice(lead, glass, P(a + .06, mid + .04, .025), ux, (0, 0, 1), w - .12, top - mid - .22); slab(dark, P(a, mid, -.5), ux, (0, 0, 1), w, top - mid, 0)
             else: beam(oak, P(a + .06, mid, -.005), P(b - .06, mid, -.005), .14, .16, n, .006); slab(lime, P(a, FL + .2, .045), ux, (0, 0, 1), w, mid - FL - .2, 0, 8, 10, .012); slab(lime, P(a, mid, .045), ux, (0, 0, 1), w, top - mid - .15, 0, 8, 10, .012)
-    wall((-L, .08, 0), (1, 0, 0), L, EA, {3, 4, 5, 11, 12, 13}); wall((-.08, 0, 0), (0, 1, 0), W, EA, {5, 6, 7}); c = W / 2; RD = EA + RI; g = lambda y: RD - abs(y - c) / c * RI # the gable
-    for sg in (-1, 1): beam(oak, (.30, c + sg * (c + .30), EA - .30), (.30, c, RD + .06), .07, .30, (1, 0, 0), .006); beam(oak, (-.02, c + sg * (c + .0), EA - .02), (-.02, c, RD - .05), .20, .2, (1, 0, 0), .008); beam(oak, (-.02, c + sg * 1.9, EA), (-.02, c + sg * .75, RD - 1.02), .17, .16, (1, 0, 0), curve=0)
-    beam(oak, (-.02, c, EA), (-.02, c, RD - .1), .22, .18, (1, 0, 0)); beam(oak, (-.01, c - 1.72, EA + 1.62), (-.01, c + 1.72, EA + 1.62), .2, .18, (1, 0, 0))
-    for y in np.arange(.5, W - .3, .48):
-        if abs(y - c) > .2: beam(oak, (-.03, y, EA), (-.03, y, g(y) - .1), .13, .14, (1, 0, 0))
-    n = 24; V = [(-.045, .0, EA - .1), (-.045, W, EA - .1), (-.045, c, RD - .06)]; lime.add(V, [[0, 1, 2]], [[(0, 0), (1, 0), (.5, 1)]]); s = math.hypot(RI, c); u = Vector((0, c, RI)).normalized()
+    wall((-L, .08, 0), (1, 0, 0), L, EA, {3, 4, 5, 11, 12, 13}); wall((-.08, 0, 0), (0, 1, 0), W, EA, {5, 6, 7}); wall((-L + .08, W, 0), (0, -1, 0), W, EA, {5, 6, 7}); wall((0, W - .08, 0), (-1, 0, 0), L, EA, {4, 5, 10, 11}); c = W / 2; RD = EA + RI; g = lambda y: RD - abs(y - c) / c * RI # the gable
+    for X in (lambda x: x, lambda x: -L - x): # both gables
+        for sg in (-1, 1): beam(oak, (X(.30), c + sg * (c + .30), EA - .30), (X(.30), c, RD + .06), .07, .30, (1, 0, 0), .006); beam(oak, (X(-.02), c + sg * (c + .0), EA - .02), (X(-.02), c, RD - .05), .20, .2, (1, 0, 0), .008); beam(oak, (X(-.02), c + sg * 1.9, EA), (X(-.02), c + sg * .75, RD - 1.02), .17, .16, (1, 0, 0), curve=0)
+        beam(oak, (X(-.02), c, EA), (X(-.02), c, RD - .1), .22, .18, (1, 0, 0)); beam(oak, (X(-.01), c - 1.72, EA + 1.62), (X(-.01), c + 1.72, EA + 1.62), .2, .18, (1, 0, 0))
+        for y in np.arange(.5, W - .3, .48):
+            if abs(y - c) > .2: beam(oak, (X(-.03), y, EA), (X(-.03), y, g(y) - .1), .13, .14, (1, 0, 0))
+    n = 24; V = [(-.045, .0, EA - .1), (-.045, W, EA - .1), (-.045, c, RD - .06)]; lime.add(V, [[0, 1, 2]], [[(0, 0), (1, 0), (.5, 1)]]); lime.add([(-L - v[0], v[1], v[2]) for v in V], [[0, 2, 1]], [[(0, 0), (.5, 1), (1, 0)]]); s = math.hypot(RI, c); u = Vector((0, c, RI)).normalized()
     for sg in (1, -1): along, up = (1, 0, 0), (0, sg * u.y, u.z); o = Vector((-L - .35 if sg > 0 else .35, c - sg * c, EA)) - Vector(up) * .42; roof(tile, o, (sg, 0, 0), up, L + .7, s + .44)
     for i in range(int((L + .7) / .32)): # the ridge
         x = -L - .35 + i * .32; V, F, U = [], [], []; u0 = R.random()
@@ -155,7 +156,7 @@ def market_house(m, L=9.57, W=6.8):
         for k in range(8): F.append([k * 2, k * 2 + 1, k * 2 + 3, k * 2 + 2]); U.append([(u0, k / 90), (u0 + .05, k / 90), (u0 + .05, k / 90 + .01), (u0, k / 90 + .01)])
         tile.add(V, F, U)
     for x in np.arange(-L - .1, .2, .42): beam(oak, Vector((x, 0, EA)) - Vector((0, u.y, u.z)) * .40 - Vector((0, -u.z, u.y)) * .10, Vector((x, 0, EA)) + Vector((0, u.y, u.z)) * .3 - Vector((0, -u.z, u.y)) * .10, .10, .12)
-    slab(dark, (-L + .1, W, FL), (1, 0, 0), (0, 0, 1), L - .2, EA - FL, 0)
+    for a, b, n_ in (((-L, 0), (0, 0), (0, -1, 0)), ((0, 0), (0, W), (1, 0, 0)), ((0, W), (-L, W), (0, 1, 0)), ((-L, W), (-L, 0), (-1, 0, 0))): beam(oak, (*a, FL - .10), (*b, FL - .10), .24, .26, n_, .008) # joists' ends, under the sills
     oak.make('MH oak', m['oak']); lime.make('MH infill', m['lime'], True); lead.make('MH lead', m['lead']); glass.make('MH glass', m['glass']); tile.make('MH tiles', m['tile'], True); stone.make('MH stone', m['stone'], bevel=.02); dark.make('MH dark', m['dark'])
 def brick_house(m, at, ux, width, height, cols, rows, door=1):
     """A Georgian front: brick with its reveals, rubbed lintels, stone sills, sashes with real glazing bars, a tiled roof above a cornice."""

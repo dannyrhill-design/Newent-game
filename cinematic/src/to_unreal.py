@@ -18,11 +18,12 @@ def places(o):
 def source(o):
     for m in o.modifiers:
         if m.type == 'NODES' and m.name == 'Copies': return getattr(m.properties.inputs, next(i for i in m.node_group.interface.items_tree if i.name == 'Shape').identifier).value
+def stand(o): return (stand(o.parent) @ o.matrix_parent_inverse if o.parent else Matrix()) @ o.matrix_basis # matrix_world is stale outside the scene
 def run(top, out):
     os.makedirs(out + '/places', exist_ok=True); A = {}; bpy.context.view_layer.update()
     def put(ob, M): A.setdefault(ob.data.name, [ob, []])[1].append(M)
     def walk(ob, M0=Matrix()):
-        W = M0 @ ob.matrix_world; src = source(ob)
+        W = M0 @ stand(ob); src = source(ob)
         if src: P = places(ob); W3 = np.array(W); R = np.einsum('ij,njk->nik', W3[:3, :3], P); R[:, :, 3] += W3[:3, 3]; S = np.array(src.matrix_basis)[:3, :3]; put(src, R)
         elif ob.instance_type == 'COLLECTION' and ob.instance_collection: [walk(q, W) for q in ob.instance_collection.all_objects]
         elif ob.type in ('MESH', 'CURVES') and (ob.type == 'CURVES' or len(ob.data.polygons)): put(ob, np.array(W)[None, :3, :4])

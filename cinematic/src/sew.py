@@ -3,8 +3,8 @@
 A garment is a level set around the body (its own distance field, eased out, joined to a flared skirt), opened at neck, wrists and hem.
 Everything is in metres, z up, the body looking towards -y. J holds joints: neck, shoulder, elbow, wrist, hip, knee, ankle (left ones at +x), waist."""
 import bpy, numpy as np, math
-from scipy.spatial import cKDTree
-from skimage import measure
+try: from scipy.spatial import cKDTree; from skimage import measure # only for cutting: Blender alone can put the clothes in motion
+except ImportError: cKDTree = measure = None
 def body_points(V, F, n=260000, seed=1):
     """Points and outward normals spread evenly over a triangle mesh."""
     a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]; N = np.cross(b - a, c - a); A = np.linalg.norm(N, axis=1); r = np.random.default_rng(seed); k = r.choice(len(F), n, p=A / A.sum()); u, v = r.random((2, n)); q = u + v > 1; u[q], v[q] = 1 - u[q], 1 - v[q]; return a[k] + (b[k] - a[k]) * u[:, None] + (c[k] - a[k]) * v[:, None], N[k] / A[k][:, None]

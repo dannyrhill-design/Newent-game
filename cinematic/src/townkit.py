@@ -239,7 +239,15 @@ def export(T, out, a=0, b=9999):
     os.makedirs(out, exist_ok=True)
     for p in T['plots'][a:b]:
         bpy.ops.wm.read_factory_settings(use_empty=True); O = House(p).make(); bpy.context.view_layer.objects.active = O[0]; [o.select_set(True) for o in O]; bpy.ops.object.join(); o = O[0]; o.name = f"SM_{p['terrace']}_{p['seed'] // 7919}".replace('-', '_'); bpy.ops.export_scene.fbx(filepath=f'{out}/{o.name}.fbx', use_selection=True, mesh_smooth_type='FACE', use_triangles=True, colors_type='LINEAR', add_leaf_bones=False, bake_anim=False); print(o.name, len(o.data.vertices), flush=True)
+def market(T, out):
+    """The Market House in its place, for Unreal."""
+    from mathutils import Matrix
+    os.makedirs(out, exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True); real.market_house({k: slot(dict(tile='clay').get(k, k)) for k in ('oak', 'lime', 'lead', 'glass', 'tile', 'stone', 'dark')}); K = T['market']; ax = Vector((K['dx'], -K['dz'], 0)); N = -ax.cross(UP); mx = Matrix((ax, N, UP)).transposed().to_4x4(); mx.translation = Vector((K['x'], -K['z'], K['y'])) + ax * K['length'] / 2 - N * K['width'] / 2; O = [o for o in bpy.data.objects if o.name.startswith('MH')]
+    for o in O:
+        me = o.data; r = np.ones(len(me.vertices), np.float32); a = me.attributes.get('rnd'); a and a.domain == 'POINT' and a.data.foreach_get('value', r); c = np.ones((len(r), 4), np.float32); c[:, 3] = r; me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', c.ravel()); o.matrix_world = mx; bpy.context.view_layer.objects.active = o; [bpy.ops.object.modifier_apply(modifier=q.name) for q in list(o.modifiers)]
+    [o.select_set(True) for o in O]; bpy.ops.object.join(); o = bpy.context.object; o.name = 'SM_Market_House'; bpy.ops.object.transform_apply(); bpy.ops.export_scene.fbx(filepath=f'{out}/SM_Market_House.fbx', use_selection=True, mesh_smooth_type='FACE', use_triangles=True, colors_type='LINEAR', bake_anim=False); print(o.name, len(o.data.vertices), tuple(o.dimensions), flush=True)
 if __name__ == '__main__':
     A = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]; T = json.load(open(A[0]))
-    if A[1] == '-': bpy.ops.wm.read_factory_settings(use_empty=True); look(T, A[2], *map(float, A[3:6]), *map(int, A[6:8]))
+    if A[1] == 'market': market(T, A[2])
+    elif A[1] == '-': bpy.ops.wm.read_factory_settings(use_empty=True); look(T, A[2], *map(float, A[3:6]), *map(int, A[6:8]))
     else: export(T, A[1], *map(int, A[2:4]))

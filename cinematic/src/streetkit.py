@@ -15,6 +15,9 @@ class Land:
 def line(p, step=.05):
     """The street's middle, evenly stepped and eased round its bends: points and directions."""
     p = np.array(p, float); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; s = np.arange(0, L[-1], step); q = np.stack([np.interp(s, L, p[:, i]) for i in (0, 1)], 1); k = int(5 / step); w = np.ones(k) / k; q = np.stack([np.convolve(np.pad(q[:, i], (k // 2, k - 1 - k // 2), 'reflect', reflect_type='odd'), w, 'valid') for i in (0, 1)], 1); d = np.gradient(q, axis=0); return q, d / np.linalg.norm(d, axis=1, keepdims=True), step
+def fronted(P, x, z, reach=4.6):
+    """Whether a house front stands within reach: no pavement runs across the open square."""
+    return any(-1.5 < (x - p['x']) * p['dx'] + (z - p['z']) * p['dz'] < p['w'] + 1.5 and -reach < (x - p['x']) * p['dz'] - (z - p['z']) * p['dx'] < .1 for p in P)
 def inside(P, x, z, m=.05):
     """Whether a point is under one of the houses."""
     for p in P:
@@ -23,7 +26,7 @@ def inside(P, x, z, m=.05):
     return False
 def build(T, out):
     land = Land(T); r = real.R = np.random.default_rng(1674); L = {k: line(v) for k, v in ST.items()}; st = CBag(); lamps = []; K = T['market']; mk = lambda x, z: abs((x - K['x']) * K['dx'] + (z - K['z']) * K['dz']) < K['length'] / 2 + 3.6 and abs(-(x - K['x']) * K['dz'] + (z - K['z']) * K['dx']) < K['width'] / 2 + .8
-    P = T['plots']; W3 = lambda x, z, h=0.: Vector((x, -z, land(x, z) + h)); fur = {k: CBag() for k in ('iron', 'glass', 'oak', 'stone', 'joinery', 'lead')}; free = lambda x, z, me: not mk(x, z) and not inside(P, x, z) and all(np.min(np.hypot(q[0][::10, 0] - x, q[0][::10, 1] - z)) > ROAD - .05 for k, q in L.items() if k != me)
+    P = T['plots']; W3 = lambda x, z, h=0.: Vector((x, -z, land(x, z) + h)); fur = {k: CBag() for k in ('iron', 'glass', 'oak', 'stone', 'joinery', 'lead')}; free = lambda x, z, me: not mk(x, z) and fronted(P, x, z) and not inside(P, x, z) and all(np.min(np.hypot(q[0][::10, 0] - x, q[0][::10, 1] - z)) > ROAD - .05 for k, q in L.items() if k != me)
     for name, (q, d, step) in L.items():
         for sd in (1, -1):
             nrm = np.stack([-d[:, 1], d[:, 0]], 1) * sd; at = lambda i, o: q[min(i, len(q) - 1)] + nrm[min(i, len(q) - 1)] * o
@@ -32,7 +35,7 @@ def build(T, out):
                 while i < len(q) - 20:
                     ln = .91 if not row else r.uniform(.55, 1.05); j = i + int(ln / step); m = (i + j) // 2; c = at(m, (o0 + o1) / 2)
                     if j < len(q) and free(*c, name):
-                        a, b, e, f = at(i, o0), at(j, o0), at(j, o1), at(i, o1); lift = .11 if not row else .112 + r.normal(0, .003); dz = r.normal(0, .0022, 4); V = [W3(*p, lift + (o - ROAD) * .012 + z) for p, z, o in zip((a, b, e, f), dz, (o0, o0, o1, o1))]; g = .004; u = (V[1] - V[0]).normalized(); v = (V[3] - V[0]).normalized(); V = [V[0] + u * g + v * g, V[1] - u * g + v * g, V[2] - u * g - v * g, V[3] + u * g - v * g]; V = V if sd < 0 else V[::-1]; B = [p - UP * (.25 if not row else .04) for p in V]; ch = [p + (sum(V, Vector()) / 4 - p).normalized() * .009 + UP * .004 for p in V]; k = r.uniform(.72, 1.08); st.tint = (k, k * r.uniform(.95, 1.0), k * r.uniform(.86, .97)) if row else (k * .9, k * .9, k * .92); x0, y0 = r.random(2) * 9; uv = [(x0 + p.x, y0 + p.y) for p in V]; st.add(ch + V + B, [[0, 1, 2, 3]] + [[4 + t, 4 + (t + 1) % 4, (t + 1) % 4, t] for t in range(4)] + [[8 + t, 8 + (t + 1) % 4, 4 + (t + 1) % 4, 4 + t] for t in range(4)], [uv] + [[uv[t], uv[(t + 1) % 4], uv[(t + 1) % 4], uv[t]] for t in range(4)] + [[(0, 0), (.9, 0), (.9, .2), (0, .2)]] * 4)
+                        a, b, e, f = at(i, o0), at(j, o0), at(j, o1), at(i, o1); lift = .11 if not row else .112 + r.normal(0, .003); dz = r.normal(0, .0022, 4); V = [W3(*p, lift + (o - ROAD) * .012 + z) for p, z, o in zip((a, b, e, f), dz, (o0, o0, o1, o1))]; g = .004; u = (V[1] - V[0]).normalized(); v = (V[3] - V[0]).normalized(); V = [V[0] + u * g + v * g, V[1] - u * g + v * g, V[2] - u * g - v * g, V[3] + u * g - v * g]; V = V if sd < 0 else V[::-1]; B = [p - UP * .25 for p in V]; ch = [p + (sum(V, Vector()) / 4 - p).normalized() * .009 + UP * .004 for p in V]; k = r.uniform(.72, 1.08); st.tint = (k, k * r.uniform(.95, 1.0), k * r.uniform(.86, .97)) if row else (k * .9, k * .9, k * .92); x0, y0 = r.random(2) * 9; uv = [(x0 + p.x, y0 + p.y) for p in V]; st.add(ch + V + B, [[0, 1, 2, 3]] + [[4 + t, 4 + (t + 1) % 4, (t + 1) % 4, t] for t in range(4)] + [[8 + t, 8 + (t + 1) % 4, 4 + (t + 1) % 4, 4 + t] for t in range(4)], [uv] + [[uv[t], uv[(t + 1) % 4], uv[(t + 1) % 4], uv[t]] for t in range(4)] + [[(0, 0), (.9, 0), (.9, .2), (0, .2)]] * 4)
                     i = j
             every = int(19 / step)
             for i in range(every // 2 if sd > 0 else every, len(q) - 30, every):
