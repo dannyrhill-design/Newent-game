@@ -25,3 +25,9 @@ Python with `bpy` 5.3, `numpy`, `scipy`, `Pillow`, `soundfile`; for the voice `k
    pictures and `cinematic-dome.blend` are needed. Then `render.bat`.
 
 The flower films are silent, because the game plays its own sound to them.
+
+## In the game
+
+`map/src/reels.js` plays them. Put the finished files where `base` in `map/public/films/films.json` says, and name them in
+its `films`: `opening`, `sunflower`, `carnation`, `rose`, `tulip`, `daffodil`, `beast-puzzles-are-open`, `beast-market-1` and
+so on, each as `NAME-1440.mp4`, `-1080` and `-720`. Until then the list is empty and the game shows its own scenes.
