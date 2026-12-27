@@ -340,4 +340,5 @@ test('every find can be collected from the ground round it, looking at its foot,
 test('nothing stands on the railway but the train', () => {
   const clear = (x, z, what) => { const [u, v] = LINE.take(x, z); assert.ok(Math.abs(u) > 1.9 || under(v, 1), `${what} on the rails, ${v.toFixed()} m along`); };
   for (const c of chunks) { for (const p of c.props) if (Number.isFinite(p.x)) clear(p.x, p.z, p.kind); for (const p of c.cars) clear(p.x ?? p[0], p.z ?? p[1], 'a car'); for (const p of [...c.trees, ...c.evergreens]) clear(p[0], p[1], 'a tree'); for (const p of c.lamps) clear(p.x ?? p[0], p.z ?? p[1], 'a lamp'); }
+  for (let z = 0; z < LINE.long; z += 2) if (!under(z) && LINE.tunnel.every((q) => Math.abs(q - z) > 5)) for (const x of [-1.4, 0, 1.4]) { const p = LINE.platform; if (x < 0 && z > p.z0 - 14 && z < p.z1 + 5) continue; const [X, Z] = LINE.put(x, z); assert.ok(!physics.blocked(X, Z, 0.2), `a wall on the rails, ${z} m along`); }
 });

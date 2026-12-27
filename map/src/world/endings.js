@@ -7,7 +7,7 @@ import { ENDINGS } from './wins.js';
 const KEY = 'newent-endings', kept = { read() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* private browsing */ } } };
 
 /** What to send a player to look for after each ending, the most different first. */
-export const AFTER = { lake: ['fair', 'birds', 'full'], fair: ['lake', 'birds', 'full'], birds: ['lake', 'full', 'fair'], full: ['lake', 'fair', 'birds'] };
+export const AFTER = { lake: ['fair', 'birds', 'full', 'journey'], fair: ['lake', 'birds', 'full', 'journey'], birds: ['lake', 'full', 'fair', 'journey'], full: ['lake', 'fair', 'birds', 'journey'], journey: ['lake', 'fair', 'birds', 'full'] };
 
 export class Seen {
   /** `just`: the ending of the game in hand, or ''. One seen before there was this list is put on it. */
@@ -19,7 +19,7 @@ export class Seen {
   next(just) { return (AFTER[just] || ENDINGS).find((e) => !this.list.includes(e)) || ''; }
 }
 
-const NUMBERS = ['none', 'one', 'two', 'three', 'four'];
+const NUMBERS = ['none', 'one', 'two', 'three', 'four', 'five'];
 /** What the front page says once an ending has been seen: { title, text, ask }. `ask`: whether there is anything left to search for. */
 export function news(seen) {
   const n = seen.list.length, left = seen.left.length, all = ENDINGS.length; if (!left) return { title: `You have found all ${NUMBERS[all]} endings`, text: 'There is nothing left to find in Newent but Newent itself. Walk about in the sunshine as long as you like.', ask: false };

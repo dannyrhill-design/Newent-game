@@ -53,6 +53,7 @@ def solve(q):
         put('eye', hdD @ E(q['look'][0], 0, q['look'][1] * (1 if i == 0 else -1))); put('lid', hdD @ E(48 * q['blink'] + q['look'][0] * .5)); er = q['ear'][i]; put('ear', hdD @ axis((-.45, -.75, 0), er))
         w = q['wing']; fl = q['flap']; O = E(0, 0, -9) @ axis((0, 1, 0), -fl); bend = -q['wbend'] * (1 - w)
         W1 = ch @ slerp(FOLDS[i][0], O, w); put('wing1', W1); W2 = W1 @ axis(FORE[:, 1], bend + fl * .25 * w); put('wing2', W2); put('wing3', W2 @ axis(FORE[:, 1], bend + fl * .4 * w)); put('hindwing', ch @ slerp(FOLDS[i][1], E(0, 0, -9) @ axis((0, 1, 0), -fl * .8), w))
+    if q.get('spin'): D = {n: E(0, 0, q['spin']) @ R for n, R in D.items()}      # turned about on the spot, all of him
     return D, X['pelvis']
 SHORT, HMISS = [], []; REST = {b.name: np.array(b.matrix_local.to_3x3()) for b in rig.data.bones}; ORDER = [b.name for b in rig.data.bones]
 

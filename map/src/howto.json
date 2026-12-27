@@ -8,7 +8,7 @@
   { "is": "text", "for": "touch", "text": "Push the joystick up to walk, and to either side to turn. Drag your finger anywhere else to look about you. When words appear on a button, tap it to do what they say. Tap the map to unfold it, and tap the three small lines to rest a while and see your collection." },
 
   { "is": "head", "text": "Of the Beast" },
-  { "is": "text", "picture": "beast", "text": "First, go to the lake and seek the Beast. Do not fear that dreadful face, for he is a friend. A pair of small wings on your map shows where he wanders. Walk right up to him, and he will open the puzzles. If ever you are lost, go back to him, and he will give you a hint." },
+  { "is": "text", "picture": "beast", "text": "First, go to the lake and seek the Beast. Do not fear that dreadful face, for he is a friend. A pair of small wings on your map shows where he wanders. Walk right up to him, and he will open the puzzles. If ever you are lost, seek him out again, and you may ask him one question. When he has answered, he vanishes, and it is half a minute before he comes back, somewhere else by the water. So choose your question well." },
 
   { "is": "head", "text": "Of the Five Puzzles" },
   { "is": "text", "picture": "vase", "text": "Five places in the town hide a curtain: the Market House, the library, the health centre, the Circle Club, and the church. Behind each curtain stands a vase of dead flowers, and a door to a puzzle. Solve it, and the flowers will live again. Fail, and you will wake somewhere else in town, free to walk back and try once more." },
@@ -24,8 +24,8 @@
   { "is": "head", "text": "Of Staying Alive" },
   { "is": "text", "picture": "skull", "text": "Mind the portrait in the corner. It is you, and it fades a little with every minute. Walk into a green onion, and you will feel better, but never touch a red one, for it is poison. Meet the Beast, and you will be quite well again. But keep away from the scarecrows, who move when you are not looking, and beware of the birds that dive from the sky. If your portrait becomes a bare skull, the game is over, and all that you have found is lost." },
 
-  { "is": "head", "text": "Of the Four Endings" },
-  { "is": "text", "picture": "globe", "text": "There are four ways to save Newent. Solve all five puzzles. Or find five treasures. Or find ten, and leave a puzzle undone. Or, if you are very brave, solve every puzzle and find ten treasures. Then something strange will appear somewhere. Go and find it. Each way has an ending of its own, and you may see only one in each game. To see another, you must start over." },
+  { "is": "head", "text": "Of the Five Endings" },
+  { "is": "text", "picture": "globe", "text": "There are five ways to save Newent. Solve all five puzzles. Or find five treasures. Or find ten, and leave a puzzle undone. Or, if you are very brave, solve every puzzle and find ten treasures. Then something strange will appear somewhere. Go and find it. The fifth way is a secret, and I will only say that it begins with a stroke of luck. Each way has an ending of its own, and you may see only one in each game. To see another, you must start over." },
 
   { "is": "head", "text": "Of Secrets" },
   { "is": "text", "text": "There may be more hidden in Newent than this old page dares to tell. Some secrets will not show themselves until hidden things have been found, and hidden tasks have been done. So look closely, try every door, and wonder at whatever seems out of place." },

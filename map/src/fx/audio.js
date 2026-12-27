@@ -160,6 +160,9 @@ export class Sound {
   /** Time is up. */
   gong() { if (!this.ctx) return; this.close(() => { for (const [f, v, d] of [[92, 0.22, 3.6], [139, 0.1, 2.6], [221, 0.07, 2], [357, 0.04, 1.2]]) this.slide('sine', f, f * 0.985, v, d, 0, 0, 0.006); this.burst(this.brown, 'lowpass', 420, 70, 0.8, 0.5); }); }
 
+  /** A clear, high ping: something has just been put on the map. */
+  ping() { if (!this.ctx) return; const c = this.ctx, t = c.currentTime; for (const [f, v, long] of [[1568, 0.16, 1.6], [3136, 0.05, 0.9], [4710, 0.02, 0.4]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + long); o.connect(g).connect(this.out); o.start(t); o.stop(t + long + 0.05); } }
+
   /** Two heartbeats, as a scarecrow takes a second of your life. */
   heartbeat() { if (!this.ctx) return; for (const [d, v] of [[0, 1], [0.24, 0.7]]) { this.slide('sine', 74, 38, 0.6 * v, 0.2, 0, d, 0.012); this.burst(this.brown, 'lowpass', 150, 60, 0.6 * v, 0.14, 0, 0.01, d); } }
 

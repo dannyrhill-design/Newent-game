@@ -120,7 +120,7 @@ export class GroundsView {
     const puff = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), f = g.createRadialGradient(32, 32, 2, 32, 32, 31); f.addColorStop(0, 'rgba(255,255,255,.85)'); f.addColorStop(0.45, 'rgba(255,255,255,.35)'); f.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = f; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
     const steam = Array.from({ length: 34 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, color: 0x7fa39c, transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; o.add(s); return { s, age: 9 }; }); let beat = 0, next = 0;
     return (dt, eye, far) => {
-      const t = this.life.train, on = t.running; age += dt; beast.move(t.at, age); for (const c of cars) {
+      const t = this.life.train, on = t.running; age += dt; beast.move(t.at, age); beast.door(t.door || 0); for (const c of cars) {
         const z = LINE.wrap(t.at - c.back), [X, Z] = LINE.put(0, z), d = Math.hypot(X - eye.x, Z - eye.z); c.o.visible = on && d < far + 20 && !under(z, 14); c.fine.visible = d < 45; if (!c.o.visible) continue;
         const [dx, dz] = LINE.way(z); c.o.matrix.makeRotationY(Math.atan2(dx, dz)).multiply(turned.makeRotationX(-Math.atan2(t.y(z + 4) - t.y(z - 4), 8))).multiply(turned.makeRotationZ(Math.sin(z * 0.9 + c.back) * 0.008)).setPosition(X, t.y(z), Z); c.o.matrixWorldNeedsUpdate = true;
       }

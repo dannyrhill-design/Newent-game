@@ -38,7 +38,7 @@ export function bindUI() {
   const closeShelf = () => { if (!shut) return; const f = shut; shut = null; shelf.hidden = true; from?.focus?.(); from = null; f(); };
   const openShelf = (finds, has, pictures, onClose) => {
     if (shut) return; shut = onClose; from = body.dataset.state === 'playing' ? null : document.activeElement; const n = finds.filter((f) => has(f.id)).length;
-    shelf.querySelector('p').textContent = n === finds.length ? `All ${n} found.` : `${n || 'None'} found${n ? '' : ' yet'}, of the ${finds.length} hidden round the town. Any ${NEEDED} are enough to save Newent. To do everything, find ${FULL} and solve every puzzle.`;
+    shelf.querySelector('p').textContent = `${n || 'None'}${n ? ' collected' : ' collected yet'}.${n === finds.length ? ' There are no more.' : ` Any ${NEEDED} are enough to save Newent. To do everything, find ${FULL} and solve every puzzle.`}`;
     shelf.querySelector('ul').replaceChildren(...finds.map((f) => { const li = document.createElement('li'), put = (tag, o) => li.append(Object.assign(document.createElement(tag), o)); if (has(f.id)) { put('img', { src: `${pictures}${f.id}.webp`, alt: '' }); put('b', { textContent: f.name }); put('small', { textContent: f.about }); } else { li.className = 'gap'; put('i', {}); put('b', { textContent: 'Not found yet' }); } return li; }));
     shelf.hidden = false; shelf.scrollTop = 0; shelf.querySelector('button').focus({ preventScroll: true });
   };
@@ -52,6 +52,12 @@ export function bindUI() {
   const box = $('#ask'); let answer = null; const settle = (yes) => { if (!answer) return; const f = answer; answer = null; box.hidden = true; f(yes); }, [yes, no] = box.querySelectorAll('button'); yes.onclick = () => settle(true); no.onclick = () => settle(false);
   const ask = (title, text, y, n, f) => { if (title === null) { answer = null; box.hidden = true; return; } answer = f; box.querySelector('h2').textContent = title; box.querySelector('p').textContent = text; yes.textContent = y; no.textContent = n; box.hidden = false; no.focus({ preventScroll: true }); };
   addEventListener('keydown', (e) => { if (!answer) return; e.stopPropagation(); if (e.code === 'Tab' || /^Arrow/.test(e.code)) { e.preventDefault(); (document.activeElement === no ? yes : no).focus(); } if (e.repeat) { e.preventDefault(); return; } if (e.code === 'Escape' || e.code === 'KeyN') { e.preventDefault(); settle(false); } if (e.code === 'KeyY') { e.preventDefault(); settle(true); } }, true);
+  // the questions for the Beast: a number, or the arrows and Enter, or a press. Escape still stops the game, and they are there again after it
+  let asking = null; const chosen = (id) => { if (!asking || body.dataset.state !== 'playing') return; const { f } = asking; asking = null; $('#questions').hidden = true; document.activeElement?.blur(); f(id); };
+  addEventListener('keydown', (e) => {
+    if (!asking || body.dataset.state !== 'playing') return; const all = [...$('#questions').querySelectorAll('button')], at = all.indexOf(document.activeElement), n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1], step = { ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1, Tab: e.shiftKey ? -1 : 1 }[e.code]; if (e.code === 'Escape' || e.code === 'KeyP') return;
+    e.stopPropagation(); if (step) { e.preventDefault(); if (!e.repeat) all[at < 0 ? (step > 0 ? 0 : all.length - 1) : (at + step + all.length) % all.length].focus(); } else if (!e.repeat && n && asking.list[n - 1]) { e.preventDefault(); chosen(asking.list[n - 1].id); } else if (e.repeat || !/^(Enter|Space)$/.test(e.code)) e.preventDefault();
+  }, true);
   return {
     settings: s, howto, on: (c) => (cb = c), pause, enter,
     progress: (k, label) => { $('#bar').style.transform = `scaleX(${Math.min(1, k)})`; if (label) $('#status').textContent = label; },
@@ -69,7 +75,12 @@ export function bindUI() {
     ending: (part) => { body.classList.toggle('ending', !!part); body.classList.toggle('scene', part === 'scene'); },
     /** The last words, then how to go on; nothing takes them away. */
     saved: (words = '', more = '') => { const s = $('#saved'), [p, small] = s.children; if (p.textContent !== words) p.textContent = words; if (small.textContent !== more) small.textContent = more; if (words) s.offsetWidth; s.classList.toggle('on', !!words); s.classList.toggle('done', !!more); },
-    collection: openShelf, collected: (n) => { for (const b of document.querySelectorAll('.finds')) b.textContent = n < FULL ? `Collection, ${n} of ${FULL}` : `Collection, ${n} found`; },
+    collection: openShelf, collected: (n) => { for (const b of document.querySelectorAll('.finds')) b.textContent = `Collection, ${n}`; },
+    /** What you can ask the Beast: `list` of { id, asks }. `f` is called with the id of the one chosen, or null for none. An empty list takes the questions away. */
+    questions: (list, f) => {
+      const q = $('#questions'), row = q.querySelector('ol'); asking = list?.length ? { list, f } : null; q.hidden = !asking; if (!asking) return;
+      row.replaceChildren(...list.map(({ id, asks }, i) => { const li = document.createElement('li'), b = document.createElement('button'), k = document.createElement('kbd'); b.type = 'button'; k.textContent = i + 1; b.append(k, asks); b.onclick = () => chosen(id); li.append(b); return li; })); q.querySelector(':scope > button').onclick = () => chosen(null); row.querySelector('button').focus({ preventScroll: true });
+    },
     /** Life: how much, how much it just moved by (0 for no show of it), and whether something is drinking it. */
     life: (n, by = 0) => { const m = $('#life'); m.setAttribute('aria-valuenow', n); face(n); m.classList.toggle('low', n <= 30); const still = () => { for (const e of [m, $('#hurt')]) e.classList.remove('lost', 'won'); }; if (!by) still(); if (Math.abs(by) > 1) { clearTimeout(shownFor); shownFor = setTimeout(still, 1700); for (const [e, c] of [[m, by < 0 ? 'lost' : 'won'], [$('#hurt'), by < 0 ? 'lost' : 'won']]) { e.classList.remove('lost', 'won'); void e.offsetWidth; e.classList.add(c); } m.lastElementChild.textContent = `${by < 0 ? '−' : '+'}${Math.abs(by)}`; } },
     drain: (on) => { $('#hurt').classList.toggle('drain', on); $('#life').classList.toggle('drain', on); },
