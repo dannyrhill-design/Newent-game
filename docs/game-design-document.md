@@ -111,7 +111,7 @@ One story runs under both games. **The Forsaken** lies in the red clay beneath N
 | The final scene, when you step into the light | Built |
 | The big top at the Onion Fayre, once five finds are collected, and a last scene of its own | Built |
 | The doorway in the town, once all five puzzles are solved and ten finds collected, and the last scene that breaks the globe | Built |
-| The Train Journey: the bell, the conductor, the train that comes and the seat in it | Built. The film of the ride is still to be rendered; until then the game shows a lap from the air and then the fair |
+| The Train Journey: the bell, the conductor, the train that comes and the seat in it | Built. The film of the ride is still to be rendered; until then the game shows a lap from the air, then a ghost train at a great modern fair (`fx/new-fair.js`) |
 | On-screen joystick and buttons for phones | Built |
 
 ## 3. A visit to Newent, as it plays today

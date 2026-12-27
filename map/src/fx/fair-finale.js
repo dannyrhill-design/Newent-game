@@ -16,9 +16,10 @@ const inwards = (s, o) => Math.min(s - LAWN.s0, LAWN.s1 - s, o - LAWN.o0, LAWN.o
 const SPANS = [[0, 62], [27, 120], [35, 290]]; // seconds, and how far the sun's shadows reach from then on: fine ones while you are among people
 
 export class FairFinale extends Finale {
-  constructor({ trees, items, base, ...o }) {
-    super({ ...o, from: { x: GREEN.x, z: GREEN.z }, trees: trees.filter((t) => [...CLEAR, { ...GREEN, r: 12 }].every((c) => Math.hypot(t.x - c.x, t.z - c.z) > c.r)), times: TIMES }); this.level = this.height(GREEN.x, GREEN.z); this.fair = items.filter((i) => i.ground === 'fayre'); this.lawn();
-    const { low, calm } = this, seen = []; for (let t = 0; t < 20; t += 0.4) { const q = this.way(t); if (q.y - this.level < 5) seen.push(q); } this.party = new Celebration({ base, items, height: (x, z) => this.height(x, z), low, calm, free: (x, z) => seen.every((q) => Math.hypot(q.x - x, q.z - z) > 3.2) }); this.scene.add(this.party.group); this.loaded = this.party.load().catch((e) => console.warn('Nobody has come to the fair:', e)); this.span = 0; this.sinceShade = 9; this.beat = null; this.sun.shadow.normalBias = 0.05;
+  /** `times`: as in world/fair-finale.js; `clear`: more ground without trees; `modern`: see Celebration. */
+  constructor({ trees, items, base, times = TIMES, clear = [], modern = false, ...o }) {
+    super({ ...o, from: { x: GREEN.x, z: GREEN.z }, trees: trees.filter((t) => [...CLEAR, ...clear, { ...GREEN, r: 12 }].every((c) => Math.hypot(t.x - c.x, t.z - c.z) > c.r)), times }); this.level = this.height(GREEN.x, GREEN.z); this.fair = items.filter((i) => i.ground === 'fayre'); this.lawn();
+    const { low, calm } = this, seen = []; for (let t = 0; t < 20; t += 0.4) { const q = this.way(t); if (q.y - this.level < 5) seen.push(q); } this.party = new Celebration({ base, items, height: (x, z) => this.height(x, z), low, calm, modern, free: (x, z) => seen.every((q) => Math.hypot(q.x - x, q.z - z) > 3.2) }); this.scene.add(this.party.group); this.loaded = this.party.load().catch((e) => console.warn('Nobody has come to the fair:', e)); this.span = 0; this.sinceShade = 9; this.beat = null; this.sun.shadow.normalBias = 0.05;
   }
 
   way(t) { return flight(t, this.level, this.calm); }
@@ -55,7 +56,7 @@ export class FairFinale extends Finale {
   }
 
   update(dt, aspect, height) {
-    super.update(dt, aspect, height); const { t, sun } = this, span = SPANS.findLast((s) => t >= s[0])[1]; const lit = smooth(TIMES.dusk + 1, TIMES.dark - 1, t); this.party.lit = lit; this.turf.material.emissiveIntensity = lit * 0.8; if (this.party.bulbs) this.party.bulbs.uniforms.uScale.value = height; this.party.beat = this.beat; this.party.update(t, dt, this.camera); this.blades.visible = t < 40; this.sinceShade += dt;
+    super.update(dt, aspect, height); const { t, sun } = this, span = SPANS.findLast((s) => t >= s[0])[1]; const lit = smooth(this.times.dusk + 1, this.times.dark - 1, t); this.party.lit = lit; this.turf.material.emissiveIntensity = lit * 0.8; if (this.party.bulbs) this.party.bulbs.uniforms.uScale.value = height; this.party.beat = this.beat; this.party.update(t, dt, this.camera); this.blades.visible = t < 40; this.sinceShade += dt;
     if (span !== this.span) { this.span = span; const wide = span === 290, x = wide ? MIDDLE[0] : MIDWAY.at(50, 0)[0], z = wide ? MIDDLE[1] : MIDWAY.at(50, 0)[1], away = sun.position.clone().sub(sun.target.position); sun.target.position.set(x, 0, z); sun.position.copy(sun.target.position).add(away); sun.target.updateMatrixWorld(); Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.normalBias = wide ? 0.35 : 0.05; this.sinceShade = 9; }
     if (this.sinceShade > (span === 290 ? 1 : span === 120 ? 0.1 : this.low ? 0.06 : 0) && this.day > 0.05) { this.sinceShade = 0; sun.shadow.needsUpdate = true; }
   }

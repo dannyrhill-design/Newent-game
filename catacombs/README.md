@@ -22,7 +22,7 @@ The game within the game: eighty rooms, seven vials of blood, one hour. This fol
 | `souls.js`, `figures.js` | The wandering souls and their clues; the statues, read once |
 | `plan.js`, `save.js`, `screen.js`, `sound.js`, `films.js` | The map with its fog, the saved game, the screens, the sound, the two endings |
 
-**The ending films** are not in the repository. `map/public/catacombs/films.json` says where they are, and can be changed on the server without building again. While a film can't be had, its last words are shown instead.
+**The ending films** are not in the repository. `map/public/catacombs/films.json` says where they are, and can be changed on the server without building again. Until the final ones are rendered it names the drafts, `triumph-720.mp4` and `failure-720.mp4`, in `catacombs/film/` beside it; that folder is left out of git, so put them there by hand. While a film can't be had, its last words are shown instead.
 
 ## Looking at a room
 

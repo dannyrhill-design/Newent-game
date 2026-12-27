@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { FILM, MARKS } from '../src/fx/journey.js';
 import { COMES, Journey, TIMES, drone, gone, spot } from '../src/world/journey.js';
 import { GhostTrain, HALT } from '../src/world/haunts.js';
+import fs from 'node:fs';
+import { TIMES as FAIR, doors, flight } from '../src/world/new-fair.js';
 import { LINE, railY } from '../src/world/line.js';
 
 const make = () => { let due = false; const train = new GhostTrain(), told = [], j = new Journey({ train, due: () => due }); for (const e of ['Rise', 'Near', 'Ring', 'Stopped', 'Door', 'Shut', 'Away']) j[`on${e}`] = () => told.push(e); const you = spot('step'), step = (s, until = () => false) => { for (let t = 0; t < s && !until(); t += 0.05) { train.update(0.05, you); j.update(0.05, you); } }; return { j, train, told, you, step, due: (v) => { due = v; } }; };
@@ -21,4 +23,12 @@ test('ring, and the train comes in slowly and stops; the door opens, you sit dow
 test('the lap ends in the tunnel, with the camera above the ground and inside the glass', () => {
   assert.ok(Math.abs(HALT + gone(TIMES.tunnel) - LINE.tunnel[0]) < 1); for (let t = 0; t < TIMES.black; t += 0.25) { const c = drone(t); assert.ok(c.y > railY(c.at) + 0.8, `${t}`); assert.ok([c.x, c.y, c.z, c.yaw, c.pitch].every(Number.isFinite)); }
   assert.equal(FILM, 'train-journey'); assert.ok(MARKS);
+});
+
+test('out through the doors and away over the new fair without a jump, and always above the ground of the station', () => {
+  assert.equal(doors(0), 0); assert.ok(doors(3) > 0.99); let was = flight(0, 0, true); for (let t = 0.05; t < 90; t += 0.05) { const q = flight(t, 0, true), turn = Math.abs(Math.atan2(Math.sin(q.yaw - was.yaw), Math.cos(q.yaw - was.yaw))); assert.ok(Math.hypot(q.x - was.x, q.y - was.y, q.z - was.z) < 0.5 && turn < 0.09, `${t}`); assert.ok(q.y > 1.8); was = q; } assert.ok(FAIR.dance < FAIR.rise && FAIR.rise < FAIR.high && FAIR.high < FAIR.words);
+});
+
+test('the music of the other endings goes by their own time: only the last train has a time since the doors', () => {
+  const read = (f) => fs.readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8'); assert.match(read('main.js'), /music\.update\(ascent\.since \?\? t\)/); assert.match(read('fx/journey.js'), /get since\(\)/); for (const f of ['finale', 'fair-finale', 'bird-ride', 'revival', 'new-fair']) assert.doesNotMatch(read(`fx/${f}.js`), /this\.since\b|get since/, f);
 });

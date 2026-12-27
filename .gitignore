@@ -1,4 +1,6 @@
 node_modules/
+# The catacombs' ending films, see catacombs/README.md
+map/public/catacombs/film/
 dist/
 __pycache__/
 .venv/
