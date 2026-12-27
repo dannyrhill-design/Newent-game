@@ -82,6 +82,9 @@ def join(a):
             if subprocess.run(cmd).returncode: sys.exit(f'FFmpeg could not join {name}.')
             os.replace(tmp, d)
         os.remove(lst); print('Ready: ' + name, flush=True)
+    done = os.path.join(out, 'all-ready.txt')   # what the night schedule looks for: written anew by every run that finds nothing lacking
+    if os.path.exists(done): os.remove(done)
+    if not lacking and not a.only: open(done, 'w').write('All films are ready.\n')
     print('All films are ready.' if not lacking else f'{lacking} films are not ready yet.')
 def main():
     a = choices(); join(a) if a.join else render(a)
