@@ -1,7 +1,9 @@
 # The game's cut scenes as films
 
 The Beast's twelve lines, the five bouquets coming back to life, and the opening, rendered beforehand at the highest
-quality: every picture path traced in Blender (Cycles), 2560 x 1440, 30 a second.
+quality: photorealistic but not ray traced (Blender's EEVEE; Danny, 27 December 2026), 2560 x 1440, 30 a second. The
+pictures the opening borrows from the trailer are ray traced. `render.bat --cycles` makes ray traced pictures of the rest,
+which take many times longer, in a folder of their own.
 
 | File | What it makes |
 | --- | --- |

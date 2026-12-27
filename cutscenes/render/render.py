@@ -1,11 +1,13 @@
-"""Renders the game's films on this computer's graphics card and joins them. Every picture is path traced (Cycles).
+"""Renders the game's films on this computer's graphics card and joins them. The pictures are made by EEVEE,
+which is quick and traces rays for reflections and soft light only (Danny, 27 December 2026); --cycles traces every ray, and takes many times longer.
 
     blender -b FILE.blend -P render.py -- [choices]      the pictures of one file
     blender -b -P render.py -- --join                    the finished films, once the pictures are there
 
 render.bat does all of it, and ends by itself. Stop it whenever you like: the same line goes on where it left off.
 
-    --width 2560 --samples 256 --noise 0.02      the films themselves (2K); --step 3 gives a quick moving try-out
+    --width 2560 --samples 128                   the films themselves (2K); --step 3 gives a quick moving try-out
+    --cycles --samples 256 --noise 0.02          full ray tracing, into frames-<width>-cycles/
     --only "rose,beast"                          only these
     --trailer FOLDER                             where the cinematic trailer's folder is; beside this one if not given
     --test                                       one picture from the middle of each, with the time it took
@@ -17,8 +19,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys
 import films
 FPS = 30
 def choices():
-    p = argparse.ArgumentParser(); p.add_argument('--width', type=int, default=2560); p.add_argument('--samples', type=int, default=256); p.add_argument('--noise', type=float, default=.02); p.add_argument('--step', type=int, default=1); p.add_argument('--only', default=''); p.add_argument('--trailer', default=os.path.join(HERE, '..', 'cinematic-trailer')); p.add_argument('--trailer-frames', default='cinematic-2560'); p.add_argument('--test', action='store_true'); p.add_argument('--join', action='store_true'); p.add_argument('--cpu', action='store_true')
-    a = p.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []); a.only = [w.strip() for w in a.only.split(',') if w.strip()]; a.frames = os.path.join(HERE, f'frames-{a.width}' + ('-test' if a.test else '')); return a
+    p = argparse.ArgumentParser(); p.add_argument('--width', type=int, default=2560); p.add_argument('--samples', type=int, default=0); p.add_argument('--noise', type=float, default=.02); p.add_argument('--step', type=int, default=1); p.add_argument('--only', default=''); p.add_argument('--trailer', default=os.path.join(HERE, '..', 'cinematic-trailer')); p.add_argument('--trailer-frames', default='cinematic-2560'); p.add_argument('--test', action='store_true'); p.add_argument('--join', action='store_true'); p.add_argument('--cpu', action='store_true'); p.add_argument('--cycles', action='store_true')
+    a = p.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []); a.samples = a.samples or (256 if a.cycles else 128); a.only = [w.strip() for w in a.only.split(',') if w.strip()]; a.frames = os.path.join(HERE, f'frames-{a.width}' + ('-cycles' if a.cycles else '') + ('-test' if a.test else '')); return a
 def card(s, a):
     c = s.cycles; c.samples = a.samples; c.use_adaptive_sampling = True; c.adaptive_threshold = a.noise; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
     if hasattr(c, 'denoising_use_gpu'): c.denoising_use_gpu = True
@@ -32,6 +34,29 @@ def card(s, a):
             for d in p.devices: d.use = d.type == kind
             c.device = 'GPU'; return
     sys.exit('No graphics card found for Cycles. Add --cpu to use the processor, which is very slow.')
+def quick(s, a):
+    e = s.eevee; e.taa_render_samples = a.samples; e.use_raytracing = True; o = e.ray_tracing_options; o.resolution_scale = '1'; o.trace_max_roughness = .5; e.use_shadows = True; e.shadow_pool_size = '1024'; e.shadow_ray_count = 2; e.shadow_step_count = 8; e.motion_blur_steps = 2; e.use_volumetric_shadows = True; e.volumetric_tile_size = '4'; e.volumetric_samples = 96
+    s.render.hair_type = 'STRIP'
+    for o in s.objects: one_colour(o)
+    cloth = next((m.material for o in s.objects for m in o.material_slots if m.material and m.material.name.startswith('Curtain')), None)
+    if s.get('room') and cloth:   # in a closed room the light goes from wall to wall, which EEVEE does not follow: it comes from all round instead, in the curtain's colour
+        w = bpy.data.worlds.new('From wall to wall'); w.use_nodes = True; b = w.node_tree.nodes['Background']; c = next(n for n in cloth.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Sheen Tint'].default_value; b.inputs[0].default_value = (*[(v + sum(c[:3]) / 3) / 2 for v in c[:3]], 1); b.inputs[1].default_value = .15; s.world = w
+def one_colour(o):
+    """The petals carry their colours at fifteen moments, more than EEVEE can take in at once: mixes the colour of the moment beforehand."""
+    m = next((q.material for q in o.material_slots if q.material and q.material.name.startswith('Living petals')), None)
+    if not m or 'now' in o: return
+    steps = sum(n.startswith('c') and n[1:].isdigit() for n in o.data.attributes.keys()); g = bpy.data.node_groups.new('Colour now', 'GeometryNodeTree'); g.is_modifier = True; N, L = g.nodes, g.links
+    for way in ('INPUT', 'OUTPUT'): g.interface.new_socket('Geometry', in_out=way, socket_type='NodeSocketGeometry')
+    def named(n): a = N.new('GeometryNodeInputNamedAttribute'); a.data_type = 'FLOAT_COLOR'; a.inputs['Name'].default_value = n; return next(x for x in a.outputs if x.enabled and x.name == 'Attribute')
+    at = N.new('ShaderNodeValue'); d = at.outputs[0].driver_add('default_value').driver; v = d.variables.new(); v.name = 'life'; v.targets[0].id = o; v.targets[0].data_path = '["life"]'; d.expression = f'life * {steps - 1}'; col = named('c0')
+    for i in range(1, steps):
+        k = N.new('ShaderNodeMath'); k.operation = 'SUBTRACT'; k.use_clamp = True; L.new(at.outputs[0], k.inputs[0]); k.inputs[1].default_value = i - 1
+        x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'; L.new(k.outputs[0], x.inputs['Factor']); a, b = [q for q in x.inputs if q.enabled and q.name in 'AB']; L.new(col, a); L.new(named(f'c{i}'), b); col = next(q for q in x.outputs if q.enabled)
+    w = N.new('GeometryNodeStoreNamedAttribute'); w.data_type = 'FLOAT_COLOR'; w.domain = 'POINT'; w.inputs['Name'].default_value = 'now'; L.new(N.new('NodeGroupInput').outputs[0], w.inputs['Geometry']); L.new(col, next(q for q in w.inputs if q.enabled and q.name == 'Value')); L.new(w.outputs[0], N.new('NodeGroupOutput').inputs[0])
+    o.modifiers.new('Colour now', 'NODES').node_group = g; o['now'] = 1; T = m.node_tree
+    if 'now' in m: return
+    m['now'] = 1; last = next(n for n in T.nodes if n.type == 'ATTRIBUTE' and n.attribute_name == f'c{steps - 1}').outputs['Color'].links[0].to_node; one = T.nodes.new('ShaderNodeAttribute'); one.attribute_name = 'now'
+    for k in [k for q in last.outputs for k in q.links]: T.links.new(one.outputs['Color'], k.to_socket)
 def whole(path):
     """Is this picture finished? One that was cut short by a stop is made again."""
     try:
@@ -48,7 +73,7 @@ def render(a):
     for s in S:
         L = left[s.name]
         if not L: continue
-        r = s.render; r.engine = 'CYCLES'; card(s, a); r.resolution_x, r.resolution_y, r.resolution_percentage = a.width, a.width * 9 // 16, 100; r.use_simplify = False; r.use_border = False; r.use_motion_blur = True; r.motion_blur_shutter = .5; r.use_persistent_data = True; r.use_overwrite = True; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGB'; r.image_settings.color_depth = '8'; r.image_settings.compression = 15; r.dither_intensity = 1; os.makedirs(os.path.join(a.frames, s.name), exist_ok=True); r.filepath = path(a.frames, s.name, 1)[:-8]; t1 = [time.time()]
+        r = s.render; r.engine = 'CYCLES' if a.cycles else 'BLENDER_EEVEE'; card(s, a) if a.cycles else quick(s, a); r.resolution_x, r.resolution_y, r.resolution_percentage = a.width, a.width * 9 // 16, 100; r.use_simplify = False; r.use_border = False; r.use_motion_blur = True; r.motion_blur_shutter = .5; r.use_persistent_data = True; r.use_overwrite = True; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGB'; r.image_settings.color_depth = '8'; r.image_settings.compression = 15; r.dither_intensity = 1; os.makedirs(os.path.join(a.frames, s.name), exist_ok=True); r.filepath = path(a.frames, s.name, 1)[:-8]; t1 = [time.time()]
         def tell(sc, *_):
             made[0] += 1; t = time.time(); print(f'{sc.name}, picture {sc.frame_current}: {t - t1[0]:.1f} s. {made[0]} of {total} done, about {(t - t0) / made[0] * (total - made[0]) / 3600:.1f} hours left in this file', flush=True); t1[0] = t
         bpy.app.handlers.render_write[:] = [tell]; step = 1 if a.test else a.step; i = 0
