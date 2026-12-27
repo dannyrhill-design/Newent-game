@@ -1,9 +1,9 @@
-# Runs the full film renders at night only: from 22:00 to 10:00 on this computer's clock.
+# Runs the full film renders at night only: from 21:00 to 12:00 on this computer's clock.
 # Windows' Task Scheduler starts it (install.bat sets that up). It takes the jobs in jobs.txt one after the other,
-# stops whatever is running at 10:00, and goes on the next night: both films' render.py skip finished frames and
+# stops whatever is running at 12:00, and goes on the next night: both films' render.py skip finished frames and
 # make a frame again that was cut off half-written.
-#   night.ps1 -From 22:00 -To 10:00 -Jobs jobs.txt
-param([string]$From = '22:00', [string]$To = '10:00', [string]$Jobs = (Join-Path $PSScriptRoot 'jobs.txt'))
+#   night.ps1 -From 21:00 -To 12:00 -Jobs jobs.txt
+param([string]$From = '21:00', [string]$To = '12:00', [string]$Jobs = (Join-Path $PSScriptRoot 'jobs.txt'))
 $ErrorActionPreference = 'Stop'
 $log = Join-Path $PSScriptRoot 'night.log'
 function Say($text) { $line = '{0:yyyy-MM-dd HH:mm:ss}  {1}' -f (Get-Date), $text; Write-Output $line; Add-Content -Path $log -Value $line -Encoding ASCII }
