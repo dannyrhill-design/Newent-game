@@ -8,7 +8,7 @@ import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from scipy import fft, ndimage as nd
 FPS, LAP, PEAK = 30, 20, 40.
-KINDS = dict(torch=dict(size=(.44, 1.0), r=.055, base=.10, burn=4.2, lift=9., cool=2.4, swell=2.2, curl=.4, wind=.5, sub=4, warm=30), bonfire=dict(size=(5., 10.), r=1.15, base=.7, burn=.95, lift=15., cool=.9, swell=1.6, curl=.5, wind=.6, sub=4, warm=70))
+KINDS = dict(torch=dict(size=(.44, 1.0), r=.055, base=.10, burn=4.2, lift=9., cool=2.4, swell=2.2, curl=.4, wind=.5, sub=4, warm=30), bonfire=dict(size=(5., 9.), r=.8, base=1.0, burn=1.45, lift=9., cool=.8, swell=.7, curl=.13, wind=1.3, sub=2, warm=84))
 P = ThreadPoolExecutor(os.cpu_count())
 class Gas:
     def __init__(s, k, n):
