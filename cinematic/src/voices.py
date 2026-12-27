@@ -2,7 +2,7 @@
 Usage: voices.py <folder with the Kokoro models> <output folder>. Kokoro-82M, Apache 2.0.
 
 Writes line00.wav ... line18.wav, kneel.wav (24 kHz) and lines.json with each line's length and the moment every word of it begins."""
-import json, os, sys
+import json, os, re, sys
 import numpy as np, soundfile as sf
 from scipy.signal import resample
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); sys.path[:0] = [f'{REPO}/catacombs-sound', f'{REPO}/map/tools']
@@ -12,7 +12,7 @@ LINES = [('A thousand years ago, before there was a town, something ruled this v
          ('It was older than the stars. They called him… the Forsaken.', .88, .55, .3),
          ('He asked only that they kneel. And they knelt.', .90, .6, .1),
          ("Until one winter's night, when a few of them stood up.", .94, .4, .2),
-         ("They had no army. They had fire, five flowers, and each other's names.", .92, .45, .22),
+         ("They had no army. They had fire, five magic flowers, and each other's names.", .92, .45, .22),
          ('They cast him down, into a dark place below. Buried deep. Hidden from view.', .88, .6, .2),
          ('Above him they built a town, and swore never to speak of it.', .96, .4, .16),
          ('The town was Newent. And in time, it forgot.', .94, .5, .12),
@@ -27,6 +27,23 @@ LINES = [('A thousand years ago, before there was a town, something ruled this v
          ('There is one thing nobody told you.', .92, .4, .1),
          ('You cannot leave.', .84, .4, .1),
          ('You never could.', .82, .4, .1)]
+
+
+LOUDER, NOT_HIM = 1.45, {13}   # "he" and "him" are the Forsaken, and are leant on (Danny, 27 December 2026); line 13's "him" is the Beast
+
+
+def stressed(mouth, on=True):
+    """Has the voice itself lean on "he" and "him", which it otherwise swallows."""
+    t = mouth.k.tokenizer; plain = t.__dict__.setdefault('plain', t.phonemize)
+    t.phonemize = (lambda *a, **k: re.sub(r'(?<![^\s])h[ˈˌ]?ɪm(?![^\s,.])', 'hˈɪːm', re.sub(r'(?<![^\s])h[ˈˌ]?iː(?![^\s,.])', 'hˈiːː', plain(*a, **k)))) if on else plain
+
+
+def lean(x, words):
+    """And a little louder there, coming and going softly."""
+    g = np.ones(len(x)); t = np.arange(len(x)) / FS
+    for (a, w), b in zip(words, [q for q, _ in words[1:]] + [len(x) / FS]):
+        if w.strip('.,…').lower() in ('he', 'him'): g = np.maximum(g, 1 + (LOUDER - 1) * np.clip(np.minimum((t - a + .05) / .05, (b + .03 - t) / .06), 0, 1))
+    return x * g
 
 
 def trimmed(x): i = np.flatnonzero(np.abs(x) > .015 * np.abs(x).max()); a, b = max(0, i[0] - 240), min(len(x), i[-1] + 2400); return x[a:b], a / FS
@@ -46,5 +63,5 @@ def kneel(m, rng):
 
 if __name__ == '__main__':
     models, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); m = Mouth(models); L = []
-    for i, (text, speed, sentence, clause) in enumerate(LINES): x, at = narrator(m, text, speed, sentence, clause); sf.write(f'{out}/line{i:02d}.wav', x, FS); L.append(dict(text=text, length=round(len(x) / FS, 2), words=at)); print(i, L[-1]['length'], text, flush=True)
-    x = kneel(m, np.random.default_rng(7)); sf.write(f'{out}/kneel.wav', x, FS); print('kneel', len(x) / FS); L.append(dict(text='Kneel.', length=round(len(x) / FS, 2), words=[])); json.dump(L, open(f'{out}/lines.json', 'w'), indent=0); print('all', sum(l['length'] for l in L))
+    for i, (text, speed, sentence, clause) in enumerate(LINES): stressed(m, i not in NOT_HIM); x, at = narrator(m, text, speed, sentence, clause); x = x if i in NOT_HIM else lean(x, at); sf.write(f'{out}/line{i:02d}.wav', x, FS); L.append(dict(text=text, length=round(len(x) / FS, 2), words=at)); print(i, L[-1]['length'], text, flush=True)
+    stressed(m, False); x = kneel(m, np.random.default_rng(7)); sf.write(f'{out}/kneel.wav', x, FS); print('kneel', len(x) / FS); L.append(dict(text='Kneel.', length=round(len(x) / FS, 2), words=[])); json.dump(L, open(f'{out}/lines.json', 'w'), indent=0); print('all', sum(l['length'] for l in L))

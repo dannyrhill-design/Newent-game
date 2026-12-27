@@ -3,11 +3,13 @@
 # stops whatever is running at 12:00, and goes on the next night: both films' render.py skip finished frames and
 # make a frame again that was cut off half-written.
 #   night.ps1 -From 21:00 -To 12:00 -Jobs jobs.txt
-param([string]$From = '21:00', [string]$To = '12:00', [string]$Jobs = (Join-Path $PSScriptRoot 'jobs.txt'))
+#   night.ps1 -Until '2026-12-29 12:00'     starts now and runs day and night until then
+param([string]$From = '21:00', [string]$To = '12:00', [string]$Jobs = (Join-Path $PSScriptRoot 'jobs.txt'), [string]$Until = '')
 $ErrorActionPreference = 'Stop'
 $log = Join-Path $PSScriptRoot 'night.log'
 function Say($text) { $line = '{0:yyyy-MM-dd HH:mm:ss}  {1}' -f (Get-Date), $text; Write-Output $line; Add-Content -Path $log -Value $line -Encoding ASCII }
 function MinutesLeft {   # until the end of the window; 0 outside it
+    if ($Until) { return [Math]::Max(0, ([datetime]$Until - (Get-Date)).TotalMinutes) }
     $n = (Get-Date).TimeOfDay; $a = [TimeSpan]::Parse($From); $b = [TimeSpan]::Parse($To)
     if ($a -lt $b) { if ($n -ge $a -and $n -lt $b) { return ($b - $n).TotalMinutes } else { return 0 } }
     if ($n -ge $a) { return ($b - $n).TotalMinutes + 1440 }

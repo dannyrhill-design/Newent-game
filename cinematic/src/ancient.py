@@ -109,7 +109,7 @@ def day():
     v = build(); sun = Vector((.80, .50, .16)); warm = (1., .62, .34)
     def sky(s, fog=.0016, low=(.50, .40, .34), ex=.55, k=3.2, cover=.55): s['snow'] = 0.; s['fog'] = fog; s['fog_colour'] = list(low); s['fog_low'] = at(0, 0) - 1.; heavens(s, sun, (1., .58, .30), low, (.10, .15, .25), ((.14, .14, .17), (.72, .54, .42)), cover, 1., 1., (.24, .29, .40)); sunlight(s, sun, warm, k, .012); s.view_settings.exposure = ex; s.collection.children.link(v)
     # 1: down out of the morning over the woods
-    s = stage('01 the valley'); sky(s, .00065); s.view_settings.look = 'AgX - Punchy'; c = own(s)
+    s = stage('01 the valley'); sky(s, .00065, ex=.95, k=4.6); s.view_settings.look = 'AgX - Punchy'; c = own(s)
     for i, k in enumerate((0, 1, 3, 5, 7, 11)): x, y, a, _ = HUTS[k]; smoke(f'Hearth smoke {i}', (x, y, at(x, y) + 4.2), .42, 19, 2.2, c, speed=.8, lean=(-.35, -.12), seed=20 + i, colour=(.75, .72, .70))
     r = R0(5)
     for i in range(14): x, y = r.uniform(-14, 14), r.uniform(-45, 18); p = someone_(c, ALL[i % 8], 'trudge', x, y, 0, offset=i * .3); a = r.uniform(0, 6.28); walk(p, [(x, y), (x + 9 * math.cos(a), y + 9 * math.sin(a))], frames=180, z=Z)
