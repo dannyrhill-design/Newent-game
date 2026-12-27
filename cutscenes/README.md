@@ -7,7 +7,7 @@ quality: every picture path traced in Blender (Cycles), 2560 x 1440, 30 a second
 | --- | --- |
 | `src/flowers.mjs`, `src/flowers.py` | The five lobbies. The flowers are the game's own (`map/src/build/posy.js`), three times as fine |
 | `src/beast.py` | The Beast from his sculpture, every hair a hair, moving as in the game (`beast/src/face.py`) |
-| `render/dream.py` | The opening's last shot, made out of the trailer's `cinematic-dome.blend` |
+| `render/dream.py` | The opening's last shot, made out of the trailer's `cinematic-town-dome.blend` |
 | `render/films.py` | Which pictures of the cinematic trailer the opening borrows |
 | `src/tell.py`, `src/sound.py` | The narrator's new lines; the opening's soundtrack |
 | `render/render.py`, `render.bat` | Renders on the graphics card, goes on where it was stopped, joins the films in three sizes |
@@ -22,7 +22,7 @@ Python with `bpy` 5.3, `numpy`, `scipy`, `Pillow`, `soundfile`; for the voice `k
 3. `python src/tell.py MODELS work/snd`, then `python src/sound.py TRAILER_SOUND work/snd opening.wav`.
 4. Put the two `.blend` files, everything in `render/`, `lines.json` (`LINES` of `beast.py`) and a folder `sound` with
    `opening.wav` and the Beast's `.mp3` lines together, beside the folder of the cinematic trailer, whose rendered
-   pictures and `cinematic-dome.blend` are needed. Then `render.bat`.
+   pictures and `cinematic-town-dome.blend` are needed. Then `render.bat`.
 
 The flower films are silent, because the game plays its own sound to them.
 

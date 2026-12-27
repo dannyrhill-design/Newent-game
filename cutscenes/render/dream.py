@@ -2,7 +2,7 @@
 back down through the glass and the falling snow, over the roofs to the market square, until snow fills the picture. The game
 clears that snow away at the player's own starting place.
 
-It is made out of cinematic-dome.blend, which the PC has already, so nothing large has to be copied: open that file, then make()."""
+It is made out of cinematic-town-dome.blend, which the PC has already, so nothing large has to be copied: open that file, then make()."""
 import bpy, math
 import numpy as np
 from mathutils import Vector
