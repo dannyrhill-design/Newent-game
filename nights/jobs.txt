@@ -1,5 +1,5 @@
 # The night's work, first line first. Take the # away from a line only once Danny has approved that film's preview.
 # name | folder | command | finished film(s), separated by ;
 # trailer | C:\Claude\cinematic-trailer | render.bat | the-newent-horror-cinematic-2560.mp4
-# catacombs | C:\Claude\catacombs-films | render.bat | frames-2560\failure-1440.mp4;frames-2560\failure-1080.mp4;frames-2560\failure-720.mp4;frames-2560\triumph-1440.mp4;frames-2560\triumph-1080.mp4;frames-2560\triumph-720.mp4
-# cutscenes | C:\Claude\cutscenes | render.bat | films-2560\opening-1440.mp4;films-2560\beast-done-720.mp4;films-2560\daffodil-720.mp4
+catacombs | C:\Claude\catacombs-films | render.bat | frames-2560\failure-1440.mp4;frames-2560\failure-1080.mp4;frames-2560\failure-720.mp4;frames-2560\triumph-1440.mp4;frames-2560\triumph-1080.mp4;frames-2560\triumph-720.mp4
+cutscenes | C:\Claude\cutscenes | render.bat | films-2560\opening-1440.mp4;films-2560\beast-done-720.mp4;films-2560\daffodil-720.mp4
