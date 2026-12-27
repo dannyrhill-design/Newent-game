@@ -47,10 +47,11 @@ def render(a, folder):
     for s in todo:
         L = left(s)
         if not L: continue
-        ready(s, a); first, last = s.frame_start, s.frame_end; os.makedirs(os.path.dirname(name(folder, s['film'], s.name, 1)), exist_ok=True)
+        ready(s, a); first, last = s.frame_start, s.frame_end; blur = s.render.use_motion_blur   # not in a shot's first frame, where it would reach back over the cut
+        os.makedirs(os.path.dirname(name(folder, s['film'], s.name, 1)), exist_ok=True)
         for f in L:
             if not allowed(a): return print(f'Outside {a.hours}: stopped before frame {f} of {s.name}. Run it again to go on.', flush=True)
-            t = time.time(); p = name(folder, s['film'], s.name, f); s.frame_start = s.frame_end = f; s.render.filepath = p[:-9] + '#####'; bpy.ops.render.render(animation=True, scene=s.name); made += 1
+            t = time.time(); p = name(folder, s['film'], s.name, f); s.frame_start = s.frame_end = f; s.render.use_motion_blur = blur and f > first; s.render.filepath = p[:-9] + '#####'; bpy.ops.render.render(animation=True, scene=s.name); made += 1
             if not whole(p): sys.exit(f'Frame {f} of {s.name} could not be written')
             print(f'{s.name}, frame {f}: {time.time() - t:.1f} s. {made} of {total} done, about {(time.time() - t0) / made * (total - made) / 3600:.1f} hours left in this file', flush=True)
         s.frame_start, s.frame_end = first, last
