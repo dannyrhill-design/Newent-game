@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DOOR, ROOMS, STYLES, THEMES, VIALS, bridges, corners, into, lay, out, overlap, steps } from '../src/catacombs/layout.js';
+import { CLEAR, DOOR, ROOMS, STYLES, THEMES, VIALS, bridges, corners, into, lay, out, overlap, steps } from '../src/catacombs/layout.js';
 
 const plans = Array.from({ length: 60 }, (_, i) => lay(i * 104729 + 1));
 
@@ -9,7 +9,7 @@ test('eighty rooms, with a vial in one of each kind', () => {
   for (const p of plans) {
     assert.equal(p.rooms.length, ROOMS); assert.equal(p.rooms.filter((r) => r.vial).length, 7); for (const v of VIALS) assert.equal(p.rooms[p.vials[v]].style, v);
     for (const s of Object.keys(STYLES)) assert.ok(p.rooms.filter((r) => r.style === s).length >= 3, s);
-    const far = steps(p, 0); for (const v of VIALS) assert.ok(far[p.vials[v]] >= 2, 'not next to the start');
+    const far = steps(p, 0); for (const v of VIALS) assert.ok(far[p.vials[v]] > CLEAR && CLEAR === 5, 'none within five rooms of the start');
   }
 });
 
