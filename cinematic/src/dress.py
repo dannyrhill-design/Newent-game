@@ -8,11 +8,12 @@ import math, os, sys, tempfile, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, numpy as np, sew
 HANG, EASE = 18, 26
+SOFT = dict(ease=.018, feel=dict(bend=.02, squash=1.)) # washed cloth: it falls in long folds and does not crumple like paper
 OUTFITS = {
-    'villager': dict(tunic=dict(hem='knee', belt=.30), hose=1, shoes=1, belt=1, cloak=dict(hem=.42)),
-    'osric': dict(tunic=dict(hem='thigh', belt=.26, sleeve=.022), hose=1, shoes=1, belt=1, cloak=dict(hem=.86, spread=1.5, open_=.7)),
-    'edith': dict(tunic=dict(hem=.07, belt=.20, flare=.24, sleeve=.034), shoes=1, belt=1, veil=dict(ease=.018, cape=.15)),
-    'gown': dict(tunic=dict(hem=.06, belt=.20, flare=.22), shoes=1, belt=1), 'plain': dict(tunic=dict(hem='knee', belt=.28), hose=1, shoes=1, belt=1)}
+    'villager': dict(tunic=dict(SOFT, hem='knee', belt=.30), hose=1, shoes=1, belt=1, cloak=dict(hem=.42)),
+    'osric': dict(tunic=dict(SOFT, hem='thigh', belt=.26, sleeve=.022), hose=1, shoes=1, belt=1, cloak=dict(hem=.86, spread=1.5, open_=.7)),
+    'edith': dict(tunic=dict(SOFT, hem=.07, belt=.20, flare=.24, sleeve=.034), shoes=1, belt=1, veil=dict(ease=.018, cape=.15)),
+    'gown': dict(tunic=dict(SOFT, hem=.06, belt=.20, flare=.22), shoes=1, belt=1), 'plain': dict(tunic=dict(SOFT, hem='knee', belt=.28), hose=1, shoes=1, belt=1)}
 def coords(me): v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', v); return v.reshape(-1, 3).astype(float)
 class Near:
     """The k nearest points, with scipy or without."""
@@ -50,9 +51,9 @@ class Person:
         if 'hose' in fit: v, t = sew.skin_cut(V, F, lambda q: (q[:, 2] < J['hip'][2] + .09) & (q[:, 2] > J['ankle'][2] + .01) & (np.abs(q[:, 0]) < J['hip'][0] + .19), .005); s.finish(s.bind(sew.mesh('hose', v, t, np.stack([np.arctan2(np.abs(v[:, 0]) - J['knee'][0], v[:, 1] - J['knee'][1]) * .07, v[:, 2]], 1))))
         if 'shoes' in fit:
             for sg in (1, -1): v, t = sew.shoe(V, F, J['ankle'] * [sg, 1, 1]); s.finish(s.bind(sew.mesh('shoe', v, t, v[:, [1, 2]]), 12), .002, 0)
-        q = dict(fit['tunic']); b = q.pop('belt', None); hem = q.pop('hem'); hem = H.get(hem, hem); v, t = sew.cut(V, F, J, hem=hem, **q); tu = sew.mesh('tunic', v, t, sew.uvs(v, J)); s.soft(tu, lambda p: .9 * (np.hypot(p[:, 0], p[:, 1] - nk[1]) < .125) * (p[:, 2] > nk[2] - .07), [], (J['waist'][2], .03) if b else None, tight=b or 0); under = [tu]; s.waist = J['waist'][2]
+        q = dict(fit['tunic']); b = q.pop('belt', None); feel = q.pop('feel', {}); hem = q.pop('hem'); hem = H.get(hem, hem); v, t = sew.cut(V, F, J, hem=hem, **q); tu = sew.mesh('tunic', v, t, sew.uvs(v, J)); s.soft(tu, lambda p: .9 * (np.hypot(p[:, 0], p[:, 1] - nk[1]) < .125) * (p[:, 2] > nk[2] - .07), [], (J['waist'][2], .03) if b else None, tight=b or 0, **feel); under = [tu]; s.waist = J['waist'][2]
         for k in ('hood', 'veil'):
-            if k in fit: v, t = sew.hood(V, F, J, **fit[k]); top = V[:, 2].max(); h = sew.mesh(k, v, t, np.stack([np.arctan2(v[:, 0], -v[:, 1]) * .15, v[:, 2]], 1)); s.soft(h, lambda p: np.clip((p[:, 2] - top + .05) / .04, 0, 1), under, mass=.3, bend=.9 if k == 'hood' else .25); under.append(h)
+            if k in fit: v, t = sew.hood(V, F, J, **fit[k]); top = V[:, 2].max(); h = sew.mesh(k, v, t, np.stack([np.arctan2(v[:, 0], -v[:, 1]) * .15, v[:, 2]], 1)); s.soft(h, lambda p: np.clip((p[:, 2] - top + .05) / .04, 0, 1), under, mass=.3, bend=.4 if k == 'hood' else .03, squash=1.5); under.append(h)
         if 'cloak' in fit: v, t, uv = sew.cloak(J, **fit['cloak']); c = sew.mesh('cloak', v, t, uv); s.soft(c, lambda p, n=uv: 1. * (n[:, 1] < .02), under, mass=.6, bend=1.2, gap=.013); under.append(c)
         for o in s.cloths[:-1]: o.modifiers.new('c', 'COLLISION'); o.collision.thickness_outer = .004
         s.belted = 'belt' in fit

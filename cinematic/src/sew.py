@@ -33,11 +33,11 @@ def mesh(name, v, t, uv=None):
     if uv is not None:
         U = uv[t].copy(); w = 2 * math.pi * .19; a = U[:, :, 0]; wide = (a.max(1) - a.min(1) > w * .5) & (a.max(1) < 1.5); a[wide] = np.where(a[wide] < 0, a[wide] + w, a[wide]); w2 = 2 * math.pi * .06; q = (a.max(1) - a.min(1) > w2 * .5) & (a.min(1) > 1.5); a[q] = np.where(a[q] < 2, a[q] + w2, a[q]); me.uv_layers.new(name='uv').data.foreach_set('uv', U.astype(np.float32).ravel())
     me.validate(); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
-def drape(o, bodies, belt=None, tight=.30, mass=.35, bend=.5, stretch=18., quality=7, gap=.004):
+def drape(o, bodies, belt=None, tight=.30, mass=.35, bend=.5, stretch=18., quality=7, gap=.004, squash=None):
     """Gives a garment its cloth. belt: (z, half height) of the girdle that gathers it."""
     for b in bodies:
         if not any(m.type == 'COLLISION' for m in b.modifiers): b.modifiers.new('c', 'COLLISION'); b.collision.thickness_outer = gap; b.collision.cloth_friction = 12.
-    m = o.modifiers.new('cloth', 'CLOTH'); s, c = m.settings, m.collision_settings; s.quality, s.mass, s.air_damping = quality, mass, 1.2; s.tension_stiffness = s.compression_stiffness = stretch; s.shear_stiffness, s.bending_stiffness = stretch * .5, bend; s.tension_damping = s.compression_damping = s.shear_damping = 8.; s.bending_damping = .6; c.collision_quality, c.distance_min, c.use_self_collision, c.self_distance_min = 4, gap, True, .003
+    m = o.modifiers.new('cloth', 'CLOTH'); s, c = m.settings, m.collision_settings; s.quality, s.mass, s.air_damping = quality, mass, 1.2; s.tension_stiffness = stretch; s.compression_stiffness = stretch if squash is None else squash; s.shear_stiffness, s.bending_stiffness = stretch * .5, bend; s.tension_damping = s.compression_damping = s.shear_damping = 8.; s.bending_damping = .6; c.collision_quality, c.distance_min, c.use_self_collision, c.self_distance_min = 4, gap, True, .003
     if belt:
         g = o.vertex_groups.new(name='belt'); z = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', z); z = z[2::3]; x = np.empty(len(z) * 3, np.float32); o.data.vertices.foreach_get('co', x); w = np.clip(1.4 - np.abs(z - belt[0]) / belt[1], 0, 1) * (np.abs(x[0::3]) < .27)
         for k in np.nonzero(w)[0]: g.add([int(k)], float(w[k]), 'REPLACE')
