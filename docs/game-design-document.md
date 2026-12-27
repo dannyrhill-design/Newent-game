@@ -241,7 +241,7 @@ A player's progress is kept in their own browser and is not sent anywhere. The w
 | `newent-doings` | Things the player has, finds collected, and actions already done |
 | `newent-life` | How much life the player has, and which rules have been explained |
 | `newent-puzzles` | Whether the Beast has opened the puzzles, which are solved, whether the door has risen from the lake, and whether Newent has been saved |
-| `newent-purse` | How many game tokens and gold coins the player has, and how often they have teleported |
+| `newent-purse` | How many game tokens, gold coins and red tokens the player has, and how often they have teleported |
 | `newent-count` | Whether this game has been counted on the website, and the ticket that lets its ending count |
 | `newent-arcade-…` | The best scores on each arcade machine |
 
@@ -869,6 +869,8 @@ A fruit machine stands beside each arcade machine: **Midnight Reels** in the Geo
 
 On a touch screen: **Spin**, **Reel 1**, **Reel 2**, **Reel 3** and **Leave**.
 
+**The red token.** One go in a hundred, whatever the reels say, something else falls out: a red token with the ghost of a clown on it and a spiral on the back. The machine closes, and the token turns in the dark, close up, to a music box, while the narrator asks "What's this? Where can this be used?" It is counted under the mini map in red, and forgotten by Restart. Nothing takes it yet: it is a place kept for a new ending. The odds are `RED` in `map/src/arcade/reels.js`, the token is `map/src/build/red-token.js` and the close-up `map/src/fx/keepsake.js`.
+
 ## 10. Look: light, weather and picture
 
 - **Palette.** Cold blue moonlight and grey mist against small warm lights: lamps, candles, windows. Green and orange belong to the lake. The pubs break the rule on purpose.
@@ -1232,7 +1234,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 317 automatic tests in about half a minute. All 317 passed on 27 December 2026.
+`npm test` in `map/` runs 318 automatic tests in about half a minute. All 318 passed on 27 December 2026.
 
 | Covers | Examples |
 |---|---|

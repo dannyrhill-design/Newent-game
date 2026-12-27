@@ -1,0 +1,9 @@
+<!doctype html>
+<!-- Draws the pictures of the red token (src/build/red-token.js) for public/models/token. Run `npx vite`, open /tools/draw-token.html and call `await picture('front' | 'back', 'colour' | 'normal' | 'stuff')`: a WebP as a Blob. Again whenever `front` or `back` changes. -->
+<meta charset="utf-8"><title>Draw the red token</title><p>Ready when the console says so.</p>
+<script type="module">
+import { draw } from '../src/build/red-token.js';
+const done = {};
+window.picture = (side, kind, size = 2048) => { const all = (done[side + size] ??= draw(side, size)), c = document.createElement('canvas'); c.width = c.height = size; c.getContext('2d').putImageData(new ImageData(all[kind], size, size), 0, 0); return new Promise((r) => c.toBlob(r, 'image/webp', kind === 'normal' ? 0.92 : 0.88)); };
+console.log('ready');
+</script>

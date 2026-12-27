@@ -78,7 +78,7 @@ export function run(make, { host, ctx, out, slot = null, onExit }) {
     for (const e of [screen, lines]) { e.style.width = `${W * n}px`; e.style.height = `${H * n}px`; e.style.left = `${x + w / 2}px`; e.style.top = `${y + h / 2}px`; }
     lines.style.background = n * q >= 3 ? `${dark}, repeating-linear-gradient(0deg, rgba(0,0,0,.17) 0 ${n / 3}px, transparent ${n / 3}px ${n}px)` : dark;
   };
-  const close = () => { if (shut) return; shut = true; cancelAnimationFrame(frame); for (const [t, f] of on) removeEventListener(t, f, true); removeEventListener('resize', lay); synth.close(); screen.remove(); lines.remove(); thumbs?.remove(); onExit?.(); };
+  const close = () => { if (shut) return; shut = true; game?.leave?.(); cancelAnimationFrame(frame); for (const [t, f] of on) removeEventListener(t, f, true); removeEventListener('resize', lay); synth.close(); screen.remove(); lines.remove(); thumbs?.remove(); onExit?.(); };
   const key = (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || /^F\d/.test(e.code)) return; e.preventDefault(); e.stopImmediatePropagation();
     if (e.code === 'Escape') { if (e.type === 'keydown') close(); return; }
