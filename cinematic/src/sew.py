@@ -3,8 +3,11 @@
 A garment is a level set around the body (its own distance field, eased out, joined to a flared skirt), opened at neck, wrists and hem.
 Everything is in metres, z up, the body looking towards -y. J holds joints: neck, shoulder, elbow, wrist, hip, knee, ankle (left ones at +x), waist."""
 import bpy, numpy as np, math
-try: from scipy.spatial import cKDTree; from skimage import measure # only for cutting: Blender alone can put the clothes in motion
-except ImportError: cKDTree = measure = None
+import os
+try:
+    if os.environ.get('PLAIN'): raise ImportError
+    from scipy.spatial import cKDTree; from skimage import measure; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components; from scipy.ndimage import gaussian_filter
+except ImportError: from plain import cKDTree, measure, coo_matrix, connected_components, gaussian_filter # Blender with nothing installed
 def body_points(V, F, n=260000, seed=1):
     """Points and outward normals spread evenly over a triangle mesh."""
     a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]; N = np.cross(b - a, c - a); A = np.linalg.norm(N, axis=1); r = np.random.default_rng(seed); k = r.choice(len(F), n, p=A / A.sum()); u, v = r.random((2, n)); q = u + v > 1; u[q], v[q] = 1 - u[q], 1 - v[q]; return a[k] + (b[k] - a[k]) * u[:, None] + (c[k] - a[k]) * v[:, None], N[k] / A[k][:, None]
@@ -20,7 +23,6 @@ def cut(V, F, J, ease=.028, sleeve=.026, hem=.55, flare=.17, arm=.93, neck=.035,
     v, t, _, _ = measure.marching_cubes(out.reshape(n), 0., spacing=(h,) * 3); v += lo; m = np.abs(v) * [1, 0, 0] + v * [0, 1, 1]; fw = wr - el; along = ((m - el) @ fw) / (fw @ fw); nk = np.array(J['neck'], float); drop = nk[2] - neck + .55 * (v[:, 1] - nk[1]); bad = (v[:, 2] < hem) | ((along > arm) & (seg(m, el, wr + fw)[0] < .13)) | ((v[:, 2] > drop) & (np.hypot(v[:, 0], (v[:, 1] - nk[1]) * .8) < collar)) | (v[:, 2] > nk[2] + .03); return tidy(v, t[~bad[t].any(1)])
 def tidy(v, t, rounds=12):
     """The largest piece only, its triangles evened out, its edges smooth."""
-    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
     g = coo_matrix((np.ones(len(t) * 3), (t.ravel(), np.roll(t, 1, 1).ravel())), (len(v),) * 2); _, l = connected_components(g, False); big = np.bincount(l[t[:, 0]]).argmax(); t = t[l[t[:, 0]] == big]; u, inv = np.unique(t, return_inverse=True); v, t = v[u], inv.reshape(-1, 3)
     e = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), 1); E, c = np.unique(e, axis=0, return_counts=True); B = E[c == 1]; rim = np.zeros(len(v), bool); rim[B] = True; A = coo_matrix((np.ones(len(E) * 2), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (len(v),) * 2).tocsr(); AB = coo_matrix((np.ones(len(B) * 2), (np.r_[B[:, 0], B[:, 1]], np.r_[B[:, 1], B[:, 0]])), (len(v),) * 2).tocsr(); d, db = np.asarray(A.sum(1)).ravel(), np.maximum(np.asarray(AB.sum(1)).ravel(), 1)
     for _ in range(rounds): a = (A @ v) / d[:, None]; b = (AB @ v) / db[:, None]; v = np.where(rim[:, None], .5 * v + .5 * b, .45 * v + .55 * a)
@@ -61,7 +63,6 @@ def field(V, F, box, h, reach=.14):
     """Distance to the body on a grid over box (lo, hi): (grid points, distances, shape)."""
     lo, hi = np.array(box, float); n = ((hi - lo) / h).astype(int) + 1; X = np.stack(np.meshgrid(*[lo[i] + np.arange(n[i]) * h for i in range(3)], indexing='ij'), -1).reshape(-1, 3); k = ((V > lo - reach) & (V < hi + reach)).all(1); P, N = body_points(V, F[k[F].any(1)], 160000); d, i = cKDTree(P).query(X); return X, np.where(((X - P[i]) * N[i]).sum(1) > 0, 1, -1) * d, tuple(n), lo
 def level(f, n, lo, h, bad=None, rounds=8, blur=0.):
-    from scipy.ndimage import gaussian_filter
     q = f.reshape(n); q = gaussian_filter(q, blur) if blur else q; v, t, _, _ = measure.marching_cubes(np.pad(q, 1, constant_values=.1), 0., spacing=(h,) * 3); v += lo - h; t = t if bad is None else t[~bad(v)[t].any(1)]; return tidy(v, t, rounds)
 def shoe(V, F, ankle, top=.135, h=.0045):
     """A turnshoe of soft leather: the toes lost in one rounded shape, a thin sole, a low collar."""

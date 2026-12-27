@@ -1,6 +1,6 @@
 """Dresses one of Unreal's people and lets the clothes move with them.
 
-    python dress.py cut BODY.fbx OUTFIT WARDROBE.blend                   cuts the clothes to the body in its reference pose (pip install bpy scipy scikit-image)
+    python dress.py cut BODY.fbx OUTFIT WARDROBE.blend                   cuts the clothes to the body in its reference pose (blender -b --python dress.py -- cut ... does as well)
     blender -b --python dress.py -- walk WARDROBE.blend MOVE.fbx OUT.abc [first last]     any movement of the same body; plain Blender will do
 Out comes an Alembic with every garment (centimetres), its pictures numbered as in MOVE.fbx: Unreal reads it as a geometry cache.
 Before the movement the clothes hang for HANG pictures on the reference pose, then the body eases into its first picture for EASE."""
@@ -15,12 +15,7 @@ OUTFITS = {
     'edith': dict(tunic=dict(SOFT, hem=.07, belt=.20, flare=.24, sleeve=.034), shoes=1, belt=1, veil=dict(ease=.018, cape=.15)),
     'gown': dict(tunic=dict(SOFT, hem=.06, belt=.20, flare=.22), shoes=1, belt=1), 'plain': dict(tunic=dict(SOFT, hem='knee', belt=.28), hose=1, shoes=1, belt=1)}
 def coords(me): v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', v); return v.reshape(-1, 3).astype(float)
-class Near:
-    """The k nearest points, with scipy or without."""
-    def __init__(s, V): s.V = V; s.t = sew.cKDTree(V) if sew.cKDTree else None
-    def query(s, v, k):
-        if s.t: return s.t.query(v, k=k)
-        d = np.linalg.norm(v[:, None] - s.V[None], axis=2); i = np.argpartition(d, k, 1)[:, :k]; return np.take_along_axis(d, i, 1), i
+Near = sew.cKDTree
 class Person:
     def __init__(s, path):
         bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = 30; bpy.ops.import_scene.fbx(filepath=path); s.arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE'); s.body = max((o for o in bpy.data.objects if o.type == 'MESH'), key=lambda o: len(o.data.vertices)); s.arm.data.pose_position = 'REST'; bpy.context.view_layer.update(); g = lambda n: np.array(s.arm.matrix_world @ s.arm.data.bones[n].head_local); W = np.array(s.body.matrix_world); v = coords(s.body.data); s.V = v @ W[:3, :3].T + W[:3, 3]; s.body.data.calc_loop_triangles(); s.F = np.array([t.vertices for t in s.body.data.loop_triangles]); s.J = dict(neck=g('neck_01'), head=g('head'), shoulder=g('upperarm_l'), elbow=g('lowerarm_l'), wrist=g('hand_l'), hip=g('thigh_l'), knee=g('calf_l'), ankle=g('foot_l'))
