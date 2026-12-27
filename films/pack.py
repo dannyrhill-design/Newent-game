@@ -2,7 +2,7 @@
 src/final.py, the sound from src/sound.py. Also writes the captions and films.json, which the game reads."""
 import sys, os, json, shutil; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, f'{HERE}/src'); from kit import fr; import where, triumph, failure
 out = sys.argv[1]; os.makedirs(out, exist_ok=True); triumph.ORDER.sort(key=lambda o: o[1]); json.dump({n: [(s, fr(a), fr(b) - 1) for s, a, b in m.ORDER] for n, m in (('triumph', triumph), ('failure', failure))}, open(f'{out}/shots.json', 'w'), indent=1)
-for f in ('render.py', 'render.bat', 'src/blood.py', 'src/liquid.py'): shutil.copy(f'{HERE}/{f}', out)
+for f in ('render.py', 'render.bat', 'blood.bat', 'src/blood.py', 'src/liquid.py'): shutil.copy(f'{HERE}/{f}', out)
 for n in ('triumph', 'failure'): shutil.copy(f'{where.WORK}/{n}-sound.wav', out)
 at = lambda s: f'{int(s // 60):02d}:{s % 60:06.3f}'
 def vtt(name, L): open(f'{out}/{name}.vtt', 'w', encoding='utf-8').write('WEBVTT\n\n' + '\n'.join(f'{at(a)} --> {at(b)}\n{t}\n' for a, b, t in L))

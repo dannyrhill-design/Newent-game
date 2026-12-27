@@ -10,6 +10,7 @@ films. Stop it whenever you like: run it again and it goes on where it stopped.
     --samples 24       more is cleaner and slower
     --shots "roar,pit" only shots with these words in their names
     --hours 22-10      only make frames between these hours of the day; outside them it stops by itself
+    --frames 3097,3361 only these frames of the film
     --test             one frame from the middle of every shot
     --join             only make the films from the frames already there
 
@@ -21,7 +22,7 @@ FILMS = json.load(open(os.path.join(HOME, 'shots.json')))   # each film's shots 
 def choices():
     p = argparse.ArgumentParser()
     for n, d in (('--width', 2560), ('--step', 1), ('--samples', 24)): p.add_argument(n, type=int, default=d)
-    p.add_argument('--shots', default=''); p.add_argument('--hours', default=''); p.add_argument('--test', action='store_true'); p.add_argument('--join', action='store_true'); p.add_argument('--cycles', action='store_true'); return p.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
+    p.add_argument('--shots', default=''); p.add_argument('--hours', default=''); p.add_argument('--frames', default=''); p.add_argument('--test', action='store_true'); p.add_argument('--join', action='store_true'); p.add_argument('--cycles', action='store_true'); return p.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
 def allowed(a):
     if not a.hours: return True
     x, y = map(int, a.hours.split('-')); h = time.localtime().tm_hour; return x <= h < y if x < y else h >= x or h < y
@@ -42,16 +43,16 @@ def ready(s, a):
         o['liquid'] = f'{kind}-{n}'
 def render(a, folder):
     todo = sorted((s for s in bpy.data.scenes if 'film' in s and (not a.shots or any(w.strip() in s.name for w in a.shots.split(',')))), key=lambda s: s.frame_start); t0 = time.time(); made = 0
-    left = lambda s: [f for f in ([(s.frame_start + s.frame_end) // 2] if a.test else [f for f in range(s.frame_start, s.frame_end + 1) if (f - 1) % a.step == 0]) if not whole(name(folder, s['film'], s.name, f))]
+    left = lambda s: [f for f in ([(s.frame_start + s.frame_end) // 2] if a.test else [f for f in range(s.frame_start, s.frame_end + 1) if (str(f) in a.frames.split(',') if a.frames else (f - 1) % a.step == 0)]) if not whole(name(folder, s['film'], s.name, f))]
     total = sum(len(left(s)) for s in todo); print(f'{total} frames to make from this file', flush=True)
     for s in todo:
         L = left(s)
         if not L: continue
-        ready(s, a); first, last = s.frame_start, s.frame_end; blur = s.render.use_motion_blur   # not in a shot's first frame, where it would reach back over the cut
+        ready(s, a); first, last = s.frame_start, s.frame_end; blur = s.render.use_motion_blur   # not in a shot's first and last frames, where it would reach over the cut
         os.makedirs(os.path.dirname(name(folder, s['film'], s.name, 1)), exist_ok=True)
         for f in L:
             if not allowed(a): return print(f'Outside {a.hours}: stopped before frame {f} of {s.name}. Run it again to go on.', flush=True)
-            t = time.time(); p = name(folder, s['film'], s.name, f); s.frame_start = s.frame_end = f; s.render.use_motion_blur = blur and f > first; s.render.filepath = p[:-9] + '#####'; bpy.ops.render.render(animation=True, scene=s.name); made += 1
+            t = time.time(); p = name(folder, s['film'], s.name, f); s.frame_start = s.frame_end = f; s.render.use_motion_blur = blur and first < f < last; s.render.filepath = p[:-9] + '#####'; bpy.ops.render.render(animation=True, scene=s.name); made += 1
             if not whole(p): sys.exit(f'Frame {f} of {s.name} could not be written')
             print(f'{s.name}, frame {f}: {time.time() - t:.1f} s. {made} of {total} done, about {(time.time() - t0) / made * (total - made) / 3600:.1f} hours left in this file', flush=True)
         s.frame_start, s.frame_end = first, last

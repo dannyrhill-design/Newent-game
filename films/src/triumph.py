@@ -37,10 +37,10 @@ def rains(s, a, b):
     s, c, room = chamber(s, a, b); shoot(s, 'Rains', [(a, (-9.0, -2.4, 6.3), (0, 0, 3.6)), (b, (-8.0, 4.6, 5.3), (0, 0, 4.4))], 19, hand=.3, shake=[(a, .5, 12)]); lit(s, c, room, .9); q = lamp(c, (-3.0, 1.6, 2.0), (1, .16, .10), 45, .8, 'Red light on the column'); room.pool(c, 'column', RISE - 16 / 24); return s
 @shot('06 newent below the red sky', 80, 90)
 def over(s, a, b):
-    s = above(s, a, b); shoot(s, 'Over', [(a, (118, -96, 74), (4, 6, 4)), (b, (74, -58, 47), (0, 2, 4))], 30, hand=.3); return s
+    s = above(s, a, b, exposure=1.75); shoot(s, 'Over', [(a, (112, -98, 46), (4, 6, 12)), (b, (66, -56, 27), (0, 2, 6))], 30, hand=.3); return s
 @shot('07 the market house falls', 90, 98)
 def falls(s, a, b):
-    s = above(s, a, b); shoot(s, 'Falls', [(a, (39, -33, 21), (0, 2, 3.5)), (b, (45, -37, 27), (0, 2, 0))], 30, hand=.5, shake=[(91.4, .5, .8), (92.1, 2.2, 4)]); return s
+    s = above(s, a, b, exposure=1.65); shoot(s, 'Falls', [(a, (39, -33, 21), (0, 2, 3.5)), (b, (45, -37, 27), (0, 2, 0))], 30, hand=.5, shake=[(91.4, .5, .8), (92.1, 2.2, 4)]); return s
 @shot('08 the crater', 98, 108)
 def pit(s, a, b):
     s = above(s, a, b, fog=.006); shoot(s, 'Pit', [(a, (21, -17, 17), (-1, 3, -10)), (b, (15, -13, 12), (-2, 4, -12))], 22, hand=.6); return s
@@ -60,7 +60,9 @@ def hand(s, a, b):
     on = lambda deg, out, up: (lambda q: (N.MID[0] + (float(N.rim(np.array(q))) + out) * math.cos(q), N.MID[1] + (float(N.rim(np.array(q))) + out) * math.sin(q), up))(math.radians(deg))  # along the edge of the pit
     return giant(s, a, b, [(a, on(-12, -2.5, 5), (0, H.edge + 2, -14)), (115, on(-24, -1.5, 5.5), (0, H.edge, -7)), (b, on(-30, .5, 6.5), (0, H.edge - 4, .5))], 20, False, shake=[(110, .6, .8), (112, .6, .8), (116, 2., 1.6)])[0]
 @shot('10 he climbs out', 118, 129)
-def climbs(s, a, b): return giant(s, a, b, [(a, (22, -56, 5), (0, -12, 10)), (b, (17, -62, 5), (0, S[1], 16))], 26, False, shake=[(122, .8, 1.5), (126, .8, 1.5)])[0]
+def climbs(s, a, b):
+    q = bpy.data.objects['telegraph-pole.003']; q.hide_render = False; q.keyframe_insert('hide_render', frame=1); q.hide_render = True; q.keyframe_insert('hide_render', frame=fr(H.CLIMB))   # it would cross his face
+    return giant(s, a, b, [(a, (22, -56, 5), (0, -12, 10)), (b, (17, -62, 5), (0, S[1], 16))], 26, False, shake=[(122, .8, 1.5), (126, .8, 1.5)])[0]
 @shot('11 thirty metres', 129, 140)
 def stands(s, a, b): return giant(s, a, b, [(a, (-14, -56, 9), (0, S[1], 24)), (133, (4, -66, 10), (0, S[1], 20)), (b, (58, -108, 40), (0, S[1], 17))], 26, False)[0]
 @shot('12 the roar', 140, 152)
@@ -77,9 +79,9 @@ def burning_town(name, a, b, pts, lens=26, **k):
         t0, side = q[-1]; t0 = max(t0, t - 3.2); T.append((t, (x, y, float(zg(x, y)[0]) + 1), t0, tuple(H.hand(t0, side)), 1.5 * float(H.grown(t0))))
     fire.fireballs(c, s.camera, s, T); return s
 @shot('14 he grows', 170, 180)
-def grows(s, a, b): return burning_town(s, a, b, [(a, (104, -122, 44), (4, 4, 13)), (b, (112, -132, 46), (4, 4, 20))], 26)
+def grows(s, a, b): return burning_town(s, a, b, [(a, (56, -88, 20), (2, -10, 15)), (b, (70, -112, 24), (2, -10, 24))], 26)
 @shot('14 the first fires', 180, 190.5)
-def first(s, a, b): return burning_town(s, a, b, [(a, (112, -66, 20), (8, 4, 20)), (b, (124, -50, 24), (20, 10, 20))], 24, shake=[(181.6, .5, 1), (183.2, .8, 1.2), (187.3, .8, 1.2)])
+def first(s, a, b): return burning_town(s, a, b, [(a, (84, -74, 32), (8, -2, 20)), (b, (98, -58, 36), (20, 8, 18))], 24, shake=[(181.6, .5, 1), (183.2, .8, 1.2), (187.3, .8, 1.2)])
 @shot('14 the spire', 190.5, 198)
 def spire(s, a, b): return burning_town(s, a, b, [(a, (138, 176, 17), (66, 90, 24)), (b, (146, 186, 21), (62, 82, 24))], 24, shake=[(192.8, .4, 1), (194, 1.4, 1.6)])
 @shot('14 he laughs', 198, 207)

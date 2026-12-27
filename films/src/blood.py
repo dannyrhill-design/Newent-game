@@ -6,7 +6,7 @@ except ImportError: where = types.SimpleNamespace(WORK=HERE)   # in the folder t
 if os.path.exists(os.path.join(HERE, 'mantafix.py')) and 'blender' not in os.path.basename(bpy.app.binary_path or '').lower(): import mantafix
 R_RING, R_BOWL, DEEP, TALL = 4.2, 2.0, .55, 1.1     # the plinths' ring, the sunken disc, how deep it is, the plinths' height
 VIAL = 1.38                                         # how high the blood stands when a vial breaks
-KINDS = dict(run=dict(size=(9.4, 9.4, 2.6), at=(0, 0, 2.6 / 2 - DEEP - .1), cells=200, start=1, frames=330), column=dict(size=(9.0, 9.0, 9.9), at=(0, 0, 9.9 / 2 - DEEP - .1), cells=150, start=1, frames=500))
+KINDS = dict(run=dict(size=(9.4, 9.4, 2.6), at=(0, 0, 2.6 / 2 - DEEP - .1), cells=160, start=1, frames=330), column=dict(size=(9.0, 9.0, 9.9), at=(0, 0, 9.9 / 2 - DEEP - .1), cells=110, start=1, frames=500))
 def mesh(name, V, F): me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
 def lathe(name, prof, n=72, at=(0, 0)):
     """A solid turned from its outline (r, z), listed so that it closes on the axis."""
