@@ -7,6 +7,7 @@ import { FARE } from '../src/teleport.js';
 import { FULL, NEEDED, SEEN } from '../src/collection.js';
 import { FINDS } from '../src/world/lakeside.js';
 import { PUZZLES } from '../src/world/lobbies.js';
+import { MACHINES, FRUITS } from '../src/world/machines.js';
 
 const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), all = JSON.parse(read('src/howto.json')), takes = JSON.parse(read('public/howto/voice.json')), said = (touch) => linesFor(touch).map((l) => l.text).join(' ');
 
@@ -24,6 +25,12 @@ test('what it says is what the game does', () => {
   for (const touch of [false, true]) assert.match(said(touch), new RegExp(`When you hold ${['none', 'one', 'two', 'three', 'four', 'five'][FARE]}, `)); const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'], text = said(false);
   assert.match(text, new RegExp(`${words[FINDS.length]} strange and lovely things`, 'i')); assert.match(text, new RegExp(`any ${words[NEEDED]} will be enough`, 'i')); assert.match(text, new RegExp(`within ${words[SEEN]} paces`)); assert.match(text, new RegExp(`must find ${words[FULL]}\\.`)); assert.match(text, new RegExp(`solve every puzzle and find ${words[FULL]} treasures`)); assert.match(text, new RegExp(`all ${words[PUZZLES.length]} puzzles`, 'i')); assert.ok(RULES.ebb < 0 && RULES.green > 0 && RULES.scarecrow < 0 && RULES.raptor < 0 && RULES.beast === RULES.most);
 });
+
+test('it sends nobody to look for a machine where there is none', () => { // a machine put in Chamber 22 (`glam`) makes what is said of it wrong
+  assert.deepEqual([Object.keys(MACHINES), Object.keys(FRUITS)], [['roadhouse', 'tavern', 'gastro'], ['roadhouse', 'tavern', 'gastro']]); assert.match(said(false), /the three pubs: the George, the Black Dog and the Red Lion/); assert.match(said(false), /Chamber Twenty-Two has no machines/);
+});
+
+test('it hints at secrets without giving them away', () => { for (const touch of [false, true]) { assert.match(said(touch), /hidden tasks have been done/); assert.doesNotMatch(said(touch), /catacomb|lift|forsaken/i); } });
 
 test('its pictures, parchment and letters are there', () => {
   for (const f of ['top', 'middle', 'bottom', ...all.flatMap((l) => l.picture || [])]) assert.ok(fs.existsSync(new URL(`../public/howto/${f}.webp`, import.meta.url)), f); assert.deepEqual(Object.keys(JSON.parse(read('public/howto/type.json'))), ['body', 'slant', 'black']);
