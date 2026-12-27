@@ -1,4 +1,5 @@
 import { groundAt } from './grounds.js';
+import { onLine } from './line.js';
 import { rng } from './rng.js';
 import { LAKE } from './arrange.js';
 import { noise } from './lake.js';
@@ -144,7 +145,7 @@ export const gap = (x, z) => Math.sin(x * 0.11 + z * 0.05) < 0.72;
 /** Everything knee to head high: reeds, lilies, ferns, brambles, holly and thickets, filed by 32 m squares in `out.flora`. */
 export function underwood({ out, chunk, terrain, physics, clear, spacious, byLake, allowed }) {
   const { lake, trailLines } = terrain, r = rng(4177), flora = (out.flora = new Map());
-  const put = (kind, x, z, s, o) => { const i = Math.floor(x / PATCH), j = Math.floor(z / PATCH), k = `${i},${j}`; let f = flora.get(k); if (!f) flora.set(k, (f = { i, j, plants: {} })); (f.plants[kind] ??= []).push([x, z, s, r() * 6.283, o]); };
+  const put = (kind, x, z, s, o) => { if (onLine(x, z, -1.6)) return; /* nor anything between the rails */ const i = Math.floor(x / PATCH), j = Math.floor(z / PATCH), k = `${i},${j}`; let f = flora.get(k); if (!f) flora.set(k, (f = { i, j, plants: {} })); (f.plants[kind] ??= []).push([x, z, s, r() * 6.283, o]); };
   const bush = (x, z, s) => { if (groundAt(x, z)) return; put('bush', x, z, s, r()); const y = terrain.height(x, z); physics.addBox({ x, z, hx: 0.36 * s, hz: 0.36 * s, y0: y - 1, y1: y + 1.7 * s, seeThrough: s < 1 }); (out.bushes ??= []).push({ x, z, trunk: 0.8 * s, r: 0.95 * s, y0: 0, y1: 2 * s }); };
 
   // --- a dark ring of evergreens round each hidden clearing, open only where the way comes in

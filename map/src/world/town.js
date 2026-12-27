@@ -278,7 +278,7 @@ export function town(data, terrain, physics) {
   out.cars = out.cars.filter((c) => { if ([-2, 0, 2].some((q) => onLine(c.x + Math.sin(c.a) * q, c.z + Math.cos(c.a) * q))) return false; const y = terrain.height(c.x, c.z); chunk(c.x, c.z).cars.push(c); physics.addBox({ x: c.x, z: c.z, dx: Math.sin(c.a), dz: Math.cos(c.a), hx: 2.15, hz: 0.86, y0: y - 1, y1: y + 1.4 }); return true; });
 
   // --- trees: the lake's woods, the arboretum, the railway cutting, field edges
-  const plant = (x, z, s) => { chunk(x, z).trees.push([x, z, s]); }, dark = (t) => chunk(t[0], t[1]).evergreens.push(t);
+  const plant = (x, z, s) => { if (!onLine(x, z, 3.6 * s)) chunk(x, z).trees.push([x, z, s]); }, dark = (t) => { if (!onLine(t[0], t[1], t[3] / 2)) chunk(t[0], t[1]).evergreens.push(t); }; // no branches in the way of the train
   TREES.forEach((t) => open(t[0], t[1], 0.4) && plant(...t)); EVERGREENS.forEach((t) => open(t[0], t[1], 0.4) && dark(t));
   const wood = rng(606), S = 8, rail = new Lines(data.rail.map((pts) => ({ pts })), 16);
   const spacious = (x, z, pad) => open(x, z, pad) && !byHand(x, z) && terrain.roadEdge(x, z) > 2.2 && terrain.pathLines.distance(x, z) > 1.2;
