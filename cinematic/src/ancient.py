@@ -134,7 +134,8 @@ def day():
     for i, k in enumerate((0, 1, 4, 5)): x, y, a, _ = HUTS[k]; smoke(f'Village smoke {i}', (x, y, at(x, y) + 4.2), .36, 15, 2.2, c, speed=.8, lean=(-.35, -.12), seed=30 + i, colour=(.75, .72, .70))
     cam(s, [(0, (3.4, -21.5, 1.75 + at(3.4, -21.5)), (-1.8, -4, 1.7)), (2.9, (1.2, -18.8, 1.62 + at(1.2, -18.8)), (-1.4, 0, 1.9)), (5.8, (-.2, -15.6, 1.72 + at(-.2, -15.6)), (.3, 6, 2.5))], 30, fstop=4., focus=[(1, 11), (T(5.8), 8)], hand=.35)
     # 3: nothing will grow
-    s = stage('03 the dying crops'); sky(s, .006, (.36, .31, .28), .75, 2.6, .7); c = own(s); x, y = 40.2, -8; someone_(c, 'aldred', 'tend', x, y, -1.35, face=True, close=True, offset=1.); someone_(c, 'edith', 'watch', 44.5, -4.6, -1.0, offset=2.); someone_(c, 'aelfgifu', 'watch', 45.2, -5.2, -1.0, offset=4.); g = at(x, y); someone_(c, 'osric', 'dig', 58, -13, -.8)
+    s = stage('03 the dying crops'); sky(s, .006, (.36, .31, .28), .55, 2.6, .7); c = own(s); x, y = 40.2, -8; someone_(c, 'aldred', 'tend', x, y, -1.35, face=True, close=True, offset=1.); someone_(c, 'edith', 'watch', 44.5, -4.6, -1.0, offset=2.); someone_(c, 'aelfgifu', 'watch', 45.2, -5.2, -1.0, offset=4.); g = at(x, y); someone_(c, 'osric', 'dig', 58, -13, -.8)
+    lamp(c, (34.5, -13.5, g + 5.), (1, .84, .68), 130., 2.5, 'Open sky on the crops')
     cam(s, [(0, (36.9, -9.4, g + .30), (40.4, -8.0, g + .52)), (3.0, (37.6, -10.0, g + .52), (40.3, -7.95, g + .66))], 35, fstop=2.2, hand=.25)
     # 4: he rules
     s = stage('04 they knelt'); s['snow'] = 0.; s['fog'] = .016; s['fog_colour'] = [.19, .095, .062]; s['fog_low'] = at(0, 0) + 9.; heavens(s, (0, 1, .10), (.80, .24, .08), (.17, .080, .050), (.028, .024, .036), ((.020, .016, .020), (.20, .070, .038)), .74, .75, 1., (.105, .085, .11)); sunlight(s, (.12, 1, .20), (1, .42, .18), 1.6, .03); s.view_settings.exposure = .8; s.collection.children.link(v); c = own(s); r = R0(14); spots = []
@@ -161,11 +162,11 @@ def night(pit=False):
         for i, (a, b_) in enumerate(ring(1, 54)): p = someone_(c, ALL[i % 8], ('hold', 'watch', 'cry')[i % 3], a, b_, facing(a, b_, 0, 0) + r.normal(0, .15), offset=r.uniform(0, 7)); (torch(c, p, 'R', 22., i, 90) if i % 3 != 1 and i % 2 == 0 else None)
         cam(s, [(0, (-15, -27, 11.5), (0, 0, 3.6)), (3.3, (-9.5, -22.5, 6.2), (0, 0, 4.0))], 28)
         # 7: five flowers
-        s = stage('07 five flowers'); night_(s); s.view_settings.exposure = .4; c = common(s); bonfire(s, c, 'idle', 1, 2600.); who = ('mildred', 'aldred', 'edith', 'osric', 'godgifu')
+        s = stage('07 five flowers'); night_(s); s.view_settings.exposure = .2; c = common(s); bonfire(s, c, 'idle', 1, 2600.); who = ('mildred', 'aldred', 'edith', 'osric', 'godgifu')
         for i, (w_, f_) in enumerate(zip(who, FIVE)):
-            a = -1.95 + i * .118; d = 9.2; x, y = d * math.cos(a), d * math.sin(a); H_ = grips()[w_]['height'] / 1.7; p = someone_(c, w_, 'offer', x, y, facing(x, y, 0, 0) + math.pi * 0 + .5, offset=i * 1.3, face=True, close=True); e = p['at']; fl = cast.posy(f_, c, (0, 0, 0), size=.62 if f_ == 'sunflower' else .85); cast.alive(fl, [(1, 1.)]); fl.parent = e; fl.location = (0, -.335 * H_, 1.165 * H_ - .035); fl.rotation_euler = (.10, 0, i); l = lamp(c, (0, -.36 * H_, 1.42 * H_), (1, .75, .45), .10, .05, 'Bloom'); l.parent = e
-        P0, P1 = [(10.75 * math.cos(a) , 10.75 * math.sin(a)) for a in (-1.98, -1.52)]; g = at(3, -9); q0, q1 = [(7.75 * math.cos(a), 7.75 * math.sin(a)) for a in (-2.03, -1.43)]; t0, t1 = [(9.1 * math.cos(a), 9.1 * math.sin(a)) for a in (-1.93, -1.50)]
-        cam(s, [(0, (*q0, g + 1.42), (*t0, g + 1.17)), (2.4, (*q1, g + 1.40), (*t1, g + 1.17))], 45, fstop=2.2, hand=.12)
+            a = -1.95 + i * .118; d = 9.2; x, y = d * math.cos(a), d * math.sin(a); H_ = grips()[w_]['height'] / 1.7; p = someone_(c, w_, 'offer', x, y, facing(x, y, 0, 0) + math.pi * 0 + .5, offset=i * 1.3, face=True, close=True); e = p['at']; fl = cast.posy(f_, c, (0, 0, 0), size=.62 if f_ == 'sunflower' else .85); cast.alive(fl, [(1, 1.)]); fl.parent = e; fl.location = (0, -.335 * H_, 1.165 * H_ - .035); fl.rotation_euler = (.10, 0, i); l = lamp(c, (0, -.36 * H_, 1.42 * H_), (1, .75, .45), .06, .05, 'Bloom'); l.parent = e
+        P0, P1 = [(10.75 * math.cos(a) , 10.75 * math.sin(a)) for a in (-1.98, -1.52)]; g = at(3, -9); q0, q1 = [(6.85 * math.cos(a), 6.85 * math.sin(a)) for a in (-1.92, -1.55)]; t0, t1 = [(9.1 * math.cos(a), 9.1 * math.sin(a)) for a in (-1.89, -1.56)]
+        cam(s, [(0, (*q0, g + 1.46), (*t0, g + 1.33)), (2.4, (*q1, g + 1.44), (*t1, g + 1.33))], 40, fstop=2.2, hand=.12)
         # 8: his face in the fire
         s = stage('08 the effigy screams'); night_(s); c = common(s); bonfire(s, c, 'roar', -14, 2600., 8.6, 2.6); s.view_settings.exposure = .15; z0 = at(0, 0); r = R0(8)
         for i, (a, b_) in enumerate(ring(4, 30, 8.6, 12.5)): p = someone_(c, GROWN[i % 6], ('cower', 'hold', 'cry')[i % 3], a, b_, facing(a, b_, 0, 0), offset=r.uniform(0, 7)); (torch(c, p, 'R', 22., i, 100) if i % 3 and i % 2 else None)
