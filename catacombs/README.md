@@ -12,6 +12,7 @@ The game within the game: eighty rooms, seven vials of blood, one hour. This fol
 |---|---|
 | `layout.js` | Lays out the eighty rooms in rings round the first one, with their doors and tunnels, from a number. Every game has its own. No dead ends |
 | `rooms/*.js` | The 24 styles of room, the first room and the tunnels |
+| `rooms/things.js`, `rooms/more.js` | About 90 pieces and groups of furniture, and what each style of room is filled up with once its own things stand (`RECIPES`) |
 | `kit.js`, `shell.js` | Shapes that rooms are built from, and their walls, ceilings, doors and windows |
 | `stuff.js`, `images.js` | The surfaces, most of them drawn on the graphics card when wanted; and every file there is, by name |
 | `assemble.js`, `place.js` | Turn one room into what the graphics card wants, a little at a time, and give all of it back |

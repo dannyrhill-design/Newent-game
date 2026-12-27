@@ -1,4 +1,4 @@
-import { Matrix4, ShapeUtils, Vector2, Vector3 } from 'three';
+import { Matrix3, Matrix4, ShapeUtils, Vector2, Vector3 } from 'three';
 import { rng } from '../world/rng.js';
 
 /**
@@ -11,7 +11,7 @@ import { rng } from '../world/rng.js';
 class Mesh {
   constructor() { this.pos = []; this.nor = []; this.uv = []; this.col = []; this.idx = []; this.n = 0; }
 }
-const WHITE = [1, 1, 1], V = new Vector3(), N = new Vector3(), A = new Vector3(), B = new Vector3(), C = new Vector3(), M = new Matrix4(), Q = new Matrix4();
+const WHITE = [1, 1, 1], V = new Vector3(), N = new Vector3(), A = new Vector3(), B = new Vector3(), C = new Vector3(), M = new Matrix4(), Q = new Matrix4(), NM = new Matrix3();
 export const PROPS = {}; // things there are many of: name -> how it is made
 export const prop = (name, make) => { PROPS[name] = make; };
 /** A thing whose shape is read from a file, files/models/<name>.bin, and is all of one stuff. */
@@ -123,6 +123,18 @@ export class Kit {
   put(name, x, y, z, { ry = 0, rx = 0, rz = 0, s = 1, sx = s, sy = s, sz = s, t = WHITE, solid } = {}) {
     if (!PROPS[name]) throw new Error(`Nothing is called ${name}`); M.makeRotationY(ry); if (rx) M.multiply(Q.makeRotationX(rx)); if (rz) M.multiply(Q.makeRotationZ(rz)); M.setPosition(x, y, z); M.multiply(Q.makeScale(sx, sy, sz)); const m = this.m.clone().multiply(M);
     let list = this.props.get(name); if (!list) this.props.set(name, (list = { at: [], tint: [] })); list.at.push(...m.elements); list.tint.push(...t); if (solid) this.solid(x, z, solid[0], solid[1], solid[2] ?? 1, { ry }); return list.at.length / 16 - 1;
+  }
+
+  /** Things there are only a few of join the rest of the room, where nothing new has to be drawn for them: each kind saves a call or more. */
+  settle({ few = 3, corners = 6000 } = {}) {
+    for (const [name, { at, tint }] of [...this.props]) {
+      const n = at.length / 16; if (n > few || PROPS[name].model) continue; const one = new Kit(7); PROPS[name](one); let size = 0; for (const [stuff, p] of one.parts) size += this.parts.has(stuff) ? p.n * n : Infinity; if (size > corners || one.props.size) continue; this.props.delete(name);
+      for (let i = 0; i < n; i++) {
+        M.fromArray(at, i * 16); const T = tint.slice(i * 3, i * 3 + 3), turn = NM.getNormalMatrix(M), flip = M.determinant() < 0, s = Math.hypot(at[i * 16], at[i * 16 + 1], at[i * 16 + 2]), ry = Math.atan2(at[i * 16 + 8], at[i * 16 + 10]);
+        for (const [stuff, p] of one.parts) { const q = this.parts.get(stuff), from = q.n; for (let j = 0; j < p.n * 3; j += 3) { V.fromArray(p.pos, j).applyMatrix4(M); N.fromArray(p.nor, j).applyMatrix3(turn).normalize(); q.pos.push(V.x, V.y, V.z); q.nor.push(N.x, N.y, N.z); q.col.push(p.col[j] * T[0], p.col[j + 1] * T[1], p.col[j + 2] * T[2]); } for (const v of p.uv) q.uv.push(v); for (let j = 0; j < p.idx.length; j += 3) q.idx.push(from + p.idx[j], from + p.idx[flip ? j + 2 : j + 1], from + p.idx[flip ? j + 1 : j + 2]); q.n += p.n; }
+        for (const f of one.flames) { V.set(f.x, f.y, f.z).applyMatrix4(M); this.flames.push({ ...f, x: V.x, y: V.y, z: V.z, s: f.s * s }); } if (Math.abs(at[i * 16 + 5]) > 0.95 * s) for (const q of one.shades) { V.set(q.x, q.y, q.z).applyMatrix4(M); this.shades.push({ ...q, x: V.x, y: V.y, z: V.z, w: q.w * s, d: q.d * s, ry: q.ry + ry }); }
+      }
+    }
   }
 
   // --- what is not only looked at
