@@ -13,7 +13,7 @@ const LATE = 0.18; // seconds a film may be off before it is moved to where it s
 /** What is said in the opening, for those who read it: [from, to, text]. The times are those of cutscenes/src/tell.py. */
 export const WORDS = [
   [1, 6.4, 'A thousand years ago, something older than the stars ruled this valley.'], [7, 8.9, 'He asked only that they kneel.'], [8.9, 12.7, 'Until one winter’s night, a few of them stood up.'],
-  [14.2, 20.1, 'With fire, and five flowers, they cast the Forsaken down, and buried him deep.'], [24, 26.1, 'Above him they built a town.'], [26.1, 29.4, 'It was a merry one, and in time, it forgot.'],
+  [14.2, 20.8, 'With fire, and five magic flowers, they cast the Forsaken down, and buried him deep.'], [24, 26.1, 'Above him they built a town.'], [26.1, 29.4, 'It was a merry one, and in time, it forgot.'],
   [32, 33.6, 'He did not forget.'], [33.6, 37.5, 'In the winter of twenty twenty-seven, he began to dream.'], [39.3, 41, 'He dreamed of glass.'], [41, 44, 'And Newent went dark, inside the dream.'],
   [46.1, 49.9, 'Do not kneel to the Forsaken.'], [49.9, 55.4, 'Solve the puzzles, and save Newent from eternal darkness.'], [55.4, 57.8, 'Seek the Beast.'], [57.8, 59.2, 'He can help.'],
 ];

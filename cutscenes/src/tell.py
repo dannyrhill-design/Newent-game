@@ -6,7 +6,7 @@ import soundfile as sf
 # (when in the film, words, how fast, rest after a full stop, rest after a comma)
 LINES = [(1.0, 'A thousand years ago, something older than the stars ruled this valley.', .90, .5, .16),
          (7.0, "He asked only that they kneel. Until one winter's night, a few of them stood up.", .96, .5, .18),
-         (14.2, 'With fire, and five flowers, they cast the Forsaken down, and buried him deep.', .92, .5, .16),
+         (14.2, 'With fire, and five magic flowers, they cast the Forsaken down, and buried him deep.', .92, .5, .16),
          (24.0, 'Above him they built a town. It was a merry one, and in time, it forgot.', .95, .45, .16),
          (32.0, 'He did not forget. In the winter of twenty twenty-seven, he began to dream.', .95, .45, .16),
          (39.3, 'He dreamed of glass. And Newent went dark, inside the dream.', .92, .4, .2)]
