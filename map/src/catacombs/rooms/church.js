@@ -19,7 +19,7 @@ function shelfOf(k, r, x0, x1, y, z, { step = 0.165, near = false, gap = 0.04, s
 
 /** One wall of bones: knuckle ends below, skulls above, and pillars of real skulls between. */
 export function* skulls(k, room, r) {
-  const { w, d } = room, height = 5.4, places = new Places(room); flat(k, 'flags', w, d, 0, { dark: 0.5, t: [0.7, 0.66, 0.6] }); const low = [];
+  const { w, d } = room, height = 5.4, places = k.places = new Places(room); flat(k, 'flags', w, d, 0, { dark: 0.5, t: [0.7, 0.66, 0.6] }); const low = [];
   walls(k, room, (q, len, doors, side) => {
     face(k, 'picture:bonewall', len, 0, 1.0, doors, { head: false, dark: 0.5 }); face(k, 'picture:skullwall', len, 1.16, 3.3, doors, { foot: false, head: false, dark: 0.45, high: HIGH }); face(k, 'picture:bonewall', len, 3.3, 3.9, doors, { foot: false, head: false }); face(k, 'picture:skullwall', len, 3.9, height, doors, { foot: false });
     let from = -len / 2; for (const at of [...doors].sort((a, b) => a - b).concat(NaN)) { const to = Number.isNaN(at) ? len / 2 : at - 1.25; if (to - from > 0.3) { k.box('stone', (from + to) / 2, 1.0, 0.07, to - from, 0.07, 0.3, { c: 0.012 }); shelfOf(k, r, from + 0.1, to - 0.1, 1.07, 0.12, { gap: 0.06 }); } from = at + 1.25; }
@@ -49,7 +49,7 @@ function boneLamp(k, x, y, z, r) {
 
 /** A chapel as rich as any in Rome: marble columns, gold mosaic, frescoes and a dome. */
 export function* basilica(k, room, r) {
-  const { w, d } = room, height = 8.6, places = new Places(room), W = hex(0xe8dcc6), PINK = hex(0xc58a72), GREEN = hex(0x4e6f5e); flat(k, 'inlay', w, d, 0, { dark: 0.35 });
+  const { w, d } = room, height = 8.6, places = k.places = new Places(room), W = hex(0xe8dcc6), PINK = hex(0xc58a72), GREEN = hex(0x4e6f5e); flat(k, 'inlay', w, d, 0, { dark: 0.35 });
   const frescoes = ['tiepolo-5', 'tiepolo-4', 'tiepolo-2', 'tiepolo-3', 'boucher-4', 'panini-2']; let n = r.int(0, 5);
   walls(k, room, (q, len, doors) => {
     face(k, 'marble', len, 0, 1.3, doors, { t: GREEN, head: false }); face(k, 'marble', len, 1.3, 6.2, doors, { t: W, foot: false, head: false }); face(k, 'goldmosaic', len, 6.2, height, doors, { foot: false });
@@ -80,7 +80,7 @@ prop('saint', (k) => { k.lathe('marble', 0, 0, 0, [[0.3, 0], [0.32, 0.1], [0.24,
 
 /** Bare lime-washed walls, a long table and stools, straw beds, one slit of light. */
 export function* monastery(k, room, r) {
-  const { w, d } = room, height = 3.4, places = new Places(room), rise = 2.3; flat(k, 'flags', w, d, 0, { dark: 0.5 }); const n = Math.max(2, Math.round(w / 3.6)), bay = w / n, curve = (z) => height + rise * Math.sqrt(Math.max(0, 1 - ((2 * z) / d) ** 2));
+  const { w, d } = room, height = 3.4, places = k.places = new Places(room), rise = 2.3; flat(k, 'flags', w, d, 0, { dark: 0.5 }); const n = Math.max(2, Math.round(w / 3.6)), bay = w / n, curve = (z) => height + rise * Math.sqrt(Math.max(0, 1 - ((2 * z) / d) ** 2));
   walls(k, room, (q, len, doors, side) => {
     face(k, 'limewash', len, 0, height, doors, { dark: 0.5, t: [0.82, 0.8, 0.76] }); if (side === 'e' || side === 'w') k.cut('limewash', [[-d / 2, height], [d / 2, height], ...Array.from({ length: 17 }, (_, i) => { const a = ((i + 1) / 18) * Math.PI; return [(Math.cos(a) * d) / 2, height + rise * Math.sin(a)]; })], 0, { both: false, t: [0.62, 0.6, 0.56] });
     along(k, len, doors, 3.2, (_, x) => { if (r.chance(0.5)) { // a slit of grey light
