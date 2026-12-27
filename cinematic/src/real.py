@@ -45,14 +45,8 @@ class Bag:
         me = bpy.data.meshes.new(name); me.from_pydata(np.vstack(s.v).tolist(), [], s.f); u = me.uv_layers.new(name='uv'); u.data.foreach_set('uv', np.asarray(s.uv, np.float32).ravel()); me.attributes.new('rnd', 'FLOAT', 'POINT').data.foreach_set('value', np.concatenate(s.r).astype(np.float32)); me.materials.append(mat.m if isinstance(mat, M_) else mat); me.polygons.foreach_set('use_smooth', [smooth] * len(me.polygons)); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
         if bevel: b = o.modifiers.new('b', 'BEVEL'); b.width, b.segments, b.limit_method = bevel, 2, 'ANGLE'
         return o
-_boards = None
-def boards():
-    """Where one plank ends and the next begins in the scanned timber: [(v0, v1)]."""
-    global _boards
-    if _boards is None:
-        from PIL import Image
-        a = np.asarray(Image.open(f'{SCANS}/weathered_brown_planks_diff.jpg').convert('L').resize((64, 1024)), float).mean(1); lo = a - np.convolve(np.pad(a, 20, 'wrap'), np.ones(41) / 41, 'valid'); y = [i for i in range(2, 1022) if lo[i] < -14 and lo[i] == lo[max(0, i - 18):i + 19].min()]; _boards = [(1 - q / 1024 + .008, 1 - p / 1024 - .008) for p, q in zip(y, y[1:]) if q - p > 40] or [(.1, .16)]
-    return _boards
+BOARDS = [(0.8928, 0.9529), (0.8156, 0.8768), (0.7385, 0.7996), (0.6613, 0.7225), (0.5842, 0.6453), (0.508, 0.5682), (0.4318, 0.492), (0.3547, 0.4158), (0.2775, 0.3387), (0.2014, 0.2615), (0.1232, 0.1854), (0.0451, 0.1072)]   # where one plank ends and the next begins in the scanned timber
+def boards(): return BOARDS
 def beam(bag, a, b, w, d, side=(0, -1, 0), wob=.008, curve=0.):
     """A hewn timber from a to b: chamfered, never quite straight, the grain along it. side: which way its face looks."""
     a, b = Vector(a), Vector(b); t = (b - a).normalized(); L = (b - a).length; n = Vector(side); n = (n - t * n.dot(t)).normalized(); s = t.cross(n); k = max(2, int(L / .12)); c = .012 + .010 * R.random(); W, D = w / 2, d / 2; ring = [(-W + c, D), (W - c, D), (W, D - c), (W, -D + c), (W - c, -D), (-W + c, -D), (-W, -D + c), (-W, D - c)]; V, off = [], R.random() * 50
