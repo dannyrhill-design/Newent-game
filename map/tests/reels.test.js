@@ -24,7 +24,7 @@ test('it keeps step with the scene, waits when that waits, and covers it only wh
 test('one that breaks leaves the scene to be seen', async () => {
   const r = make(), v = await r.prepare('rose'); r.follow('rose', 1, 1); v.on.error(); assert.equal(r.now, null); assert.equal(r.host.shown.length, 0); assert.equal(r.follow('rose', 1.1, 1), false);
 });
-test('only a few are kept', async () => { const r = make(); for (const n of ['a', 'b', 'c', 'd']) await r.prepare(n); assert.ok(r.made.size <= 3); assert.ok(r.made.has('d')); });
+test('only a few are kept', async () => { const r = make(); for (const n of 'abcdefghi') await r.prepare(n); assert.ok(r.made.size <= 6); assert.ok(r.made.has('i')); });
 test('the opening ends once, whether whole, skipped or broken', async () => {
   for (const [how, whole] of [[(v) => v.onended(), true], [(v, r) => r.clear(), false], [(v) => v.on.error(), false]]) { const r = make(), v = await r.prepare('opening'), ends = []; r.run('opening', { volume: 0.4 }, (w) => ends.push(w)); assert.equal(v.volume, 0.4); assert.equal(v.muted, false); r.hold(true); assert.ok(v.paused); r.hold(false); assert.ok(!v.paused); how(v, r); r.clear(); assert.deepEqual(ends, [whole]); assert.equal(r.running, false); }
 });

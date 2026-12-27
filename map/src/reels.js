@@ -25,10 +25,10 @@ export class Reels {
 
   about() { return (this.known ??= this.get(new URL(`${this.base}films/films.json`, this.at).href).catch(() => null)); }
 
-  /** Begin to fetch one, some time before it is wanted. Only the last few are kept. */
+  /** Begin to fetch one, some time before it is wanted. Only the last few are kept, enough for every answer the Beast has ready. */
   prepare(name) {
     if (this.made.has(name)) return this.made.get(name).coming; const r = { name, film: null }; this.made.set(name, r);
-    for (const [n, old] of this.made) if (this.made.size > 3 && n !== name && old !== this.now) this.forget(n);
+    for (const [n, old] of this.made) if (this.made.size > 6 && n !== name && old !== this.now) this.forget(n);
     return (r.coming = this.about().then((a) => {
       if (!a?.films?.includes(name) || this.made.get(name) !== r) return null; const v = this.make(); v.playsInline = v.muted = true; v.preload = 'auto'; v.addEventListener('error', () => { r.film = null; if (this.now === r) this.clear(); }); v.src = new URL(`${name}-${Films.size(a.sizes, this.how())}.mp4`, new URL(a.base, this.at)).href; r.film = v; v.load(); return v;
     }));

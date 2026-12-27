@@ -14,7 +14,7 @@ import assistantUrl from './catacombs/files/characters/lift-assistant.glb?url';
  * (catacombs.html, src/catacombs/), so nothing of theirs is fetched until the lift opens.
  */
 const LINES = { grave: { ...grave, url: graveUrl }, lift: { ...warning, url: liftUrl } }, BACK = 'newent-from-below', SILL = [0, 0.3692, -18.5], OPEN = 6;
-export const VILE = 'vile-one';
+export const VILE = 'vile-one', BELOW = 'doors-below'; // what is kept once you have read the stone, and once you have opened the doors
 const IN = new THREE.Vector3();
 
 /** A voice's words, a sentence at a time: [from, text]. */
@@ -78,7 +78,7 @@ export class WayBelow {
   swing() { for (const g of ['gate-left', 'gate-right']) this.shop.movers.toggle(g); this.rumble(1.6, 5.5); if (this.sound.ctx) this.sound.close(() => { this.sound.creak(-0.3); setTimeout(() => this.sound.ctx && this.sound.close(() => this.sound.creak(0.3)), 1700); }); }
 
   async open() {
-    if (this.state !== 'shut') return; this.state = 'waiting'; this.hold(true, false); await this.ready(); this.ahead(); if (this.state !== 'waiting') return; this.state = 'opening'; this.t = 0; this.group.visible = true; this.swing();
+    if (this.state !== 'shut') return; this.actions.done.add(BELOW); this.actions.keep(); this.state = 'waiting'; this.hold(true, false); await this.ready(); this.ahead(); if (this.state !== 'waiting') return; this.state = 'opening'; this.t = 0; this.group.visible = true; this.swing();
   }
 
   /** The start of the other page, so that it is there when you arrive. Browsers keep it for a while. */

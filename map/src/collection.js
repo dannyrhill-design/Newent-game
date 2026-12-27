@@ -12,6 +12,9 @@ export const NEEDED = 5;
 /** How many it takes, with every puzzle solved as well, to have done everything; and, without, for the ending at the birds of prey centre. */
 export const FULL = 10;
 
+/** Every one there is. With the red token, that is the ending on the last train. */
+export const EVERY = 11;
+
 /** How near you must be, in metres, before the map shows where one still to be found is. */
 export const SEEN = 10;
 

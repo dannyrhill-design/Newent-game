@@ -12,7 +12,7 @@ import { ENDINGS } from './world/wins.js';
 const kept = { read() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* private browsing */ } } };
 
 export class Quest {
-  constructor(ids, store = kept) { this.ids = ids; this.store = store; const o = store.read(); this.open = o?.open === true; this.solved = new Set(Array.isArray(o?.solved) ? o.solved.filter((i) => ids.includes(i)) : []); this.risen = o?.risen === true; this.saved = o?.saved === true; this.ended = this.saved ? (ENDINGS.includes(o.ended) ? o.ended : 'lake') : ''; this.told = null; this.onChange = null; }
+  constructor(ids, store = kept) { this.ids = ids; this.store = store; const o = store.read(); this.open = o?.open === true; this.solved = new Set(Array.isArray(o?.solved) ? o.solved.filter((i) => ids.includes(i)) : []); this.risen = o?.risen === true; this.saved = o?.saved === true; this.ended = this.saved ? (ENDINGS.includes(o.ended) ? o.ended : 'lake') : ''; this.onChange = null; }
 
   /** The Beast has been spoken to. True the first time. */
   begin() { if (this.open) return false; this.open = true; this.keep(); return true; }
@@ -29,9 +29,6 @@ export class Quest {
   get left() { return this.ids.filter((i) => !this.solved.has(i)); }
   get all() { return !this.left.length; }
 
-  /** What the Beast talks about when you meet him now: 'open' the first time, then the id of a puzzle still to do, never the same twice running if there is a choice, and 'done' when there are none. */
-  topic(random = Math.random) { if (!this.open) return 'open'; if (this.all) return 'done'; const some = this.left.filter((i) => i !== this.told), from = some.length ? some : this.left; return (this.told = from[Math.floor(random() * from.length)]); }
-
   keep() { this.store.write({ open: this.open, solved: [...this.solved], risen: this.risen, saved: this.saved, ended: this.ended }); this.onChange?.(this); }
-  forget() { this.open = false; this.solved.clear(); this.risen = this.saved = false; this.ended = ''; this.told = null; this.keep(); }
+  forget() { this.open = false; this.solved.clear(); this.risen = this.saved = false; this.ended = ''; this.keep(); }
 }

@@ -1,4 +1,4 @@
-"""Makes the narrator's lines for the film that begins a new game, for the four endings, for the train that stops, for the red token, and for a game begun again to look for another ending: public/sounds/narration-<scene>.json,
+"""Makes the narrator's lines for the film that begins a new game, for the endings, for the train that stops, for the red token, and for a game begun again to look for another ending: public/sounds/narration-<scene>.json,
 every line as an mp3 in text form with the length of its words. What is said, and when, is in src/narration.json; a change
 of words needs this run again, a change of times does not.
 
@@ -16,7 +16,7 @@ from make_whispers import FS, hall
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 TAIL = 2.2   # seconds of echo after the last word
 # how fast, how loud the whisperer and the echo are beside the voice: colder at the beginning, warmer once Newent is saved
-SPEED = dict(film=.92, lake=.9, fair=.92, full=.9, train=.86, token=.84, birds=.92, seek=.9); UNDER = dict(film=.22, train=.24, token=.24); ECHO = dict(film=.34, train=.36, token=.36); WARM_UNDER, WARM_ECHO = .08, .2
+SPEED = dict(film=.92, lake=.9, fair=.92, full=.9, train=.86, token=.84, birds=.92, journey=.9, seek=.9); UNDER = dict(film=.22, train=.24, token=.24); ECHO = dict(film=.34, train=.36, token=.36); WARM_UNDER, WARM_ECHO = .08, .2
 
 
 def line(k, rng, text, scene):
