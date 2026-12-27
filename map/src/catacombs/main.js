@@ -9,6 +9,7 @@ import { lay, steps } from './layout.js';
 import { Chart, Seen } from './plan.js';
 import { PLINTHS } from './rooms/hub.js';
 import { Kit } from './kit.js';
+import { Counter } from '../counter.js';
 import { HOUR, clock, forget, goHome, keepSettings, load, save, settings } from './save.js';
 import { bindScreen } from './screen.js';
 import { Shapes, assemble } from './assemble.js';
@@ -42,8 +43,9 @@ async function start() {
 
   function keep() { if (TEST && !params.has('keep')) return; if (over) return; const at = keeper.now.tunnel ? keeper.now.a : keeper.now.id; save({ seed: game.seed, left, vials: [...taken], done: doings.save(), seen: seen.save(), at }); savedAt = time; }
   const apply = (s) => { player.sensitivity = s.sensitivity; player.steer = s.steer; player.flip = s.flip; player.swap = s.swap; document.body.classList.toggle('swap', s.swap); view.bright = s.brightness; view.calm = s.calm; sound.setVolume(s.volume, s.music); }; apply(set);
+  const counter = new Counter({ on: !TEST });
   screen.on({
-    enter: () => { sound.start(); sound.mood(AIR[keeper.now.theme || 'tunnel'] || {}); player.enabled = true; if (!coarse) canvas.requestPointerLock?.()?.catch?.(() => {}); }, leave: () => { player.enabled = false; player.keys.clear(); sound.hush(true); keep(); if (document.pointerLockElement) document.exitPointerLock(); }, act: () => { if (big) return screen.map(false); actions.press(); }, map: (b) => { big = b; chartedAt = 0; },
+    enter: () => { counter.begin('entered', game.seed); sound.start(); sound.mood(AIR[keeper.now.theme || 'tunnel'] || {}); player.enabled = true; if (!coarse) canvas.requestPointerLock?.()?.catch?.(() => {}); }, leave: () => { player.enabled = false; player.keys.clear(); sound.hush(true); keep(); if (document.pointerLockElement) document.exitPointerLock(); }, act: () => { if (big) return screen.map(false); actions.press(); }, map: (b) => { big = b; chartedAt = 0; },
     settings: (s, changed) => { set = s; keepSettings(s); apply(s); if (changed === 'quality') { keep(); const u = new URL(location.href); u.searchParams.delete('q'); location.replace(u.href); } }, again: () => { forget(); over = true; location.reload(); }, home: () => { keep(); goHome('left'); },
   });
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && screen.is('playing') && !coarse && !over) { if (big) screen.map(false); screen.pause(); } }); document.addEventListener('visibilitychange', () => { if (document.hidden && screen.is('playing')) screen.pause(); }); addEventListener('pagehide', keep); addEventListener('resize', () => { view.resize(); chartedAt = 0; });
@@ -51,7 +53,7 @@ async function start() {
 
   // --- the end, either way
   async function ending(name) {
-    if (over) return; over = true; forget(); player.enabled = false; screen.act(''); screen.caption(''); if (big) screen.map(false); const film = films.prepare(name, how()); if (name === 'failure') { sound.make('quake'); quake = 3.4; } sound.end(3); fading = name === 'failure' ? 3.6 : 2.4; await new Promise((f) => setTimeout(f, fading * 1000 + 100)); await film; if (document.pointerLockElement) document.exitPointerLock();
+    if (over) return; over = true; forget(); if (name === 'triumph') counter.end('completed'); player.enabled = false; screen.act(''); screen.caption(''); if (big) screen.map(false); const film = films.prepare(name, how()); if (name === 'failure') { sound.make('quake'); quake = 3.4; } sound.end(3); fading = name === 'failure' ? 3.6 : 2.4; await new Promise((f) => setTimeout(f, fading * 1000 + 100)); await film; if (document.pointerLockElement) document.exitPointerLock();
     running = false; for (const p of keeper.places.values()) { souls.drop(p); doings.drop(p); p.drop?.(); } keeper.places.clear(); stuffs.dispose(); shapes.sweep(new Set()); view.dispose(); canvas.remove(); // the film has the memory to itself
     const host = screen.film(); setTimeout(() => films.skip && screen.skippable(() => films.skip?.()), 6000); await films.show(name, host, how()); sound.dispose(); screen.close(() => goHome(name));
   }

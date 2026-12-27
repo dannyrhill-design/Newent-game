@@ -200,7 +200,7 @@ One story runs under both games. **The Forsaken** lies in the red clay beneath N
 
 - **Front page.** Title, **Start** (**Return to game** if one has been begun, or when paused), **Restart** unless there is nothing to restart, **How to play**, **About the game**, and three settings: Image settings, Volume and Brightness.
 - **More options.** A second page of the menu: the endings left to find, once one has been seen, **Collection** with how many have been found, the other settings, key list, sources and credits.
-- **About the game.** Who made it, a contact address, the version and its date.
+- **About the game.** Who made it, a contact address, the version and its date, and on the website how many games have been played by everyone.
 - **How to play.** A button on the front page and the pause menu unrolls an ancient parchment: the goal, the controls (for keys or for touch, whichever the player has), the Beast, the puzzles, the finds, tokens and gold, staying alive, and that there are three endings, without giving them away. An old wizard reads it aloud in about three minutes, and each word lights up as he says it, with the page moving along. It can be paused, begun again, or read from any word by clicking on it. It is illustrated with engravings made from pictures of the game. The game stands still and silent meanwhile.
 - **The flight in.** From the globe to the street takes about ten seconds. The announcement begins with it, with its words shown as a caption, and ends over the street. It can be skipped, and the voice then carries on over the street. Opening the menu, starting over or meeting the Beast ends it.
 - **In the game.** The portrait that shows how much life is left, with a row of five flowers by it once the puzzles are open, grey until each is solved; the round mini map with the name of the street, the count of tokens and gold coins under it once there are any, short notes at the bottom, and the space bar prompt when there is one.
@@ -232,7 +232,7 @@ Round, see-through, north at the top, 230 m across. **M** opens the whole round 
 
 ### What is remembered
 
-Everything is kept in the player's own browser and nothing is sent anywhere.
+A player's progress is kept in their own browser and is not sent anywhere. The website counts four totals for everyone together: games played, endings seen, catacombs entered and catacombs completed (won, not lost). They are on the About page. Only the totals are stored, and nothing about the players. If the counter can't be reached, or the game is played anywhere else, nothing is counted or shown and the game is the same. The rules are in `map/src/counter.js` and `map/deploy/newent-count/index.php`.
 
 | Stored as | Holds |
 |---|---|
@@ -242,6 +242,7 @@ Everything is kept in the player's own browser and nothing is sent anywhere.
 | `newent-life` | How much life the player has, and which rules have been explained |
 | `newent-puzzles` | Whether the Beast has opened the puzzles, which are solved, whether the door has risen from the lake, and whether Newent has been saved |
 | `newent-purse` | How many game tokens and gold coins the player has, and how often they have teleported |
+| `newent-count` | Whether this game has been counted on the website, and the ticket that lets its ending count |
 | `newent-arcade-…` | The best scores on each arcade machine |
 
 **Restart** forgets the rooms, collection, actions, tokens, gold coins and puzzles solved, picks a new street and plays the intro. If Newent had been saved, it is dark, snowy and ruined again. If anything would be lost it says what, and asks first. Settings and arcade scores are kept.
@@ -407,7 +408,7 @@ It is the way down to the catacombs. The doors stay shut until you have read the
 
 #### The Newent Catacombs and The Triumph of the Forsaken
 
-Below you are on the other side: you serve the Forsaken, and have one hour to find seven vials of blood in eighty rooms. There is no health and nothing else to collect. The rooms lie in a rough circle, new in every game, each with two doors or more, some joined by tunnels. They come in 24 styles of seven kinds: French palaces, old churches, painted rooms, glasshouses, an English manor, children's play rooms and water rooms, one of each kind hiding a vial. There a statue of Him points towards it. The map shows only what you have seen: a vial's room is red, and green once you have it. Souls wander the rooms, and those with a question mark over their heads tell you where to look. All seven vials bring the triumph; an hour gone brings the failure. Both then return you to the town.
+Below you are on the other side: you serve the Forsaken, and have one hour to find seven vials of blood in eighty rooms. There is no health and nothing else to collect. The rooms lie in a rough circle, new in every game, each with two doors or more, some joined by tunnels. They come in 24 styles of seven kinds: French palaces, old churches, painted rooms, glasshouses, an English manor, children's play rooms and water rooms, one of each kind hiding a vial, and never within five rooms of where you begin. There a statue of Him points towards it. The map shows only what you have seen: a vial's room is red, and green once you have it. Souls wander the rooms, and those with a question mark over their heads tell you where to look. All seven vials bring the triumph; an hour gone brings the failure. Both then return you to the town.
 
 How it is built: [`catacombs/README.md`](../catacombs/README.md).
 
@@ -1065,7 +1066,7 @@ The game is about 15,000 lines across its source, tests and tools. The [map READ
 | **Paths always win** | Walls, trees, fences and statues are all checked against the paths, after early versions blocked some |
 | **One walking speed and no torch** | Simpler, and the lights already in the world matter more |
 | **The edge of the map is part of the story** | A glass wall explains why you can't go on, where an invisible one wouldn't |
-| **Progress stays in the browser** | No accounts, no server and no personal data |
+| **Progress stays in the browser** | No accounts and no personal data. The website keeps four totals and nothing else |
 | **No microphone or camera, ever** | The server settings refuse both, and a test checks that nothing asks |
 
 ## 15. Speed and picture quality
@@ -1230,7 +1231,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 297 automatic tests in about half a minute. All 297 passed on 27 December 2026.
+`npm test` in `map/` runs 301 automatic tests in about half a minute. All 301 passed on 27 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1343,7 +1344,7 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | A doorway after Rodin's *Gates of Hell* in the Coffin Maker, for catacombs to come. The shop becomes a hall, bigger inside than out, so that the doorway is imposing |
 | | The Newent Catacombs: a second game below the first, reached by a lift behind the great doorway. A page of its own, so that neither game holds the other in memory |
 | | The opening and the endings are told as one cosmic horror story with the catacombs, from the side of those who resist the Forsaken. The film and the three endings get a narrator |
-| **27 December** | A cleaner front page, with everything else under More options. Mobile or Desktop replaces the four picture qualities and the weather setting. An About page |
+| **27 December** | A cleaner front page, with everything else under More options. Mobile or Desktop replaces the four picture qualities and the weather setting. An About page, with totals for everyone who plays on the website |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
