@@ -38,9 +38,21 @@ def quick(s, a):
     e = s.eevee; e.taa_render_samples = a.samples; e.use_raytracing = True; o = e.ray_tracing_options; o.resolution_scale = '1'; o.trace_max_roughness = .5; e.use_shadows = True; e.shadow_pool_size = '1024'; e.shadow_ray_count = 2; e.shadow_step_count = 8; e.motion_blur_steps = 2; e.use_volumetric_shadows = True; e.volumetric_tile_size = '4'; e.volumetric_samples = 96
     s.render.hair_type = 'STRIP'
     for o in s.objects: one_colour(o)
+    for m in {q.material for o in s.objects for q in o.material_slots if q.material}: hair(m)
     cloth = next((m.material for o in s.objects for m in o.material_slots if m.material and m.material.name.startswith('Curtain')), None)
     if s.get('room') and cloth:   # in a closed room the light goes from wall to wall, which EEVEE does not follow: it comes from all round instead, in the curtain's colour
         w = bpy.data.worlds.new('From wall to wall'); w.use_nodes = True; b = w.node_tree.nodes['Background']; c = next(n for n in cloth.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Sheen Tint'].default_value; b.inputs[0].default_value = (*[(v + sum(c[:3]) / 3) / 2 for v in c[:3]], 1); b.inputs[1].default_value = .15; s.world = w
+HAIR = dict(more=8., rough=.38, shine=1.6, through=.3)   # matched by brightness to the ray traced fur, on thinned fur only
+def hair(m):
+    """EEVEE knows no hair that light goes into, and would leave the fur black: a shiny strand that lets some light through stands in for it."""
+    T = m.node_tree; h = next((n for n in T.nodes if n.type == 'BSDF_HAIR_PRINCIPLED'), None) if T else None
+    if not h or not h.outputs[0].links: return
+    b, t, x, c = (T.nodes.new('ShaderNode' + k) for k in ('BsdfPrincipled', 'BsdfTranslucent', 'MixShader', 'VectorMath')); c.operation = 'SCALE'; c.inputs['Scale'].default_value = HAIR['more']; q = h.inputs['Color']
+    if q.links: T.links.new(q.links[0].from_socket, c.inputs[0])
+    else: c.inputs[0].default_value = q.default_value[:3]
+    for n, k in ((b, 'Base Color'), (t, 'Color')): T.links.new(c.outputs[0], n.inputs[k])
+    b.inputs['Roughness'].default_value = HAIR['rough']; b.inputs['Specular IOR Level'].default_value = HAIR['shine']; x.inputs[0].default_value = HAIR['through']; T.links.new(b.outputs[0], x.inputs[1]); T.links.new(t.outputs[0], x.inputs[2])
+    for to in [k.to_socket for k in h.outputs[0].links]: T.links.new(x.outputs[0], to)
 def one_colour(o):
     """The petals carry their colours at fifteen moments, more than EEVEE can take in at once: mixes the colour of the moment beforehand."""
     m = next((q.material for q in o.material_slots if q.material and q.material.name.startswith('Living petals')), None)
