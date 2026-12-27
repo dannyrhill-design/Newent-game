@@ -49,3 +49,11 @@ def run(a, b):
         for m in o.modifiers:
             if m.type == 'CLOTH': m.point_cache.frame_start, m.point_cache.frame_end = a, b
     for f in range(a, b + 1): s.frame_set(f)
+def skin_cut(V, F, keep, off=.006, puff=None):
+    """The body's own surface under a piece worn close, hose or a shoe, moved outward. keep(v) says which vertices it covers."""
+    k = keep(V); f = F[k[F].all(1)]; u, i = np.unique(f, return_inverse=True); n = np.zeros_like(V); fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+    for c in range(3): np.add.at(n, F[:, c], fn)
+    n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12; v = V[u] + n[u] * (off + (puff(V[u]) if puff else 0))[:, None] if puff else V[u] + n[u] * off; return v, i.reshape(-1, 3)
+def cloak(J, hem=.35, r=.135, h=.014, spread=1.15, open_=.55):
+    """A half circle of heavy wool, put on as a cone from the neck and left to fall. open_: radians left free at the front."""
+    n = np.array(J['neck'], float) + [0, .01, .015]; L = n[2] - hem; R = int(L / h); A = int((2 * math.pi - open_) * (r + L * .45) / h); a = np.linspace(open_ / 2, 2 * math.pi - open_ / 2, A); s = np.linspace(0, 1, R); sh = abs(J['shoulder'][0]); x = r + (sh + .10 - r) * np.clip(s * L / .16, 0, 1) ** .8 + .28 * spread * np.clip((s * L - .16) / (L - .16), 0, 1); z = n[2] - .035 * np.clip(s * L / .16, 0, 1) - np.clip(s * L - .16, 0, None) * .97; y = np.where(s * L < .16, r + (.17 - r) * s * L / .16, .17 + .24 * spread * (s * L - .16) / (L - .16)); S, C = np.sin(a), np.cos(a); v = np.stack([np.outer(x, S), n[1] - np.outer(y, C), np.repeat(z[:, None], A, 1)], -1).reshape(-1, 3); i = np.arange(R * A).reshape(R, A); q = [i[:-1, :-1].ravel(), i[1:, :-1].ravel(), i[1:, 1:].ravel(), i[:-1, 1:].ravel()]; t = np.concatenate([np.stack([q[0], q[1], q[2]], 1), np.stack([q[0], q[2], q[3]], 1)]); uv = np.stack([np.outer(r + s * L * .45, a), np.repeat((s * L)[:, None], A, 1)], -1).reshape(-1, 2); return v, t, uv
