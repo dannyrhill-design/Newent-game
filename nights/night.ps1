@@ -32,7 +32,7 @@ try {
         if ((MinutesLeft) -le 1) { break }
         Say "$name starts: $command"
         $out = Join-Path $PSScriptRoot ("$name-{0:yyyyMMdd-HHmmss}.log" -f (Get-Date)); $since = Get-Date
-        $p = Start-Process -FilePath $env:ComSpec -ArgumentList "/d /s /c `"$command < nul > `"$out`" 2>&1`"" -WorkingDirectory $folder -WindowStyle Hidden -PassThru
+        $p = Start-Process -FilePath $env:ComSpec -ArgumentList "/d /s /c `"($command) < nul > `"$out`" 2>&1`"" -WorkingDirectory $folder -WindowStyle Hidden -PassThru
         while (-not $p.WaitForExit(5000)) {
             if ((MinutesLeft) -le 0) {
                 & "$env:SystemRoot\System32\taskkill.exe" /T /F /PID $p.Id | Out-Null; $p.WaitForExit()
