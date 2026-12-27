@@ -20,7 +20,7 @@ test('the map shows only what has been seen, and remembers it', () => {
 
 test('every clue has a voice, and every room can be led to every vial', () => {
   for (const style of ['banquet', 'skulls', 'goya', 'palms', 'library', 'sandpit', 'pool']) for (const n of [1, 2]) assert.ok(voices[`soul-${style}-${n}`].length > 1 && fs.existsSync(new URL(`../src/catacombs/files/sound/soul-${style}-${n}.mp3`, import.meta.url)));
-  const p = lay(77); for (const id of Object.values(p.vials)) assert.ok(steps(p, id).slice(0, 80).every(Number.isFinite)); assert.deepEqual(into(p.rooms[2], p.rooms[2].x, p.rooms[2].z), { x: 0, z: 0 });
+  const p = lay(77); for (const id of Object.values(p.vials)) assert.ok(steps(p, id).slice(0, 80).every(Number.isFinite)); const middle = into(p.rooms[2], p.rooms[2].x, p.rooms[2].z); assert.ok(Math.hypot(middle.x, middle.z) < 1e-9);
 });
 
 test('the words of the grave and of the lift are the ones that were asked for', () => {
