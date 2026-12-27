@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { deflateSync } from 'node:zlib';
+import { execFileSync } from 'node:child_process';
 import { build, defineConfig } from 'vite';
 
 /** Squeezes the shapes inside the built models, about a quarter off the whole site. The game unpacks them (`glb` in src/build/props.js). */
@@ -30,6 +31,15 @@ const tie = () => ({
   },
 });
 
+/** Fills in the About page: the version from package.json, and the day of the last change to the code, so that nobody has to remember to. */
+const about = () => ({
+  name: 'about',
+  transformIndexHtml(html) {
+    let day = new Date(); try { day = new Date(execFileSync('git', ['log', '-1', '--format=%cI'], { encoding: 'utf8' }).trim()); } catch { /* built from a copy without its history */ }
+    return html.replace('%VERSION%', JSON.parse(fs.readFileSync('package.json', 'utf8')).version).replace('%RELEASED%', day.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' }));
+  },
+});
+
 /** The catacombs are a page and a script of their own, put beside the town's, so that nobody fetches them before going down. What both use, such as the lift's assistant, has the same name and is kept once. */
 const catacombs = () => ({
   name: 'catacombs', apply: 'build',
@@ -38,4 +48,4 @@ const catacombs = () => ({
 
 // Relative paths, so the built folder works at any address or sub-folder.
 const shared = { base: './', build: { target: 'es2022', chunkSizeWarningLimit: 2400, rolldownOptions: { output: { codeSplitting: false } } } };
-export default defineConfig({ ...shared, plugins: [squeeze(), tie(), catacombs()] });
+export default defineConfig({ ...shared, plugins: [about(), squeeze(), tie(), catacombs()] });

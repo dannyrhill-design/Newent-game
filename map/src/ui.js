@@ -4,29 +4,33 @@ import { PUZZLES } from './world/lobbies.js';
 import { tap } from './stick.js';
 import { bindHowTo } from './howto.js';
 
-const DEFAULTS = { quality: 'medium', weather: 'random', calm: false, volume: 0.8, music: 0.7, sensitivity: 1, brightness: 1, flip: false, swap: false, steer: true };
+const DEFAULTS = { quality: 'medium', calm: false, volume: 0.8, music: 0.7, sensitivity: 1, brightness: 1, flip: false, swap: false, steer: true };
 const $ = (q) => document.querySelector(q);
 
 /** Title screen, pause menu and settings. */
 export function bindUI() {
   let s = { ...DEFAULTS, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, quality: matchMedia('(pointer: coarse)').matches ? 'low' : 'medium' };
   try { s = { ...s, ...JSON.parse(localStorage.getItem('newent') || '{}') }; } catch { /* private browsing */ }
-  if (!/^(random|dry|snow)$/.test(s.weather)) s.weather = 'snow'; // saved when there was rain or lightning
+  if (!/^(low|medium|high|ultra)$/.test(s.quality)) s.quality = DEFAULTS.quality;
+  const image = (q) => ({ image: q === 'low' ? 'mobile' : 'desktop', detail: q === 'low' ? DEFAULTS.quality : q }); // what the page calls each quality (QUALITY in main.js, which also decides how hard it snows)
   const form = $('form'), body = document.body; let cb = {}, noteTimer, shownFor;
-  for (const [k, v] of Object.entries(s)) { const f = form.elements[k]; if (f) f.type === 'checkbox' ? (f.checked = v) : (f.value = v); }
+  for (const [k, v] of Object.entries({ ...s, ...image(s.quality) })) { const f = form.elements[k]; if (f) f.type === 'checkbox' ? (f.checked = v) : (f.value = v); }
+  // the front of the menu has only what everybody needs; everything else is on a second page behind "More options"
+  const page = (more) => { form.classList.toggle('more', more); form.scrollTop = 0; $('#detail').hidden = form.elements.image.value === 'mobile'; }, turn = (more) => { page(more); $(more ? '#back' : '#more').focus({ preventScroll: true }); };
+  $('#more').onclick = () => { calmDown(); turn(true); }; $('#back').onclick = () => turn(false); page(false);
   const enter = () => { if (!/^(ready|paused|film)$/.test(body.dataset.state)) return; body.dataset.state = 'playing'; document.activeElement?.blur(); cb.enter?.(); };
-  const pause = () => { if (body.dataset.state !== 'playing') return; body.dataset.state = 'paused'; $('#enter').textContent = 'Go back out'; again.hidden = false; cb.leave?.(); $('#enter').focus(); };
+  const pause = () => { if (body.dataset.state !== 'playing') return; body.dataset.state = 'paused'; page(false); $('#enter').textContent = 'Return to game'; again.hidden = false; cb.leave?.(); $('#enter').focus(); };
   // the portrait: the eleven faces lie side by side in one picture, from well to bare bone, and between two of them the next fades in
   const layers = $('#life').querySelectorAll('s, u'); let seen = 100, turning = 0;
   const show = (n) => { seen = n; const k = (100 - n) / 10, a = Math.min(9, Math.floor(k)); layers.forEach((e, i) => { e.style.backgroundPositionX = `${(a + i) * 10}%`; }); layers[1].style.opacity = k - a; };
-  const face = (to) => { cancelAnimationFrame(turning); const from = seen, t0 = performance.now(), long = Math.min(1600, Math.abs(to - from) * 60); if (long < 100 || s.calm) return show(to); const turn = (t) => { const k = Math.min(1, Math.max(0, t - t0) / long); show(from + (to - from) * k); if (k < 1) turning = requestAnimationFrame(turn); }; turning = requestAnimationFrame(turn); };
+  const face = (to) => { cancelAnimationFrame(turning); const from = seen, t0 = performance.now(), long = Math.min(1600, Math.abs(to - from) * 60); if (long < 100 || s.calm) return show(to); const next = (t) => { const k = Math.min(1, Math.max(0, t - t0) / long); show(from + (to - from) * k); if (k < 1) turning = requestAnimationFrame(next); }; turning = requestAnimationFrame(next); };
   form.onsubmit = (e) => { e.preventDefault(); enter(); };
-  form.oninput = (e) => { const f = form.elements; s = { quality: f.quality.value, weather: f.weather.value, calm: f.calm.checked, volume: +f.volume.value, music: +f.music.value, sensitivity: +f.sensitivity.value, brightness: +f.brightness.value, flip: f.flip.checked, swap: f.swap.checked, steer: f.steer.checked }; try { localStorage.setItem('newent', JSON.stringify(s)); } catch { /* private browsing */ } e.target.name === 'quality' ? cb.quality?.(s.quality) : cb.settings?.(s); };
-  // starting over forgets the places found and the things collected, so when there are any it asks first
-  const again = $('#again'), calmDown = () => { again.classList.remove('sure'); again.textContent = 'Start over'; $('#lose').textContent = ''; };
-  again.onclick = () => { const { places = 0, finds = 0, tokens = 0, coins = 0, solved = 0 } = cb.progress?.() || {}, lost = [places && (places === 1 ? 'the one place you have found' : `the ${places} places you have found`), finds && (finds === 1 ? 'the one thing you have collected' : `the ${finds} things you have collected`), tokens && (tokens === 1 ? 'your game token' : `your ${tokens} game tokens`), solved && (solved === 1 ? 'the one puzzle you have solved' : `the ${solved} puzzles you have solved`), coins && (coins === 1 ? 'your gold coin' : `your ${coins} gold coins`)].filter(Boolean); if (lost.length && !again.classList.contains('sure')) { again.classList.add('sure'); again.textContent = 'Yes, start over'; $('#lose').textContent = `This forgets ${lost.length > 1 ? `${lost.slice(0, -1).join(', ')} and ${lost.at(-1)}` : lost[0]}, and puts you somewhere new with full life. Your settings stay.`; return; } calmDown(); body.dataset.state = 'loading'; $('#enter').disabled = true; cb.again?.(); };
+  form.oninput = (e) => { const f = form.elements; const was = s.quality; s = { quality: f.image.value === 'mobile' ? 'low' : f.detail.value, calm: f.calm.checked, volume: +f.volume.value, music: +f.music.value, sensitivity: +f.sensitivity.value, brightness: +f.brightness.value, flip: f.flip.checked, swap: f.swap.checked, steer: f.steer.checked }; try { localStorage.setItem('newent', JSON.stringify(s)); } catch { /* private browsing */ } s.quality !== was ? cb.quality?.(s.quality) : cb.settings?.(s); };
+  // restarting forgets the places found and the things collected, so when there are any it asks first
+  const again = $('#again'), calmDown = () => { again.classList.remove('sure'); again.textContent = 'Restart'; $('#lose').textContent = ''; };
+  again.onclick = () => { const { places = 0, finds = 0, tokens = 0, coins = 0, solved = 0 } = cb.progress?.() || {}, lost = [places && (places === 1 ? 'the one place you have found' : `the ${places} places you have found`), finds && (finds === 1 ? 'the one thing you have collected' : `the ${finds} things you have collected`), tokens && (tokens === 1 ? 'your game token' : `your ${tokens} game tokens`), solved && (solved === 1 ? 'the one puzzle you have solved' : `the ${solved} puzzles you have solved`), coins && (coins === 1 ? 'your gold coin' : `your ${coins} gold coins`)].filter(Boolean); if (lost.length && !again.classList.contains('sure')) { again.classList.add('sure'); again.textContent = 'Yes, restart'; $('#lose').textContent = `This forgets ${lost.length > 1 ? `${lost.slice(0, -1).join(', ')} and ${lost.at(-1)}` : lost[0]}, and puts you somewhere new with full life. Your settings stay.`; return; } calmDown(); body.dataset.state = 'loading'; $('#enter').disabled = true; cb.again?.(); };
   $('#enter').addEventListener('click', calmDown);
-  addEventListener('keydown', (e) => { if (e.code === 'Escape' || e.code === 'KeyP') pause(); });
+  addEventListener('keydown', (e) => { if (e.code === 'Escape' && form.classList.contains('more') && /^(ready|paused)$/.test(body.dataset.state)) return turn(false); if (e.code === 'Escape' || e.code === 'KeyP') pause(); });
   tap($('#pause'), pause);
   // the collection: a picture of each thing found, and a gap for each one still out there
   const shelf = $('#collection'); let shut = null, from = null;
@@ -40,6 +44,7 @@ export function bindUI() {
   shelf.querySelector('button').onclick = closeShelf; for (const b of document.querySelectorAll('.finds')) tap(b, () => cb.collection?.());
   addEventListener('keydown', (e) => { if (!shut) return; e.stopPropagation(); if (e.code === 'Tab') { e.preventDefault(); shelf.querySelector('button').focus(); } if (/^(Escape|KeyC)$/.test(e.code) && !e.repeat) { e.preventDefault(); closeShelf(); } }, true); // nothing typed here reaches the town
   const howto = bindHowTo({ base: import.meta.env?.BASE_URL, volume: () => s.volume, still: () => s.calm, onOpen: () => cb.reading?.(true), onClose: () => cb.reading?.(false) }); $('#help').onclick = howto.show;
+  const about = $('#about'); $('#who').onclick = () => { calmDown(); about.showModal(); }; about.querySelector('button').onclick = () => about.close(); // Escape closes it too, and the browser keeps the keys inside it
   // a question with two answers. Escape is the same as no; asking null takes the question away unanswered
   const box = $('#ask'); let answer = null; const settle = (yes) => { if (!answer) return; const f = answer; answer = null; box.hidden = true; f(yes); }, [yes, no] = box.querySelectorAll('button'); yes.onclick = () => settle(true); no.onclick = () => settle(false);
   const ask = (title, text, y, n, f) => { if (title === null) { answer = null; box.hidden = true; return; } answer = f; box.querySelector('h2').textContent = title; box.querySelector('p').textContent = text; yes.textContent = y; no.textContent = n; box.hidden = false; no.focus({ preventScroll: true }); };
@@ -47,10 +52,10 @@ export function bindUI() {
   return {
     settings: s, howto, on: (c) => (cb = c), pause, enter,
     progress: (k, label) => { $('#bar').style.transform = `scaleX(${Math.min(1, k)})`; if (label) $('#status').textContent = label; },
-    /** The front page. With nothing begun there is only a new game to start; otherwise it can be gone on with or started over. */
-    ready: () => { const fresh = !!cb.fresh?.(); body.dataset.state = 'ready'; $('#enter').textContent = fresh ? 'New game' : 'Continue'; again.hidden = fresh; $('#enter').disabled = false; $('#enter').focus({ preventScroll: true }); },
+    /** The front page. With nothing begun there is only a game to start; otherwise it can be returned to or restarted. */
+    ready: () => { page(false); const fresh = !!cb.fresh?.(); body.dataset.state = 'ready'; $('#enter').textContent = fresh ? 'Start' : 'Return to game'; again.hidden = fresh; $('#enter').disabled = false; $('#enter').focus({ preventScroll: true }); },
     /** After an ending: how many have been found, and, if any are left, whether to search for them. `f` is called if so. null takes it away. */
-    others: (news, f) => { const o = $('#others'), [yes, no] = o.querySelectorAll('button'); o.hidden = !news; if (!news) return; o.querySelector('h2').textContent = news.title; o.querySelector('p').textContent = news.text; yes.hidden = no.hidden = !news.ask; no.onclick = () => { o.hidden = true; $('#enter').focus({ preventScroll: true }); }; yes.onclick = () => { o.hidden = true; calmDown(); body.dataset.state = 'loading'; $('#enter').disabled = true; f(); }; },
+    others: (news, f) => { const o = $('#others'), [yes, no] = o.querySelectorAll('button'); o.hidden = !news; $('#more small').textContent = news?.ask ? 'There are endings left to find' : ''; if (!news) return; o.querySelector('h2').textContent = news.title; o.querySelector('p').textContent = news.text; yes.hidden = no.hidden = !news.ask; no.onclick = () => { o.hidden = true; $('#more small').textContent = ''; turn(false); }; yes.onclick = () => { o.hidden = true; $('#more small').textContent = ''; calmDown(); body.dataset.state = 'loading'; $('#enter').disabled = true; f(); }; },
     /** While the film is on. `mute`: the browser allows no sound yet, so there is a button that starts it. */
     film: (on, mute = false) => { if (on) body.dataset.state = 'film'; $('#film').hidden = !on; $('#hear').hidden = !mute; },
     onFilm: ({ skip, hear }) => { const listen = () => { $('#hear').hidden = true; hear(); }; $('#skip').onclick = skip; $('#hear').onclick = listen; addEventListener('keydown', (e) => { if (body.dataset.state !== 'film' || e.repeat || !/^(Space|Enter|Escape)$/.test(e.code)) return; e.preventDefault(); e.stopPropagation(); if (e.target.id === 'hear' && e.code !== 'Escape') listen(); else skip(); }, true);  document.addEventListener('pointerdown', () => { if (body.dataset.state === 'film' && document.pointerLockElement) skip(); }); /* with the mouse held for the walk, the button can't be pointed at */ },

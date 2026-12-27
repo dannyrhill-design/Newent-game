@@ -186,13 +186,19 @@ test('no wall, fence, hedge, railing, grave or tree stands on any road, path or 
 });
 
 test('there is no lightning left in any weather', () => {
-  for (const mode of ['random', 'dry', 'snow', 'storm']) { const w = new Weather(); w.setMode(mode); for (let t = 0; t < 120; t += 0.1) { w.update(0.1); assert.ok(!('flash' in w) && !('strike' in w)); assert.ok(w.moon >= 0.3 && w.moon <= 1); } }
+  for (const heft of [0.6, 1]) { const w = new Weather(Math.random, false, heft); for (let t = 0; t < 120; t += 0.1) { w.update(0.1); assert.ok(!('flash' in w) && !('strike' in w)); assert.ok(w.moon >= 0.3 && w.moon <= 1); } }
 });
 
 test('random weather brings both snow and clear spells', () => {
   const w = new Weather(); let wet = 0, dry = 0;
   for (let t = 0; t < 36000; t += 0.1) { w.update(0.1); w.snow > 0.2 ? wet++ : w.snow < 0.02 && dry++; }
   assert.ok(wet > 6000 && dry > 6000, `${wet} ${dry}`);
+});
+
+test('Mobile gets lighter snow than Desktop, and nobody is asked about the weather', () => {
+  const most = (heft) => { const w = new Weather(Math.random, false, heft); let m = 0; for (let t = 0; t < 36000; t += 0.1) { w.update(0.1); m = Math.max(m, w.snow); } return m; };
+  assert.ok(most(0.6) <= 0.6 && most(1) > 0.8); const page = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), front = page.slice(page.indexOf('<div class="front">'), page.indexOf('<div class="extra">'));
+  assert.ok(!page.includes('name="weather"')); assert.deepEqual([...front.matchAll(/name="(\w+)"/g)].map((m) => m[1]), ['image', 'image', 'volume', 'brightness']);
 });
 
 test('lake orbs roam without passing through anything: a touch puts one out, and it returns a few metres away', () => {
