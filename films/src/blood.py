@@ -6,6 +6,7 @@ except ImportError: where = types.SimpleNamespace(WORK=HERE)   # in the folder t
 if os.path.exists(os.path.join(HERE, 'mantafix.py')) and 'blender' not in os.path.basename(bpy.app.binary_path or '').lower(): import mantafix
 R_RING, R_BOWL, DEEP, TALL = 4.2, 2.0, .55, 1.1     # the plinths' ring, the sunken disc, how deep it is, the plinths' height
 VIAL = 1.38                                         # how high the blood stands when a vial breaks
+FPS = 30; T = lambda f: 1 + round((f - 1) * FPS / 24)   # the times below are told in 24ths of a second, like the films' scenes
 KINDS = dict(run=dict(size=(9.4, 9.4, 2.6), at=(0, 0, 2.6 / 2 - DEEP - .1), cells=160, start=1, frames=330), column=dict(size=(9.0, 9.0, 9.9), at=(0, 0, 9.9 / 2 - DEEP - .1), cells=110, start=1, frames=500))
 def mesh(name, V, F): me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
 def lathe(name, prof, n=72, at=(0, 0)):
@@ -25,13 +26,13 @@ def flow(o, kind, **k):
     for a, v in k.items(): setattr(f, a, v)
     return f
 def keys(f, path, pts):
-    for t, v in pts: setattr(f, path, v); f.id_data.keyframe_insert(f'modifiers["Fluid"].flow_settings.{path}', frame=t)
+    for t, v in pts: setattr(f, path, v); f.id_data.keyframe_insert(f'modifiers["Fluid"].flow_settings.{path}', frame=T(t))
     A = f.id_data.animation_data.action; curves = lambda _: [c for l in A.layers for s in l.strips for g in s.channelbags for c in g.fcurves]   # on or off, nothing in between: a halfway value counts as off
     for c in curves(f.id_data):
         if c.data_path.endswith(path):
             for k in c.keyframe_points: k.interpolation = 'CONSTANT'
 def build(kind, cells):
-    K = KINDS[kind]; bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.fps = 24; s.frame_start = 1; s.frame_end = K['frames']; s.gravity = (0, 0, -9.81 if kind == 'run' else -3.2)  # the column is not of this world, and falls slowly
+    K = KINDS[kind]; bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.fps = FPS; s.frame_start = 1; s.frame_end = K['frames']; s.gravity = (0, 0, -9.81 if kind == 'run' else -3.2)  # the column is not of this world, and falls slowly
     x, y, z = (v / 2 for v in K['size']); d = mesh('Pool', [(a * x, b * y, c * z) for c in (-1, 1) for b in (-1, 1) for a in (-1, 1)], [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)]); d.location = K['at']; d.modifiers.new('Fluid', 'FLUID').fluid_type = 'DOMAIN'; D = d.modifiers['Fluid'].domain_settings
     D.domain_type = 'LIQUID'; D.resolution_max = cells; D.use_adaptive_timesteps = True; D.cfl_condition = 4; D.timesteps_max = 6; D.cache_directory = f'{where.WORK}/blood/{kind}-{cells}'; D.cache_type = 'ALL'; D.cache_resumable = False; D.cache_frame_start = 1; D.cache_frame_end = K['frames']; D.use_mesh = True; D.mesh_scale = 2; D.mesh_generator = 'IMPROVED'; D.mesh_particle_radius = 1.7; D.mesh_concave_upper = 3.5; D.mesh_concave_lower = .4; D.mesh_smoothen_pos = 1; D.mesh_smoothen_neg = 1; D.use_flip_particles = False; D.particle_radius = 1.2; D.use_collision_border_top = False
     for side in ('front', 'back', 'left', 'right'): setattr(D, f'use_collision_border_{side}', False)
@@ -44,10 +45,10 @@ def build(kind, cells):
     else:
         w = lathe('Already there', [(0, -DEEP + .02), (R_BOWL * .8, -DEEP + .02), (R_BOWL * .95, -.10), (0, -.10)]); flow(w, 'FLOW', flow_type='LIQUID', flow_behavior='GEOMETRY')
         e = lathe('Spring', [(0, -DEEP + .1), (1.0, -DEEP + .1), (1.0, -DEEP + .42), (0, -DEEP + .42)]); f = flow(e, 'FLOW', flow_type='LIQUID', flow_behavior='INFLOW', use_initial_velocity=True); keys(f, 'use_inflow', [(1, False), (12, True), (400, False)])
-        for t, v in ((1, 4.), (12, 4.), (20, 23.), (330, 23.), (400, 14.)): f.velocity_coord = (0, 0, v); e.keyframe_insert('modifiers["Fluid"].flow_settings.velocity_coord', frame=t)
+        for t, v in ((1, 4.), (12, 4.), (20, 23.), (330, 23.), (400, 14.)): f.velocity_coord = (0, 0, v); e.keyframe_insert('modifiers["Fluid"].flow_settings.velocity_coord', frame=T(t))
         n = 48; dome = [(0, 11.2)] + [(6.4 * k / n, 9.0 - (6.4 * k / n) ** 2 * .040) for k in range(n, 0, -1)] + [(0, 9.0)]; dome = [(0, 11.2), (6.4, 11.2)] + dome[1:]; o = lathe('Dome', dome); flow(o, 'EFFECTOR', effector_type='COLLISION')
     bpy.context.view_layer.objects.active = d; d.select_set(True); return s, d, D
 if __name__ == '__main__':
-    q = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]; kind = q[0]; cells = int(q[1]) if len(q) > 1 else KINDS[kind]['cells']; n = int(q[2]) if len(q) > 2 else KINDS[kind]['frames']; KINDS[kind]['frames'] = n; s, d, D = build(kind, cells); t = time.time(); print(bpy.ops.fluid.bake_all(), 'baked', round(time.time() - t), 's')
+    q = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]; kind = q[0]; cells = int(q[1]) if len(q) > 1 else KINDS[kind]['cells']; n = int(q[2]) if len(q) > 2 else round(KINDS[kind]['frames'] * FPS / 24); KINDS[kind]['frames'] = n; s, d, D = build(kind, cells); t = time.time(); os.makedirs(D.cache_directory, exist_ok=True); open(f'{D.cache_directory}/fps.txt', 'w').write(str(FPS)); print(bpy.ops.fluid.bake_all(), 'baked', round(time.time() - t), 's')
     for f in range(1, n + 1, max(1, n // 10)): s.frame_set(f); m = d.evaluated_get(bpy.context.evaluated_depsgraph_get()).data; z = np.empty(len(m.vertices) * 3, np.float32); m.vertices.foreach_get('co', z); z = z.reshape(-1, 3); print(f, len(z), (np.round(z.min(0), 2), np.round(z.max(0), 2)) if len(z) else '')
     sys.stdout.flush(); os._exit(0)
