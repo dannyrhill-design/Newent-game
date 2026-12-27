@@ -57,3 +57,24 @@ def skin_cut(V, F, keep, off=.006, puff=None):
 def cloak(J, hem=.35, r=.135, h=.014, spread=1.15, open_=.55):
     """A half circle of heavy wool, put on as a cone from the neck and left to fall. open_: radians left free at the front."""
     n = np.array(J['neck'], float) + [0, .01, .015]; L = n[2] - hem; R = int(L / h); A = int((2 * math.pi - open_) * (r + L * .45) / h); a = np.linspace(open_ / 2, 2 * math.pi - open_ / 2, A); s = np.linspace(0, 1, R); sh = abs(J['shoulder'][0]); x = r + (sh + .10 - r) * np.clip(s * L / .16, 0, 1) ** .8 + .28 * spread * np.clip((s * L - .16) / (L - .16), 0, 1); z = n[2] - .035 * np.clip(s * L / .16, 0, 1) - np.clip(s * L - .16, 0, None) * .97; y = np.where(s * L < .16, r + (.17 - r) * s * L / .16, .17 + .24 * spread * (s * L - .16) / (L - .16)); S, C = np.sin(a), np.cos(a); v = np.stack([np.outer(x, S), n[1] - np.outer(y, C), np.repeat(z[:, None], A, 1)], -1).reshape(-1, 3); i = np.arange(R * A).reshape(R, A); q = [i[:-1, :-1].ravel(), i[1:, :-1].ravel(), i[1:, 1:].ravel(), i[:-1, 1:].ravel()]; t = np.concatenate([np.stack([q[0], q[1], q[2]], 1), np.stack([q[0], q[2], q[3]], 1)]); uv = np.stack([np.outer(r + s * L * .45, a), np.repeat((s * L)[:, None], A, 1)], -1).reshape(-1, 2); return v, t, uv
+def field(V, F, box, h, reach=.14):
+    """Distance to the body on a grid over box (lo, hi): (grid points, distances, shape)."""
+    lo, hi = np.array(box, float); n = ((hi - lo) / h).astype(int) + 1; X = np.stack(np.meshgrid(*[lo[i] + np.arange(n[i]) * h for i in range(3)], indexing='ij'), -1).reshape(-1, 3); k = ((V > lo - reach) & (V < hi + reach)).all(1); P, N = body_points(V, F[k[F].any(1)], 160000); d, i = cKDTree(P).query(X); return X, np.where(((X - P[i]) * N[i]).sum(1) > 0, 1, -1) * d, tuple(n), lo
+def level(f, n, lo, h, bad=None, rounds=8, blur=0.):
+    from scipy.ndimage import gaussian_filter
+    q = f.reshape(n); q = gaussian_filter(q, blur) if blur else q; v, t, _, _ = measure.marching_cubes(np.pad(q, 1, constant_values=.1), 0., spacing=(h,) * 3); v += lo - h; t = t if bad is None else t[~bad(v)[t].any(1)]; return tidy(v, t, rounds)
+def shoe(V, F, ankle, top=.135, h=.0045):
+    """A turnshoe of soft leather: the toes lost in one rounded shape, a thin sole, a low collar."""
+    s = np.sign(ankle[0]); a = np.array(ankle, float); X, d, n, lo = field(V, F, ((a[0] - .10, a[1] - .24, -.03), (a[0] + .10, a[1] + .12, top + .02)), h); f = d - .0075 - .004 * np.clip((.05 - X[:, 2]) / .05, 0, 1); return level(np.maximum(f, -.009 - X[:, 2]), n, lo, h, lambda v: v[:, 2] > top + .012 * np.sin(v[:, 1] * 40), 6, 1.6)
+def hood(V, F, J, ease=.034, h=.011, face=.092, cape=.20):
+    """Hood and shoulder cape in one, open at the face. A veil is the same with less ease."""
+    k = np.array(J['neck'], float); hd = np.array(J['head'], float); top = V[:, 2].max(); sh = abs(J['shoulder'][0]); X, d, n, lo = field(V, F, ((-.36, -.32, k[2] - cape - .03), (.36, .34, top + .09)), h); chin = hd[2] - .015; hull = np.sqrt((X[:, 0] / .125) ** 2 + ((X[:, 1] - hd[1] + .012) / .150) ** 2 + ((X[:, 2] - top + .125) / .165) ** 2); g = smin(d - ease, (hull - 1) * .125 - ease * .55, .05); neck_ = np.sqrt((X[:, 0] / .115) ** 2 + ((X[:, 1] - k[1]) / .125) ** 2); tube = np.where((X[:, 2] > k[2] - .04) & (X[:, 2] < top - .12), (neck_ - 1) * .115 - .010, .1); g = smin(g, tube, .05); cy = top - .128
+    bad = lambda v: (v[:, 2] < k[2] - cape + .25 * np.abs(v[:, 0]) * 0) | ((v[:, 1] < hd[1] - .045) & (((v[:, 0] / face) ** 2 + ((v[:, 2] - cy) / (face * 1.32)) ** 2) < 1)) | (np.abs(v[:, 0]) > sh + .135); return level(g, n, lo, h, bad, 10, .8)
+def belt(garment, z, w=.034, off=.004, seg_=220):
+    """A leather strap laid round what the garment has become at height z, its end tucked through and hanging."""
+    P = np.array([garment.matrix_world @ v.co for v in garment.data.vertices]); P = P[(np.abs(P[:, 2] - z) < .02) & (np.abs(P[:, 0]) < .21)]; c = (P.min(0) + P.max(0)) / 2; a = np.arctan2(P[:, 0] - c[0], -(P[:, 1] - c[1])); r = np.hypot(P[:, 0] - c[0], P[:, 1] - c[1]); th = np.linspace(-math.pi, math.pi, seg_, endpoint=False); R = np.array([np.percentile(r[np.abs((a - t + math.pi) % (2 * math.pi) - math.pi) < .12], 92) for t in th])
+    for _ in range(6): R = np.maximum(R, (np.roll(R, 1) + np.roll(R, -1)) / 2)
+    R += off; pts = [(c[0] + R[i] * math.sin(t), c[1] - R[i] * math.cos(t), z) for i, t in enumerate(th)]; rows = [-w / 2, -w / 6, w / 6, w / 2]; v = [(x, y, q + k) for x, y, q in pts for k in rows]; t = []; L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.array(pts), axis=0), axis=1))]; uv = [(L[i], k) for i in range(seg_) for k in rows]
+    for i in range(seg_):
+        for j in range(3): p, q = i * 4 + j, (i + 1) % seg_ * 4 + j; t += [(p, q, q + 1), (p, q + 1, p + 1)]
+    return np.array(v), np.array(t), np.array(uv)
