@@ -15,31 +15,26 @@ def lattice(x, y, seed):
     return (g(0, 0) * (1 - u) + g(1, 0) * u) * (1 - v) + (g(0, 1) * (1 - u) + g(1, 1) * u) * v
 def fbm(x, y, seed, n=5, k=.5): return sum(k ** i * lattice(x * 2.03 ** i + 17 * i, y * 2.03 ** i + 9 * i, seed + i) for i in range(n)) / sum(k ** i for i in range(n))
 # ---- the woods. q: across the grain, Z: up the trunk. Each gives (0 in a crack to 1 on top, how far it stands out, fine grain, how far the outer layer has gone)
-def cells(x, y, seed):
-    """Distances to the nearest and second nearest of scattered points, and that point's own number."""
-    r = np.random.default_rng(seed).random((3, 128, 128)); i, j = np.floor(x).astype(int), np.floor(y).astype(int); a = np.full(x.shape, 9.); b = a.copy(); n = np.zeros(x.shape)
-    for di in (-1, 0, 1):
-        for dj in (-1, 0, 1): u, v = (i + di) & 127, (j + dj) & 127; d = np.hypot(i + di + r[0][u, v] - x, j + dj + r[1][u, v] - y); m = d < a; b = np.where(m, a, np.minimum(b, d)); n = np.where(m, r[2][u, v], n); a = np.where(m, d, a)
-    return a, b, n
 def oak(q, Z, s):
     c = q * 19; v = fbm(c + 40, Z * 1.5 + 20, s + 7, 3, .55); cross = fbm(c * .8 + 9, Z * 6.5, s + 8, 3); crack = np.abs(v + .20 * cross); small = np.abs(fbm(q * 44 + 11, Z * 5.5 + 3, s + 41, 3, .5) + .35 * fbm(q * 30, Z * 22, s + 42, 2)); plates = S(0., .13, small); ridge = S(0., .16, crack) * (.62 + .38 * plates); fine = fbm(q * 70 + 3, Z * 12, s + 9, 4, .6); return ridge, (ridge - .75) * .034 + .0055 * fine + .0060 * (plates - .7), fine, 0 * q
 def birch(q, Z, s):
     fine = fbm(q * 9, Z * 90, s + 9, 4, .6); dash = S(.30, .52, fbm(q * 9 + 5, Z * 62, s + 7, 3, .45) + .22 * fbm(q * 3, Z * 3, s + 6, 2)); low = S(1.1, .2, Z) + S(.02, .26, fbm(q * 3.6 + 2, Z * 2.1, s + 5, 3)); split = np.abs(fbm(q * 12 + 40, Z * 4 + 20, s + 8, 3)); split = S(.13, .02, split) * np.clip(low, 0, 1); lay = fbm(q * 3.4 + 7, Z * 3.2, s + 11, 4); gone = S(.30, .33, lay); curl = G((lay - .290) / .022, 1.); ridge = np.clip(1 - np.maximum(dash * .75, split), 0, 1); return ridge, -.026 * split - .0022 * dash - .0030 * gone + .0075 * curl * (1 - split) + .0010 * fine, fine, gone
 def yew(q, Z, s):
     f = fbm(q * 5.5 + 3, Z * .55, s + 7, 2); flute = S(.02, .24, np.abs(f)); fine = fbm(q * 40, Z * 5, s + 9, 5, .6); lay = fbm(q * 13 + 7, Z * 3.4, s + 11, 4, .55); gone = S(.07, .10, lay); edge = G((lay - .055) / .03, 1.); strip = S(.0, .11, np.abs(fbm(q * 42, Z * 3.4, s + 12, 4, .6))); ridge = flute * (.45 + .55 * strip); return ridge, .052 * (flute - .7) - .0055 * gone + .0060 * edge + .0065 * (strip - .7) + .0045 * fine, fine, gone
-def pine(q, Z, s):
-    a, b, n = cells(q * 12 + .55 * fbm(q * 14, Z * 5, s + 5, 3), Z * 5.4 + .55 * fbm(q * 10 + 4, Z * 6, s + 6, 3), s + 7); fine = fbm(q * 34, Z * 20, s + 9, 5, .62); gap = b - a; ridge = S(.03, .22, gap); lay = np.floor((n + .30 * fine + .8 * gap) * 5) / 5; gone = np.clip(lay, 0, 1); return ridge, (ridge - .8) * .042 + .013 * (gone - .5) * ridge + .0040 * fine, fine, gone
+def chestnut(q, Z, s):
+    """An old sweet chestnut: long ridges wound round the trunk, parting and meeting again like a net."""
+    u = q + .42 * (Z - 1.65); a = u * 13 + .9 * fbm(u * 5, Z * 1.6, s + 5, 3); w = .85 * np.sin(Z * 5.2 + 3 * lattice(a * .45, Z * .7, s + 6)) * .30; e = np.abs((a + w) % 1 - .5) * 2; split = np.abs(fbm(u * 24 + 9, Z * 2.6, s + 7, 3)); fine = fbm(u * 80, Z * 9, s + 9, 5, .62); groove = S(1., .66, e + .22 * fbm(u * 18, Z * 6, s + 8, 3)); small = S(.0, .10, split); ridge = groove * (.55 + .45 * small); return ridge, .036 * (groove - .7) + .0085 * (small - .7) + .0060 * fine, fine, 0 * q
 def beech(q, Z, s):
     fine = fbm(q * 50, Z * 46, s + 9, 4, .6); w = fbm(q * 5 + 3, Z * 26, s + 7, 4, .55); fold = S(.0, .085, np.abs(w)); wart = S(.34, .60, fbm(q * 26 + 9, Z * 24, s + 14, 3)); ridge = np.clip(.30 + .70 * fold - .35 * wart, 0, 1); lay = fbm(q * 3, Z * 2.6, s + 11, 5, .6); return ridge, .0062 * (fold - .8) + .0045 * wart + .016 * fbm(q * 6, Z * 4, s + 12, 2) + .0010 * fine, fine, S(.08, .26, lay)
-WOOD = dict(oak=oak, birch=birch, yew=yew, pine=pine, beech=beech)
+WOOD = dict(oak=oak, birch=birch, yew=yew, chestnut=chestnut, beech=beech)
 #        top light, top dark, where the outer layer has gone, bottom of the cracks, how much moss, roughness
-TINT = dict(oak=((.185, .158, .130), (.090, .070, .054), None, (.014, .010, .008), .55, .80), birch=((.52, .495, .45), (.34, .315, .28), (.30, .20, .135), (.020, .017, .015), .18, .52), yew=((.170, .080, .052), (.072, .034, .025), (.26, .118, .068), (.022, .010, .008), .22, .70), pine=((.300, .165, .100), (.150, .098, .074), None, (.030, .017, .012), .20, .82), beech=((.215, .208, .188), (.118, .114, .102), (.150, .172, .128), (.034, .032, .026), .55, .66))
+TINT = dict(oak=((.185, .158, .130), (.090, .070, .054), None, (.014, .010, .008), .55, .80), birch=((.52, .495, .45), (.34, .315, .28), (.30, .20, .135), (.020, .017, .015), .18, .52), yew=((.170, .080, .052), (.072, .034, .025), (.26, .118, .068), (.022, .010, .008), .22, .70), chestnut=((.200, .150, .108), (.092, .064, .046), None, (.016, .010, .007), .45, .80), beech=((.215, .208, .188), (.118, .114, .102), (.150, .172, .128), (.034, .032, .026), .55, .66))
 # ---- who they are. Lengths in metres. ex, ez, es: eyes apart, height, size; slant; nose: length, width, how far it stands out, how crooked; mouth: height, width, curve, crooked, how far it opens
 WHO = {
     'elder':  dict(wood='oak', seed=11, R=.56, ex=.150, ez=.17, es=.052, slant=-.25, brow=.075, knit=.35, nose=(.27, .062, .115, .02), mouth=(-.235, .17, -.035, .0, .13), cheek=.045, beard=1., gaunt=.4, bags=.8, signs=['crown', 'five']),
     'widow':  dict(wood='birch', seed=23, R=.47, ex=.125, ez=.20, es=.050, slant=.32, brow=.040, knit=-.45, nose=(.25, .036, .070, -.012), mouth=(-.215, .105, -.045, .010, .20), cheek=.062, beard=0., gaunt=1., bags=.5, signs=['wings', 'onion']),
     'jester': dict(wood='yew', seed=37, R=.52, ex=.165, ez=.15, es=.058, slant=-.10, brow=.055, knit=-.15, nose=(.20, .075, .150, .055), mouth=(-.225, .250, .085, .035, .10), cheek=.080, beard=.0, gaunt=.2, bags=.3, signs=[]),
-    'brute':  dict(wood='pine', seed=41, R=.66, ex=.175, ez=.12, es=.040, slant=-.45, brow=.120, knit=.75, nose=(.17, .100, .095, -.03), mouth=(-.215, .215, -.060, -.02, .17), cheek=.060, beard=.35, gaunt=.1, bags=.6, signs=['key', 'globe']),
+    'brute':  dict(wood='chestnut', seed=41, R=.66, ex=.175, ez=.12, es=.040, slant=-.45, brow=.120, knit=.75, nose=(.17, .100, .095, -.03), mouth=(-.215, .215, -.060, -.02, .17), cheek=.060, beard=.35, gaunt=.1, bags=.6, signs=['key', 'globe']),
     'sleeper': dict(wood='beech', seed=59, R=.50, ex=.140, ez=.19, es=.056, slant=.18, brow=.050, knit=-.2, nose=(.31, .045, .085, .03), mouth=(-.265, .085, .012, -.015, .07), cheek=.035, beard=.7, gaunt=.7, bags=1., signs=['five', 'onion', 'crown']),
 }
 # ---- signs: strokes in a square from -1 to 1
@@ -101,9 +96,8 @@ def bark(T, Z, r, q, k):
     """Colour, roughness and crack depth of every point: grey-brown, dark in the cracks, thin olive moss on the weather side."""
     s = k['seed']; hi, lo, bare, floor, mossy, ro = TINT[k['wood']]; hi, lo, floor = map(np.array, (hi, lo, floor)); deep = 1 - q['ridge']; tone = fbm(T * 9, Z * 3, s + 31, 4); g = np.clip(.5 + .5 * q['fine'], 0, 1)[..., None]; lay = q['layer'][..., None]; base = lo * (1 - g) + hi * g
     if bare: base = base * (1 - lay) + np.array(bare) * (.75 + .5 * g) * lay
-    elif k['wood'] == 'pine': base = base * (.55 + .75 * lay) * (1 + (lay - .5) * np.array([.35, 0, -.25]))
     base = base * (1 + .35 * tone)[..., None]
-    if k['wood'] in ('oak', 'pine'): grey = S(.0, .5, fbm(T * 4 + 8, Z * 1.3, s + 33, 4))[..., None] * .5; base = base * (1 - grey) + np.array([.165, .160, .150]) * grey * (.7 + .6 * g)
+    if k['wood'] in ('oak', 'chestnut'): grey = S(.0, .5, fbm(T * 4 + 8, Z * 1.3, s + 33, 4))[..., None] * .5; base = base * (1 - grey) + np.array([.165, .160, .150]) * grey * (.7 + .6 * g)
     d = np.clip(deep, 0, 1)[..., None] ** .8; base = base * (1 - .93 * d) + floor * .93 * d; moss = S(.12, .45, fbm(T * 7, Z * 4, s + 35, 5) + .28 * np.sin(T + 1.2) - .10 + .18 * S(.9, 0, Z)) * S(.10, .8, deep + .35) * mossy; base = base * (1 - moss[..., None]) + np.array([.050, .058, .026]) * moss[..., None]; base *= (1 - .60 * q['cut'])[..., None]; h = np.clip(q['hole'], 0, 1)[..., None]; base = base * (1 - h) + np.array([.020, .013, .009]) * h; return np.clip(base, .002, 1), np.clip(ro + .12 * deep - .16 * q['lid'] - .2 * q['hole'], .3, 1), np.clip(np.maximum(deep, q['cut']), 0, 1)
 def points(T, r, Z, k): lean = .05 * np.sin(k['seed']); return np.stack([r * np.sin(T) + lean * np.maximum(Z - 2.4, 0), -r * np.cos(T) + .4 * lean * np.maximum(Z - 2.4, 0), Z], -1).reshape(-1, 3).astype(np.float32)
 def eyes(name, k):
