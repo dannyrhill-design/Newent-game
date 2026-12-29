@@ -1,0 +1,14 @@
+<!doctype html><title>The hat for the life portrait</title>
+<!-- Draws public/portrait/hat.webp (cropped to the hat). Open with the development server (npx vite): the picture is window.hat, as a data address. -->
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { packed } from '../src/build/props.js';
+const draw = async (name, put, [w, h], cam) => {
+  const r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setSize(w, h, false); r.toneMapping = THREE.ACESFilmicToneMapping; const s = new THREE.Scene(), p = new THREE.PMREMGenerator(r); s.environment = p.fromScene(new RoomEnvironment(), 0.04).texture; s.environmentIntensity = 0.35;
+  const light = (c, k, ...at) => { const l = new THREE.DirectionalLight(c, k); l.position.set(...at); s.add(l); }; light(0xffd9b0, 3.2, -2, 1.6, 2.4); light(0x9fc4ff, 2.6, 1.5, 2.5, -2); const g = (await packed('/models/wear/', `${name}.json`)).scene; put(g); s.add(g);
+  const c = new THREE.PerspectiveCamera(cam.fov, w / h, 0.01, 10); c.position.set(...cam.from); c.lookAt(...cam.to); r.render(s, c); return r.domElement.toDataURL('image/webp', 0.9);
+};
+window.hat = await draw('hat', (g) => { g.rotation.set(0.03, -0.28, 0.02); g.traverse((o) => { if (o.material?.emissive) { o.material.emissive.setHex(0x2fbf6a); o.material.emissiveIntensity = 0.02; } }); }, [720, 480], { fov: 16, from: [0, 0.16, 1.9], to: [0, 0.07, 0] });
+window.done = true;
+</script>

@@ -670,7 +670,7 @@ async function start() {
       if (pub === taverns.tavern && (crackle -= dt) < 0) { crackle = 0.04 + Math.random() ** 3 * 0.5; const f = pub.lamps.find((l) => l.reach === 17); sound.crackle(Math.hypot(f.x - camera.position.x, f.z - camera.position.z)); }
     }
     else { clubbers.near(Math.hypot(street2.glam.x - camera.position.x, street2.glam.z - camera.position.z)); shops.near(camera.position); fronts.near(camera.position); }
-    talk(T, dt);
+    talk(T, dt); ui.wears(wear);
     actions.look(playing && player.enabled && !player.held && !journey.aboard && fade < 0.3 ? { x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: player.yaw, pitch: player.pitch, easy: player.touch } : null);
     if (playing && player.enabled && !player.held) live(dt); if (!pub) onionView.update(dt, camera.position, calm);
     if (playing && !pub && !SAVED) watcher.update(dt, camera, wx.moon);
