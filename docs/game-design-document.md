@@ -405,7 +405,7 @@ Each has a street door that shows its trade, a room a little bigger than its hou
 
 At the end of the Coffin Maker stands a doorway after Rodin's *The Gates of Hell*, about six metres wide and nine tall, some 1.4 times the size of the real one. Figures fall and climb over both doors and the posts beside them. The Thinker sits above, under a row of heads, and three Shades stand on top. Firelight shows through the crack between the doors. The shop is 14 by 18.5 metres and 11.5 high, so that the doorway towers over you.
 
-It is the way down to the catacombs. The doors stay shut until you have read the one red gravestone in St Mary's churchyard, "The Vile One", which warns you to resist. Until then something on the other side tries them too. They open on an old brass lift, and its assistant tells you what going down means. **Stay Above** shuts the doors again; **Continue Below** begins the second game.
+It is the way down to the catacombs. The doors stay shut until you have read the red gravestone behind the last cages of the birds of prey centre, "The Vile One", which warns you to resist. Without the glass eye the stone is blank and does nothing. With it the words glow, and a voice booms "He sees you" before the warning. Until then something on the other side tries them too. They open on an old brass lift, and its assistant tells you what going down means. **Stay Above** shuts the doors again; **Continue Below** begins the second game.
 
 #### The Newent Catacombs and The Triumph of the Forsaken
 
@@ -446,6 +446,22 @@ They are spread over the whole town, so that looking for them means exploring it
 **Collecting.** Look at any part of a find from close by and the screen offers "Collect David", or "Collect the bird bath". The space bar adds it, with a chime and a note such as "David. That is 1. Press C to see your collection." The thing itself stays where it stands, so a puzzle can still use it. The fifth says that you have enough and that there are more to find. The tenth, with every puzzle solved, opens the ending for doing everything. The last says that there are no more. How many have been collected is shown as a number by itself, never as so many out of so many.
 
 ![The collection](pictures/collection.jpg)
+
+They stand well apart and at least 25 metres from any road, so that finding them means leaving the streets. The fifth one found brings a low rumble of thunder, the tenth a great clap, and the eleventh thunder and lightning that roar for a few seconds.
+
+### Things to wear
+
+| What | Where | What it does |
+| --- | --- | --- |
+| Glass eye | The glass eye shop in the Shambles | Finds show on the map from 30 metres instead of ten, with a ping as each appears; the hat below glows and can be taken; the red gravestone can be read |
+| Boots | The boot shop in the Shambles | You walk 10% faster |
+| Hat | On the doll-headed scarecrow in the eastern field | Birds leave you alone |
+
+They are kept until you start over, and are listed in the collection. The eye and the hat also show on the life portrait. The rules are in `map/src/wearables.js`.
+
+### Little things to touch
+
+Every shop in the Shambles, every pub and the club has things that do something small and change nothing: 112 in all, 5 to 9 in a shop and 11 or 12 in the larger rooms. None are in the puzzle rooms. They are listed in `map/src/world/touches.js`.
 
 ### Four haunted places
 
@@ -563,6 +579,19 @@ Twenty-eight figures, each with its own model and its own looping movement. They
 
 They are original characters and not likenesses of real people or film characters.
 
+### People with something to tell
+
+Five more people sit in each pub, and the club's floor is fuller. Each time you come in, nobody to three of those who can speak have a glowing question mark over them, never two of the same colour. Ask one, and all the marks go out until you have been outside and two minutes have passed, there or anywhere else.
+
+| Colour | About | Where it is likeliest |
+| --- | --- | --- |
+| Red | What is hidden: the catacombs, the Train Journey, what can be worn | The Black Dog |
+| Blue | The collectables, and the endings they lead to | The Red Lion |
+| Green | The puzzles; only "find the Beast" until he has been found | Chamber 22 |
+| Purple | A fact, or nonsense | The George |
+
+There are 128 lines, 32 for each place, some plain and some riddles, each recorded by a woman and a man in a manner that suits the place. Nobody speaks of what you have already done. Words: `map/src/world/clues.js`; rules: `map/src/clues.js`; recording: `map/tools/make_clues.py`.
+
 ## 8. Doing things: actions, finds and progress
 
 ### The action system
@@ -608,6 +637,8 @@ The player has life, from 100 at the start of a game down to nothing. No number 
 Onions lie along the streets, paths and haunted places, in new spots on every visit. One that is used up is replaced somewhere else, after 60 seconds for a red one and 75 for a green one, and never within 45 m of the player. None lies within 12 m of where the player starts. Indoors only time takes life. The first time each danger is met, a short line explains it.
 
 At nothing the screen says **Game Over** and what did it. **Start again** does the same as Restart: rooms, finds, tokens, gold coins and solved puzzles are forgotten, and the player begins somewhere new with 100 life. All the numbers are in `RULES` in `map/src/life.js`.
+
+When life runs out you are seen lying face down in the snow. The Forsaken's hand breaks out of the ground, closes round you and drags you under, and his voice says "You are mine!" If you had the hat, it is left behind. Then comes the game over screen. The scene is `map/src/fx/taken.js`, takes 13 seconds and can be skipped.
 
 ### Progress today
 
@@ -767,7 +798,7 @@ Only for whoever has [the red token](#the-red-token) and every one of the eleven
 2. **The train.** Ring, and it comes in from the dark, slowly, and stops. The conductor opens the door of the first carriage and holds it.
 3. **The seat.** Go in, and you sit down on red plush, facing the door. It shuts, and the light goes.
 4. **The film.** From there a film takes over: once round the town as if seen from a drone, into the tunnel, and out through swing doors into daylight, on a carriage of a travelling ghost train at a crowded Onion Fayre. It is still to be rendered. Until then the game shows the lap from the air, the dark, and the fair of [the Onion Fayre's ending](#the-ending-at-the-onion-fayre).
-5. **The last words.** "The world famous Newent Onion Fayre once again spread joy to all who went. Some say the ghost train was the best they have ever ridden. And a very few said it took them somewhere... Strange." Then "You saved Newent".
+5. **The last words.** "The world famous Newent Onion Fayre once again spread joy to all who went. Some say the ghost train was the best they have ever ridden, and very few said it took them somewhere strange. Somewhere *strange*." The last two words are a sentence of their own. Then "You saved Newent".
 
 The rules are in `map/src/world/journey.js`, the conductor and the bell in `map/src/build/conductor.js`, the inside of the carriage in `map/src/build/creature.js`, and what is shown until there is a film in `map/src/fx/journey.js`.
 
