@@ -3,8 +3,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from './vendor/meshopt_decoder.js';
 import { lift, LIFT } from './build/lift.js';
 import { lit, ROOM_LAYER } from './fx/pub.js';
-import { grave, lift as warning } from './catacombs/files/sound/voices.json';
+import { grave, lift as warning, sees as boom } from './catacombs/files/sound/voices.json';
 import graveUrl from './catacombs/files/sound/grave.mp3?url';
+import boomUrl from './catacombs/files/sound/sees.mp3?url';
 import liftUrl from './catacombs/files/sound/lift.mp3?url';
 import assistantUrl from './catacombs/files/characters/lift-assistant.glb?url';
 
@@ -13,7 +14,7 @@ import assistantUrl from './catacombs/files/characters/lift-assistant.glb?url';
  * in the Coffin Maker's; the lift behind it, and its assistant; and the choice. The catacombs are a page of their own
  * (catacombs.html, src/catacombs/), so nothing of theirs is fetched until the lift opens.
  */
-const LINES = { grave: { ...grave, url: graveUrl }, lift: { ...warning, url: liftUrl } }, BACK = 'newent-from-below', SILL = [0, 0.3692, -18.5], OPEN = 6;
+const LINES = { boom: { ...boom, url: boomUrl }, grave: { ...grave, url: graveUrl }, lift: { ...warning, url: liftUrl } }, BACK = 'newent-from-below', SILL = [0, 0.3692, -18.5], OPEN = 6;
 export const VILE = 'vile-one', BELOW = 'doors-below'; // what is kept once you have read the stone, and once you have opened the doors
 const IN = new THREE.Vector3();
 
@@ -24,10 +25,11 @@ export const sentences = ({ words }) => { const out = []; for (const [t, w] of w
 export function fromBelow() { try { const how = sessionStorage.getItem(BACK); sessionStorage.removeItem(BACK); return how; } catch { return null; } }
 
 export class WayBelow {
-  /** `hold(on)`: keep the player still, and give them the mouse. `leave`: go to the other page. */
-  constructor({ actions, shops, sound, ui, mats, stone, hold, leave, renderer, scene, camera }) {
+  /** `eye()`: has the player the glass eye? Without it the grave says nothing. `hold(on)`: keep the player still, and give them the mouse. `leave`: go to the other page. */
+  constructor({ actions, eye, shops, sound, ui, mats, stone, hold, leave, renderer, scene, camera }) {
     Object.assign(this, { shops, sound, ui, mats, hold, leave, renderer, scene, camera, shop: shops.all.coffins, state: 'shut', k: 0, veil: 0, saying: null, takes: new Map(), actions });
-    actions.add({ id: VILE, at: stone, size: 0.55, reach: 1.9, does: 'Read the red gravestone', run: () => { this.say('grave'); } });
+    actions.add({ id: VILE, at: stone, size: 0.55, reach: 1.9, when: eye, does: 'Read the red gravestone', run: () => { this.wake(); } });
+    actions.add({ id: 'vile-blank', at: stone, size: 0.55, reach: 1.9, when: () => !eye(), does: 'Look at the red gravestone', says: 'Red stone, and not a word on it. Or none that your eyes can see.' });
     const gates = this.shop.fit.more.find((a) => a.name === 'gates');
     actions.add({ id: 'shop-coffins-gates', at: () => shops.at('coffins', gates), size: gates.size, reach: 1.9, when: () => this.inside && this.state === 'shut', does: () => (this.known ? 'Open the great doors' : gates.does), run: () => (this.known ? this.open() : (this.rumble(1.4), ui.note(`${gates.says} A name is cut above them: The Vile One.`))) });
   }
@@ -37,7 +39,10 @@ export class WayBelow {
 
   rumble(loud = 1, long = 2.6) { const { sound } = this; if (sound.ctx) sound.close(() => sound.burst(sound.brown, 'lowpass', 140, 40, loud, long, 0, 0.5)); }
 
-  /** Read a line aloud, with its words under the picture. Resolves when it is over, whether or not it could be heard. */
+  /** Somebody can read it, and he knows: a voice from under the ground first, and then the warning. */
+  async wake() { this.rumble(1.5, 4); if (await this.say('boom')) this.say('grave'); }
+
+  /** Read a line aloud, with its words under the picture. Resolves when it is over, whether or not it could be heard: true if it got to its end. */
   async say(name, begun) {
     this.hush(); const line = LINES[name], mine = (this.saying = { lines: sentences(line), t: 0, long: line.length }), { ctx, cabinet } = this.sound, over = new Promise((f) => { mine.done = f; });
     if (ctx) {
@@ -48,7 +53,7 @@ export class WayBelow {
     begun?.();
     return over;
   }
-  hush() { const s = this.saying; if (!s) return; this.saying = null; try { s.source?.stop(); } catch { /* it is over */ } this.ui.caption(''); this.sound.game(false); s.done(); }
+  hush(whole = false) { const s = this.saying; if (!s) return; this.saying = null; try { s.source?.stop(); } catch { /* it is over */ } this.ui.caption(''); this.sound.game(false); s.done(whole); }
 
   /** Make the lift, once; the assistant comes when the file is here. */
   async ready() {
@@ -102,7 +107,7 @@ export class WayBelow {
   reset() { this.hush(); this.wait = null; if (this.state === 'asking') this.ui.ask(null); this.state = 'shut'; this.k = this.veil = this.sunk = 0; this.from = null; if (this.group) this.group.position.y = SILL[1]; for (const g of ['gate-left', 'gate-right']) { const o = this.shop.movers?.opens[g]; if (o) { o.want = 0; o.k = 0.001; } } if (this.group) this.group.visible = false; for (const l of this.lamps || []) l.power = 0; this.dim(); }
 
   update(dt) {
-    const s = this.saying; if (s && !s.waiting) { s.t += dt; if (s.t > s.long + 0.4) this.hush(); else this.ui.caption(s.lines.findLast(([t]) => t <= s.t + 0.05)?.[1] ?? ''); }
+    const s = this.saying; if (s && !s.waiting) { s.t += dt; if (s.t > s.long + 0.4) this.hush(true); else this.ui.caption(s.lines.findLast(([t]) => t <= s.t + 0.05)?.[1] ?? ''); }
     if (this.wait && (this.wait.s -= dt) <= 0) { const { f } = this.wait; this.wait = null; f(); }
     if (this.known && this.inside && this.shop.ready && !this.made) this.ready(); // it is found and you are in the room: have everything there before the doors are touched
     if (this.state === 'shut' || !this.group) return; this.mixer?.update(dt); this.t += dt; const leaf = this.shop.movers.opens['gate-left'];

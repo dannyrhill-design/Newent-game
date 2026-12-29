@@ -53,7 +53,7 @@ const SIZES = {
   carousel: { hx: 5.1, hz: 5.1, h: 7.8, solid: 'round' }, 'helter-skelter': box(1.75, 1.75, 11), 'fayre-arch': { hx: 3.4, hz: 0.6, h: 4.6, solid: 'posts', posts: [[-2.85, 0], [2.85, 0]], post: 0.55 }, 'show-wagon': box(2.5, 1.1, 3.3), 'stall-onions': box(1.6, 1.05, 2.9), 'stall-hoopla': box(1.6, 1.05, 2.9), 'stall-teas': box(1.6, 1.05, 2.9), marquee: box(5, 3.5, 3.6),
   'ticket-booth': box(0.65, 0.65, 2.6), 'onion-giant': box(1, 1, 2.8), 'onion-heap': box(0.75, 0.55, 0.8, { low: true }), 'contest-table': box(1.3, 0.4, 0.78, { low: true }), 'fayre-bench': box(1.1, 0.16, 0.46, { low: true }), 'straw-bale': box(0.5, 0.25, 0.46, { low: true }), 'fayre-lamp': { hx: 0.1, hz: 0.1, h: 3.6, solid: 'box', thin: true }, bunting: thing(3, 0.05, 0.6), 'onion-string': thing(0.12, 0.12, 0.8),
   'mews-hut': { hx: 3.2, hz: 2.25, h: 3.6, solid: 'walls', tall: 2.45, walls: [[-1.75, 1.95, 1.2, 0.07], [1.95, 1.95, 1, 0.07], [0, -1.95, 2.95, 0.07], [-2.95, 0, 0.07, 1.95], [2.95, 0, 0.07, 1.95], [1.7, 0.35, 0.28, 0.75]] }, 'aviary-row': box(4.6, 1.55, 2.8, { thin: true }), aviary: box(1.55, 1.55, 2.8, { thin: true }), 'arena-bench': box(2, 0.75, 1.1, { low: true }), 'mews-sign': box(1.1, 0.12, 2.3, { thin: true }),
-  'perch-block': { ...box(0.2, 0.2, 1), thin: true }, 'perch-bow': thing(0.45, 0.06, 0.6), 'perch-stump': { ...box(0.26, 0.26, 0.72), low: true }, roost: thing(0.1, 0.1, 1.5), 'nest-box': thing(0.2, 0.2, 0.4),
+  'perch-block': { ...box(0.2, 0.2, 1), thin: true }, 'perch-bow': thing(0.45, 0.06, 0.6), 'perch-stump': { ...box(0.26, 0.26, 0.72), low: true }, roost: thing(0.1, 0.1, 1.5), 'nest-box': thing(0.2, 0.2, 0.4), 'red-grave': { ...box(0.56, 0.22, 1.8), thin: true },
   'scarecrow-pole': { ...box(0.08, 0.08, 2.1), thin: true }, crow: thing(0.1, 0.1, 0.3), 'halt-shelter': { hx: 2.92, hz: 1.45, h: 3.1, solid: 'walls', tall: 2.2, walls: [[0, -1.12, 2.6, 0.05], [-2.6, 0, 0.05, 1.15], [2.6, 0, 0.05, 1.15], [-1.95, 1.12, 0.65, 0.05], [1.95, 1.12, 0.65, 0.05]] }, 'halt-sign': { ...box(1.52, 0.1, 2.4), thin: true }, 'halt-lamp': { ...box(0.1, 0.1, 3), thin: true }, 'halt-bench': box(0.9, 0.28, 0.85, { low: true }), 'halt-signal': { ...box(0.18, 0.18, 6), thin: true }, 'milk-churns': box(0.45, 0.4, 0.75, { low: true }), 'luggage-trolley': box(0.85, 0.36, 0.9, { low: true }), 'crossing-gate': { ...box(2.1, 0.1, 1.3), thin: true }, 'telegraph-pole': { ...box(0.14, 0.14, 7), thin: true },
   track: thing(2, 5, 0.1), 'halt-platform': thing(3, 1.5, 0.95), 'halt-ramp': thing(1.5, 1.5, 0.95), 'tunnel-mouth': { hx: 4.5, hz: 1.5, h: 6.5, solid: 'tunnel' },
 };
@@ -79,6 +79,7 @@ function layout() {
     // some never left their cages
     const roost = (c, u, owl) => list.push({ ground: 'mews', name: 'roost', x: c.x + c.fz * u - c.fx * 0.23, z: c.z - c.fx * u - c.fz * 0.23, fx: c.fx, fz: c.fz, ...SIZES.roost, owl }); roost(cages[0], -3, 'barn'); roost(cages[0], 3, 'grey'); roost(cages[1], 0, 'tawny'); roost(cages[1], 3, 'snowy'); roost(single[1], 0, 'eagle');
     M('nest-box', 57.5, 17, right); M('nest-box', 30.6, 9.8, on); M('nest-box', 81, 13, left);
+    M('red-grave', 88, 17.4); // the grave of the Vile One, in the quiet behind the last of the cages; it looks at their backs (build/church.js draws it)
   }
   { // --- the plots: each has the pole it was put up on
     const face = (p, q) => [q[0] - p[0], q[1] - p[1]];

@@ -278,10 +278,12 @@ test('each hidden find has its own clearing among the trees, and can be walked t
 });
 
 test('the finds are spread over the whole town, so that five cannot be had from one part of it', () => {
-  const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z); for (const f of town.finds) for (const g of town.finds) if (f !== g) assert.ok(far(f, g) > 60, `${f.id} and ${g.id}: ${far(f, g).toFixed(0)} m`);
+  const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z); for (const f of town.finds) for (const g of town.finds) if (f !== g) assert.ok(far(f, g) > 70, `${f.id} and ${g.id}: ${far(f, g).toFixed(0)} m`);
   assert.ok(town.finds.filter((f) => town.byLake(f.x, f.z)).length <= 3, 'most are away from the lake'); for (const f of town.finds) assert.ok(past(f.x, f.z) < -10, `${f.id} is well inside the glass`);
   for (const f of town.finds) { const near = town.finds.map((g) => far(f, g)).sort((a, b) => a - b); assert.ok(near[4] > 110, `five round ${f.id} within ${near[4].toFixed(0)} m`); }
   for (const g of Object.values(GROUNDS)) for (const f of town.finds) assert.ok(groundAt(f.x, f.z) !== Object.keys(GROUNDS).find((k) => GROUNDS[k] === g), `${f.id} leaves ${g.name} free`);
+  const off = (f) => Math.min(...terrain.roads.flatMap((r) => r.pts.slice(1).map(([x1, z1], i) => { const [x0, z0] = r.pts[i], u = x1 - x0, v = z1 - z0, k = Math.max(0, Math.min(1, ((f.x - x0) * u + (f.z - z0) * v) / (u * u + v * v || 1))); return Math.hypot(f.x - x0 - k * u, f.z - z0 - k * v); })));
+  for (const f of town.finds) assert.ok(off(f) > 25, `${f.id} is ${off(f).toFixed(0)} m from a road`);
 });
 
 test('nothing grows, lies or stands on a road or a path', () => {

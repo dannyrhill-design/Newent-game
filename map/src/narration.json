@@ -62,7 +62,7 @@
   "journey": [
     { "at": 73, "text": "The world famous Newent Onion Fayre once again spread joy to all who went." },
     { "at": 81, "text": "Some say the ghost train was the best they have ever ridden." },
-    { "at": 88, "text": "And a very few said it took them somewhere..." },
-    { "at": 93, "text": "Strange." }
+    { "at": 87.4, "text": "And very few said it took them..." },
+    { "at": 90.4, "text": "Somewhere strange." }
   ]
 }

@@ -3,7 +3,8 @@
 Kokoro-82M (Apache 2.0) speaks. Each voice is then given its character; the echo of the rooms is added by the game and by the films.
 The roar, and the weight under the laugh, are made from nothing: a rough, slow buzz sent through the shape of an enormous throat.
 To change words, change them here and run it again. Needs what map/tools/make_howto.py needs.
-Usage: voices.py <folder with the models> game|films <folder to write to>"""
+Usage: voices.py <folder with the models> game|town|films <folder to write to>
+`town` adds only the two lines heard above ground: at the grave, and when your life runs out."""
 import json, os, subprocess, sys
 import numpy as np, soundfile as sf
 from scipy.signal import butter, fftconvolve, resample, sosfilt, sosfiltfilt
@@ -111,7 +112,7 @@ def save(path, x, rate): subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f
 
 
 def for_game(mouth, game, rng):
-    told = {}; os.makedirs(game, exist_ok=True)
+    told = {}; os.makedirs(game, exist_ok=True)   # run `town` after this one: it adds to the same list
     def keep(name, x, text='', words=None): save(f'{game}/{name}.mp3', x, '64k'); told[name] = dict(text=text, length=round(len(x) / FS, 2)); told[name].update(dict(words=words) if words else {})
     x, w = mouth.say(GRAVE, {'bm_lewis': .5, 'bm_daniel': .5}, .8, 1.08, .65, .2, True); whisper, _ = mouth.say(GRAVE, 'af_nicole', .8, 1, .65, .2); whisper = resample(whisper, len(x)); keep('grave', finish(ghost(x + .3 * x.std() / whisper.std() * cut(whisper, 900, 'highpass'), rng, .12, .35)), GRAVE, w)
     x, w = mouth.say(LIFT, {'bf_emma': .6, 'bf_isabella': .4}, .86, 1.03, .5, .14, True); keep('lift', finish(x), LIFT, w)
@@ -119,6 +120,22 @@ def for_game(mouth, game, rng):
         for i, (text, voice) in enumerate(zip(lines, voices)): x, w = mouth.say(text, voice, .8, 1.06 if voice[1] == 'm' else 1.02, .55, .14, True); keep(f'soul-{name}-{i + 1}', finish(ghost(x, rng, .22 if voice != 'af_nicole' else .05)), text, w)
     for i, (text, voice) in enumerate(MURMURS): x, _ = mouth.say(text, voice, .6, 1.1, .1); x = np.r_[x[::-1], np.zeros(2400)] if i % 2 else x; keep(f'soul-idle-{i + 1}', finish(ghost(x[:int(3.8 * FS)], rng, .5, .5)) * .8)
     json.dump(told, open(f'{game}/voices.json', 'w'), indent=0); print(round(sum(v['length'] for v in told.values())), 'seconds for the game')
+
+
+def boom(mouth, text, speed, lower, rng, stress=1.):
+    """Said by something the size of a hill, under the ground: three depths of one voice, a blow of the earth beneath it, and a long dark echo."""
+    x, _ = mouth.say(text, LORD, speed, lower, .9, .3); loud = np.flatnonzero(np.abs(x) > .02 * np.abs(x).max()); x = np.r_[x[max(0, loud[0] - 300):loud[-1] + 1500], np.zeros(int(.2 * FS))]; n = len(x)
+    under = resample(mouth.say(text, LORD, speed, lower * 1.3, .9, .3)[0], n); t = np.arange(n) / FS; growl = cut(x * (.5 + .5 * np.sign(np.sin(2 * np.pi * 31 * t))), 420, 'lowpass')
+    y = x / x.std() + .7 * under / under.std() + .5 * growl / growl.std(); y = np.tanh(.55 * y); m = int(3.2 * FS); hall = cut(rng.normal(0, 1, m) * np.exp(-np.arange(m) / (.62 * FS)), 1800, 'lowpass'); hall[:int(.03 * FS)] = 0
+    y = np.r_[y, np.zeros(m)]; wet = fftconvolve(y, hall)[:len(y)]; k = np.arange(len(y)) / FS; blow = np.sin(2 * np.pi * (34 * k + 9 * np.exp(-k * 5))) * np.exp(-k * 2.2)
+    return finish(y + .55 * y.std() / wet.std() * wet + 1.5 * stress * y.std() * blow)
+
+
+def for_town(mouth, game, rng):
+    told = json.load(open(f'{game}/voices.json'))
+    for name, text, speed, lower in (('sees', 'He sees you.', .62, 1.5), ('mine', 'You... are... mine!', .6, 1.55)):
+        x = boom(mouth, text, speed, lower, rng); x *= .93 / np.abs(x).max(); save(f'{game}/{name}.mp3', x, '80k'); told[name] = dict(text=text.replace('...', ''), length=round(len(x) / FS, 2), words=[[0, text.replace('...', '')]]); print(name, told[name])
+    json.dump(told, open(f'{game}/voices.json', 'w'), indent=0)
 
 
 def for_films(mouth, film, rng):
@@ -133,4 +150,4 @@ def for_films(mouth, film, rng):
 
 
 if __name__ == '__main__':
-    models, what, folder = sys.argv[1:4]; dict(game=for_game, films=for_films)[what](Mouth(models), folder, np.random.default_rng(66))
+    models, what, folder = sys.argv[1:4]; dict(game=for_game, town=for_town, films=for_films)[what](Mouth(models), folder, np.random.default_rng(66))

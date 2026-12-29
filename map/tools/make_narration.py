@@ -18,9 +18,14 @@ TAIL = 2.2   # seconds of echo after the last word
 # how fast, how loud the whisperer and the echo are beside the voice: colder at the beginning, warmer once Newent is saved
 SPEED = dict(film=.92, lake=.9, fair=.92, full=.9, train=.86, token=.84, birds=.92, journey=.9, seek=.9); UNDER = dict(film=.22, train=.24, token=.24); ECHO = dict(film=.34, train=.36, token=.36); WARM_UNDER, WARM_ECHO = .08, .2
 
+# lines that lean on one word: how it is said, how fast beside the rest, and how much louder the leaned-on end is
+LEANS = {'Somewhere strange.': ('sˌʌmweə stɹˈeɪːndʒ.', .82, 1.45)}
+
 
 def line(k, rng, text, scene):
-    x = speak(k, text, VOICE, SPEED[scene] * LOWER); x = resample(x, int(len(x) * LOWER)); w = resample(speak(k, text, WHISPERER, SPEED[scene]), len(x))
+    said, slow, lean = LEANS.get(text, (text, 1, 1)); speed = SPEED[scene] * slow; own = text in LEANS
+    x = speak(k, said, VOICE, speed * LOWER, own); x = resample(x, int(len(x) * LOWER)); w = resample(speak(k, said, WHISPERER, speed, own), len(x))
+    if own: x = level(x * np.interp(np.linspace(0, 1, len(x)), [0, .38, .5, 1], [1, 1, lean, lean]))
     x = x + UNDER.get(scene, WARM_UNDER) * level(cut(w, 900, 'highpass')); n = len(x); dry = np.r_[x, np.zeros(int(TAIL * FS))]; both = []
     for _ in range(2):   # each ear gets its own room
         wet = cut(fftconvolve(dry, hall(rng, 2.6))[:len(dry)], 180, 'highpass'); both.append(dry + ECHO.get(scene, WARM_ECHO) * wet / np.sqrt((wet[:n] ** 2).mean()))

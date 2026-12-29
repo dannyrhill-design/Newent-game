@@ -21,8 +21,8 @@ def level(x): return x / np.sqrt((x ** 2).mean())
 def cut(x, f, kind): return sosfiltfilt(butter(2, f, kind, fs=FS, output='sos'), x)
 
 
-def speak(k, text, voice, speed):
-    x, fs = k.create(text, voice=voice, speed=speed, lang='en-gb' if voice[0] == 'b' else 'en-us'); assert fs == FS
+def speak(k, text, voice, speed, phonemes=False):
+    x, fs = k.create(text, voice=voice, speed=speed, lang='en-gb' if voice[0] == 'b' else 'en-us', is_phonemes=phonemes); assert fs == FS
     return level(trim(x.astype(float)))
 
 

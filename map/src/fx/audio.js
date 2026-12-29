@@ -166,6 +166,17 @@ export class Sound {
   /** Two heartbeats, as a scarecrow takes a second of your life. */
   heartbeat() { if (!this.ctx) return; for (const [d, v] of [[0, 1], [0.24, 0.7]]) { this.slide('sine', 74, 38, 0.6 * v, 0.2, 0, d, 0.012); this.burst(this.brown, 'lowpass', 150, 60, 0.6 * v, 0.14, 0, 0.01, d); } }
 
+  /** 'rumble': far off and low. 'clap': right overhead. 'storm': strike after strike for some seconds, at the times of fx/storm.js. */
+  thunder(kind, strikes = []) {
+    if (!this.ctx) return; this.close(() => {
+      const roll = (at, v, long, f = 150) => { for (let i = 0; i < 5; i++) this.burst(this.brown, 'lowpass', f * (0.8 + Math.random() * 0.6), 38, v * (1 - i * 0.13) * (0.75 + Math.random() * 0.4), long * (0.45 + Math.random() * 0.3), (Math.random() - 0.5) * 1.2, 0.18 + Math.random() * 0.3, at + (i * long) / 8); this.slide('sine', 44, 27, 0.2 * v, long * 0.8, 0, at, 0.3); };
+      const clap = (at, v, pan) => { for (let i = 0; i < 4; i++) this.burst(this.white, 'highpass', 2600 - i * 500, 500, 0.5 * v * (1 - i * 0.18), 0.1 + i * 0.05, pan, 0.002, at + i * 0.045 + Math.random() * 0.02); this.burst(this.white, 'lowpass', 3800, 160, 0.75 * v, 0.9, pan, 0.003, at + 0.02); this.burst(this.brown, 'lowpass', 900, 45, 2.6 * v, 1.9, pan * 0.5, 0.008, at + 0.03); };
+      if (kind === 'rumble') roll(0.2, 0.85, 5.5, 110);
+      if (kind === 'clap') { clap(0.05, 1, 0.1); roll(0.4, 1.5, 6.5, 230); }
+      if (kind === 'storm') { for (const [at, b, way] of strikes) { clap(at + 0.12 * (1.4 - b), 0.55 + 0.45 * b, -Math.sin(way)); roll(at + 0.4, 0.9 * b, 3.6, 220); } this.burst(this.brown, 'lowpass', 190, 45, 1.3, 9, 0, 1.2); }
+    });
+  }
+
   /** The end: everything sinks. */
   over() { if (!this.ctx) return; for (const f of [147, 175, 220]) { this.slide('sawtooth', f, f / 4, 0.05, 4.5, 0, 0, 0.1); this.slide('sine', f / 2, f / 8, 0.2, 5, 0, 0, 0.1); } this.bell({ near: 0.6, pan: 0 }); }
 

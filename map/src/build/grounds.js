@@ -143,7 +143,7 @@ export class GroundsView {
 
   /** A scarecrow: a body of straw on bones, held in one pose. It is only ever put into another while nobody sees it. */
   scarecrow(kit, q, o) {
-    const look = q.look + 1, body = clone(kit.of.get(`scarecrow-${look}`)), mix = new THREE.AnimationMixer(body), near = [], light = []; body.matrixAutoUpdate = false; o.add(body);
+    const look = q.look + 1, body = clone(kit.of.get(`scarecrow-${look}`)), mix = new THREE.AnimationMixer(body), near = [], light = []; body.matrixAutoUpdate = false; o.add(body); q.body = body;
     body.traverse((m) => { if (!m.isMesh) return; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; let p = m; while (p && !/-(near|far)/.test(p.name)) p = p.parent; (/-far/.test(p?.name) ? light : near).push(m); }); let held = '';
     this.walkers.push((eye, far) => {
       const d = Math.hypot(q.x - eye.x, q.z - eye.z), on = d < far + 5 && !q.gone, close = d < CLOSE; body.visible = on; if (!on) return; for (const m of near) m.visible = close; for (const m of light) m.visible = !close;

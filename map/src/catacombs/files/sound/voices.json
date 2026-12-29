@@ -1618,5 +1618,25 @@
 "soul-idle-4": {
 "text": "",
 "length": 2.82
+},
+"sees": {
+"text": "He sees you.",
+"length": 5.19,
+"words": [
+[
+0,
+"He sees you."
+]
+]
+},
+"mine": {
+"text": "You are mine!",
+"length": 5.43,
+"words": [
+[
+0,
+"You are mine!"
+]
+]
 }
 }

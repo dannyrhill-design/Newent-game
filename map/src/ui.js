@@ -36,10 +36,11 @@ export function bindUI() {
   // the collection: a picture of each thing found, and a gap for each one still out there
   const shelf = $('#collection'); let shut = null, from = null;
   const closeShelf = () => { if (!shut) return; const f = shut; shut = null; shelf.hidden = true; from?.focus?.(); from = null; f(); };
-  const openShelf = (finds, has, pictures, onClose) => {
+  const openShelf = (finds, has, pictures, worn, onClose) => {
     if (shut) return; shut = onClose; from = body.dataset.state === 'playing' ? null : document.activeElement; const n = finds.filter((f) => has(f.id)).length;
     shelf.querySelector('p').textContent = `${n || 'None'}${n ? ' collected' : ' collected yet'}.${n === finds.length ? ' There are no more.' : ` Any ${NEEDED} are enough to save Newent. To do everything, find ${FULL} and solve every puzzle.`}`;
     shelf.querySelector('ul').replaceChildren(...finds.map((f) => { const li = document.createElement('li'), put = (tag, o) => li.append(Object.assign(document.createElement(tag), o)); if (has(f.id)) { put('img', { src: `${pictures}${f.id}.webp`, alt: '' }); put('b', { textContent: f.name }); put('small', { textContent: f.about }); } else { li.className = 'gap'; put('i', {}); put('b', { textContent: 'Not found yet' }); } return li; }));
+    const on = shelf.querySelector('.worn'); on.hidden = !worn.length; on.querySelector('dl').replaceChildren(...worn.flatMap((w) => [Object.assign(document.createElement('dt'), { textContent: w.name }), Object.assign(document.createElement('dd'), { textContent: w.about })]));
     shelf.hidden = false; shelf.scrollTop = 0; shelf.querySelector('button').focus({ preventScroll: true });
   };
   shelf.querySelector('button').onclick = closeShelf; for (const b of document.querySelectorAll('.finds')) tap(b, () => cb.collection?.());
