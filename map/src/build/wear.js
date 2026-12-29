@@ -4,11 +4,12 @@ import { lit, ROOM_LAYER } from '../fx/pub.js';
 
 /** Where the eye and the boots are hidden, in their shops' own metres: { shop, at, turn, look: where to aim }. */
 export const HIDDEN = {
-  eye: { shop: 'eyes', at: [0, 0.96, -7.6], turn: Math.PI, aim: 0.05 },
+  eye: { shop: 'eyes', at: [0, 0.96, -7.6], turn: 0, aim: 0.05 },
   boots: { shop: 'boots', at: [3.35, 0, -7.7], turn: -0.7, aim: 0.18 },
 };
 /** The hat on the scarecrow's head: above and behind the head's joint, and which of them wears it. */
 export const WEARER = { look: 3, joint: 'head-4', up: 0.222, back: -0.016 };
+const UPWARDS = new THREE.Matrix4().makeTranslation(0, 0.062, 0).multiply(new THREE.Matrix4().makeRotationX(-0.55)).multiply(new THREE.Matrix4().makeTranslation(0, -0.062, 0)); // the eye looks up at you from its shelf
 const GLOW = new THREE.Color(0.1, 1, 0.42), v = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
 
 /** Draws the three things that can be worn, for as long as they are still where they were hidden. */
@@ -26,7 +27,7 @@ export class WearView {
   /** `inside`: the shop you are in, if any; `eye`: where you are. */
   update(t, inside, eye, calm) {
     for (const [name, { shop, at, turn }] of Object.entries(HIDDEN)) {
-      if (inside === shop) this.fetch(name, (body) => { body.traverse((o) => { o.layers.set(ROOM_LAYER); if (o.isMesh) { o.material = lit(o.material); o.castShadow = o.receiveShadow = true; } }); body.position.set(...at); body.rotation.y = turn; this.shops.all[shop].group.add(body); if (this.shops.light.key?.shadow) this.shops.light.key.shadow.needsUpdate = true; });
+      if (inside === shop) this.fetch(name, (body) => { body.traverse((o) => { o.layers.set(ROOM_LAYER); if (o.isMesh) { o.material = lit(o.material); o.castShadow = o.receiveShadow = true; } if (o.name === 'eye_1') o.applyMatrix4(UPWARDS); }); body.position.set(...at); body.rotation.y = turn; this.shops.all[shop].group.add(body); if (this.shops.light.key?.shadow) this.shops.light.key.shadow.needsUpdate = true; });
       const body = this.made[name]; if (body) body.visible = !this.wear[name];
     }
     if (!this.scarecrow) return; const { x, y, z } = this.scarecrow, d = Math.hypot(x - eye.x, z - eye.z), on = d < 90 && !this.wear.hat; if (on) this.fetch('hat', (body) => { this.felt = []; body.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; this.weather(o.material); o.material.emissive = GLOW.clone(); o.material.emissiveIntensity = 0; this.felt.push(o.material); }); this.scene.add(body); });

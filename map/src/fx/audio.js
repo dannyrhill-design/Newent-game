@@ -79,7 +79,7 @@ export class Sound {
   organ(at, speed = 1) { if (!this.ctx || !this.ear) return; (this.pipes ??= new Organ(this.ctx, this.out)).update(this.from(at.x, at.z), Math.hypot(at.x - this.ear.x, at.z - this.ear.z), speed); }
 
   /** A note that slides from f0 to f1. */
-  slide(type, f0, f1, peak, dur, pan = 0, delay = 0, attack = 0.02) { const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); p.pan.value = pan; o.connect(g).connect(p).connect(this.out); o.start(t); o.stop(t + dur + 0.05); }
+  slide(type, f0, f1, peak, dur, pan = 0, delay = 0, attack = 0.02) { const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); p.pan.value = pan; o.connect(g).connect(p).connect(this.into); o.start(t); o.stop(t + dur + 0.05); }
 
   /** The thing in the lake: bubbles and a groan from below, then the water breaking, the slap, and the swallow as it goes. */
   deep = {
@@ -126,7 +126,7 @@ export class Sound {
   /** A tiny glassy note as an orb goes out. */
   chime(near) {
     if (!this.ctx) return; const c = this.ctx, t = c.currentTime, f = [1175, 1397, 1568, 1760, 2093][Math.floor(Math.random() * 5)];
-    for (const [k, v] of [[1, 0.035], [2.76, 0.012]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * near * near, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4 / k); o.connect(g).connect(this.out); o.start(t); o.stop(t + 1.5); }
+    for (const [k, v] of [[1, 0.035], [2.76, 0.012]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * near * near, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4 / k); o.connect(g).connect(this.into); o.start(t); o.stop(t + 1.5); }
   }
 
   /** Knuckles on thick glass, and the whole globe ringing after it. */
