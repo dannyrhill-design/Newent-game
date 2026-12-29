@@ -41,6 +41,12 @@ export class Patrons {
     for (const e of all) await this.fetch(room, e, 'near');
   }
 
+  /** Where somebody's head is now, or null while they are not here. */
+  head(room, id) { const e = this.rooms[room]?.find((o) => o.id === id), h = e?.on?.head; if (!h) return null; h.getWorldPosition(v); return { x: v.x, y: v.y + 0.1, z: v.z }; }
+
+  /** Somebody's lips move while `k` (0 to 1) is more than nothing. */
+  mouth(e, k) { e.on.body.traverse((m) => { const i = m.morphTargetDictionary?.open; if (i !== undefined) m.morphTargetInfluences[i] = k; }); }
+
   show(room, eye) { for (const e of this.rooms[room] || []) { e.d = Math.hypot(eye.x - e.o.position.x, eye.z - e.o.position.z); const close = e.near && (e.d < CLOSE + (e.on === e.near ? 1 : 0) || !e.far), on = close ? e.near : e.far; if (on && e.on && on !== e.on) on.act.time = e.on.act.time % on.act.getClip().duration; for (const k of [e.near, e.far]) if (k) k.body.visible = k === on; e.on = on; } }
 
   /** `room`: the id of the pub you are in, or null. */
@@ -48,7 +54,7 @@ export class Patrons {
     this.eye = eye; if (!room || !this.rooms[room]) return; if (this.now !== room) { this.now = room; this.fill(room); }
     this.show(room, eye);
     for (const e of this.rooms[room]) {
-      if (!e.on) continue; e.on.mix.update(dt); if (!e.on.head || e.sleeps) continue;
+      if (!e.on) continue; e.on.mix.update(dt); if (this.speaks?.id === e.id) this.mouth(e, this.speaks.k); if (!e.on.head || e.sleeps) continue;
       const off = wrap(Math.atan2(eye.x - e.o.position.x, eye.z - e.o.position.z) - e.face), want = e.d < GLANCE && Math.abs(off) < 1.5 ? Math.max(-0.75, Math.min(0.75, off * 0.8)) : 0; e.look += (want - e.look) * Math.min(1, dt * 2.6); if (Math.abs(e.look) < 0.004) continue;
       const h = e.on.head; h.parent.updateWorldMatrix(true, false); h.parent.matrixWorld.decompose(v, p, new THREE.Vector3()); h.quaternion.premultiply(q.setFromAxisAngle(up, e.look).multiply(p).premultiply(p.clone().invert())); h.updateMatrixWorld(true);
     }

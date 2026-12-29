@@ -1,0 +1,1410 @@
+{
+"tavern-red-1": {
+"says": "They sell eyes in the Shambles, they do. One of 'em sees more than the one you were born with.",
+"w": [
+0.0,
+5.0
+],
+"m": [
+0.0,
+5.92
+]
+},
+"tavern-red-2": {
+"says": "Go to the glass eye shop in the Shambles and pick up the eye. Then look at your map. You'll thank me.",
+"w": [
+0.0,
+5.73
+],
+"m": [
+0.0,
+6.43
+]
+},
+"tavern-red-3": {
+"says": "There's a boot shop in the Shambles. Find the pair that wants to run, and you'll be faster for good.",
+"w": [
+0.0,
+5.45
+],
+"m": [
+0.0,
+6.15
+]
+},
+"tavern-red-4": {
+"says": "One of them scarecrows has a finer hat than the others. Shines, so they say, to them with the right eye.",
+"w": [
+0.0,
+5.89
+],
+"m": [
+0.0,
+7.01
+]
+},
+"tavern-red-5": {
+"says": "The scarecrow with the doll's head, out in the east field. With the glass eye you can take his hat, and the birds will leave you be.",
+"w": [
+0.0,
+7.13
+],
+"m": [
+0.0,
+8.23
+]
+},
+"tavern-red-6": {
+"says": "The coffin maker digs deeper than any coffin needs. Ask yourself why.",
+"w": [
+0.0,
+4.61
+],
+"m": [
+0.0,
+4.97
+]
+},
+"tavern-red-7": {
+"says": "There's a grave out behind the last cages, where the birds of prey are kept. It looks like nothing at all, till you've a glass eye in.",
+"w": [
+0.0,
+7.34
+],
+"m": [
+0.0,
+8.42
+]
+},
+"tavern-red-8": {
+"says": "I put a token in a machine once and a red one fell out, with a clown on it. I threw it on the fire. It laughed.",
+"w": [
+0.0,
+6.56
+],
+"m": [
+0.0,
+7.7
+]
+},
+"tavern-blue-1": {
+"says": "Find five of the old treasures and the onion fair wakes up again. Five, mind. Not four.",
+"w": [
+0.0,
+5.77
+],
+"m": [
+0.0,
+6.49
+]
+},
+"tavern-blue-2": {
+"says": "Five is a feast. Ten, and something with feathers takes notice.",
+"w": [
+0.0,
+4.1
+],
+"m": [
+0.0,
+4.64
+]
+},
+"tavern-blue-3": {
+"says": "There's eleven treasures out there, not ten. Folk stop counting too soon.",
+"w": [
+0.0,
+4.5
+],
+"m": [
+0.0,
+5.04
+]
+},
+"tavern-blue-4": {
+"says": "Past the scarecrow field there's a stone shell that birds bathe in. Keep walking when you want to turn back.",
+"w": [
+0.0,
+5.92
+],
+"m": [
+0.0,
+6.79
+]
+},
+"tavern-blue-5": {
+"says": "West, where nobody ploughs any more, there's an arch with no house to go with it.",
+"w": [
+0.0,
+4.8
+],
+"m": [
+0.0,
+5.19
+]
+},
+"tavern-blue-6": {
+"says": "A little stone fellow stands in the wild ground behind Church Street. Rude face. I like him.",
+"w": [
+0.0,
+5.89
+],
+"m": [
+0.0,
+6.67
+]
+},
+"tavern-blue-7": {
+"says": "I heard a cat in the rough grass between Culver Street and the lake. Never moved a whisker.",
+"w": [
+0.0,
+5.18
+],
+"m": [
+0.0,
+5.93
+]
+},
+"tavern-blue-8": {
+"says": "Go to the far corner, north and west, for a stone like a mushroom. My grandfather sat on it.",
+"w": [
+0.0,
+5.65
+],
+"m": [
+0.0,
+6.56
+]
+},
+"tavern-green-1": {
+"says": "You'll solve nothing till you've met the Beast. He's down by the lake, and he's a gentleman.",
+"w": [
+0.0,
+4.8
+],
+"m": [
+0.0,
+5.45
+]
+},
+"tavern-green-2": {
+"says": "In the curtain maze under the Market House, stand still. A pale finger will show you the way.",
+"w": [
+0.0,
+5.37
+],
+"m": [
+0.0,
+6.28
+]
+},
+"tavern-green-3": {
+"says": "Two that quarrel can't be left on the bank together. So who's the peacemaker? Take that one over first.",
+"w": [
+0.0,
+6.25
+],
+"m": [
+0.0,
+6.53
+]
+},
+"tavern-green-4": {
+"says": "Twelve capsules and one that's wrong. Three weighings, no more. Don't waste the first.",
+"w": [
+0.0,
+5.07
+],
+"m": [
+0.0,
+5.75
+]
+},
+"tavern-green-5": {
+"says": "At the health centre, weigh four against four, and leave four in the dish. Don't fiddle about with one and one.",
+"w": [
+0.0,
+6.08
+],
+"m": [
+0.0,
+7.01
+]
+},
+"tavern-green-6": {
+"says": "The fortune teller asks what you already know. It's daft folk who go looking for the answer.",
+"w": [
+0.0,
+5.45
+],
+"m": [
+0.0,
+6.03
+]
+},
+"tavern-green-7": {
+"says": "The broken picture in the church: do the edges first. That's how my mother did it.",
+"w": [
+0.0,
+4.97
+],
+"m": [
+0.0,
+5.54
+]
+},
+"tavern-green-8": {
+"says": "Every flower goes home to its own vase. You'll know the puzzle's beaten when the flower's in your hand.",
+"w": [
+0.0,
+5.6
+],
+"m": [
+0.0,
+6.31
+]
+},
+"tavern-purple-1": {
+"says": "The thing in the lake has a name. It's Brenda. Mind your manners and use it.",
+"w": [
+0.0,
+4.53
+],
+"m": [
+0.0,
+4.92
+]
+},
+"tavern-purple-2": {
+"says": "The church roof came down under the snow in sixteen seventy-four, just after evensong. Not a soul was hurt.",
+"w": [
+0.0,
+6.87
+],
+"m": [
+0.0,
+7.53
+]
+},
+"tavern-purple-3": {
+"says": "King Charles the Second sent sixty tonnes of oak to build our church up again. Decent of him.",
+"w": [
+0.0,
+5.67
+],
+"m": [
+0.0,
+6.57
+]
+},
+"tavern-purple-4": {
+"says": "We're in the Domesday Book, we are. They spelled it wrong.",
+"w": [
+0.0,
+3.27
+],
+"m": [
+0.0,
+3.62
+]
+},
+"tavern-purple-5": {
+"says": "Every September they'd race to eat a raw onion. Champions cry the same as anybody.",
+"w": [
+0.0,
+5.41
+],
+"m": [
+0.0,
+6.23
+]
+},
+"tavern-purple-6": {
+"says": "I've drunk here three hundred years and the door has never once been in the same place.",
+"w": [
+0.0,
+5.05
+],
+"m": [
+0.0,
+5.41
+]
+},
+"tavern-purple-7": {
+"says": "Never play cards with a goblin. We cheat, and then we sulk.",
+"w": [
+0.0,
+3.8
+],
+"m": [
+0.0,
+4.42
+]
+},
+"tavern-purple-8": {
+"says": "If a tree says titmouse to you, say it back. It's only polite.",
+"w": [
+0.0,
+4.08
+],
+"m": [
+0.0,
+4.5
+]
+},
+"roadhouse-red-1": {
+"says": "The eye does not blink. It waits in a shop full of others that do not blink.",
+"w": [
+2.72,
+8.29
+],
+"m": [
+2.72,
+9.49
+]
+},
+"roadhouse-red-2": {
+"says": "Take the glass eye from the eye shop. When you wear it, the map will begin to ring.",
+"w": [
+2.72,
+8.51
+],
+"m": [
+2.72,
+9.77
+]
+},
+"roadhouse-red-3": {
+"says": "There are shoes that remember running. They are standing very still, among other shoes.",
+"w": [
+2.72,
+8.8
+],
+"m": [
+2.72,
+10.03
+]
+},
+"roadhouse-red-4": {
+"says": "The scarecrow with the head of a doll wears a hat. The hat is glowing. The birds do not like it.",
+"w": [
+2.72,
+10.07
+],
+"m": [
+2.72,
+10.92
+]
+},
+"roadhouse-red-5": {
+"says": "There is a room underneath the room. The man who makes the coffins has the doors.",
+"w": [
+2.72,
+8.47
+],
+"m": [
+2.72,
+9.87
+]
+},
+"roadhouse-red-6": {
+"says": "In the coffin maker's shop there are two great doors. They go down. He is down there too.",
+"w": [
+2.72,
+9.25
+],
+"m": [
+2.72,
+10.44
+]
+},
+"roadhouse-red-7": {
+"says": "There is a stone where the owls sit. It says nothing. With another eye, it says everything.",
+"w": [
+2.72,
+9.44
+],
+"m": [
+2.72,
+10.46
+]
+},
+"roadhouse-red-8": {
+"says": "The clown is red. The train is patient. All eleven must come with you, or it will not stop.",
+"w": [
+2.72,
+9.76
+],
+"m": [
+2.72,
+11.11
+]
+},
+"roadhouse-blue-1": {
+"says": "Five is the smell of onions, and music, and everybody dancing at once.",
+"w": [
+2.72,
+8.26
+],
+"m": [
+2.72,
+9.38
+]
+},
+"roadhouse-blue-2": {
+"says": "When you hear the second thunder, count your fingers. Then look up, for wings.",
+"w": [
+2.72,
+8.18
+],
+"m": [
+2.72,
+9.26
+]
+},
+"roadhouse-blue-3": {
+"says": "There are eleven. When you hold the eleventh, the sky will clap for you.",
+"w": [
+2.72,
+7.55
+],
+"m": [
+2.72,
+8.77
+]
+},
+"roadhouse-blue-4": {
+"says": "She has no arms. She is beyond the water, where the trees are talking about her.",
+"w": [
+2.72,
+8.28
+],
+"m": [
+2.72,
+9.16
+]
+},
+"roadhouse-blue-5": {
+"says": "The lady with the veil stands at the edge of the forest. Do not ask to see her face.",
+"w": [
+2.72,
+8.68
+],
+"m": [
+2.72,
+9.76
+]
+},
+"roadhouse-blue-6": {
+"says": "Somebody is bathing in the woods over the lake. She has been bathing for a hundred years.",
+"w": [
+2.72,
+9.17
+],
+"m": [
+2.72,
+10.2
+]
+},
+"roadhouse-blue-7": {
+"says": "Cross the line where the train sings. On the other side there is a bath for birds.",
+"w": [
+2.72,
+8.52
+],
+"m": [
+2.72,
+9.69
+]
+},
+"roadhouse-blue-8": {
+"says": "He has a sling on his shoulder and he is cold. Look for a hill below the Crofts.",
+"w": [
+2.72,
+8.26
+],
+"m": [
+2.72,
+9.46
+]
+},
+"roadhouse-green-1": {
+"says": "The one with the kind voice is by the water. Nothing opens until he has seen you.",
+"w": [
+2.72,
+8.98
+],
+"m": [
+2.72,
+10.5
+]
+},
+"roadhouse-green-2": {
+"says": "The curtains are blue. If you hurry, they are only curtains. If you wait, somebody points.",
+"w": [
+2.72,
+9.18
+],
+"m": [
+2.72,
+10.27
+]
+},
+"roadhouse-green-3": {
+"says": "The middle one goes first. The middle one always goes first. It is a green room.",
+"w": [
+2.72,
+8.79
+],
+"m": [
+2.72,
+9.97
+]
+},
+"roadhouse-green-4": {
+"says": "There are twelve. One of them is lying. Four sit on the left. Four sit on the right. Four are watching.",
+"w": [
+2.72,
+9.41
+],
+"m": [
+2.72,
+11.34
+]
+},
+"roadhouse-green-5": {
+"says": "The fortune teller is behind the yellow light. She laughs when you are wrong. The answer was in your head.",
+"w": [
+2.72,
+10.19
+],
+"m": [
+2.72,
+11.54
+]
+},
+"roadhouse-green-6": {
+"says": "The picture broke because somebody looked at it. Begin where it ends.",
+"w": [
+2.72,
+8.01
+],
+"m": [
+2.72,
+8.78
+]
+},
+"roadhouse-green-7": {
+"says": "In the church, find the straight sides first. The middle will come when it is called.",
+"w": [
+2.72,
+8.38
+],
+"m": [
+2.72,
+9.27
+]
+},
+"roadhouse-green-8": {
+"says": "Five flowers. Five doors. I dreamed them in the wrong order, and it was the right order.",
+"w": [
+2.72,
+9.12
+],
+"m": [
+2.72,
+10.62
+]
+},
+"roadhouse-purple-1": {
+"says": "The lake dreams of a woman called Brenda. She has more arms than you.",
+"w": [
+2.72,
+7.91
+],
+"m": [
+2.72,
+8.79
+]
+},
+"roadhouse-purple-2": {
+"says": "There is an onion in my hand. It is telling me about nineteen seventy-one.",
+"w": [
+2.72,
+8.56
+],
+"m": [
+2.72,
+9.98
+]
+},
+"roadhouse-purple-3": {
+"says": "Three hundred and fifty years ago the snow sat down upon the church. The roof got out of its way.",
+"w": [
+2.72,
+10.01
+],
+"m": [
+2.72,
+11.46
+]
+},
+"roadhouse-purple-4": {
+"says": "We are inside a glass ball. Sometimes a hand picks us up. It is a very large hand.",
+"w": [
+2.72,
+9.7
+],
+"m": [
+2.72,
+11.06
+]
+},
+"roadhouse-purple-5": {
+"says": "The daffodils here are wild. They were wild before anybody was watching.",
+"w": [
+2.72,
+8.23
+],
+"m": [
+2.72,
+9.14
+]
+},
+"roadhouse-purple-6": {
+"says": "In the great book of the king, this town is written as Noent. No, went. It went.",
+"w": [
+2.72,
+8.57
+],
+"m": [
+2.72,
+9.77
+]
+},
+"roadhouse-purple-7": {
+"says": "The song you are hearing has not been sung yet.",
+"w": [
+2.72,
+6.01
+],
+"m": [
+2.72,
+6.78
+]
+},
+"roadhouse-purple-8": {
+"says": "My cards say you left a tap running. It is not your tap.",
+"w": [
+2.72,
+7.08
+],
+"m": [
+2.72,
+7.9
+]
+},
+"gastro-red-1": {
+"says": "Oh, you have to go to that glass eye place in the Shambles. I got one. My map basically pings now.",
+"w": [
+0.0,
+5.78
+],
+"m": [
+0.0,
+5.59
+]
+},
+"gastro-red-2": {
+"says": "Honestly? The best view in Newent isn't a place. It's an accessory.",
+"w": [
+0.0,
+3.83
+],
+"m": [
+0.0,
+3.69
+]
+},
+"gastro-red-3": {
+"says": "The boot shop in the Shambles has this one pair. Ten per cent faster, no training plan.",
+"w": [
+0.0,
+5.06
+],
+"m": [
+0.0,
+4.96
+]
+},
+"gastro-red-4": {
+"says": "Someone jogged past me on Broad Street like I was standing still. Vintage boots. I was furious.",
+"w": [
+0.0,
+5.66
+],
+"m": [
+0.0,
+5.38
+]
+},
+"gastro-red-5": {
+"says": "Scarecrow chic is having a moment. One hat out there is literally glowing.",
+"w": [
+0.0,
+4.32
+],
+"m": [
+0.0,
+4.21
+]
+},
+"gastro-red-6": {
+"says": "The coffin maker's, in the Shambles? Look for the great big doors. The cellar is not on the menu.",
+"w": [
+0.0,
+5.19
+],
+"m": [
+0.0,
+5.15
+]
+},
+"gastro-red-7": {
+"says": "Walk past the last cages at the birds of prey place. There's a grave there. You need the glass eye to see it properly.",
+"w": [
+0.0,
+6.38
+],
+"m": [
+0.0,
+6.14
+]
+},
+"gastro-red-8": {
+"says": "People say there's a train that'll take you somewhere no one reviews. You'd need a very rare token.",
+"w": [
+0.0,
+5.53
+],
+"m": [
+0.0,
+5.44
+]
+},
+"gastro-blue-1": {
+"says": "Get five collectables and the Onion Fayre comes back. Full festival, big top, the lot.",
+"w": [
+0.0,
+5.29
+],
+"m": [
+0.0,
+5.13
+]
+},
+"gastro-blue-2": {
+"says": "Ten collectables gets you the birds of prey ending. You don't even have to do the puzzles.",
+"w": [
+0.0,
+4.92
+],
+"m": [
+0.0,
+4.63
+]
+},
+"gastro-blue-3": {
+"says": "Everyone stops at ten. There are eleven. Just saying.",
+"w": [
+0.0,
+3.21
+],
+"m": [
+0.0,
+3.07
+]
+},
+"gastro-blue-4": {
+"says": "There's a gorgeous pergola behind Broad Street, just out of sight. Perfect light.",
+"w": [
+0.0,
+4.7
+],
+"m": [
+0.0,
+4.53
+]
+},
+"gastro-blue-5": {
+"says": "Stone cat, rough ground, between Culver Street and the lake. He's got more followers than me.",
+"w": [
+0.0,
+4.97
+],
+"m": [
+0.0,
+4.83
+]
+},
+"gastro-blue-6": {
+"says": "She's a classic. No arms, great cheekbones, terrible postcode. Way out past the lake, north and east.",
+"w": [
+0.0,
+5.95
+],
+"m": [
+0.0,
+5.75
+]
+},
+"gastro-blue-7": {
+"says": "Big marble guy, no clothes, on the hill below the Crofts. You can't miss him, but people do.",
+"w": [
+0.0,
+5.12
+],
+"m": [
+0.0,
+5.08
+]
+},
+"gastro-blue-8": {
+"says": "If you're still on the road, you're in the wrong place. All the good stuff is off the path.",
+"w": [
+0.0,
+4.41
+],
+"m": [
+0.0,
+4.28
+]
+},
+"gastro-green-1": {
+"says": "Have you met the Beast yet? He's at the lake. You have to say hi to him before any puzzle will open.",
+"w": [
+0.0,
+5.46
+],
+"m": [
+0.0,
+5.28
+]
+},
+"gastro-green-2": {
+"says": "Curtain maze tip: stop walking. Seriously, just stand there and a ghostly finger points the way.",
+"w": [
+0.0,
+5.6
+],
+"m": [
+0.0,
+5.3
+]
+},
+"gastro-green-3": {
+"says": "The river one at the library is a dinner party. Who can't sit next to who?",
+"w": [
+0.0,
+4.0
+],
+"m": [
+0.0,
+4.0
+]
+},
+"gastro-green-4": {
+"says": "At the library, take the one that upsets both the others across first. Then it's easy.",
+"w": [
+0.0,
+4.87
+],
+"m": [
+0.0,
+4.66
+]
+},
+"gastro-green-5": {
+"says": "For the antidote, weigh four against four. If it balances, it's one of the other four. Science.",
+"w": [
+0.0,
+4.85
+],
+"m": [
+0.0,
+4.88
+]
+},
+"gastro-green-6": {
+"says": "The fortune teller at the Circle Club is so rude. Also, she never asks anything you don't know.",
+"w": [
+0.0,
+5.66
+],
+"m": [
+0.0,
+5.29
+]
+},
+"gastro-green-7": {
+"says": "The picture in the church is a jigsaw with a timer. Edges first, then colours.",
+"w": [
+0.0,
+4.71
+],
+"m": [
+0.0,
+4.44
+]
+},
+"gastro-green-8": {
+"says": "Finish a puzzle, get a flower. The five colours go really well together, actually.",
+"w": [
+0.0,
+4.59
+],
+"m": [
+0.0,
+4.39
+]
+},
+"gastro-purple-1": {
+"says": "The monster in the lake is called Brenda. She's lovely. Do not swim with her.",
+"w": [
+0.0,
+4.14
+],
+"m": [
+0.0,
+4.07
+]
+},
+"gastro-purple-2": {
+"says": "Newent's in the Golden Triangle. For daffodils, not the other thing.",
+"w": [
+0.0,
+3.97
+],
+"m": [
+0.0,
+3.87
+]
+},
+"gastro-purple-3": {
+"says": "Foley Road used to claim it was the largest cul-de-sac in Europe. Imagine the bin days.",
+"w": [
+0.0,
+5.28
+],
+"m": [
+0.0,
+5.18
+]
+},
+"gastro-purple-4": {
+"says": "The National Birds of Prey Centre was just up the road, near Cliffords Mesne. Proper owls.",
+"w": [
+0.0,
+5.23
+],
+"m": [
+0.0,
+5.12
+]
+},
+"gastro-purple-5": {
+"says": "The Onion Fayre is every September. There's an onion eating contest. No starter, no dessert.",
+"w": [
+0.0,
+5.85
+],
+"m": [
+0.0,
+5.74
+]
+},
+"gastro-purple-6": {
+"says": "The church roof fell in under the snow in sixteen seventy-four. The new one was finished in about five years.",
+"w": [
+0.0,
+6.02
+],
+"m": [
+0.0,
+5.69
+]
+},
+"gastro-purple-7": {
+"says": "This beer has notes of moss, regret and grapefruit. It's nine pounds.",
+"w": [
+0.0,
+4.15
+],
+"m": [
+0.0,
+4.07
+]
+},
+"gastro-purple-8": {
+"says": "I asked for sourdough and the chef just stared at me. I think he was made of sourdough.",
+"w": [
+0.0,
+4.59
+],
+"m": [
+0.0,
+4.42
+]
+},
+"glam-red-1": {
+"says": "Get yourself to the glass eye shop in the Shambles, sweetheart. Everything looks better with a new eye!",
+"w": [
+0.0,
+6.16
+],
+"m": [
+0.0,
+5.82
+]
+},
+"glam-red-2": {
+"says": "Bette Davis eyes? Try just the one, darling. It's made of glass and it sees for miles.",
+"w": [
+0.0,
+5.86
+],
+"m": [
+0.0,
+5.22
+]
+},
+"glam-red-3": {
+"says": "These boots are for dancing, but the ones in the Shambles boot shop are for running!",
+"w": [
+0.0,
+4.99
+],
+"m": [
+0.0,
+4.63
+]
+},
+"glam-red-4": {
+"says": "Doll-faced scarecrow, east field, fabulous hat. Wear the glass eye or you'll never see it glow.",
+"w": [
+0.0,
+6.57
+],
+"m": [
+0.0,
+6.1
+]
+},
+"glam-red-5": {
+"says": "Think this club goes deep? The coffin maker's got a basement with no last orders.",
+"w": [
+0.0,
+5.42
+],
+"m": [
+0.0,
+5.03
+]
+},
+"glam-red-6": {
+"says": "There's a stone by the bird cages that only lights up for certain people. Very exclusive.",
+"w": [
+0.0,
+5.88
+],
+"m": [
+0.0,
+5.53
+]
+},
+"glam-red-7": {
+"says": "Play the fruit machines, honey. A red token with a clown on it is one in a hundred, and it's worth a train ride.",
+"w": [
+0.0,
+7.02
+],
+"m": [
+0.0,
+6.63
+]
+},
+"glam-red-8": {
+"says": "The best night out I ever had left from Culver Street. I'd collected everything. Every single thing.",
+"w": [
+0.0,
+6.33
+],
+"m": [
+0.0,
+6.01
+]
+},
+"glam-blue-1": {
+"says": "Five collectables and there's a party in the big top! Everyone's invited!",
+"w": [
+0.0,
+5.0
+],
+"m": [
+0.0,
+4.59
+]
+},
+"glam-blue-2": {
+"says": "Ten! And then you'll be flying, baby. I mean that. Actual flying.",
+"w": [
+0.0,
+4.72
+],
+"m": [
+0.0,
+3.95
+]
+},
+"glam-blue-3": {
+"says": "Turn it up to eleven! That's not a joke, that's a number you'll need.",
+"w": [
+0.0,
+4.49
+],
+"m": [
+0.0,
+4.03
+]
+},
+"glam-blue-4": {
+"says": "There's a bird bath out past the railway line. I washed my hair in it after New Year.",
+"w": [
+0.0,
+5.5
+],
+"m": [
+0.0,
+5.15
+]
+},
+"glam-blue-5": {
+"says": "She wore a veil and stood by the trees all night. Best goth in town, and she's solid stone.",
+"w": [
+0.0,
+6.09
+],
+"m": [
+0.0,
+5.62
+]
+},
+"glam-blue-6": {
+"says": "A stone girl lives in the woods on the far side of the lake. Go right round, she's worth it.",
+"w": [
+0.0,
+6.04
+],
+"m": [
+0.0,
+5.55
+]
+},
+"glam-blue-7": {
+"says": "Way out in the western fields there's a pergola. Somebody got married there. It was not me.",
+"w": [
+0.0,
+6.05
+],
+"m": [
+0.0,
+5.58
+]
+},
+"glam-blue-8": {
+"says": "He's short, he's stone, he's behind Church Street, and he still wouldn't dance with me.",
+"w": [
+0.0,
+5.39
+],
+"m": [
+0.0,
+4.73
+]
+},
+"glam-green-1": {
+"says": "You've got to meet the Beast first, by the lake. He's the best dancer in Newent, and he opens the puzzles.",
+"w": [
+0.0,
+6.39
+],
+"m": [
+0.0,
+5.81
+]
+},
+"glam-green-2": {
+"says": "Lost in the curtains at the Market House? Freeze! Like musical statues! Then follow the finger.",
+"w": [
+0.0,
+6.65
+],
+"m": [
+0.0,
+5.69
+]
+},
+"glam-green-3": {
+"says": "The river crossing in the library: take the troublemaker in the middle over first, then come back for the rest.",
+"w": [
+0.0,
+6.68
+],
+"m": [
+0.0,
+6.38
+]
+},
+"glam-green-4": {
+"says": "Twelve capsules? Four on one side, four on the other, and four on the table. And remember which side went down!",
+"w": [
+0.0,
+7.38
+],
+"m": [
+0.0,
+6.81
+]
+},
+"glam-green-5": {
+"says": "One of those little capsules isn't the weight it says it is. Get them on the scales, darling, we've all had to.",
+"w": [
+0.0,
+6.67
+],
+"m": [
+0.0,
+6.55
+]
+},
+"glam-green-6": {
+"says": "The fortune teller's in the Circle Club, just over the road. Trust your first answer!",
+"w": [
+0.0,
+5.4
+],
+"m": [
+0.0,
+5.01
+]
+},
+"glam-green-7": {
+"says": "Picture in bits, up at the church. Edges first, and don't watch the clock, it only makes it worse.",
+"w": [
+0.0,
+6.21
+],
+"m": [
+0.0,
+5.91
+]
+},
+"glam-green-8": {
+"says": "Five puzzles, five flowers. Do them all and the lake puts on a show you won't believe.",
+"w": [
+0.0,
+5.61
+],
+"m": [
+0.0,
+5.07
+]
+},
+"glam-purple-1": {
+"says": "The monster in the lake? Brenda! She was in here in nineteen eighty-four. Took up the whole bar.",
+"w": [
+0.0,
+6.29
+],
+"m": [
+0.0,
+5.55
+]
+},
+"glam-purple-2": {
+"says": "My hair is forty per cent hairspray. Don't stand near me with a candle.",
+"w": [
+0.0,
+4.57
+],
+"m": [
+0.0,
+4.4
+]
+},
+"glam-purple-3": {
+"says": "If you hear a tree say Chaka Khan, that's my tree. I taught it that.",
+"w": [
+0.0,
+4.65
+],
+"m": [
+0.0,
+4.16
+]
+},
+"glam-purple-4": {
+"says": "They grow the biggest onions here, and give out prizes. I've seen one the size of a drum.",
+"w": [
+0.0,
+6.06
+],
+"m": [
+0.0,
+5.72
+]
+},
+"glam-purple-5": {
+"says": "Did you know there were over five hundred people in Newent when Edward the Sixth was king? And no disco!",
+"w": [
+0.0,
+6.42
+],
+"m": [
+0.0,
+6.14
+]
+},
+"glam-purple-6": {
+"says": "The Beast does a jig. Ask him how he is, and stand back.",
+"w": [
+0.0,
+3.83
+],
+"m": [
+0.0,
+3.45
+]
+},
+"glam-purple-7": {
+"says": "Upstairs is bigger than downstairs and outside is smaller than inside. Don't think about it, just dance.",
+"w": [
+0.0,
+7.03
+],
+"m": [
+0.0,
+6.44
+]
+},
+"glam-purple-8": {
+"says": "King Charles the Second sent the oak for the church roof. Sixty tonnes! Now that's a present.",
+"w": [
+0.0,
+6.08
+],
+"m": [
+0.0,
+5.42
+]
+}
+}

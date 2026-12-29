@@ -118,6 +118,12 @@ export class Sound {
     const s = c.createBufferSource(), g = c.createGain(); s.buffer = take; g.gain.value = 1.15; s.connect(g).connect(this.out); s.start(0, at); mine.stop = () => s.stop(); mine.from = c.currentTime - at;
   }
 
+  /** Somebody beside you speaks: a sound file, played at `rate` (which is also how high the voice is). Resolves when it begins, or not at all if something else was said meanwhile. */
+  async tell(url, rate = 1) {
+    if (!this.ctx) return; this.hush(); const c = this.ctx, mine = (this.saying = {}), take = await fetch(url).then((r) => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.arrayBuffer(); }).then((b) => c.decodeAudioData(b)); if (this.saying !== mine) return;
+    const s = c.createBufferSource(), g = c.createGain(); s.buffer = take; s.playbackRate.value = rate; g.gain.value = 1.3; s.connect(g).connect(this.main); s.start(); mine.stop = () => s.stop();
+  }
+
   /** Seconds into the recording that can be heard right now, or null when nothing is running. */
   said() { const s = this.saying; return s?.from === undefined || this.ctx.state !== 'running' ? null : Math.max(0, this.ctx.currentTime - s.from - (this.ctx.outputLatency || 0)); }
 
