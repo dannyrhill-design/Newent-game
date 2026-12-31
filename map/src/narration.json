@@ -48,14 +48,14 @@
     { "at": 84, "text": "The birds did not. They have been waiting to show you." }
   ],
   "seek": [
-    { "at": 0, "id": "did-lake", "text": "The puzzles were solved, but you did not find the lost things." },
-    { "at": 0, "id": "did-fair", "text": "You found the lost things, but the puzzles were left undone." },
-    { "at": 0, "id": "did-birds", "text": "Ten lost things were found, but the puzzles were never solved." },
+    { "at": 0, "id": "did-lake", "text": "The puzzles were solved, and a door stood open in the lake." },
+    { "at": 0, "id": "did-fair", "text": "You found the lost things, and the circus came to town." },
+    { "at": 0, "id": "did-birds", "text": "Ten lost things were found, and you left upon the wind." },
     { "at": 0, "id": "did-full", "text": "You did everything there was to do. But there are other ways out of the dark." },
     { "at": 0, "id": "did-journey", "text": "You rode the last train to the end of the line. But there are other ways out of the dark." },
     { "at": 0, "id": "try-lake", "text": "You need to do the puzzles. All five of them." },
     { "at": 0, "id": "try-fair", "text": "This time, find five of the lost things, and go to the Onion Fayre." },
-    { "at": 0, "id": "try-birds", "text": "This time, walk past the circus. Find ten of the lost things, and leave the puzzles be." },
+    { "at": 0, "id": "try-birds", "text": "This time, walk past the circus. Find ten of the lost things, and follow the birds of prey." },
     { "at": 0, "id": "try-full", "text": "This time, do it all. Solve every puzzle, and find ten of the lost things." },
     { "at": 0, "id": "try-journey", "text": "This time, find every lost thing there is, and a red token that no machine will take. Then listen for a bell." }
   ],

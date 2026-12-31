@@ -45,3 +45,6 @@ footer { display: flex; gap: 1.2rem; font-size: .9rem; color: var(--dim); } a { 
 @media (prefers-reduced-motion: reduce) { #vials .fresh svg, #film .words, #close { animation: none; } }
 @media (max-width: 48rem) { #menu::before { background: rgba(14, 4, 4, .84); } }
 @media (max-height: 26rem) { #menu { max-width: 44rem; gap: .8rem; padding-block: 1rem; } #menu::before { background: rgba(14, 4, 4, .8); } h1 { font-size: 2rem; } h1 small { display: inline; margin-left: .6rem; } h1 span { display: inline; } header p { margin-top: .5rem; font-size: 1rem; } .go button { min-height: 44px; padding-block: .4rem; } #film .words { padding: .6rem 1rem 4rem; max-width: 44rem; } #film h2 { font-size: 1.8rem; margin-bottom: .6rem; } #film p { font-size: 1rem; line-height: 1.4; } #close { bottom: 1rem; } }
+
+/* straight out of the lift: only the dark, until the first room is there */
+.straight:not([data-state=paused]):not([data-state=failed]) #menu { opacity: 0; visibility: hidden; transition: none; } .straight:is([data-state=loading], [data-state=ready])::after { content: "Going down"; position: fixed; inset: 0; display: grid; place-items: center; background: #050202; color: #6d4a40; font-style: italic; font-size: 1.2rem; }

@@ -68,9 +68,9 @@ export class ShopRooms {
       const at = doors[s.id], fit = fits[s.id], X = (x) => at.x + x, Z = (z) => at.z + z, group = new THREE.Group(); group.name = `shop-${s.id}`; group.position.set(at.x, s.up, at.z); group.visible = false;
       const solid = (x0, x1, z0, z1, y0, y1) => physics.addBox({ x: X((x0 + x1) / 2), z: Z((z0 + z1) / 2), hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, y0: s.up + y0, y1: s.up + y1, seeThrough: y1 < 1.5, ...apart });
       const w = s.w / 2, { d, door } = s, a = door.x - door.w / 2, b = door.x + door.w / 2; solid(-w - 1, -w, -d - 1, 1, -2, 8); solid(w, w + 1, -d - 1, 1, -2, 8); solid(-w, w, -d - 1, -d, -2, 8); solid(-w, a, 0, 1, -2, 8); solid(b, w, 0, 1, -2, 8); solid(a - 0.5, b + 0.5, 1, 2, -2, 8);
-      for (const [x0, x1, z0, z1, h] of fit.solids) solid(x0, x1, z0, z1, -1, h);
+      const solids = fit.solids.map(([x0, x1, z0, z1, h]) => solid(x0, x1, z0, z1, -1, h));
       const middle = { x: X(0), z: Z((1 - d) / 2), hx: w, hz: (d + 1) / 2 }; physics.addFloor({ ...middle, y0: s.up, ...apart }); physics.addRoom({ name: s.name, dx: 1, dz: 0, ...middle, y0: s.up - 1, y1: s.up + s.h + 2, ...apart });
-      const put = ([x, y, z]) => [X(x), s.up + y, Z(z)]; this.all[s.id] = { ...s, group, fit, fill: fit.fill, haze: fit.haze, lamps: fit.lamps.map((l) => ({ ...l, x: X(l.x), y: s.up + l.y, z: Z(l.z), ...(l.to && { dir: v.set(l.to[0] - l.x, l.to[1] - l.y, l.to[2] - l.z).normalize().toArray() }) })), key: { ...fit.key, at: put(fit.key.at), to: put(fit.key.to) }, street: at };
+      const put = ([x, y, z]) => [X(x), s.up + y, Z(z)]; this.all[s.id] = { ...s, group, fit, solids,  fill: fit.fill, haze: fit.haze, lamps: fit.lamps.map((l) => ({ ...l, x: X(l.x), y: s.up + l.y, z: Z(l.z), ...(l.to && { dir: v.set(l.to[0] - l.x, l.to[1] - l.y, l.to[2] - l.z).normalize().toArray() }) })), key: { ...fit.key, at: put(fit.key.at), to: put(fit.key.to) }, street: at };
     }
   }
 

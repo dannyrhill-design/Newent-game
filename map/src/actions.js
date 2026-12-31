@@ -57,5 +57,7 @@ export class Actions {
   }
 
   keep() { this.store.write({ has: [...this.has], done: [...this.done] }); }
+  /** Lose some things, so that they can be found again. */
+  drop(ids) { for (const i of ids) { this.has.delete(i); this.done.delete(i); } this.keep(); this.look(null); }
   forget() { this.has.clear(); this.done.clear(); this.keep(); this.look(null); }
 }

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { TOP, ease } from './stage.js';
-import { Pieces, SECONDS, SIZE } from './picture-rules.js';
+import { Pieces, SIZE } from './picture-rules.js';
+import { TUNING } from '../tuning.js';
 
 const SIDE = 0.84; // of the whole picture, metres
 export const clock = (s) => { const n = Math.max(0, Math.ceil(s)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
@@ -18,7 +19,7 @@ export default async function picture(stage) {
   const tiles = rules.at.map((_, i) => { const g = new THREE.BoxGeometry(cell, 0.008, cell), uv = g.attributes.uv, x = i % n, y = Math.floor(i / n); for (let k = 8; k < 12; k++) uv.setXY(k, (x + uv.getX(k)) / n, 1 - (y + 1 - uv.getY(k)) / n); const o = new THREE.Mesh(g, [edge, edge, front, edge, edge, edge]); o.castShadow = o.receiveShadow = true; o.position.copy(spot(i)); o.userData = { from: o.position.clone(), to: o.position.clone(), k: 1, lift: 0, size: 1 }; stage.group.add(o); return o; });
   const ring = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthTest: false, vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 v; uniform vec4 c; void main(){ vec2 d = abs(v - .5) * 2.; float e = max(d.x, d.y); gl_FragColor = vec4(c.rgb, c.a * smoothstep(.92, .95, e)); }', uniforms: { c: { value: new THREE.Vector4(1, 0.78, 0.3, 1) } } })), dim = ring.clone(); dim.material = ring.material.clone(); dim.material.uniforms.c.value.set(1, 1, 1, 0.6); for (const r of [ring, dim]) { r.scale.setScalar(cell); r.position.y = 0.03; r.renderOrder = 9; r.visible = false; stage.group.add(r); }
   const copy = document.createElement('figure'); copy.className = 'copy'; const img = new Image(); img.src = url; img.alt = 'The finished picture'; copy.append(img); stage.el.append(copy);
-  let left = SECONDS, playing = false, first = null, beat = 0; const send = (t, i, wait = 0) => { const d = tiles[t].userData; d.from.copy(tiles[t].position); d.from.y = 0.01; spot(i, d.to); d.k = -wait; };
+  let left = TUNING.pictureSeconds, playing = false, first = null, beat = 0; const send = (t, i, wait = 0) => { const d = tiles[t].userData; d.from.copy(tiles[t].position); d.from.y = 0.01; spot(i, d.to); d.k = -wait; };
   const show = () => stage.tally([['Time left', clock(left), left < 30], ['In place', `${playing ? rules.done : 0} of ${n * n}`]]); show();
   const settle = () => rules.at.forEach((t, i) => { tiles[t].userData.size = playing && !rules.right(i) ? 0.977 : 1; });
   const place = (ray) => { const h = ray.intersectObject(bed)[0]; if (!h) return null; const x = Math.floor((h.point.x + SIDE / 2) / cell), y = Math.floor((h.point.z + SIDE / 2) / cell); return x < 0 || y < 0 || x >= n || y >= n ? null : y * n + x; };

@@ -13,7 +13,7 @@ export function bindScreen(settings) {
   const home = $('#home'); home.onclick = () => on.home?.(); const map = (big) => { body.classList.toggle('charted', big); $('#map').setAttribute('aria-pressed', big); on.map?.(big); }; tap($('#map'), (e) => { e.currentTarget?.blur?.(); map(!body.classList.contains('charted')); }); tap($('#act'), (e) => { e.currentTarget?.blur?.(); on.act?.(); }); tap($('#pause'), pause);
   const vials = $('#vials'); vials.innerHTML = Array.from({ length: 7 }, () => '<li><svg viewBox="0 0 20 34" aria-hidden="true"><path class="in" d="M4 15h12v13a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M7 2h6M8 3v7L3 14v14a5 5 0 0 0 5 5h4a5 5 0 0 0 5-5V14l-5-4V3" fill="none"/></svg></li>').join('');
   return {
-    on: (o) => Object.assign(on, o), state, is, pause, get settings() { return s; }, map,
+    on: (o) => Object.assign(on, o), state, is, pause, go, get settings() { return s; }, map,
     progress: (k, label) => { $('#bar').style.transform = `scaleX(${Math.min(1, k)})`; if (label) $('#status').textContent = label; },
     ready: (goingOn, says) => { state('ready'); const b = $('#enter'); b.disabled = false; b.textContent = says || (goingOn ? 'Continue' : 'Go below'); $('#again').hidden = !goingOn; b.focus({ preventScroll: true }); },
     fail: (m) => { state('failed'); $('#status').textContent = m; },

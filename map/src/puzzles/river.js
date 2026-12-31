@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TOP, clamp, drawn, ease } from './stage.js';
 import { model } from './models.js';
-import { Crossing, TRIES, WHO } from './river-rules.js';
+import { Crossing, WHO } from './river-rules.js';
+import { TUNING } from '../tuning.js';
 
 const SHORE = 0.3, W = 0.76, D = 0.46, NAME = { wolf: 'The wolf', goat: 'The goat', cabbage: 'The cabbage' }; // half the river's width, half the tray's width and depth, metres
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -57,7 +58,7 @@ function water(stage) {
 
 export default async function river(stage) {
   stage.el.classList.add('river'); stage.heading('The river crossing', 'Take all three across to the right bank. The boat carries you and one other. Left alone together, the wolf eats the goat, and the goat eats the cabbage.');
-  stage.table(0.86, 0.56); stage.view = { at: [0, TOP + 0.74, 1.0], to: [0, TOP - 0.03, -0.035], fov: 40, wide: 1.6 }; stage.key.intensity *= 0.55; const lamps = country(stage), wet = water(stage), rules = new Crossing(); let tries = TRIES, busy = false, hover = null;
+  stage.table(0.86, 0.56); stage.view = { at: [0, TOP + 0.74, 1.0], to: [0, TOP - 0.03, -0.035], fov: 40, wide: 1.6 }; stage.key.intensity *= 0.55; const lamps = country(stage), wet = water(stage), rules = new Crossing(); let tries = TUNING.riverTries, busy = false, hover = null;
   const [wolf, goat, cabbage, man, face, hull] = await Promise.all(['wolf', 'goat', 'cabbage', 'ferryman', 'face', 'boat'].map((n) => model(stage, n))), K = 1.4;
   const boat = new THREE.Group(), rock = new THREE.Group(); boat.add(rock); hull.scene.rotation.y = Math.PI / 2; hull.scene.scale.setScalar(1.36); rock.add(hull.scene); stage.group.add(boat);
   const rower = new THREE.Group(); man.scene.scale.setScalar(1.2); rower.add(man.scene); face.scene.scale.setScalar(1.2); face.scene.position.set(0, 0.0908, 0.0098); rower.add(face.scene); for (const x of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.0014, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 3, 0.7) })); e.position.set(x * 0.003, 0.0923, 0.0154); rower.add(e); }

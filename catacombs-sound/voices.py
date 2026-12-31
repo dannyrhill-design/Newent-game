@@ -15,6 +15,7 @@ from make_howto import EARLY, FS, starts, timed
 # Danny's words, 26 December 2026, with only the spelling put right
 GRAVE = 'The Forsaken has cursed Newent. He is still hidden, deep in the catacombs, working his vile magic. He is looking for weak souls from above to help him. Resist!'
 LIFT = 'By going to Newent Below you enter the service of The Forsaken, all hail his name. You will not be able to return to Newent Above, and your goal will be to complete the corruption of the town, and return Him to his right place on the throne!'
+READY = 'You are almost ready. Find the resting place. The owls are not what they seem.'   # Danny's, 31 December 2026: the lift assistant, through a door that is not all there yet
 FAILED = 'You have failed. The Forsaken is dead.'
 RETURNED = 'The Forsaken has returned. The destruction of Newent is complete, as was prophesied.'
 # written by the thread that makes the films
@@ -135,6 +136,7 @@ def for_town(mouth, game, rng):
     told = json.load(open(f'{game}/voices.json'))
     for name, text, speed, lower in (('sees', 'He sees you.', .62, 1.5), ('mine', 'You... are... mine!', .6, 1.55)):
         x = boom(mouth, text, speed, lower, rng); x *= .93 / np.abs(x).max(); save(f'{game}/{name}.mp3', x, '80k'); told[name] = dict(text=text.replace('...', ''), length=round(len(x) / FS, 2), words=[[0, text.replace('...', '')]]); print(name, told[name])
+    x, w = mouth.say(READY, {'bf_emma': .6, 'bf_isabella': .4}, .78, 1.03, .8, .2, True); m = int(1.8 * FS); hall = cut(rng.normal(0, 1, m) * np.exp(-np.arange(m) / (.4 * FS)), [300, 5000], 'bandpass'); y = np.r_[x, np.zeros(m)]; wet = fftconvolve(y, hall)[:len(y)]; x = finish(y + .8 * y.std() / wet.std() * wet); save(f'{game}/ready.mp3', x, '64k'); told['ready'] = dict(text=READY, length=round(len(x) / FS, 2), words=w); print('ready', told['ready'])
     json.dump(told, open(f'{game}/voices.json', 'w'), indent=0)
 
 

@@ -2,7 +2,7 @@ import { ENDINGS } from './wins.js';
 
 /**
  * Which of the endings have ever been seen here. This is kept apart from the game in hand, so that it is still known after
- * starting over: the front page can then say how many are left, and send you out to look for one of them. No drawing code in here.
+ * starting over: the front page can then say how many are left, and send you out to look for one of them with what you had. No drawing code in here.
  */
 const KEY = 'newent-endings', kept = { read() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* private browsing */ } } };
 
@@ -23,7 +23,7 @@ const NUMBERS = ['none', 'one', 'two', 'three', 'four', 'five'];
 /** What the front page says once an ending has been seen: { title, text, ask }. `ask`: whether there is anything left to search for. */
 export function news(seen) {
   const n = seen.list.length, left = seen.left.length, all = ENDINGS.length; if (!left) return { title: `You have found all ${NUMBERS[all]} endings`, text: 'There is nothing left to find in Newent but Newent itself. Walk about in the sunshine as long as you like.', ask: false };
-  return { title: `You have found ${NUMBERS[n]} of the ${NUMBERS[all]} endings`, text: `There ${left === 1 ? 'is one other' : `are ${NUMBERS[left]} others`} to find. Do you want to search for ${left === 1 ? 'it' : 'them'}? The game then starts again from the beginning, and Newent goes back into the dark.`, ask: true };
+  return { title: `You have found ${NUMBERS[n]} of the ${NUMBERS[all]} endings`, text: `There ${left === 1 ? 'is one other' : `are ${NUMBERS[left]} others`} to find. Do you want to search for ${left === 1 ? 'it' : 'them'}? Newent then goes back into the dark. You keep the puzzles you have solved and everything you have collected, but not what you were wearing.`, ask: true };
 }
 
 /** The narrator's lines at the start of that game, from the scene `seek` in src/narration.json: what was done last time, then what to do now. */

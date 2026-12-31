@@ -1,3 +1,4 @@
+import { TUNING } from '../tuning.js';
 import * as THREE from 'three';
 import { TOP, drawn, ease } from './stage.js';
 import { model } from './models.js';
@@ -5,7 +6,7 @@ import { draw } from './deal.js';
 import { PARTS, mouth, stress } from './lips.js';
 import { Voice } from './voice.js';
 
-export const WIN = 5, LOSE = 3;
+export const WIN = 5;
 const BALL = /* glsl */`
   varying vec3 vN, vV, vP; uniform float uT, uStir; uniform vec3 uTint;
   float h(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -31,7 +32,7 @@ const card = (n) => drawn(256, 416, (g, w, h) => {
 });
 
 export default async function fortune(stage) {
-  stage.heading('The fortune teller', `Madame Vesper asks, you answer. ${WIN} right and the cards are kind. ${LOSE} wrong and they are not.`); stage.el.classList.add('fortune');
+  stage.heading('The fortune teller', `Madame Vesper asks, you answer. ${WIN} right and the cards are kind. ${TUNING.fortuneWrong} wrong and they are not.`); stage.el.classList.add('fortune');
   stage.view = { at: [0, 1.34, 1.16], to: [0, 0.8, -0.5], fov: 45, wide: 0.95 }; const { scene } = stage, tint = new THREE.Color(0.42, 0.3, 1), aim = tint.clone();
   const { scene: body, animations } = await model(stage, 'fortune-teller'); body.position.set(0, 0, -0.62); scene.add(body); body.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; for (const k of ['map', 'normalMap']) if (o.material[k]) o.material[k].anisotropy = 8; o.material.envMapIntensity = 0.8; } });
   const mix = new THREE.AnimationMixer(body), act = Object.fromEntries(animations.map((a) => [a.name, mix.clipAction(a)])); for (const n of ['right', 'wrong']) { act[n].setLoop(THREE.LoopOnce); act[n].clampWhenFinished = true; } let doing = act.loop; doing.play(); const does = (n) => { const a = act[n]; if (a === doing) return; a.reset().play(); a.crossFadeFrom(doing, 0.35, false); doing = a; };
@@ -68,7 +69,7 @@ export default async function fortune(stage) {
     if (stage.live && Math.abs(to - lean) > 0.001) { lean += (to - lean) * Math.min(1, dt * 1.8); view.at = far.clone().lerp(near, lean).toArray(); view.to = aimFar.clone().lerp(aimNear, lean).toArray(); stage.look(1); }
   }
 
-  let good = 0, bad = 0, q = null, open = false, asked = null; const show = () => stage.tally([['Right', `${good} of ${WIN}`], ['Wrong', `${bad} of ${LOSE}`, bad === LOSE - 1]]); show();
+  let good = 0, bad = 0, q = null, open = false, asked = null; const show = () => stage.tally([['Right', `${good} of ${WIN}`], ['Wrong', `${bad} of ${TUNING.fortuneWrong}`, bad === TUNING.fortuneWrong - 1]]); show();
   /** Her answer, in place of the question: over the picture it would hide her face. */
   const reply = (name, words, tone) => { if (replies[name]) voice.say(replies[name]); if (words) { asked.textContent = words; asked.dataset.tone = tone; } };
   function next() {
@@ -79,7 +80,7 @@ export default async function fortune(stage) {
     if (!open) return; open = false; voice.stop(); coming = deal(); const ok = i === q.right; q.buttons.forEach((b, k) => { b.disabled = true; if (k === q.right) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
     if (ok) { const c = candles[good++]; does('right'); aim.setRGB(0.25, 1, 0.45); stage.sfx('gem', 0.6); stage.tween(0.5, (k) => { c.flame.visible = true; c.flame.scale.setScalar(ease(k)); }); reply(`right${(good - 1) % 3 + 1}`, ['Yes. A candle for you.', 'You knew that one.', 'The mist agrees.', 'One more, and it is done.', 'Five candles. You have them all.'][good - 1], 'good'); }
     else { const c = cards[bad++]; does('wrong'); aim.setRGB(1, 0.12, 0.08); stage.sfx('thunder', 0.25); stage.tween(0.7, (k) => { const e = ease(k); c.rotation.z = Math.PI * (1 - e); c.position.y = TOP + 0.0015 + Math.sin(e * Math.PI) * 0.05; }); reply(`wrong${bad}`, `No. It was ${q.answers[q.right]}.`, 'bad'); }
-    show(); stage.later(ok ? 2.8 : 3.5, () => { if (good === WIN) { stage.desk.replaceChildren(); stage.finish('won', 'Five right. The cards are kind to you.'); } else if (bad === LOSE) { stage.desk.replaceChildren(); stage.finish('failed', `It was ${q.answers[q.right]}. Three wrong. The cards send you away.`); } else next(); });
+    show(); stage.later(ok ? 2.8 : 3.5, () => { if (good === WIN) { stage.desk.replaceChildren(); stage.finish('won', 'Five right. The cards are kind to you.'); } else if (bad >= TUNING.fortuneWrong) { stage.desk.replaceChildren(); stage.finish('failed', `It was ${q.answers[q.right]}. ${TUNING.fortuneWrong} wrong. The cards send you away.`); } else next(); });
   }
   return {
     answer, get question() { return q; }, get open() { return open; }, get score() { return [good, bad]; },

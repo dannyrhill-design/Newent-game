@@ -1,5 +1,5 @@
 /** Twelve capsules, one of them wrong, and three weighings. No drawing in here. */
-export const COUNT = 12, WEIGHINGS = 3, TRIES = 5;
+export const COUNT = 12, WEIGHINGS = 3;
 export class Weighing {
   constructor(random = Math.random) { this.random = random; this.reset(); }
   /** A fresh dozen: which is wrong, and which way (1 too heavy, -1 too light). */
