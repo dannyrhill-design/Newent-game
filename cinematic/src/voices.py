@@ -16,7 +16,7 @@ LINES = [('A thousand years ago, before there was a town, something ruled this v
          ('They cast him down, into a dark place below. Buried deep. Hidden from view.', .88, .6, .2),
          ('Above him they built a town, and swore never to speak of it.', .96, .4, .16),
          ('The town was Newent. And in time, it forgot.', .94, .5, .12),
-         ('But he did not forget. He lay in the dark, and listened. To the bells. To the market. To every name called home at dusk.', .92, .5, .2),
+         ('But he did not forget. He lay in the dark, and listened. To the market. To the bells. To every name called home at dusk.', .92, .5, .2),
          ('The year is twenty twenty-seven.', .90, .4, .1),
          ('The lamps still burn. The fair still turns. And there is no one left to see.', .92, .5, .1),
          ('A thousand years is a long time to be hungry.', .90, .4, .1),

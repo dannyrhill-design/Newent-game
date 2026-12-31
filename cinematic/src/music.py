@@ -36,11 +36,11 @@ def write():
     # 0:32 the ground takes him: every bar a step lower, until only the low C is left
     s = p.section(3, t0=32.0, t1=38.6); d = [(0, 1), (1, .72), (2, .6), (2.7, .8), (3, .3)]; c = 'Cm:2 Bm:2 Bbm:2 Am:2 Abm:2 G7b9/G:2'
     s.pad('vln1.trem vln2.trem vla.trem', c, 'C4', 'C6', 5, dyn=d, add=-.08); s.pad('horn trb2 choir', c, 'G2', 'G4', 4, dyn=d, add=-.04); s.bass('cb tuba organ', c, 'G1', dyn=d); [s.mel('trb', FALL, i / 2, -i, dyn=d) for i in range(5)]; s.hit('drum', 0, 1).hit('crash', 0, .8).hit('drum', 1, .9).hit('drum', 2, .9).hit('drum', 2.72, 1).hit('gong', 2.72, .9).roll('C2', 0, 2.7, d, -.1)
-    # 0:38 the town: their tune in the major, a hymn that gathers voices as the roofs go up
-    s = p.section(8, t0=38.6, t1=57.6); d = [(0, .34), (2, .48), (4, .72), (5.1, .88), (5.6, .6), (7, .42), (8, .4)]
+    # 0:38 the market, the bells, called home: their tune in the major, quietly; from 0:49 a hymn that gathers voices as the roofs go up
+    s = p.section(8, t0=38.6, t1=57.6); d = [(0, .32), (2, .4), (4.4, .5), (5.1, .82), (6.4, .9), (7.2, .66), (8, .46)]
     s.mel('horn', TOWN, 0, dyn=d, add=.06).mel('vc', TOWN, 0, -12, dyn=d); s.mel('vln1', TOWN.replace('G3:1 C4:1.5 D4:.5 E4:1 | G4:2 F4:1 E4:1', 'r:8'), 0, 12, dyn=d).mel('trp', 'r:12 | r:2 D4:2 | C4:1.5 B3:.5 A3:1 G3:1 | E4:3 D4:1 | r:8', 0, 12, dyn=d, add=-.05); s.pad('vln2 vla', TOWN_C, 'G3', 'G5', 4, dyn=d, add=-.08); s.pad('trb trb2', TOWN_C, 'G2', 'G3', 3, 0, dyn=[(0, .2), (3, .55), (5, .8), (6, .4), (8, .3)]); s.bass('cb tuba', TOWN_C, 'E1', dyn=d); s.pad('choir', 'F:2 Dm:2 G:4 Am:2 Em:2 C/G:2 G:2 F:2 D7/F#:2 G:4', 'C4', 'G5', 4, 2, dyn=d)
     s.figure('harp', TOWN_C, 'C3', (0, 2, 4, 6, 8, 6, 4, 2), .5, dyn=d, add=.06).figure('vla.spic', TOWN_C, 'C3', (0, 2, 3, 2), .5, dyn=d, add=-.1); s.run('vln2', 'G4', 'D5', 'C', 3, 2, .6).run('vln1 vln2', 'G4', 'C6', 'C', 5, 3, .8).hit('crash', 5, .55).hit('drum', 5, .5).roll('G2', 4, 1, [(4, .2), (5, .65)]).hit('swell.short', 5, .6, True)
-    s.mel('bsn tuba', 'C3:1.5 C3:.5 Ab3:2 | G3:3 r:1', 6, -12, dyn=.42).bass('organ', 'C:8', 'C1', 6, dyn=.45)   # he lies underneath and listens
+    s.mel('bsn tuba', 'C3:1.5 C3:.5 Ab3:2 | G3:3 r:1', 0, -12, dyn=.42).bass('organ', 'C:8', 'C1', 0, dyn=.45)   # he lies underneath and listens
     # 0:57 the prosperous town, bright; something walks in it out of step
     s = p.section(3, t0=57.6, t1=66.6); d = [(0, .62), (1, .6), (2, .5), (3, .62)]; c = 'C:4 C:2 Ab/C:2 Fm/C:2 Db/C:2'
     s.mel('fl ob', 'E5:1.5 F5:.5 G5:1 C6:1 | B5:1 A5:1 G5:2 | r:4', 0, dyn=d); s.pad('vln1 vln2 vla', c, 'G3', 'G5', 4, dyn=d, add=-.14); s.figure('harp', 'C:4 C:2 Ab/C:2', 'C3', (0, 2, 4, 6, 8, 7, 5, 3), .5, dyn=d); s.bass('cb vc', c, 'C2', dyn=d, add=-.06)
