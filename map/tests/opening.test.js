@@ -6,9 +6,9 @@ import { Opening, spokenAt } from '../src/fx/opening.js';
 const words = JSON.parse(fs.readFileSync(new URL('../public/sounds/opening.json', import.meta.url)));
 
 test('the announcement says what was asked for, one caption at a time', () => {
-  assert.equal(words.lines.map(([, text]) => text).join(' '), 'Solve the puzzles, and save Newent from eternal darkness. Seek the Beast. He can help.');
+  assert.equal(words.lines.map(([, text]) => text).join(' '), 'Do not kneel to the Forsaken. Solve the puzzles, and save Newent from eternal darkness. Seek the Beast. He can help.');
   assert.equal(spokenAt(words, null), ''); assert.equal(spokenAt(words, 0), ''); for (const [from, text] of words.lines) assert.equal(spokenAt(words, from + 0.1), text);
-  assert.equal(spokenAt(words, words.end), ''); assert.ok(words.end < 12 && words.data.length > 50000);
+  assert.equal(spokenAt(words, words.end), ''); assert.ok(words.end < 14 && words.data.length > 50000);
 });
 
 /** A stand-in for Sound that keeps its own time. */
@@ -18,8 +18,8 @@ function stage() {
 }
 
 test('the music sinks under it and comes back once, after the last word', async () => {
-  const { seen, opening } = stage(); await opening.begin(); for (seen.t = 0; seen.t < 14; seen.t += 0.1) opening.update();
-  assert.deepEqual(seen.ducks, [true, false]); assert.equal(seen.captions.at(-1), ''); assert.equal(new Set(seen.captions).size, 4);
+  const { seen, opening } = stage(); await opening.begin(); for (seen.t = 0; seen.t < 16; seen.t += 0.1) opening.update();
+  assert.deepEqual(seen.ducks, [true, false]); assert.equal(seen.captions.at(-1), ''); assert.equal(new Set(seen.captions).size, 5);
 });
 
 test('the menu ends it, and the Beast keeps the music down when he takes over', async () => {

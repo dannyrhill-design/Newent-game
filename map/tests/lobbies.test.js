@@ -7,7 +7,6 @@ import { Halls, LOBBY, MAZE, PUZZLES, entrances, hallSolids } from '../src/world
 import { CELL, ENTRY, GOAL, H, TIME, W, curtains, junction, middle, near, open, steps } from '../src/world/maze.js';
 import { Quest } from '../src/quest.js';
 import { STILL, Trials, time } from '../src/trials.js';
-import { SPEECHES } from '../src/world/speeches.js';
 
 const terrain = new Terrain(JSON.parse(readFileSync(new URL('../public/data/world.json', import.meta.url))));
 const memory = () => { let o = null; return { read: () => o, write: (v) => { o = structuredClone(v); } }; };
@@ -61,10 +60,9 @@ test('through the curtain into the lobby, and out of its door to the same spot',
   }
 });
 
-test('the Beast opens the puzzles, then hints only at ones still to do, and what is solved is remembered', () => {
-  const store = memory(), q = new Quest(ids, store); assert.equal(q.topic(), 'open'); assert.ok(q.begin()); assert.ok(!q.begin()); q.solve('club'); q.solve('market'); let last = null;
-  for (let i = 0; i < 60; i++) { const t = q.topic(); assert.ok(['library', 'surgery', 'church'].includes(t)); assert.notEqual(t, last); last = t; assert.ok(SPEECHES[t].length); }
-  const again = new Quest(ids, store); assert.deepEqual([again.open, [...again.solved].sort()], [true, ['club', 'market']]); for (const i of ids) again.solve(i); assert.ok(again.all); assert.equal(again.risen, false); again.rise(); assert.ok(new Quest(ids, store).risen); assert.equal(again.topic(), 'done'); assert.ok(SPEECHES.done.length && SPEECHES.open.length);
+test('the Beast opens the puzzles, and what is solved is remembered', () => {
+  const store = memory(), q = new Quest(ids, store); assert.ok(q.begin()); assert.ok(!q.begin()); q.solve('club'); q.solve('market'); assert.deepEqual([...q.left].sort(), ['church', 'library', 'surgery']);
+  const again = new Quest(ids, store); assert.deepEqual([again.open, [...again.solved].sort()], [true, ['club', 'market']]); for (const i of ids) again.solve(i); assert.ok(again.all); assert.equal(again.risen, false); again.rise(); assert.ok(new Quest(ids, store).risen);
   again.forget(); assert.deepEqual([again.open, again.solved.size, new Quest(ids, store).open, new Quest(ids, store).risen], [false, 0, false, false]);
 });
 

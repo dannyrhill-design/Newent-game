@@ -32,3 +32,10 @@ connection for every visitor. After each update, purge the Cloudflare cache.
 
 On a WordPress Multisite, don't use `address`. `wordpress-add-site.php` adds the
 domain as a new site with a Play button on its front page; how to run it is at its top.
+
+## The totals on the About page
+
+`newent-count/index.php` counts games played, endings seen, catacombs entered and catacombs completed. Put the folder in
+WordPress's web root, beside `play`, and let the web server write in it. It makes its own `totals.php` there on the first
+request. It answers only at `thenewenthorror.uk`. Without it the game works the same, and the About page shows no totals.
+To look: `https://thenewenthorror.uk/newent-count/index.php`. Back up `totals.php` with the rest; deleting it starts from zero.

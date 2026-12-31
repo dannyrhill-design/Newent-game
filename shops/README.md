@@ -39,7 +39,7 @@ It builds `model/<shop>.glb` and `model/doors.glb`, writes where things stand to
 - Lengths are metres. The way out is in the wall z = 0 and the room goes back towards -z.
 - What moves is written on the parts: `swing`, `turn`, `watch` (eyes), `face` (turns when you look away) and `open` (a lid). `Movers` in `map/src/build/shops.js` reads them.
 - A room can have more than one action: the first `does` in its script is `act`, and any after that go into `more`, each with a `name` (`shop-coffins-gates`).
-- **Opening the great doorway**, for the catacombs: the leaves are parts of their own. `shops.all.coffins.movers.toggle('gate-left')`, and the same for `gate-right`, swings them open in six seconds. The room's shadows are drawn once, so ask for them again (`light.key.shadow.needsUpdate`) while they move. Behind the leaves there is only the end wall, and a solid block fills the doorway: both are in `shop_coffins` in `src/shops_b.py`.
+- **The great doorway** opens once the grave of the Vile One has been read: `map/src/below.js`. The leaves `gate-left` and `gate-right` are parts of their own, and the end wall behind them is left out of the picture where it fills the doorway (`cut`), to show the lift. `shop_coffins` in `src/shops_b.py` makes the hall.
 - A new puzzle can start from a shop's action: `act` in its room, and `shop-<id>` in `map/src/main.js`.
 
 The birds are the owls and crows from `areas/`. The lettering is IM Fell English, Rye, Cabin, UnifrakturCook and Sancreek, all under the SIL Open Font License.

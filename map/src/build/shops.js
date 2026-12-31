@@ -21,7 +21,7 @@ export function shopMaterial(own) {
 /** The parts of a shop that move, by what its model says of them: `swing`, `turn`, `watch` (one eye, put in many places) and `face` (turns to you behind your back). */
 export class Movers {
   constructor(body) {
-    this.swings = []; this.turns = []; this.faces = []; this.eyes = []; this.opens = {};
+    this.stirred = 0; this.extra = 0; this.what = ''; this.swings = []; this.turns = []; this.faces = []; this.eyes = []; this.opens = {};
     body.updateMatrixWorld(true);
     body.traverse((o) => { const u = o.userData; if (u.swing) this.swings.push({ o, still: o.quaternion.clone(), ...u.swing }); if (u.turn) this.turns.push({ o, still: o.quaternion.clone(), ...u.turn }); if (u.face) this.faces.push({ o, at: 2 * Math.atan2(o.quaternion.y, o.quaternion.w) }); if (u.open) this.opens[u.open.name] = { o, ...u.open, still: o.quaternion.clone(), k: 0, want: 0 }; });
     const eyes = []; body.traverse((o) => { if (o.userData.watch) eyes.push(o); });
@@ -35,9 +35,13 @@ export class Movers {
   /** Swing something open, or shut again. */
   toggle(name) { const o = this.opens[name]; if (o) o.want = o.want ? 0 : 1; return !!o?.want; }
 
+  /** Give what hangs ('swing') or turns ('turn') a push, which wears off. */
+  stir(what) { this.what = what; this.stirred = 1; }
+
   /** `eye`: where you are in the room's own metres, and `look` which way you face (x, z). */
   update(t, dt, eye, look) {
-    for (const s of this.swings) spin(s, s.amp * Math.sin((t / s.period) * 6.2832 + (s.at || 0)));
+    this.stirred = Math.max(0, this.stirred - dt / 6); const push = this.stirred * this.stirred, sway = this.what === 'swing' ? push : 0; if (this.what === 'turn') this.extra += push * dt * 9; t += this.extra;
+    for (const s of this.swings) spin(s, (s.amp + sway * Math.max(0.12, s.amp * 1.4)) * Math.sin((t / s.period) * 6.2832 + (s.at || 0)));
     for (const s of this.turns) spin(s, (s.step ? Math.floor(t) + Math.min(1, (t % 1) * 9) : t) * s.speed);
     for (const o of Object.values(this.opens)) { if (o.k === o.want) continue; o.k += Math.sign(o.want - o.k) * Math.min(Math.abs(o.want - o.k), dt / (o.time || 1.4)); const e = o.k * o.k * (3 - 2 * o.k); spin(o, o.angle * e); }
     if (!eye) return;

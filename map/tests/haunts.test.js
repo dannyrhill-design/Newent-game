@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GROUNDS, LINE, groundAt, grounded, railY } from '../src/world/grounds.js';
-import { Carousel, GhostTrain, Owls, Scarecrows, TRAIN, TWIST } from '../src/world/haunts.js';
+import { GROUNDS, groundAt, grounded } from '../src/world/grounds.js';
+import { LINE, railY, under } from '../src/world/line.js';
+import { STATION } from '../src/world/station.js';
+import { Carousel, GhostTrain, Owls, Scarecrows, TRAIN, TWIST, HALT } from '../src/world/haunts.js';
 import { Physics } from '../src/world/physics.js';
 import { Terrain } from '../src/world/terrain.js';
 import { planGrounds } from '../src/world/grounds.js';
@@ -48,16 +50,26 @@ test('a scarecrow behind a wall is out of sight, and one behind you never blocks
   const p = { x: o.x + 0.2, z: o.z }; crew.push(p); assert.ok(Math.hypot(p.x - o.x, p.z - o.z) >= 0.599);
 });
 
-test('the train passes when you are near the line, never stops, and never stands where it can be found', { skip: !GROUNDS.halt }, () => {
-  const t = new GhostTrain(), spot = (x, y, z) => { const [u, v] = LINE.put(x, z); return { x: u, y, z: v }; }, me = spot(LINE.platform.x, 2, 90); let slow = 0, ran = 0, longest = 0; const due = []; t.onDue = () => due.push(1);
-  for (let i = 0; i < 60 * 400; i++) { const was = t.at, on = t.running; t.update(1 / 60, me); if (on && t.running) { ran++; if (Math.abs(t.at - was - TRAIN.speed / 60) > 1e-9) slow++; } longest = Math.max(longest, t.at); }
-  assert.ok(t.runs >= 4 && slow === 0 && due.length >= t.runs, `${t.runs} trains`); assert.ok(ran / 60 < t.runs * 28); assert.ok(longest > LINE.z1 + TRAIN.long - 1); assert.equal(t.chill, 0);
-  const none = new GhostTrain(); for (let i = 0; i < 60 * 200; i++) none.update(1 / 60, { x: 200, y: 1, z: -300 }); assert.equal(none.runs, 0);
-  const hit = new GhostTrain(); let through = 0; hit.onThrough = () => through++; for (let i = 0; i < 60 * 60; i++) hit.update(1 / 60, spot(LINE.x, railY(60) + 1.6, 60)); assert.equal(through, hit.runs); assert.ok(through >= 1);
+const spot = (x, y, z) => { const [u, v] = LINE.put(x, z); return { x: u, y, z: v }; };
+test('the line goes once round the town, a few metres inside the glass, and passes under the fayre', () => {
+  for (let z = 0; z < LINE.long; z += 5) { const [x, y] = LINE.put(1.5, z), [u, w] = LINE.take(x, y), [dx, dz] = LINE.turn(0, 1, z), [ex, ez] = LINE.way(z); assert.ok(Math.abs(u - 1.5) < 1e-6 && Math.abs(w - z) < 1e-6); assert.ok(Math.hypot(dx - ex, dz - ez) < 1e-9); if (!under(z)) assert.ok(past(x, y) < -8 && past(x, y) > -26, `${z}: ${past(x, y)}`); assert.ok(Math.abs(railY(z + 5) - railY(z)) < 0.36, `too steep at ${z}`); }
+  let beneath = 0; for (let z = LINE.tunnel[0] + 4; z < LINE.tunnel[1] - 4; z += 2) { const [x, y] = LINE.put(0, z); assert.ok(terrain.height(x, y) - railY(z) > 4.5, `only ${(terrain.height(x, y) - railY(z)).toFixed(1)} m of ground at ${z}`); if (groundAt(x, y) === 'fayre') beneath++; } assert.ok(beneath > 20, `${beneath}`);
+  assert.equal(grounded('tunnel-mouth').length, 2);
 });
 
-test('you can walk up onto the platform and off the other end, and across the line', { skip: !GROUNDS.halt }, () => {
-  const p = plan.platform; const walk = (x, z0, z1) => { const [X, Z] = LINE.put(x, z0), q = { x: X, z: Z, y: terrain.height(X, Z) }, dir = Math.sign(z1 - z0), [u, v] = LINE.turn(0, dir), at = () => LINE.take(q.x, q.z)[1]; let top = -9; for (let i = 0; i < 6000 && (z1 - at()) * dir > 0; i++) { q.x += 0.03 * u; q.z += 0.03 * v; physics.resolve(q); q.y = physics.ground(q.x, q.z, q.y); top = Math.max(top, q.y); } return { y: q.y, z: at(), top }; };
-  const a = walk(p.x - 0.4, p.z0 - 6, p.z1 + 6); assert.ok(a.z >= p.z1 + 5.9 && Math.abs(a.top - p.y) < 0.02, JSON.stringify(a)); assert.ok(a.y < p.y - 0.5);
-  const [X, Z] = LINE.put(LINE.x + 5, 136), [u, v] = LINE.turn(-1, 0), q = { x: X, z: Z, y: terrain.height(X, Z) }; for (let i = 0; i < 400; i++) { q.x += 0.03 * u; q.z += 0.03 * v; physics.resolve(q); q.y = physics.ground(q.x, q.z, q.y); } assert.ok(LINE.take(q.x, q.z)[0] < LINE.x - 5, `stopped at ${q.x},${q.z}`);
+test('the train goes round and round and never stops, with a bell at the station and a whistle on the way', () => {
+  const t = new GhostTrain(); let bell = 0, whistle = 0, slow = 0; t.onDue = () => bell++; t.onCall = () => whistle++; for (let i = 0; i < 60 * 500; i++) { const was = t.at; t.update(1 / 60, null); if (Math.abs(LINE.ahead(was, t.at) - TRAIN.speed / 60) > 1e-6) slow++; assert.ok(!t.waiting); } assert.equal(t.laps, 3); assert.equal(slow, 0); assert.ok(bell >= 3 && whistle >= 12, `${bell} ${whistle}`);
+  const hit = new GhostTrain(); let through = 0; hit.onThrough = () => through++; for (let i = 0; i < 60 * 330; i++) hit.update(1 / 60, spot(0, railY(300) + 1.6, 300)); assert.equal(through, 2);
+  const beside = new GhostTrain(); let near = 0; beside.onNear = () => near++; beside.onThrough = () => assert.fail('it went through somebody on the platform'); for (let i = 0; i < 60 * 330; i++) beside.update(1 / 60, spot(LINE.platform.x, plan.platform.y + 1.6, 120)); assert.ok(near >= 2);
+});
+
+test('called from anywhere, it comes to the one station within a minute and a half and stands at the platform', () => {
+  for (let k = 0; k < 12; k++) { const t = new GhostTrain(k); t.at = (LINE.long * k) / 12; t.call(); let s = 0; while (!t.waiting && s < 200) { t.update(0.05, null); s += 0.05; } assert.ok(s < 95, `${s} seconds`); assert.equal(t.at, HALT); } assert.ok(HALT < LINE.platform.z1 && HALT - TRAIN.long > LINE.platform.z0 - 1);
+});
+
+test('you can walk up onto the platform and off the other end, and across the line', () => {
+  const walk = (x, z0, z1) => { const q = spot(x, 0, z0), dir = Math.sign(z1 - z0), at = () => LINE.take(q.x, q.z)[1]; q.y = terrain.height(q.x, q.z); let top = -9; for (let i = 0; i < 6000 && (z1 - at()) * dir > 0; i++) { const [px, pz] = LINE.take(q.x, q.z), [u, v] = LINE.turn(Math.max(-1, Math.min(1, x - px)), dir, pz); q.x += 0.03 * u; q.z += 0.03 * v; physics.resolve(q); q.y = physics.ground(q.x, q.z, q.y); top = Math.max(top, q.y); } return { y: q.y, z: at(), top }; };
+  const p = plan.platform; for (const [a, b] of [[p.z0 - 6, p.z1 + 6], [p.z1 + 6, p.z0 - 6]]) { const w = walk(p.x + p.deep / 2 - 0.8, a, b); assert.ok(Math.abs(w.z - b) < 0.1 && Math.abs(w.top - p.y) < 0.02, JSON.stringify(w)); assert.ok(w.y < p.y - 0.5); }
+  for (const s of STATION.solids) assert.ok(s.x + s.wide / 2 < STATION.front - 1.2, 'room to walk past it');
+  for (const z of [30, 157, 300, 380, 500, 1100, 1222, 1400]) for (const side of [1, -1]) { const q = spot(3 * side, 0, z); q.y = physics.ground(q.x, q.z); const [u, v] = LINE.turn(-side, 0, z); for (let i = 0; i < 220; i++) { q.x += 0.03 * u; q.z += 0.03 * v; physics.resolve(q); q.y = physics.ground(q.x, q.z, q.y); } assert.ok(LINE.take(q.x, q.z)[0] * side < -2, `stopped on the line at ${z}`); }
 });

@@ -79,7 +79,7 @@ export class Sound {
   organ(at, speed = 1) { if (!this.ctx || !this.ear) return; (this.pipes ??= new Organ(this.ctx, this.out)).update(this.from(at.x, at.z), Math.hypot(at.x - this.ear.x, at.z - this.ear.z), speed); }
 
   /** A note that slides from f0 to f1. */
-  slide(type, f0, f1, peak, dur, pan = 0, delay = 0, attack = 0.02) { const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); p.pan.value = pan; o.connect(g).connect(p).connect(this.out); o.start(t); o.stop(t + dur + 0.05); }
+  slide(type, f0, f1, peak, dur, pan = 0, delay = 0, attack = 0.02) { const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); p.pan.value = pan; o.connect(g).connect(p).connect(this.into); o.start(t); o.stop(t + dur + 0.05); }
 
   /** The thing in the lake: bubbles and a groan from below, then the water breaking, the slap, and the swallow as it goes. */
   deep = {
@@ -118,6 +118,12 @@ export class Sound {
     const s = c.createBufferSource(), g = c.createGain(); s.buffer = take; g.gain.value = 1.15; s.connect(g).connect(this.out); s.start(0, at); mine.stop = () => s.stop(); mine.from = c.currentTime - at;
   }
 
+  /** Somebody beside you speaks: a sound file, played at `rate` (which is also how high the voice is). Resolves when it begins, or not at all if something else was said meanwhile. */
+  async tell(url, rate = 1) {
+    if (!this.ctx) return; this.hush(); const c = this.ctx, mine = (this.saying = {}), take = await fetch(url).then((r) => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.arrayBuffer(); }).then((b) => c.decodeAudioData(b)); if (this.saying !== mine) return;
+    const s = c.createBufferSource(), g = c.createGain(); s.buffer = take; s.playbackRate.value = rate; g.gain.value = 1.3; s.connect(g).connect(this.main); s.start(); mine.stop = () => s.stop();
+  }
+
   /** Seconds into the recording that can be heard right now, or null when nothing is running. */
   said() { const s = this.saying; return s?.from === undefined || this.ctx.state !== 'running' ? null : Math.max(0, this.ctx.currentTime - s.from - (this.ctx.outputLatency || 0)); }
 
@@ -126,7 +132,7 @@ export class Sound {
   /** A tiny glassy note as an orb goes out. */
   chime(near) {
     if (!this.ctx) return; const c = this.ctx, t = c.currentTime, f = [1175, 1397, 1568, 1760, 2093][Math.floor(Math.random() * 5)];
-    for (const [k, v] of [[1, 0.035], [2.76, 0.012]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * near * near, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4 / k); o.connect(g).connect(this.out); o.start(t); o.stop(t + 1.5); }
+    for (const [k, v] of [[1, 0.035], [2.76, 0.012]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * near * near, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4 / k); o.connect(g).connect(this.into); o.start(t); o.stop(t + 1.5); }
   }
 
   /** Knuckles on thick glass, and the whole globe ringing after it. */
@@ -160,8 +166,22 @@ export class Sound {
   /** Time is up. */
   gong() { if (!this.ctx) return; this.close(() => { for (const [f, v, d] of [[92, 0.22, 3.6], [139, 0.1, 2.6], [221, 0.07, 2], [357, 0.04, 1.2]]) this.slide('sine', f, f * 0.985, v, d, 0, 0, 0.006); this.burst(this.brown, 'lowpass', 420, 70, 0.8, 0.5); }); }
 
+  /** A clear, high ping: something has just been put on the map. */
+  ping() { if (!this.ctx) return; const c = this.ctx, t = c.currentTime; for (const [f, v, long] of [[1568, 0.16, 1.6], [3136, 0.05, 0.9], [4710, 0.02, 0.4]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + long); o.connect(g).connect(this.out); o.start(t); o.stop(t + long + 0.05); } }
+
   /** Two heartbeats, as a scarecrow takes a second of your life. */
   heartbeat() { if (!this.ctx) return; for (const [d, v] of [[0, 1], [0.24, 0.7]]) { this.slide('sine', 74, 38, 0.6 * v, 0.2, 0, d, 0.012); this.burst(this.brown, 'lowpass', 150, 60, 0.6 * v, 0.14, 0, 0.01, d); } }
+
+  /** 'rumble': far off and low. 'clap': right overhead. 'storm': strike after strike for some seconds, at the times of fx/storm.js. */
+  thunder(kind, strikes = []) {
+    if (!this.ctx) return; this.close(() => {
+      const roll = (at, v, long, f = 150) => { for (let i = 0; i < 5; i++) this.burst(this.brown, 'lowpass', f * (0.8 + Math.random() * 0.6), 38, v * (1 - i * 0.13) * (0.75 + Math.random() * 0.4), long * (0.45 + Math.random() * 0.3), (Math.random() - 0.5) * 1.2, 0.18 + Math.random() * 0.3, at + (i * long) / 8); this.slide('sine', 44, 27, 0.2 * v, long * 0.8, 0, at, 0.3); };
+      const clap = (at, v, pan) => { for (let i = 0; i < 4; i++) this.burst(this.white, 'highpass', 2600 - i * 500, 500, 0.5 * v * (1 - i * 0.18), 0.1 + i * 0.05, pan, 0.002, at + i * 0.045 + Math.random() * 0.02); this.burst(this.white, 'lowpass', 3800, 160, 0.75 * v, 0.9, pan, 0.003, at + 0.02); this.burst(this.brown, 'lowpass', 900, 45, 2.6 * v, 1.9, pan * 0.5, 0.008, at + 0.03); };
+      if (kind === 'rumble') roll(0.2, 0.85, 5.5, 110);
+      if (kind === 'clap') { clap(0.05, 1, 0.1); roll(0.4, 1.5, 6.5, 230); }
+      if (kind === 'storm') { for (const [at, b, way] of strikes) { clap(at + 0.12 * (1.4 - b), 0.55 + 0.45 * b, -Math.sin(way)); roll(at + 0.4, 0.9 * b, 3.6, 220); } this.burst(this.brown, 'lowpass', 190, 45, 1.3, 9, 0, 1.2); }
+    });
+  }
 
   /** The end: everything sinks. */
   over() { if (!this.ctx) return; for (const f of [147, 175, 220]) { this.slide('sawtooth', f, f / 4, 0.05, 4.5, 0, 0, 0.1); this.slide('sine', f / 2, f / 8, 0.2, 5, 0, 0, 0.1); } this.bell({ near: 0.6, pan: 0 }); }

@@ -5,7 +5,7 @@ Red onions take life when the player walks into them, and green onions give it. 
 | File in `model/` | What it is | Triangles, near / far |
 |---|---|---|
 | `red-1`, `red-2`, `red-3` | Prize red onions, about 30 cm across, with torn papery skins and splits that glow inside | 9,000 / 1,100 |
-| `green-1`, `green-2` | A clump of green onions, up to 57 cm tall, pushing up through broken earth | 9,000 / about 1,300 |
+| `green-1`, `green-2` | A clump of green onions, up to 57 cm tall (the game draws them half as big again), pushing up through broken earth | 9,000 / about 1,300 |
 
 Metres, y up in the file, standing on y = 0. `<name>-far.glb` is the light copy. Colour, normal, shade and roughness, and glow are WebP pictures inside the file.
 

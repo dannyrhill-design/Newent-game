@@ -3,6 +3,7 @@ import { MeshoptDecoder } from '../vendor/meshopt_decoder.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { frameAt, still } from './batch.js';
 import { WALLS } from '../world/layout.js';
+import { onLine } from '../world/line.js';
 import { rng } from '../world/rng.js';
 import { weatherise } from '../fx/materials.js';
 import { SAVED, either } from '../world/saved.js';
@@ -78,8 +79,8 @@ export function boundaryWalls(b, terrain, physics) {
   const r = rng(12);
   for (const w of WALLS) for (let i = 1; i < w.pts.length; i++) {
     const [ax, az] = w.pts[i - 1], [bx, bz] = w.pts[i], len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len, n = Math.ceil(len / 1.6);
-    // a wall stops short of any road or path it would cross, and no stub is left standing between two gaps
-    const stands = Array.from({ length: n }, (_, k) => [0, 0.25, 0.5, 0.75, 1].every((f) => { const u = ((k + f) * len) / n; return terrain.offWays(ax + dx * u, az + dz * u); }));
+    // a wall stops short of any road, path or railway it would cross, and no stub is left standing between two gaps
+    const stands = Array.from({ length: n }, (_, k) => [0, 0.25, 0.5, 0.75, 1].every((f) => { const u = ((k + f) * len) / n; const x = ax + dx * u, z = az + dz * u; return terrain.offWays(x, z) && !onLine(x, z); }));
     for (let k = 0, from = 0; k <= n; k++) if (!stands[k]) { if (k - from < 3 && k - from < n) stands.fill(false, from, k); from = k + 1; }
     for (let k = 0; k < n; k++) {
       const bumps = [r(), r(), r()]; if (!stands[k]) continue;

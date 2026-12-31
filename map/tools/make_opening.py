@@ -9,7 +9,7 @@ from scipy.signal import butter, sosfiltfilt, fftconvolve, resample
 from kokoro_onnx import Kokoro
 from make_whispers import FS, hall, trim
 
-LINES = ['Solve the puzzles, and save Newent from eternal darkness.', 'Seek the Beast.', 'He can help.']
+LINES = ['Do not kneel to the Forsaken.', 'Solve the puzzles, and save Newent from eternal darkness.', 'Seek the Beast.', 'He can help.']
 VOICE, SPEED, WHISPERER, UNDER = 'bm_george', .8, 'af_nicole', .3   # the whisperer's loudness beside the voice
 LOWER = 1.09        # how much deeper (and slower) than the voice was recorded
 LEAD, GAP, TAIL = .7, 1.05, 4.5   # seconds before the first word, between sentences, and after the last
@@ -21,8 +21,8 @@ def level(x): return x / np.sqrt((x ** 2).mean())
 def cut(x, f, kind): return sosfiltfilt(butter(2, f, kind, fs=FS, output='sos'), x)
 
 
-def speak(k, text, voice, speed):
-    x, fs = k.create(text, voice=voice, speed=speed, lang='en-gb' if voice[0] == 'b' else 'en-us'); assert fs == FS
+def speak(k, text, voice, speed, phonemes=False):
+    x, fs = k.create(text, voice=voice, speed=speed, lang='en-gb' if voice[0] == 'b' else 'en-us', is_phonemes=phonemes); assert fs == FS
     return level(trim(x.astype(float)))
 
 

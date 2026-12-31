@@ -13,7 +13,7 @@ test('every arcade tune keeps time and only uses notes there are', () => {
 test('the arcade machines are silent, not broken, without a sound card', () => {
   const s = new Synth(null); s.play(songs.beast); s.tick(); s.sfx('roar'); s.drone('engine')(80, 0.1); s.close();
 });
-import { Reels, REELS, STRIP, KINDS, SPINS, ODDS } from '../src/arcade/reels.js';
+import { Reels, REELS, STRIP, KINDS, SPINS, ODDS, RED } from '../src/arcade/reels.js';
 import { registerHooks } from 'node:module';
 import { Purse } from '../src/purse.js';
 import { rng } from '../src/world/rng.js';
@@ -47,4 +47,10 @@ test('every go on a fruit machine takes one token, and none is played without', 
   const { p, slot } = pocket(400), f = Object.assign(new Fruit(null, 'tavern'), { slot }); let goes = 0, was = 'rest';
   for (let i = 0; i < 400000 && (p.tokens || f.mode !== 'rest'); i++) { const before = p.tokens; f.update(1 / 20, press(i % 3 ? null : 'start'), quietly); if (was === 'rest' && f.mode === 'spin') { goes++; assert.equal(p.tokens, before - 1); } else assert.equal(p.tokens, before); was = f.mode; }
   assert.equal(goes, 400); assert.equal(p.tokens, 0); assert.equal(p.coins, f.won); assert.ok(p.coins > 20 && p.coins < 85, `${p.coins}`); for (let i = 0; i < 40; i++) f.update(1 / 20, press('start'), quietly); assert.equal(f.mode, 'rest');
+});
+
+test('one go in a hundred drops a red token, however the reels fall, and it is kept', () => {
+  assert.equal(RED, 100); const r = new Reels(rng(11)), N = 60000; let red = 0, both = 0; for (let i = 0; i < N; i++) { r.begin(); if (r.red) { red++; if (r.wins) both++; } }
+  assert.ok(Math.abs(red / N - 0.01) < 0.0015, `${red} in ${N}`); assert.ok(both > 0 && both < red / 4, 'it has nothing to do with the gold coins');
+  let kept = null; const store = { read: () => kept, write: (o) => (kept = o) }, p = new Purse(store); p.add('reds'); assert.equal(new Purse(store).reds, 1); p.forget(); assert.equal(new Purse(store).reds, 0);
 });

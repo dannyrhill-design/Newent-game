@@ -7,6 +7,7 @@ import { dressStreets } from './street.js';
 import { planLake, bankTrees, underwood, gap } from './lakeside.js';
 import { plantForest, inForest } from './forest.js';
 import { groundAt, planGrounds } from './grounds.js';
+import { onLine } from './line.js';
 import { TREES, EVERGREENS, LAMPS, CARS, CHURCHYARD, VENUES } from './layout.js';
 import { SAVED, worn } from './saved.js';
 
@@ -258,7 +259,7 @@ export function town(data, terrain, physics) {
       for (let t = 0; t < len; t += 1.5) {
         if ((gap += 1.5) < 36) continue;
         const x = ax + dx * t - dz * side * (road.hw + 0.6), z = az + dz * t + dx * side * (road.hw + 0.6), e = terrain.roadEdge(x, z);
-        if (terrain.beyond(x, z) > -1.5 || e < 0.35 || physics.blocked(x, z, 0.4) || byHand(x, z) || terrain.pathLines.distance(x, z) < 0.4 || out.lamps.some((l) => Math.hypot(l.x - x, l.z - z) < 24)) continue;
+        if (terrain.beyond(x, z) > -1.5 || onLine(x, z, 0.3) || e < 0.35 || physics.blocked(x, z, 0.4) || byHand(x, z) || terrain.pathLines.distance(x, z) < 0.4 || out.lamps.some((l) => Math.hypot(l.x - x, l.z - z) < 24)) continue;
         const iron = old && Math.hypot(x, z) < 420, u = dull();
         out.lamps.push({ x, z, dx: dz * side, dz: -dx * side, iron, glow: u < (iron ? 0.5 : 0.42) ? 'steady' : u < (iron ? 0.74 : 0.6) ? 'flicker' : 'dead' }); gap = 0; side = -side;
       }
@@ -274,10 +275,10 @@ export function town(data, terrain, physics) {
     const s = dull.chance(0.5) ? 1 : -1, t = dull.range(3, len - 3), x = ax + dx * t - dz * s * (road.hw - 1), z = az + dz * t + dx * s * (road.hw - 1);
     if (terrain.beyond(x, z) < -4 && [-1.9, 0, 1.9].every((q) => open(x + dx * q, z + dz * q, 1)) && out.cars.every((c) => Math.hypot(c.x - x, c.z - z) > 7)) out.cars.push({ x, z, a: Math.atan2(dx, dz) + dull.range(-0.09, 0.09) });
   }
-  out.cars = out.cars.filter((c) => { const y = terrain.height(c.x, c.z); chunk(c.x, c.z).cars.push(c); physics.addBox({ x: c.x, z: c.z, dx: Math.sin(c.a), dz: Math.cos(c.a), hx: 2.15, hz: 0.86, y0: y - 1, y1: y + 1.4 }); return true; });
+  out.cars = out.cars.filter((c) => { if ([-2, 0, 2].some((q) => onLine(c.x + Math.sin(c.a) * q, c.z + Math.cos(c.a) * q))) return false; const y = terrain.height(c.x, c.z); chunk(c.x, c.z).cars.push(c); physics.addBox({ x: c.x, z: c.z, dx: Math.sin(c.a), dz: Math.cos(c.a), hx: 2.15, hz: 0.86, y0: y - 1, y1: y + 1.4 }); return true; });
 
   // --- trees: the lake's woods, the arboretum, the railway cutting, field edges
-  const plant = (x, z, s) => { chunk(x, z).trees.push([x, z, s]); }, dark = (t) => chunk(t[0], t[1]).evergreens.push(t);
+  const plant = (x, z, s) => { if (!onLine(x, z, 3.6 * s)) chunk(x, z).trees.push([x, z, s]); }, dark = (t) => { if (!onLine(t[0], t[1], t[3] / 2)) chunk(t[0], t[1]).evergreens.push(t); }; // no branches in the way of the train
   TREES.forEach((t) => open(t[0], t[1], 0.4) && plant(...t)); EVERGREENS.forEach((t) => open(t[0], t[1], 0.4) && dark(t));
   const wood = rng(606), S = 8, rail = new Lines(data.rail.map((pts) => ({ pts })), 16);
   const spacious = (x, z, pad) => open(x, z, pad) && !byHand(x, z) && terrain.roadEdge(x, z) > 2.2 && terrain.pathLines.distance(x, z) > 1.2;

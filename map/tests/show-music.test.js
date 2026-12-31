@@ -4,6 +4,7 @@ import { ShowMusic, jig, notes, plan } from '../src/fx/show-music.js';
 import { rng } from '../src/world/rng.js';
 
 const MARKS = {
+  journey: [{ doors: 0, station: 1.875, rise: 14, high: 34, words: 56 }],
   fair: [{ dance: 0, rise: 20, dusk: 45, fireworks: 54, words: 72 }, { dance: 3, rise: 11, dusk: 16, fireworks: 20.5, words: 25 }],
   full: [{ flowers: 0, scarecrows: 12, fair: 22, street: 36, globe: 50, shatter: 62 }, { flowers: 1, scarecrows: 30, fair: 34, street: 70, globe: 75, shatter: 79 }],
   opening: [{ day: 0, globe: 9, decay: 14, menu: 23 }, { day: 0, globe: 4, decay: 8, menu: 40 }],

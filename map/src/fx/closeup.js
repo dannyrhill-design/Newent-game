@@ -23,12 +23,15 @@ export class CloseUp {
     await renderer.compileAsync(this.scene, this.camera); this.ready = true;
   }
 
-  /** Which speech he is to act: the name of a clip, from `SPEECHES`. */
-  say(clip) { this.mix.stopAllAction(); this.act = this.mix.clipAction(this.clips.get(clip)); this.act.setLoop(THREE.LoopOnce); this.act.clampWhenFinished = true; this.act.reset().play(); this.length = this.act.getClip().duration; }
+  /** Which speech he is to act: the name of a clip, from `SPEECHES`, or 'face_idle' to wait. `soft`: from the look he has now, without a jump. */
+  say(clip, soft = false) {
+    const act = this.mix.clipAction(this.clips.get(clip)), old = soft && act !== this.act ? this.act : null; this.mix.stopAllAction(); this.act = act; act.setLoop(THREE.LoopOnce); act.clampWhenFinished = true; act.reset().play(); this.length = act.getClip().duration; this.idle = clip === 'face_idle';
+    this.old = old; if (old) { const t = old.time; old.reset().play(); old.time = t; this.mixed = 0; }
+  }
 
-  /** `t`: seconds into the performance. His eyes are aimed at this one camera position. */
-  update(t, aspect, time) {
-    this.act.time = Math.min(t, this.length - 1e-3); this.mix.update(0); const c = this.camera; c.aspect = aspect; c.fov = aspect < 0.8 ? (2 * Math.atan((Math.tan((22 * Math.PI) / 360) * 0.8) / aspect) * 180) / Math.PI : 22; c.updateProjectionMatrix(); c.position.set(0, 1.88, 1.62); c.lookAt(0, 1.865, 0.1); c.updateMatrixWorld();
+  /** `t`: seconds into the performance, which goes round and round while he waits. `room`: he moves over, to leave room for the questions beside him, or under him on an upright screen. His eyes are aimed at this one camera position. */
+  update(t, aspect, time, room = false) {
+    this.act.time = this.idle ? t % this.length : Math.min(t, this.length - 1e-3); if (this.old) { this.mixed += Math.min(Math.abs(time - (this.was ?? time)), 0.1) / 0.3; const k = Math.min(1, this.mixed); this.act.setEffectiveWeight(k); this.old.setEffectiveWeight(1 - k); if (k === 1) { this.old.stop(); this.old = null; } } this.aside = Math.min(1, Math.max(0, (this.aside || 0) + (room ? 1 : -1) * Math.min(Math.abs(time - (this.was ?? time)), 0.1) / 0.6)); this.was = time; this.mix.update(0); const c = this.camera; c.aspect = aspect; c.fov = aspect < 0.8 ? (2 * Math.atan((Math.tan((22 * Math.PI) / 360) * 0.8) / aspect) * 180) / Math.PI : 22; c.updateProjectionMatrix(); const over = this.aside * this.aside * (3 - 2 * this.aside); if (over) { c.projectionMatrix.elements[aspect > 1 ? 8 : 9] += over * (aspect > 1 ? 0.4 : -0.34); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); } c.position.set(0, 1.88, 1.62); c.lookAt(0, 1.865, 0.1); c.updateMatrixWorld();
     for (const o of this.lights) { const u = o.userData; o.position.set(u.x + 0.2 * Math.sin(time * 0.31 + u.s), 1.95 + u.y + 0.14 * Math.sin(time * 0.43 + u.s * 2), u.z); const k = u.k * (0.6 + 0.4 * Math.sin(time * 1.3 + u.s * 3)); o.material.color.setRGB(u.c[0] * k, u.c[1] * k, u.c[2] * k); }
   }
 }

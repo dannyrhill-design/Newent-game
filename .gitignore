@@ -1,4 +1,6 @@
 node_modules/
+# The catacombs' ending films, see catacombs/README.md
+map/public/catacombs/film/
 dist/
 __pycache__/
 .venv/
@@ -34,3 +36,5 @@ trailer/frames-*/
 
 # Chapel painting working files, remade by chapel/all.sh
 chapel/work/
+forsaken/work/
+cinematic/work/

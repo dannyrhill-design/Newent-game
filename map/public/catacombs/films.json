@@ -1,0 +1,5 @@
+{
+  "base": "catacombs/film/",
+  "triumph": { "length": 290, "sizes": [720] },
+  "failure": { "length": 48, "sizes": [720] }
+}

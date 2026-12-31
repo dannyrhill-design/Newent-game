@@ -11,6 +11,8 @@
  * At nothing the game is over. Kept in the browser between visits. No drawing code in here.
  */
 export const RULES = { most: 100, ebb: -1 / 60, red: -10, green: 10, beast: 100, scarecrow: -1, raptor: -5, near: 4, touch: 0.5 }; // `ebb` and `scarecrow` a second; `near` and `touch` in metres; scarecrows creep up to 1.75
+/** How many onions of each kind are out at once: as many that help as that harm. */
+export const OUT = { red: 48, green: 48 };
 const KEY = 'newent-life';
 const kept = { read() { try { const o = JSON.parse(localStorage.getItem(KEY)); return { life: o?.life, told: o?.told || [] }; } catch { return { told: [] }; } }, write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* private browsing */ } } };
 

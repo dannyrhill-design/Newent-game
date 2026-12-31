@@ -309,6 +309,28 @@ export function churchyard(b, terrain, physics) {
   }
 }
 
+/**
+ * The grave that unlocks the way to the catacombs: dark red, alone behind the last cages of the birds of prey centre, where `i`
+ * of world/grounds.js says. Its words, and the ember at its foot, are only for somebody with the glass eye: `see(k)` brings them up, 0 to 1.
+ */
+export function vileOne(b, i) {
+  const { x, y, z, fx, fz } = i, RED = [1.25, 0.09, 0.07], DEEP = [0.62, 0.05, 0.045];
+  b.frame(frameAt(x, y, z, fz, -fx));
+  b.box('concrete', 0, 0.06, 0, 1.12, 0.3, 0.42, null, DEEP); b.box('concrete', 0, 0.86, 0, 0.8, 1.36, 0.17, null, RED); const top = (k) => [0.4 * (1 - k), 1.54 + 0.34 * (1 - (1 - k) ** 2) ]; // a head drawn up to a point
+  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const [u0, v0] = top(i / 5), [u1, v1] = top((i + 1) / 5), p = (u, v, w) => [s * u, v, w], o = s > 0 ? (q) => q : (q) => q.slice().reverse(); b.quad('concrete', ...o([p(0, 1.54, 0.085), p(u0, v0, 0.085), p(u1, v1, 0.085), p(0, 1.54, 0.085)]), undefined, RED); b.quad('concrete', ...o([p(0, 1.54, -0.085), p(0, 1.54, -0.085), p(u1, v1, -0.085), p(u0, v0, -0.085)]), undefined, RED); b.quad('concrete', ...o([p(u0, v0, 0.085), p(u0, v0, -0.085), p(u1, v1, -0.085), p(u1, v1, 0.085)]), undefined, RED); }
+  for (const s of [-1, 1]) { b.box('concrete', s * 0.47, 0.72, 0, 0.13, 1.1, 0.2, null, DEEP); b.box('concrete', s * 0.47, 1.34, 0, 0.17, 0.14, 0.24, null, DEEP, 0.55); }
+  b.quad('vile', [-0.36, 0.42, 0.088], [0.36, 0.42, 0.088], [0.36, 1.5, 0.088], [-0.36, 1.5, 0.088], [[0, 0], [1, 0], [1, 1], [0, 1]], [1, 1, 1]);
+  b.m.identity(); return { x, y: y + 1.05, z, fire: { x: x + fx * 0.6, y: y + 0.3, z: z + fz * 0.6, power: 0.9, tint: [1, 0.16, 0.08] } };
+}
+
+/** The words cut into it. */
+export function vileWords() {
+  const c = Object.assign(document.createElement('canvas'), { width: 256, height: 384 }), g = c.getContext('2d'); g.clearRect(0, 0, 256, 384); g.textAlign = 'center'; g.textBaseline = 'middle';
+  const cut = (t, y, size, wide = 236) => { g.font = `700 ${size}px Georgia, "Times New Roman", serif`; g.fillStyle = '#5c1712'; g.fillText(t, 129.5, y + 2, wide); g.fillStyle = '#d9a566'; g.fillText(t, 128, y, wide); };
+  cut('HERE LIES', 118, 26); cut('THE', 172, 44); cut('VILE ONE', 224, 58); cut('MAY HE NEVER WAKE', 290, 21); g.strokeStyle = '#d9a566'; g.lineWidth = 3; g.beginPath(); g.ellipse(128, 52, 46, 22, 0, 0, 7); g.moveTo(128, 34); g.lineTo(128, 70); g.moveTo(40, 318); g.lineTo(216, 318); g.stroke(); // a shut eye with a slit in it
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.35, roughness: 0.6, vertexColors: true, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.05, polygonOffset: true, polygonOffsetFactor: -1 });
+}
+
 /** One gravestone standing (or fallen) in the current frame. Returns its size, or null if it is flat. */
 export function headstone(b, r, tint) {
   const w = r.range(0.5, 0.8), h = r.range(0.7, 1.45), lean = [r.range(-0.2, 0.14), 0, r.range(-0.13, 0.13)], fallen = worn(r, 0.06); if (SAVED) lean.fill(0);

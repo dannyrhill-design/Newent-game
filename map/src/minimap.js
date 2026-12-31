@@ -1,6 +1,7 @@
 /** The little map in the corner: a drawing of the town, and an arrow for the player. */
 import { flowerURL } from './flowers.js';
 import { AREA, MIDDLE, OUTLINE, past } from './world/area.js';
+import { LINE, under } from './world/line.js';
 
 const SCALE = 1.5, SPAN = 230, ALL = AREA.x1 - AREA.x0 + 16; // drawing pixels per metre; metres across the small map, and the big one, which shows the whole round town
 const ROAD = { secondary: 8, tertiary: 7, residential: 6, unclassified: 5.5, service: 3.5 };
@@ -19,6 +20,11 @@ function drawTown(data, shapes, trails, forest) {
   g.setLineDash([3, 4]); g.strokeStyle = '#6b6a60'; g.lineWidth = 1.2 * S; for (const p of data.paths) { trace(p); g.stroke(); } g.setLineDash([]);
   g.strokeStyle = '#d8c48c'; g.lineWidth = 2.2 * S; for (const p of trails) { trace(p); g.stroke(); }
   for (const [extra, colour] of [[1.6, '#11161a'], [0, '#7d7a6e']]) for (const r of data.roads) { if (!ROAD[r.cls]) continue; trace(r.pts); g.strokeStyle = colour; g.lineWidth = (ROAD[r.cls] + extra) * S; g.stroke(); }
+  // the railway: a dark line with sleepers across it, and only dots where it is under the fayre; and its one platform
+  const rail = (deep) => { let run = []; const runs = [run]; for (let z = 0; z <= LINE.long + 4; z += 4) { if (under(z, 0) === deep) run.push(LINE.put(0, z)); else if (run.length) runs.push((run = [])); } return runs.filter((r) => r.length > 1); };
+  const lay = (runs, colour, wide, dash) => { g.strokeStyle = colour; g.lineWidth = wide * S; g.lineCap = 'butt'; g.setLineDash(dash.map((q) => q * S)); for (const r of runs) { trace(r); g.stroke(); } g.setLineDash([]); g.lineCap = 'round'; };
+  lay(rail(false), '#11161a', 3.4, []); lay(rail(false), '#c9b8a0', 3.4, [0.9, 2.1]); lay(rail(false), '#8d8478', 1.1, []); lay(rail(true), 'rgba(201, 184, 160, .5)', 1.2, [2, 5]);
+  const P = LINE.platform; trace([[P.x, P.z0], [P.x, P.z1], [P.x - P.deep, P.z1], [P.x - P.deep, P.z0]].map(([x, z]) => LINE.put(x, z)), true); g.fillStyle = '#b3282d'; g.fill();
   for (const { pts, name } of shapes) { trace(pts, true); g.fillStyle = name ? '#d9b26a' : '#a39c8a'; g.fill(); }
   g.restore(); trace(OUTLINE, true); g.strokeStyle = 'rgba(216, 196, 140, .5)'; g.lineWidth = 2; g.stroke();
   return { canvas: c, X, Z };
@@ -47,10 +53,11 @@ function wings(g, p, s) {
 function dot(g, x, y, s, colour) { g.fillStyle = '#11161a'; g.beginPath(); g.arc(x, y, 3.6 * s, 0, 7); g.fill(); g.fillStyle = colour; g.beginPath(); g.arc(x, y, 2.5 * s, 0, 7); g.fill(); }
 
 /** Something that calls to you: rings spread from it while it does, and off the edge of the map it has a pointer. `draw` is the thing itself. */
-function calling(g, p, s, pulse, draw) {
-  g.save(); g.translate(p.x, p.y); g.scale(s, s); const t = (performance.now() / 1800) % 1; if (pulse) for (const k of [t, (t + 0.5) % 1]) { g.strokeStyle = `rgba(255, 214, 110, ${0.9 * (1 - k)})`; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 8 + 11 * k, 0, 7); g.stroke(); }
-  if (p.off) { g.save(); g.rotate(p.turn); g.fillStyle = '#ffd66e'; g.beginPath(); g.moveTo(14.5, 0); g.lineTo(10, -4); g.lineTo(10, 4); g.closePath(); g.fill(); g.restore(); }
-  g.shadowColor = 'rgba(255, 200, 80, .95)'; g.shadowBlur = 8 * s; g.fillStyle = '#ffd24a'; g.strokeStyle = '#11161a'; g.lineWidth = 2.6; g.lineJoin = 'round'; draw(g); g.restore();
+function calling(g, p, s, pulse, draw, green = false) {
+  const [rgb, fill, glow] = green ? ['96, 255, 120', '#5dff7a', 'rgba(80, 255, 110, .95)'] : ['255, 214, 110', '#ffd24a', 'rgba(255, 200, 80, .95)'];
+  g.save(); g.translate(p.x, p.y); g.scale(s, s); const t = (performance.now() / 1800) % 1; if (pulse) for (const k of [t, (t + 0.5) % 1]) { g.strokeStyle = `rgba(${rgb}, ${0.9 * (1 - k)})`; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 8 + 11 * k, 0, 7); g.stroke(); }
+  if (p.off) { g.save(); g.rotate(p.turn); g.fillStyle = fill; g.beginPath(); g.moveTo(14.5, 0); g.lineTo(10, -4); g.lineTo(10, 4); g.closePath(); g.fill(); g.restore(); }
+  g.shadowColor = glow; g.shadowBlur = 8 * s; g.fillStyle = fill; g.strokeStyle = '#11161a'; g.lineWidth = 2.6; g.lineJoin = 'round'; draw(g); g.restore();
 }
 /** The bell on the jetty. */
 const bell = (g) => { g.beginPath(); g.moveTo(-8, 5); g.quadraticCurveTo(-5, 2, -5, -3); g.quadraticCurveTo(-4.6, -8, 0, -8.6); g.quadraticCurveTo(4.6, -8, 5, -3); g.quadraticCurveTo(5, 2, 8, 5); g.closePath(); g.stroke(); g.fill(); g.shadowBlur = 0; g.beginPath(); g.arc(0, 7.2, 2.3, 0, 7); g.stroke(); g.fill(); };
@@ -59,6 +66,13 @@ const tent = (g) => {
   const side = (x) => { g.lineTo(x * 9, -1.5); g.lineTo(x * 7.6, 7); }; g.beginPath(); g.moveTo(0, -8); g.lineTo(9, -1.5); g.lineTo(7.6, 7); g.lineTo(-7.6, 7); g.lineTo(-9, -1.5); g.closePath(); g.stroke(); g.fillStyle = '#fff3dc'; g.fill(); g.shadowBlur = 0; g.fillStyle = '#d8342c';
   for (const x of [-1, -0.2, 0.6]) { g.beginPath(); g.moveTo(0, -8); side(x); g.lineTo((x + 0.4) * 7.6, 7); g.lineTo((x + 0.4) * 9, -1.5); g.closePath(); g.fill(); } g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, -8); g.lineTo(0, -12.5); g.stroke(); g.beginPath(); g.moveTo(0, -12.5); g.lineTo(4.5, -11); g.lineTo(0, -9.6); g.closePath(); g.fill();
 };
+/** The eagle at the birds of prey centre, wings out. */
+const eagle = (g) => { g.beginPath(); g.moveTo(0, -7); g.quadraticCurveTo(2.6, -6.5, 2.4, -3); g.quadraticCurveTo(6, -7, 11, -6); g.quadraticCurveTo(9.5, 0, 3, 2); g.lineTo(4, 8); g.lineTo(-4, 8); g.lineTo(-3, 2); g.quadraticCurveTo(-9.5, 0, -11, -6); g.quadraticCurveTo(-6, -7, -2.4, -3); g.quadraticCurveTo(-2.6, -6.5, 0, -7); g.closePath(); g.stroke(); g.fill(); };
+/** The train, seen from the front. */
+const train = (g) => { g.beginPath(); g.moveTo(-8, 6); g.lineTo(-6, 2); g.arc(0, -1, 6.2, Math.PI * 0.85, Math.PI * 0.15); g.lineTo(6, 2); g.lineTo(8, 6); g.closePath(); g.stroke(); g.fill(); g.shadowBlur = 0; g.fillStyle = '#11161a'; g.beginPath(); g.arc(0, -1, 2.4, 0, 7); g.fill(); g.fillRect(-1.6, -11, 3.2, 3.6); };
+/** Where the Beast says one of the hidden things is: green, and it swells and shrinks. */
+const here = (g) => { g.beginPath(); g.arc(0, 0, 5.6 + 1.5 * Math.sin(performance.now() / 160), 0, 7); g.stroke(); g.fill(); };
+const SIGNS = { bell, tent, eagle, train, here };
 
 /** A puzzle solved: its flower. */
 const drawn = {}, picture = (kind) => (drawn[kind] ??= Object.assign(new Image(), { src: flowerURL(kind) })), bloom = (g, x, y, s, kind) => { const i = picture(kind); if (!i.complete || !i.naturalWidth) return; const r = 10 * s; g.save(); g.shadowColor = 'rgba(0, 0, 0, .95)'; g.shadowBlur = 5 * s; g.drawImage(i, x - r, y - r, r * 2, r * 2); g.restore(); };
@@ -85,7 +99,7 @@ export class MiniMap {
   /** Small in the corner, or the whole neighbourhood with names. */
   toggle() { this.big = !this.big; this.el.classList.toggle('big', this.big); this.el.setAttribute('aria-pressed', this.big); this.wait = 0; }
 
-  /** `beast`: { x, z } or null. `found`: the rooms you have been in, and `got`: the things you have collected, { x, z, name }. `dots`: what is lying about, [{ items: [{ x, z }], colour, big, bell, tent, pulse, near }]; the big ones show at the rim when they are off the map, and the near ones on top of the arrow. `blooms`: the puzzles solved, { x, z, flower }; they take the place of the doorway there. */
+  /** `beast`: { x, z } or null. `found`: the rooms you have been in, and `got`: the things you have collected, { x, z, name }. `dots`: what is lying about, [{ items: [{ x, z }], colour, sign, big, pulse, near }], `sign` being one of SIGNS; the big ones show at the rim when they are off the map, and the near ones on top of the arrow. `blooms`: the puzzles solved, { x, z, flower }; they take the place of the doorway there. */
   update(dt, x, z, yaw, beast = null, found = [], got = [], dots = [], blooms = []) {
     if ((this.wait -= dt) > 0) return; this.wait = 0.05;
     const c = this.canvas, ratio = Math.min(2, devicePixelRatio || 1), px = Math.round(c.clientWidth * ratio); if (!px) return;
@@ -96,7 +110,7 @@ export class MiniMap {
     const place = (list) => list.map((f) => this.spot(f, mx, mz, px / span, ratio, px)).filter((p) => this.big || !p.off), solved = blooms.map((f) => ({ ...this.spot(f, mx, mz, px / span, ratio, px), flower: f.flower })).filter((p) => this.big || !p.off), spots = place(found.filter((f) => !blooms.some((b) => b.place === f.name))), gems = place(got);
     if (this.big) this.names(g, mx, mz, px / span, ratio, px, [{ x: me.x - 14 * ratio, y: me.y - 14 * ratio, w: 28 * ratio, h: 28 * ratio }, ...[...spots, ...gems, ...solved].map((p) => ({ x: p.x - 9 * ratio, y: p.y - 11 * ratio, w: 18 * ratio, h: 22 * ratio }))]);
     for (const { items, colour, big, near } of dots) if (colour && !near) for (const i of items) { const p = this.spot(i, mx, mz, px / span, ratio, px); if (!p.off || big) dot(g, p.x, p.y, ratio * (big ? 1.5 : 1), colour); }
-    for (const p of spots) door(g, p.x, p.y, ratio); for (const p of gems) gem(g, p.x, p.y, ratio); for (const p of solved) bloom(g, p.x, p.y, ratio, p.flower); if (beast) { const p = this.spot(beast, mx, mz, px / span, ratio, px); wings(g, p, ratio); } for (const d of dots) if (d.bell || d.tent) for (const i of d.items) calling(g, this.spot(i, mx, mz, px / span, ratio, px), ratio, d.pulse, d.bell ? bell : tent);
+    for (const p of spots) door(g, p.x, p.y, ratio); for (const p of gems) gem(g, p.x, p.y, ratio); for (const p of solved) bloom(g, p.x, p.y, ratio, p.flower); if (beast) { const p = this.spot(beast, mx, mz, px / span, ratio, px); wings(g, p, ratio); } for (const d of dots) if (SIGNS[d.sign]) for (const i of d.items) calling(g, this.spot(i, mx, mz, px / span, ratio, px), ratio, d.pulse, SIGNS[d.sign], d.sign === 'here');
     if (this.mark) { const p = this.spot(this.mark, mx, mz, px / span, ratio, px); target(g, p.x, p.y, ratio); }
     g.save(); g.translate(me.x, me.y); g.rotate(-yaw); g.scale(ratio, ratio); // north is up; the arrow turns with the player
     g.fillStyle = 'rgba(255, 214, 140, .2)'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 34, -Math.PI / 2 - 0.55, -Math.PI / 2 + 0.55); g.fill();

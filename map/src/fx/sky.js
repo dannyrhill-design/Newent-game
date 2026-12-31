@@ -46,6 +46,7 @@ export function sky() {
         c = mix(c + moon, lit * (.6 + f), cl * .93);
         c += vec3(.55, .6, .68) * (pow(m, 260.) * .55 + pow(m, 28.) * .045) * (1. - cl * .6);
         if (uDawn > 0.) c = mix(c, sky_(d, 0.), uDawn);
+        c += uFlash * (.18 + .5 * cl * f);
         gl_FragColor = vec4(c, 1.);
       }`,
   });

@@ -1,4 +1,5 @@
 import { groundAt } from './grounds.js';
+import { onLine } from './line.js';
 import { rng } from './rng.js';
 import { LAKE } from './arrange.js';
 import { noise } from './lake.js';
@@ -20,14 +21,14 @@ export const FINDS = [
 ];
 /**
  * Where each is hidden, and where on a road or a path the way to it begins: one to each part of the town, so that nobody finds
- * many without walking all of it. Take one out and the game finds it a new place, but only by the lake.
+ * many without walking all of it, and none of them close to a road. Take one out and the game finds it a new place, but only by the lake.
  */
 const HIDDEN = {
   david: [171, 41, 151.4, 22.4], // on the hill, below the Crofts
-  venus: [18.5, -117.5, 26.7, -117.5], // the yard between the Shambles and the church
+  venus: [235, -295, 237.3, -262.1], // deep in the trees at the far north-east, beyond the lake
   'pergola-1': [-134.5, -61.5, -114.7, -36.5], 'pergola-2': [-37.5, 34.5, -10.8, 42.8], // the western fields; behind Broad Street
   'statue-1': [92.8, -165.9, 114.3, -163], 'statue-2': [-76.1, -314.9, -66.9, -299.9], // the edge of the forest; the woods over the lake
-  'statue-3': [-64.5, -170, -56.7, -170], 'statue-4': [200.5, -97.5, 220.3, -97.5], // the close behind Culver Street; a back garden off Church Street
+  'statue-3': [5, -180, 0, -169.1], 'statue-4': [175, -60, 177.1, -30.1], // the rough ground between Culver Street and the lake; the wild ground behind Church Street
   'bird-bath-1': [20.5, 84.5, -12, 84], 'bird-bath-2': [288.5, -107.5, 302.5, -83], 'bird-bath-3': [-169.5, -191.5, -157.7, -161], // beyond the railway; past the scarecrow field; the north-west corner
 };
 export const PATCH = 32;
@@ -144,7 +145,7 @@ export const gap = (x, z) => Math.sin(x * 0.11 + z * 0.05) < 0.72;
 /** Everything knee to head high: reeds, lilies, ferns, brambles, holly and thickets, filed by 32 m squares in `out.flora`. */
 export function underwood({ out, chunk, terrain, physics, clear, spacious, byLake, allowed }) {
   const { lake, trailLines } = terrain, r = rng(4177), flora = (out.flora = new Map());
-  const put = (kind, x, z, s, o) => { const i = Math.floor(x / PATCH), j = Math.floor(z / PATCH), k = `${i},${j}`; let f = flora.get(k); if (!f) flora.set(k, (f = { i, j, plants: {} })); (f.plants[kind] ??= []).push([x, z, s, r() * 6.283, o]); };
+  const put = (kind, x, z, s, o) => { if (onLine(x, z, -1.6)) return; /* nor anything between the rails */ const i = Math.floor(x / PATCH), j = Math.floor(z / PATCH), k = `${i},${j}`; let f = flora.get(k); if (!f) flora.set(k, (f = { i, j, plants: {} })); (f.plants[kind] ??= []).push([x, z, s, r() * 6.283, o]); };
   const bush = (x, z, s) => { if (groundAt(x, z)) return; put('bush', x, z, s, r()); const y = terrain.height(x, z); physics.addBox({ x, z, hx: 0.36 * s, hz: 0.36 * s, y0: y - 1, y1: y + 1.7 * s, seeThrough: s < 1 }); (out.bushes ??= []).push({ x, z, trunk: 0.8 * s, r: 0.95 * s, y0: 0, y1: 2 * s }); };
 
   // --- a dark ring of evergreens round each hidden clearing, open only where the way comes in

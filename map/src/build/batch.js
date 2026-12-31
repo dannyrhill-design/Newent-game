@@ -9,11 +9,21 @@ export const TILE = {
 const v = () => new THREE.Vector3();
 const A = v(), B = v(), C = v(), D = v(), N = v(), T = v();
 
+/** More points on the same smooth surface, `k` times as many each way. */
+function finer(rows, k, round) {
+  const cr = (a, b, c, d, t) => b.map((_, q) => b[q] + 0.5 * t * (c[q] - a[q] + t * (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q] + t * (3 * (b[q] - c[q]) + d[q] - a[q])))), line = (l, n, loop) => { const m = l.length, at = (i) => (loop ? l[(i + m - 1) % (m - 1)] : l[Math.min(m - 1, Math.max(0, i))]), out = []; for (let i = 0; i < m - 1; i++) for (let s = 0; s < n; s++) out.push(cr(at(i - 1), l[i], l[i + 1], at(i + 2), s / n)); out.push(l[m - 1]); return out; };
+  const fi = rows[0].length > 2 ? k : 1, fj = rows.length > 2 ? k : 1, wide = rows.map((r) => line(r, fi, round)), cols = wide[0].map((_, i) => line(wide.map((r) => r[i]), fj, false)); return { fi, fj, rows: cols[0].map((_, j) => cols.map((c) => c[j])) };
+}
+const between = (f, i, j, n, m) => { const a = Math.min(n - 2, Math.floor(i)), b = Math.min(m - 2, Math.floor(j)), u = i - a, v = j - b, [p, q, r, s] = [f(a, b), f(a + 1, b), f(a, b + 1), f(a + 1, b + 1)]; return p.map((_, k) => (p[k] * (1 - u) + q[k] * u) * (1 - v) + (r[k] * (1 - u) + s[k] * u) * v); };
+
 /**
  * Collects boxes and quads by material and turns them into a few big meshes.
  * Shapes are given in a local frame set with `frame()`.
  */
 export class Batch {
+  /** How many times finer than the game needs smooth sheets and pipes are made: only for tools/export-train.html, which makes models for the films. */
+  static finer = 1;
+
   constructor() { this.parts = new Map(); this.m = new THREE.Matrix4(); this.tint = [1, 1, 1]; this.seed = 1; this.doors = []; }
 
   /** Leaves word that a street door hangs here, to be made in doors.js: x is the middle of its opening and y the sill. */
@@ -102,6 +112,7 @@ export class Batch {
    * `tint(i, j)` colours each point. With `round` the last column meets the first, as on a pot.
    */
   sheet(mat, rows, { tint, uv, round = false } = {}) {
+    if (Batch.finer > 1 && !this.fine) { const F = finer(rows, Batch.finer, round), g = (f) => f && ((i, j) => between(f, i / F.fi, j / F.fj, rows[0].length, rows.length)); this.fine = true; this.sheet(mat, F.rows, { tint: g(tint), uv: g(uv) || ((i, j) => [i / (F.rows[0].length - 1), j / (F.rows.length - 1)]), round }); this.fine = false; return; }
     const p = this.part(mat), base = p.pos.length / 3, n = rows[0].length, m = rows.length, last = n - 1, V = (i, j, o) => o.fromArray(rows[Math.min(m - 1, Math.max(0, j))][round ? (i < 0 ? i + last : i > last ? i - last : i) : Math.min(last, Math.max(0, i))]);
     for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
       N.subVectors(V(i + 1, j, A), V(i - 1, j, B)).cross(T.subVectors(V(i, j + 1, C), V(i, j - 1, D))); if (N.lengthSq() < 1e-14) N.set(0, j ? 1 : -1, 0); N.normalize().transformDirection(this.m); V(i, j, A).applyMatrix4(this.m);

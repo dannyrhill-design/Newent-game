@@ -23,6 +23,9 @@ export class Clubbers {
   /** `d`: metres from the club's street door. */
   near(d) { if (d < 30) this.load(); }
 
+  /** Where somebody's head is, by their number in CLUBBERS, or null while they are not here. */
+  head(n) { const e = this.crowd && this.list.find((l) => l.o === CLUBBERS[n]); if (!e) return null; const p = new THREE.Vector3().setFromMatrixPosition(this.crowd.head(e.p, new THREE.Matrix4(), 0.1)); return { x: this.at.x + p.x, y: this.at.y + p.y, z: this.at.z + p.z }; }
+
   update(dt, beat) {
     this.load(); const { crowd } = this; if (!crowd) return; crowd.beat = beat;
     for (const { o, i, p } of this.list) if (o.dances) p.set({ move: danceAt(i, beat) }); else if (o.solos) p.set({ move: Math.floor(beat / 32 + i * 0.37) % 3 === 2 ? o.solos : o.move });

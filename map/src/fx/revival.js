@@ -16,7 +16,7 @@ import { Title, noise } from './title.js';
  * The full ending (its times, places and cameras are in world/revival.js). It plays in the town itself, not in a scene of its own:
  * the lobbies, the two scarecrow fields, the fair and Church Street as you have walked them, with the sunshine spreading over them
  * (thaw.js). Then the whole town in its snow globe, and the glass breaking (shards.js).
- * It is made like `Finale`, so that main.js can treat the three endings alike: `loaded`, `begin`, `update`, `t`, `white`, `times`.
+ * It is made like `Finale`, so that main.js can treat the endings alike: `loaded`, `begin`, `update`, `t`, `white`, `times`.
  */
 const V = (...a) => new THREE.Vector3(...a), mix = (a, b, t) => a + (b - a) * t;
 const HATS = [0xd8342c, 0xf6f1e4, 0x2f6fd0, 0xf2c12e, 0x3f9a4a, 0xe070a8];
@@ -49,7 +49,7 @@ export class Revival {
 
   /** The town in its globe as it is once it is free, with everybody out in it, and the glass in pieces round it. */
   globe() {
-    const { town, low } = this, m = (this.model = new Title({ ...town.globe(), home: { x: 0, z: 0, yaw: 0 }, renderer: town.renderer, ruin: false, low })); this.lens = new THREE.PerspectiveCamera(30, 1, 0.02, 120); m.on = false; m.u.uPetals.value = 1;
+    const { town, low } = this, m = (this.model = new Title({ ...town.globe(), home: { x: 0, z: 0, yaw: 0 }, renderer: town.renderer, ruin: false, low })); this.lens = new THREE.PerspectiveCamera(30, 1, 0.02, 120); m.on = false; m.u.uPetals.value = 1; for (const o of m.panels) o.visible = false; /* the lit windows of the room are far off and blurred: behind the glass one is only a box */
     this.shards = new Shards({ ...GLOBE, blow: V(0.35, 0.55, 0.8), calm: this.calm }); m.scene.add(this.shards.mesh);
     const n = low ? 260 : 900, at = [], col = [], c = new THREE.Color(); this.folk = Array.from({ length: n }, (_, i) => { const k = noise(i, 401), off = (noise(i, 402) - 0.5) * 7; if (i % 3 === 0) { const [x, z] = MIDWAY.at(-4 + 90 * k, off * 3); return { x, z, dx: MIDWAY.on[0], dz: MIDWAY.on[1], w: noise(i, 403) }; } const [street, long] = i % 3 === 1 ? ['church', 215] : noise(i, 405) > 0.4 ? ['broad', 170] : ['high', 185], p = along(street, 4 + k * long); return { x: p.x - p.dz * off, z: p.z + p.dx * off, dx: p.dx, dz: p.dz, w: noise(i, 403) }; });
     for (let i = 0; i < n; i++) { at.push(0, 0, 0); c.set(HATS[i % HATS.length]); col.push(c.r, c.g, c.b); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); this.dots = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.042, vertexColors: true })); this.dots.frustumCulled = false; m.scene.add(this.dots);

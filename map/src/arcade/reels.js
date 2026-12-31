@@ -2,9 +2,9 @@
  * The rules of the fruit machine: three reels of six pictures. A token buys three spins; between them any reel can be
  * held. Three alike on the middle line wins a gold coin, and exactly one go in ODDS does, however it is played: that is
  * settled when the token goes in, and the reels keep to it. Now and then a win comes as a nudge after the last spin,
- * which the machine gives by itself. No drawing code in here.
+ * which the machine gives by itself. Apart from all that, one go in RED drops a red token, whatever the reels say. No drawing code in here.
  */
-export const KINDS = 6, STRIP = 14, SPINS = 3, ODDS = 8;
+export const KINDS = 6, STRIP = 14, SPINS = 3, ODDS = 8, RED = 100;
 const NUDGED = 0.5; // how often a win on the last spin comes as a nudge
 /** The pictures round each reel, by number; the first two are there three times. */
 export const REELS = [[0, 3, 1, 5, 2, 0, 4, 1, 3, 5, 0, 2, 1, 4], [1, 4, 0, 2, 5, 1, 3, 0, 4, 1, 2, 0, 5, 3], [2, 0, 5, 1, 4, 3, 0, 1, 2, 5, 0, 4, 1, 3]];
@@ -19,7 +19,7 @@ export class Reels {
   /** Reels that show the same picture as another. */
   get pair() { const f = [0, 1, 2].map((i) => this.face(i)); return f.map((v, i) => f.some((w, j) => j !== i && v === w)); }
   /** A token has gone in. `wins`: the spin that will win, 1 to SPINS, or 0 for none. */
-  begin() { this.spins = SPINS; this.due = null; this.held.fill(false); this.wins = this.pick(ODDS) === 0 ? 1 + this.pick(SPINS) : 0; }
+  begin() { this.spins = SPINS; this.due = null; this.held.fill(false); this.wins = this.pick(ODDS) === 0 ? 1 + this.pick(SPINS) : 0; this.red = this.pick(RED) === 0; }
   /** Reels held together always show the same picture: holding a different one lets the others go. */
   hold(reel) { const on = !this.held[reel]; if (on) this.held = this.held.map((h, i) => h && this.face(i) === this.face(reel)); this.held[reel] = on; if (this.held.every(Boolean)) this.held[reel] = false; return this.held[reel]; }
   /** Turn every reel that is not held. Returns where each will stop. `due` is then the reel that is about to be nudged, or null. */

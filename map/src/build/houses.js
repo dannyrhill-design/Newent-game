@@ -1,3 +1,4 @@
+import { LINE, under } from '../world/line.js';
 import { glazed } from './furnish.js';
 import { georgeFront } from './inns.js';
 import { fittings } from './street.js';
@@ -39,6 +40,7 @@ export function plots(terrain) {
       for (const u of [0.05, 0.5, 0.95]) y = Math.min(y, terrain.height(x + dx * w * u + nx * 0.4, z + dz * w * u + nz * 0.4));
       const dist = Math.hypot(x + (dx * w) / 2, z + (dz * w) / 2);
       const seed = ++id * 7919; if ([[0, 0], [w, 0], [0, t.depth], [w, t.depth]].some(([u, v]) => past(x + dx * u + dz * v, z + dz * u - dx * v) > -1)) { at += p.w; return; } // none that the glass would cut through
+      if (Array.from({ length: 121 }, (_, k) => [((k % 11) / 10) * w, (Math.floor(k / 11) / 10) * t.depth]).some(([u, v]) => { const [across, along] = LINE.take(x + dx * u + dz * v, z + dz * u - dx * v); return Math.abs(across) < 2.8 && !under(along); })) { at += p.w; return; } // nor any the train would
       out.push({ ...p, w, x, y, z, dx, dz, depth: t.depth, seed, first: i === 0, last: i === t.plots.length - 1, dist, terrace: t.id });
       at += p.w;
     });

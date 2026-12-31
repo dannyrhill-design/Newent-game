@@ -9,7 +9,7 @@ Four haunted places, made for the map in `map/`. The shapes are written as Pytho
 | `mews.glb` | The ruined birds of prey centre: five owls, perches, aviaries, a hut to walk into, benches, sign |
 | `raptors.glb` | Six birds of prey, to sit or fly: kestrel, peregrine, goshawk, buzzard, red kite, golden eagle |
 | `halt.glb` | Culver Street Halt: platform, shelter, sign, lamp, bench, signal, track, tunnel mouth, crossing gate |
-| `train.glb` | The ghost train: `ghost-engine` and `ghost-coach` |
+| `train.glb` | The first ghost train: `ghost-engine` and `ghost-coach`. No longer in the game, whose train is now made by code (`map/src/build/creature.js`) |
 | `scarecrows.glb` | Five scarecrows, their empty pole and a crow |
 
 Metres, y up, fronts facing +Z, standing on y = 0 (track, tunnel and train: rail top at y = 0). Every object is a named node with a lighter copy called `<name>-far`; `extras.solid` gives a simple shape to bump into. Textures are WebP, so Three.js reads the files as they are. A child name that repeats in a file (`head`, `axle-1`) is renamed by Three.js, which keeps the true name in `userData.name`.

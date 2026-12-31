@@ -11,6 +11,7 @@ import { copy, fairKit, part } from './fair.js';
  * has no light, camera or story of its own, so any scene can show it: `add` its `group`, then `update` it every frame.
  */
 const CLOSE = 30, TAU = Math.PI * 2, RIBBONS = 12, TIE = { r: 0.62, y: 5.14 }, RING = 3, HUES = [0xd8342c, 0xf6f1e4, 0x2f6fd0, 0xf2c12e, 0x3f9a4a, 0xe070a8];
+const BRIGHT = [0xe03a4e, 0x2f7fd6, 0xf0b429, 0x35b06f, 0x8a4fd0, 0xf07a2a, 0xe86aa6, 0x24324f, 0xf2efe6, 0x22a7a7]; // what a crowd wears now
 /** Two rides of its own that the ruined fayre has lost, in metres along the midway and to its left. */
 const MORE = [['big-wheel', 53, 17.5, MIDWAY.right], ['swing-boats', 60, -12.5, MIDWAY.left]];
 /** The ground those stand on, for whoever plants trees: { x, z, r }. */
@@ -21,13 +22,13 @@ const bulbsOf = (m) => { const p = m.geometry.attributes.position, v = new THREE
 const slide = (u) => { const a = 1.2 - u * 2.35 * TAU, y = 7.35 - u * 6.85, r = 1.72 - (0.6 * y) / 7.7 + 0.4; return { x: Math.cos(a) * r, y, z: -Math.sin(a) * r, face: Math.atan2(Math.sin(a), Math.cos(a)) }; };
 
 export class Celebration {
-  /** `items`: what `planGrounds` says stands at the fayre. `height(x, z)`: of the ground. `low`: for phones, fewer people and lighter copies; `calm`: gentler rides; `free(x, z)`: false where nobody may stand in the way of the view. */
-  constructor({ base, items, height, low = false, calm = false, free = () => true }) {
-    Object.assign(this, { base, height, low, calm, free }); this.lit = 0; this.items = items.filter((i) => i.ground === 'fayre'); this.group = new THREE.Group(); this.group.name = 'celebration'; this.things = []; this.riders = []; this.beat = null; this.sway = new THREE.Vector3();
-    for (const [name, s, o, f] of MORE) { const [x, z] = MIDWAY.at(s, o); this.items.push({ name, x, z, y: height(x, z), fx: f[0], fz: f[1] }); } this.items.push({ name: 'maypole', x: GREEN.x, z: GREEN.z, y: height(GREEN.x, GREEN.z), fx: GREEN.fx, fz: GREEN.fz });
+  /** `items`: what `planGrounds` says stands at the fayre. `height(x, z)`: of the ground. `low`: for phones, fewer people and lighter copies; `calm`: gentler rides; `free(x, z)`: false where nobody may stand in the way of the view; `modern`: without the maypole and the old rides, and with many more people. */
+  constructor({ base, items, height, low = false, calm = false, modern = false, free = () => true }) {
+    Object.assign(this, { base, height, low, calm, modern, free }); this.lit = 0; this.items = items.filter((i) => i.ground === 'fayre'); this.group = new THREE.Group(); this.group.name = 'celebration'; this.things = []; this.riders = []; this.beat = null; this.sway = new THREE.Vector3();
+    if (!modern) { for (const [name, s, o, f] of MORE) { const [x, z] = MIDWAY.at(s, o); this.items.push({ name, x, z, y: height(x, z), fx: f[0], fz: f[1] }); } this.items.push({ name: 'maypole', x: GREEN.x, z: GREEN.z, y: height(GREEN.x, GREEN.z), fx: GREEN.fx, fz: GREEN.fz }); }
   }
 
-  load() { return (this.asked ??= Promise.all([fairKit(this.base), Crowd.load(this.base, { max: this.low ? 150 : 260, shadows: true })]).then(([of, crowd]) => { this.stand(of); this.crowd = crowd; this.group.add(crowd.group); this.gather(); this.wire(); this.ready = true; })); }
+  load() { return (this.asked ??= Promise.all([fairKit(this.base), Crowd.load(this.base, { max: (this.low ? 150 : 260) + (this.modern ? (this.low ? 90 : 240) : 0), shadows: true })]).then(([of, crowd]) => { this.stand(of); this.crowd = crowd; this.group.add(crowd.group); this.gather(); this.wire(); this.ready = true; })); }
 
   // --- the fair
   stand(of) {
@@ -44,7 +45,7 @@ export class Celebration {
     }
     const w = all('big-wheel')[0]; if (w) { const parts = each(w, (q) => ({ turn: part(q, 'turn'), cars: Array.from({ length: 10 }, (_, k) => part(q, `car-${k + 1}`)).filter(Boolean) })); this.cars = parts[0].cars; let a = 0; this.rides.push((dt) => { a += dt * (this.calm ? 0.12 : 0.2); for (const p of parts) { if (p.turn) p.turn.rotation.z = a; for (const k of p.cars) k.rotation.z = -a; } }); }
     const s = all('swing-boats')[0]; if (s) { const parts = each(s, (q) => [1, 2, 3].map((k) => part(q, `boat-${k}`))); this.boats = parts[0].filter(Boolean); this.rides.push((_, t) => { for (const p of parts) p.forEach((b, k) => { if (b) b.rotation.x = (this.calm ? 0.25 : 0.55 - k * 0.08) * Math.sin(t * (1.9 - k * 0.12) + k * 1.7); }); }); }
-    this.tie();
+    if (!this.modern) this.tie();
   }
 
   /** The bulbs on the stalls and rides, and the paint and people in the light of them, for `lit` (0 to 1) to turn up as it gets dark. */
@@ -79,9 +80,9 @@ export class Celebration {
 
   gather() {
     const { crowd, low } = this, IN = Math.PI, of = (re) => this.items.filter((i) => re.test(i.name)), some = (n) => (low ? Math.ceil(n / 2) : n); let k = 0; const r = (a = 0, b = 1) => a + (b - a) * noise(++k, 311);
-    this.ring = crowd.maypole({ x: GREEN.x, y: this.height(GREEN.x, GREEN.z), z: GREEN.z, count: RIBBONS, radius: RING });
+    if (this.modern) this.throng(r); else this.ring = crowd.maypole({ x: GREEN.x, y: this.height(GREEN.x, GREEN.z), z: GREEN.z, count: RIBBONS, radius: RING });
     // round the dancers, leaving a gap on the side you see them from
-    for (let i = 0, n = some(20); i < n; i++) { const a = 0.75 + (i / (n - 1)) * (TAU - 1.5), d = 5.6 + r(0, 1.6), s = GREEN.s + Math.cos(a) * d, o = Math.sin(a) * d, [x, z] = MIDWAY.at(s, o); if ((Math.abs(o) < 1.6 && s < GREEN.s) || !this.free(x, z)) continue; crowd.add({ move: ['clap', 'cheer', 'clap', 'dance', 'wave'][i % 5], x, z, y: this.height(x, z), face: Math.atan2(GREEN.x - x, GREEN.z - z) + r(-0.2, 0.2) }); }
+    for (let i = 0, n = this.modern ? 0 : some(20); i < n; i++) { const a = 0.75 + (i / (n - 1)) * (TAU - 1.5), d = 5.6 + r(0, 1.6), s = GREEN.s + Math.cos(a) * d, o = Math.sin(a) * d, [x, z] = MIDWAY.at(s, o); if ((Math.abs(o) < 1.6 && s < GREEN.s) || !this.free(x, z)) continue; crowd.add({ move: ['clap', 'cheer', 'clap', 'dance', 'wave'][i % 5], x, z, y: this.height(x, z), face: Math.atan2(GREEN.x - x, GREEN.z - z) + r(-0.2, 0.2) }); }
     for (const i of of(/^stall-/)) { this.by(i, r(-0.6, 0.6), -0.35, 0, 'serve'); const toss = /hoopla/.test(i.name); for (const e of low ? [0] : [-0.8, 0.75]) this.by(i, e + r(-0.2, 0.2), toss ? 2.5 : 1.55, IN + r(-0.25, 0.25), toss ? 'throw' : 'browse'); }
     for (const i of of(/^contest-table$/)) this.by(i, r(-0.6, 0.6), 1, IN + r(-0.2, 0.2), 'browse'); for (const i of of(/^fayre-bench$/)) for (const e of [-0.55, 0.45]) this.by(i, e, 0, r(-0.15, 0.15), 'sit');
     for (const i of of(/^(onion-giant|marquee)$/)) for (let n = 0, m = some(4); n < m; n++) this.by(i, (n - (m - 1) / 2) * 0.95, i.hz + 1.3 + r(0, 0.5), IN + r(-0.3, 0.3), n % 2 ? 'awe' : 'chat');
@@ -89,7 +90,7 @@ export class Celebration {
     const open = (s, o) => { const [x, z] = MIDWAY.at(s, o); return this.items.every((i) => i.name === 'bunting' || Math.hypot(i.x - x, i.z - z) > Math.max(i.hx || 0, i.hz || 0, /^(big|swing)/.test(i.name) ? 4 : 0) + 1.3); };
     for (const [s, o, n] of [[20, 9.4, 3], [9, -8.5, 3], [28, -11.6, 4], [36, 1.6, 3], [44, -11.5, 4], [16, -10, 3], [58, 7.6, 4], [50, 9.6, 3], [64, -8, 3], [30, 10.5, 4], [71, 8.6, 3], [6, 8, 3], [74, 13, 4], [70, -11, 3], [62, 4.4, 3], [40, 8.2, 4], [26, -8.8, 3], [12, 2.6, 3]].filter(([s, o]) => open(s, o)).slice(0, low ? 9 : 16)) for (let i = 0; i < n; i++) { const a = (i / n) * TAU + s, d = 0.62 + r(0, 0.15), [x, z] = MIDWAY.at(s + Math.cos(a) * d, o + Math.sin(a) * d), [cx, cz] = MIDWAY.at(s, o); crowd.add({ move: i ? 'chat' : ['chat', 'dance', 'wave'][Math.floor(r(0, 3))], x, z, y: this.height(x, z), face: Math.atan2(cx - x, cz - z) }); }
     // up and down the midway, everybody to a side of their own, children skipping
-    this.walkers = Array.from({ length: some(54) }, (_, i) => { const e = i % 2 ? 1 : -1, w = { p: null, lane: e * (0.55 + 1.5 * r()), dir: e, move: i % 4 === 1 ? 'skip' : 'walk' }, s = 4 + r() * 60, [x, z] = MIDWAY.at(s, w.lane); w.p = crowd.add({ move: w.move, x, z, y: this.height(x, z), face: 0 }); w.wait = 0; this.stroll(w, s); return w; });
+    this.walkers = Array.from({ length: some(54) }, (_, i) => { const e = i % 2 ? 1 : -1, w = { p: null, lane: e * (0.55 + 1.5 * r()), dir: e, move: i % 4 === 1 ? 'skip' : 'walk' }, s = 4 + r() * 60, [x, z] = MIDWAY.at(s, w.lane); w.p = crowd.add({ move: w.move, top: this.modern ? BRIGHT[i % BRIGHT.length] : undefined, x, z, y: this.height(x, z), face: 0 }); w.wait = 0; this.stroll(w, s); return w; });
     // on the rides: their places are given every frame
     const R = new THREE.Matrix4(), S = new THREE.Matrix4(), board = (node, more) => (node?.userData.seats || []).forEach(([x, y, z], i) => {
       if (low && i % 2) return; const astride = !more && y > 1, wheel = more === 'level', p = crowd.add({ move: astride ? 'ride' : 'sit', x: 0, y: -50, z: 0, face: 0 }), at = new THREE.Matrix4(); // `sit` is measured from the floor, 0.46 m under the seat
@@ -100,6 +101,12 @@ export class Celebration {
     const tower = of(/^helter-skelter$/)[0]; if (tower) for (let i = 0; i < some(3); i++) { const p = crowd.add({ move: 'slide', x: 0, y: -50, z: 0, face: 0 }), yaw = Math.atan2(tower.fx, tower.fz); this.riders.push((t) => { const q = slide(Math.min(1, ((t / 9 + i / 3) % 1) * 1.08) ** 1.25), c = Math.cos(yaw), s = Math.sin(yaw); p.set({ x: tower.x + q.x * c + q.z * s, y: tower.y + q.y + 0.03, z: tower.z - q.x * s + q.z * c, face: q.face + yaw }); }); }
   }
 
+  /** The rest of a great crowd: dancing before the rides, and in families all over the grass. */
+  throng(r) {
+    const { crowd, low } = this, open = (s, o) => this.free(...MIDWAY.at(s, o)) && this.items.every((i) => i.name === 'bunting' || Math.hypot(...MIDWAY.at(s, o).map((v, k) => v - [i.x, i.z][k])) > Math.max(i.hx || 0, i.hz || 0) + 0.7);
+    for (let g = 0, n = low ? 26 : 74; g < n; g++) { const s = -4 + 78 * r(), o = (r() < 0.5 ? -1 : 1) * (3.4 + 22 * r() ** 1.5), many = 2 + Math.floor(3 * r()); if (!open(s, o)) continue; for (let i = 0; i < many; i++) { const a = (i / many) * TAU + s, d = 0.55 + r(0, 0.25), [x, z] = MIDWAY.at(s + Math.cos(a) * d, o + Math.sin(a) * d), [cx, cz] = MIDWAY.at(s, o); crowd.add({ who: i === 1 ? 'child' : undefined, top: BRIGHT[Math.floor(r(0, BRIGHT.length))], move: ['chat', 'dance', 'wave', 'cheer', 'awe', 'clap'][Math.floor(r(0, 6))], x, z, y: this.height(x, z), face: Math.atan2(cx - x, cz - z) + r(-0.8, 0.8) }); } }
+  }
+
   /** Walk on to the end of the midway, then back. */
   stroll(w, from) { const to = w.dir > 0 ? 65 + 2 * noise(w.lane, 5) : 3 + 2 * noise(w.lane, 6), n = Math.max(1, Math.round(Math.abs(to - from) / 6)), pts = Array.from({ length: n }, (_, i) => MIDWAY.at(from + ((to - from) * (i + 1)) / n, w.lane + 0.3 * Math.sin(i * 1.7 + w.lane * 9) * (i < n - 1))); w.at = to; this.crowd.walk(w.p, pts, { height: this.height, then: 'wave' }); w.wait = Math.abs(to - from) / (w.move === 'skip' ? 1.6 : 1.1) + 3; }
 
@@ -107,7 +114,7 @@ export class Celebration {
   update(t, dt, camera) {
     if (!this.ready) return; const eye = camera.position; for (const o of this.things) { const near = !o.far || (!this.low && Math.hypot(o.i.x - eye.x, o.i.z - eye.z, o.i.y - eye.y) < CLOSE); o.near.visible = near; if (o.far) o.far.visible = !near; }
     for (const f of this.rides) f(dt, t); for (const f of this.riders) f(t); for (const w of this.walkers) if ((w.wait -= dt) < 0) { w.dir *= -1; w.lane *= -1; this.stroll(w, w.at); }
-    this.crowd.beat = this.beat; this.crowd.update(dt, camera); this.weave(t);
+    this.crowd.beat = this.beat; this.crowd.update(dt, camera); if (this.ring) this.weave(t);
     if (this.lit !== this.was) { this.was = this.lit; this.bulbs.uniforms.uOn.value = this.lit; for (const [, o] of this.strings) o.visible = this.lit > 0; for (const q of this.paint) q.emissiveIntensity = 0.42 * this.lit; }
   }
 

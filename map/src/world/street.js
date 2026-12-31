@@ -1,6 +1,7 @@
 import { rng } from './rng.js';
 import { noise } from './lake.js';
 import { AREA, past } from './area.js';
+import { onLine } from './line.js';
 import { SAVED, either } from './saved.js';
 
 /**
@@ -58,7 +59,7 @@ export function dressStreets({ out, chunk, terrain, physics, free, open, byHand,
     for (let t = 0; t < len; t += 1.5) for (const s of [-1, 1]) {
       if ((run += 0.75) < 5.5) continue; const [kind, , hx, hz, h] = choose(either(LEFT, TIDY)), nx = -dz * s, nz = dx * s, X = (v) => [ax + dx * t + nx * v, az + dz * t + nz * v];
       let v = road.hw + 1.1; while (v < road.hw + 6 && !wall(...X(v))) v += 0.12; v -= hz + 0.1; if (v > road.hw + 5.6) continue; const [x, z] = X(v);
-      if (terrain.beyond(x, z) > -2 || !terrain.offWays(x, z, hz + 0.75, hx + 0.35) || !offDrive(x, z, hx + 0.3) || byDoor(x, z, 3.2) || spots.some(([a, b]) => Math.hypot(a - x, b - z) < 5) || [-1, 0, 1].some((q) => physics.blocked(x + dx * q * hx * 0.9 - nx * hz * 0.8, z + dz * q * hx * 0.9 - nz * hz * 0.8, 0.05))) continue;
+      if (terrain.beyond(x, z) > -2 || onLine(x, z, 0.6) || !terrain.offWays(x, z, hz + 0.75, hx + 0.35) || !offDrive(x, z, hx + 0.3) || byDoor(x, z, 3.2) || spots.some(([a, b]) => Math.hypot(a - x, b - z) < 5) || [-1, 0, 1].some((q) => physics.blocked(x + dx * q * hx * 0.9 - nx * hz * 0.8, z + dz * q * hx * 0.9 - nz * hz * 0.8, 0.05))) continue;
       spots.push([x, z]); run = -r.range(0, 9); drop(kind, x, z, -dx * s, -dz * s, hx, hz, h);
     }
   } }

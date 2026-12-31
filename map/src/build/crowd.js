@@ -47,9 +47,9 @@ export class Crowd {
   async unpack(scene, parser) {
     const info = scene.userData.people ? scene : scene.getObjectByName('crowd'), { bones, parents, people } = info.userData, n = bones.length, data = await Promise.all(people.map((p) => parser.getDependency('accessor', p.moves)));
     const frames = data.reduce((a, d) => a + d.array.length / (3 + 3 * n), 0), high = Math.ceil(frames * n * 3 / WIDE), out = new Uint16Array(WIDE * high * 4), half = THREE.DataUtils.toHalfFloat, S = 1 / 32767; let base = 0;
-    const wrist = { L: bones.indexOf('wrist.L'), R: bones.indexOf('wrist.R') }, R = new Float32Array(n * 9), T = new Float32Array(n * 3);
+    const top = bones.indexOf('head'), wrist = { L: bones.indexOf('wrist.L'), R: bones.indexOf('wrist.R') }, R = new Float32Array(n * 9), T = new Float32Array(n * 3);
     this.who = people.map((p, k) => {
-      const a = data[k].array, wide = 3 + 3 * n, count = a.length / wide, { rest } = p, palms = new Float32Array(count * 6);
+      const a = data[k].array, wide = 3 + 3 * n, count = a.length / wide, { rest } = p, palms = new Float32Array(count * 6), head = new Float32Array(count * 12);
       for (let f = 0; f < count; f++) {
         const o = f * wide;
         for (let b = 0; b < n; b++) {
@@ -59,9 +59,10 @@ export class Crowd {
           let g = ((base + f) * n + b) * 12;
           for (let c = 0; c < 3; c++) { const j = i + c * 3; out[g++] = half(R[j]); out[g++] = half(R[j + 1]); out[g++] = half(R[j + 2]); out[g++] = half(T[t + c] - R[j] * rest[t] - R[j + 1] * rest[t + 1] - R[j + 2] * rest[t + 2]); }
         }
+        for (let c = 0; c < 3; c++) { head.set(R.subarray(top * 9 + c * 3, top * 9 + c * 3 + 3), f * 12 + c * 4); head[f * 12 + c * 4 + 3] = T[top * 3 + c]; }
         ['L', 'R'].forEach((side, h) => { const b = wrist[side], q = p.palm[side]; for (let c = 0; c < 3; c++) { const j = b * 9 + c * 3; palms[f * 6 + h * 3 + c] = T[b * 3 + c] + R[j] * q[0] + R[j + 1] * q[1] + R[j + 2] * q[2]; } });
       }
-      const who = { ...p, index: k, base, palms, clips: Object.fromEntries(Object.entries(p.clips).map(([m, [from, ...rest]]) => [m, [from + base, ...rest]])) }; base += count; return who;
+      const who = { ...p, index: k, base, palms, head: top < 0 ? null : head, clips: Object.fromEntries(Object.entries(p.clips).map(([m, [from, ...rest]]) => [m, [from + base, ...rest]])) }; base += count; return who;
     });
     const moves = new THREE.DataTexture(out, WIDE, high, THREE.RGBAFormat, THREE.HalfFloatType); moves.needsUpdate = true; this.moves = moves;
     const made = {}; info.traverse((o) => { if (o.isMesh) made[o.name] = o; });
@@ -126,6 +127,8 @@ export class Crowd {
     const h = (side ?? (p.move === 'maypole-r' ? 'r' : 'l')) === 'l' ? 0 : 3, { palms, base } = p.who, [a, b, k] = p.frame, at = (f, c) => palms[(f - base) * 6 + h + c]; out.set(0, 0, 0);
     out.set(...[0, 1, 2].map((c) => at(a, c) * (1 - k) + at(b, c) * k)); return out.applyMatrix4(this.place(p, M));
   }
+  /** Where something worn on the head goes, `up` and `fore` metres from where the head turns on the neck: a matrix, +z the way the face looks. */
+  head(p, out, up = 0, fore = 0) { const { head: h, base } = p.who, [a, b, k] = p.frame, o = (Math.round(k < 0.5 ? a : b) - base) * 12; H.set(...h.subarray(o, o + 12), 0, 0, 0, 1); return this.place(p, out).multiply(H).multiply(M2.makeTranslation(0, up, fore)); }
   place(p, m) { if (p.matrix) return m.copy(p.matrix).scale(V.setScalar(p.size)); const s = Math.sin(p.face) * p.size, c = Math.cos(p.face) * p.size; return m.set(c, 0, s, p.x, 0, p.size, 0, p.y, -s, 0, c, p.z, 0, 0, 0, 1); }
 
   /** Moves everybody on by dt seconds and gets them ready to draw. Set `beat` first if there is music: two beats to a bar. */
@@ -153,4 +156,4 @@ export class Crowd {
   }
   dispose() { this.moves.dispose(); for (const m of this.materials) { m.map?.dispose(); m.dispose(); } for (const who of this.who) for (const m of who.lods) { m.geometry.dispose(); m.dispose(); } this.group.removeFromParent(); }
 }
-const M = new THREE.Matrix4(), PM = new THREE.Matrix4(), V = new THREE.Vector3(), EYE = new THREE.Vector3(), FR = new THREE.Frustum(), BALL = new THREE.Sphere();
+const M = new THREE.Matrix4(), H = new THREE.Matrix4(), M2 = new THREE.Matrix4(), PM = new THREE.Matrix4(), V = new THREE.Vector3(), EYE = new THREE.Vector3(), FR = new THREE.Frustum(), BALL = new THREE.Sphere();

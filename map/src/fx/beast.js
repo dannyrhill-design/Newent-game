@@ -7,7 +7,7 @@ export class BeastView {
   constructor(beast) { this.beast = beast; this.group = new THREE.Group(); this.group.visible = false; this.acts = {}; this.now = ''; this.look = { y: 0, p: 0 }; this.meshes = []; }
 
   async load(base, renderer, scene, camera) {
-    const { scene: body, animations } = await packed(`${base}models/beast/`, 'beast.json'); this.body = body;
+    const { scene: body, animations } = await packed(`${base}models/beast/`, 'beast.json'); this.body = body; this.clips = animations;
     body.traverse((o) => { if (!o.isMesh) return; o.frustumCulled = false; o.receiveShadow = true; this.meshes.push(o); if (o.material.map) o.material.map.anisotropy = 4; if (!/Eyes/.test(o.material.name)) weatherise(o.material, { key: 'beast', porous: 0.5, snow: 0.3 }); });
     body.updateMatrixWorld(true); const q = () => new THREE.Quaternion(), bone = (n) => body.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(n));
     this.head = bone('head'); this.eyes = [bone('eye.L'), bone('eye.R')]; this.headRest = this.head.getWorldQuaternion(q()).invert(); this.eyeRest = this.eyes.map((e) => e.getWorldQuaternion(q()));
@@ -22,7 +22,7 @@ export class BeastView {
 
   /** `solid`: whether he should cast shadows in this frame. The moon's are drawn once and kept, so he is left out of them. */
   update(dt, eye, reach, solid) {
-    if (!this.ready) return; const { beast, body, group } = this, p = beast.pos, away = Math.hypot(eye.x - p.x, eye.z - p.z); group.visible = away < reach; if (!group.visible) return;
+    if (!this.ready) return; const { beast, body, group } = this, p = beast.pos, away = Math.hypot(eye.x - p.x, eye.z - p.z); group.visible = away < reach && beast.about; if (!group.visible) return;
     group.position.set(p.x, p.y, p.z); group.rotation.y = beast.yaw; for (const m of this.meshes) m.castShadow = solid;
     this.play(beast.doing === 'turn' ? 'idle' : beast.doing === 'walk' && beast.hail > 0 ? 'walkwave' : beast.doing); this.mix.update(dt); group.updateMatrixWorld(true);
     // his eyes follow you while you are in front of him

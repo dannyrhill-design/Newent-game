@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- Makes high-detail models of the train and Culver Street Station out of the game's own code, for the films. Run `npx vite`, open /tools/export-train.html, and call
+  await make('train' | 'station' | 'railway' | 'conductor' | 'bell', finer, sharper): a .glb as a Blob. `finer`: how many times more points each way than in the game; `sharper`: textures so many times larger. -->
+<meta charset="utf-8"><title>Export the train</title><p>Ready when the console says so.</p>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
+import { Batch } from '../src/build/batch.js';
+import { canvas } from '../src/fx/title.js';
+import { creature } from '../src/build/creature.js';
+import { conductor, stationBell, stuffs } from '../src/build/conductor.js';
+import { RailwayView, stationLights } from '../src/build/railway.js';
+import { LINE, railY } from '../src/world/line.js';
+import { HALT } from '../src/world/haunts.js';
+
+/** glTF has no height maps, so each is turned into a normal map. `depth` is the slope of a step from black to white over a 256th of the picture, for bumpScale 1. */
+const done = new Map();
+function normals(map, scale) {
+  const key = map.uuid + scale; if (done.has(key)) return done.get(key); const src = map.image, w = src.width, h = src.height, px = src.getContext('2d').getImageData(0, 0, w, h).data, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), out = g.createImageData(w, h), H = (x, y) => px[(((y + h) % h) * w + ((x + w) % w)) * 4] / 255, k = scale * 1.1 * (w / 256);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = -(H(x + 1, y) - H(x - 1, y)) * k, b = (H(x, y + 1) - H(x, y - 1)) * k, l = Math.hypot(a, b, 1), i = (y * w + x) * 4; out.data[i] = 127.5 + (127.5 * a) / l; out.data[i + 1] = 127.5 + (127.5 * b) / l; out.data[i + 2] = 127.5 + 127.5 / l; out.data[i + 3] = 255; }
+  g.putImageData(out, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; done.set(key, t); return t;
+}
+/** Materials as glTF can hold them. */
+function plain(root) {
+  const made = new Map(), as = (m) => { if (made.has(m)) return made.get(m); const n = new THREE.MeshStandardMaterial({ name: m.name, vertexColors: true, side: m.side }); if (m.isShaderMaterial) { n.color.set(0x111318); n.emissive.set(0x9ec7ff); n.emissiveIntensity = 1.6; } else { n.color.copy(m.color); for (const k of ['map', 'emissiveMap', 'roughness', 'metalness', 'emissiveIntensity']) if (m[k] !== undefined) n[k] = m[k]; if (m.emissive) n.emissive.copy(m.emissive); if (m.bumpMap) n.normalMap = normals(m.bumpMap, m.bumpScale); } made.set(m, n); return n; };
+  root.traverse((o) => { if (o.isMesh) o.material = as(o.material); }); return root;
+}
+const named = (mats) => { for (const [k, m] of Object.entries(mats)) m.name ||= k; return mats; };
+const TOWN = { smooth: [0xa29e94, 0.62, 0], gloss: [0xffffff, 0.18, 0], opal: [0xffffff, 0.5, 0, 0xffd9a0], pale: [0xb8b4a8, 0.72, 0], wood: [0x4a4038, 0.8, 0], iron: [0x2a2a2c, 0.5, 0.7], metal: [0x55565a, 0.4, 0.8], brass: [0x9a7a3c, 0.35, 0.9], void: [0x030303, 1, 0], stone: [0x77736c, 0.9, 0], leather: [0x3a1612, 0.45, 0], concrete: [0x7c7a75, 0.95, 0], glass: [0x20262a, 0.1, 0.2], darkwood: [0x2c1f18, 0.6, 0], cloth: [0x4a1512, 0.9, 0], rust: [0x5c3622, 0.9, 0.3] };
+
+function train() {
+  const beast = creature(), root = new THREE.Group(); named(beast.mats); beast.move(0, 0); for (const { o, back } of beast.cars) { o.position.z = -back; root.add(o); }
+  // one clip of the limbs, wheels and rods over two turns of the driving wheels (`travel` metres), at 9.5 m/s; and one of its breath
+  const R = 0.7037, travel = 4 * Math.PI * R, N = 96, moving = []; root.traverse((o) => { if (/^(axle|leg|rod)/.test(o.name)) moving.push(o); }); let q = 0; for (const o of moving) o.name = `${o.name.replace(/[.-]/g, '_')}_${q++}`;
+  const times = Array.from({ length: N + 1 }, (_, i) => ((i / N) * travel) / 9.5), P = moving.map(() => []), Q = moving.map(() => []); for (let i = 0; i <= N; i++) { beast.move((i / N) * travel, 0); moving.forEach((o, k) => { P[k].push(...o.position); Q[k].push(...o.quaternion); }); }
+  const walk = new THREE.AnimationClip('walk', -1, moving.flatMap((o, k) => [new THREE.VectorKeyframeTrack(`${o.name}.position`, times, P[k]), new THREE.QuaternionKeyframeTrack(`${o.name}.quaternion`, times, Q[k])]));
+  const bodies = beast.cars.map((c, i) => { const b = c.o.children[0]; b.name = `body_${i}`; return b; }), T = Array.from({ length: 25 }, (_, i) => ((i / 24) * Math.PI * 2) / 1.7), breath = new THREE.AnimationClip('breathe', -1, bodies.map((b, i) => new THREE.VectorKeyframeTrack(`${b.name}.scale`, T, T.flatMap((t) => { const s = Math.sin(t * 1.7 - i); return [1 + 0.012 * s, 1 + 0.008 * s, 1]; }))));
+  // the door of the first carriage, opening
+  const leaves = []; root.traverse((o) => { if (/^door[AB]$/.test(o.name)) leaves.push(o); }); const D = Array.from({ length: 33 }, (_, i) => i / 16), open = leaves.map(() => []); for (const t of D) { const k = t / 2; beast.door(k * k * (3 - 2 * k)); leaves.forEach((o, i) => open[i].push(...o.quaternion)); } beast.door(0);
+  const door = new THREE.AnimationClip('door', -1, leaves.map((o, i) => new THREE.QuaternionKeyframeTrack(`${o.name}.quaternion`, D, open[i])));
+  beast.move(0, 0); beast.mats.fire.emissiveIntensity = 3; beast.mats.caul.emissiveIntensity = 0.7; return { root, animations: [walk, breath, door] };
+}
+const FLOOR = railY((LINE.platform.z0 + LINE.platform.z1) / 2) - 0.38 + LINE.platform.h;
+function railway(only) {
+  const root = new THREE.Group(), mats = named(Object.fromEntries(Object.entries(TOWN).map(([k, [color, roughness, metalness]]) => [k, new THREE.MeshStandardMaterial({ color, roughness, metalness, vertexColors: true })])));
+  const lines = [], station = [], view = new RailwayView({ crossings: [], platform: { ...LINE.platform, y: FLOOR, mid: (LINE.platform.z0 + LINE.platform.z1) / 2 } }, mats, (o, x, z, r) => (r === 25 ? station : lines).push(o), { scene: root, anisotropy: 1 }); root.remove(view.dark); for (const o of view.tunnel) { o.visible = true; root.remove(o); }
+  for (const o of only === 'station' ? station : [...lines, ...view.tunnel]) root.add(o); return { root, animations: [] };
+}
+/** The conductor: `idle` is him waiting, and `show` his arm going out to the door. The bell: `ring` swings from side to side. */
+function man() {
+  const it = conductor(named(stuffs((m) => m))), parts = []; it.group.traverse((o) => { if (o !== it.group && !o.isMesh) { o.name = `part_${parts.length}`; parts.push(o); } });
+  const clip = (name, long, at) => { const T = Array.from({ length: Math.round(long * 12) + 1 }, (_, i) => i / 12), Q = parts.map(() => []), P = parts.map(() => []); for (const t of T) { it.pose(at(t, long)); parts.forEach((o, k) => { Q[k].push(...o.quaternion); P[k].push(...o.position); }); } return new THREE.AnimationClip(name, -1, parts.flatMap((o, k) => [new THREE.QuaternionKeyframeTrack(`${o.name}.quaternion`, T, Q[k]), new THREE.VectorKeyframeTrack(`${o.name}.position`, T, P[k])])); };
+  const animations = [clip('idle', 10, (t) => ({ t })), clip('show', 2, (t) => { const k = t / 2; return { t, show: k * k * (3 - 2 * k) }; })]; it.pose({}); return { root: it.group, animations };
+}
+function bell() {
+  const it = stationBell(named(stuffs((m) => m))), T = Array.from({ length: 73 }, (_, i) => i / 24); it.swing.name = 'swing'; const Q = T.flatMap((t) => { it.swing.rotation.x = 0.55 * Math.exp(-t * 0.8) * Math.sin(t * 5.2); return [...it.swing.quaternion]; }); it.swing.rotation.x = 0;
+  return { root: it.group, animations: [new THREE.AnimationClip('ring', -1, [new THREE.QuaternionKeyframeTrack('swing.quaternion', T, Q)])] };
+}
+window.make = async (what, finer = 1, sharper = 1) => {
+  Batch.finer = finer; canvas.finer = sharper; done.clear(); const { root, animations } = ({ train, conductor: man, bell })[what]?.() ?? railway(what); plain(root); root.updateMatrixWorld(true); let n = 0; root.traverse((o) => { if (o.isMesh) { o.visible = true; n += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3; } }); const out = await new GLTFExporter().parseAsync(root, { binary: true, animations, onlyVisible: false, maxTextureSize: 4096 }); console.log(what, n, 'triangles', out.byteLength, 'bytes'); return new Blob([out]);
+};
+/** The way it goes, and where things are, in the game's metres: y up. */
+window.facts = () => ({ long: LINE.long, tunnel: LINE.tunnel, stops: HALT, platform: { ...LINE.platform, floor: FLOOR }, lamps: stationLights(FLOOR), rails: Array.from({ length: Math.ceil(LINE.long) }, (_, z) => { const [x, y] = LINE.put(0, z), [dx, dz] = LINE.way(z); return [x, railY(z), y, Math.atan2(dx, dz)].map((v) => +v.toFixed(4)); }) });
+console.log('ready');
+</script>

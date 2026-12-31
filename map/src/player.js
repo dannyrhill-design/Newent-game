@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Stick } from './stick.js';
 import { Guide } from './guide.js';
 
-const EYE = 1.66, SPEED = 5.6, STRIDE = 1.45; // metres a second: always the same pace
+const EYE = 1.66, SPEED = 5.6, STRIDE = 1.45; // metres a second: always the same pace, but for a good pair of boots (`pace`)
 const TURN = 1.3, SPIN = 1.7, LEVEL = 1.6; // the joystick: radians a second at a full push, walking and standing; how quickly the view comes level again
 const DRAG = 0.0042, TRAVEL = 0.85; // radians for each pixel a finger moves; how far a thumb goes for a full push, as a part of the joystick's radius
 
@@ -17,7 +17,7 @@ export class Player {
   constructor(camera, physics, dom) {
     this.camera = camera; this.physics = physics; this.dom = dom;
     this.pos = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.yaw = 0; this.pitch = 0;
-    this.keys = new Set(); this.stick = new Stick(document.body, TRAVEL); this.walked = 0; this.eye = 0; this.seat = null; this.enabled = false; this.held = false; /* stood still while something else has the screen */ this.sensitivity = 1; this.steer = true; /* the joystick turns you; otherwise it sidesteps */ this.guide = new Guide(physics); this.near = false; /* something to use is in front of you */ this.turning = 0; this.flip = false; this.swap = false; /* touch: turn against the drag; joystick on the right */ this.onStep = null;
+    this.keys = new Set(); this.stick = new Stick(document.body, TRAVEL); this.walked = 0; this.pace = 1; this.eye = 0; this.seat = null; this.enabled = false; this.held = false; /* stood still while something else has the screen */ this.sensitivity = 1; this.steer = true; /* the joystick turns you; otherwise it sidesteps */ this.guide = new Guide(physics); this.near = false; /* something to use is in front of you */ this.turning = 0; this.flip = false; this.swap = false; /* touch: turn against the drag; joystick on the right */ this.onStep = null;
     this.touch = matchMedia('(pointer: coarse)').matches;
     addEventListener('keydown', (e) => { if (e.target.closest?.('input,select')) return; this.keys.add(e.code); if (this.enabled && /^(Arrow|Space)/.test(e.code)) e.preventDefault(); });
     addEventListener('keyup', (e) => this.keys.delete(e.code)); addEventListener('blur', () => this.keys.clear());
@@ -55,7 +55,7 @@ export class Player {
       if (by) { const w = Math.atan2(s, f) - by; f = Math.cos(w); s = Math.sin(w); if (wheel) this.yaw += Math.sign(by) * Math.min(Math.abs(by), 2.2) * Math.min(1, dt * 2.2); }
       if (wheel && !this.eyes.size) this.pitch *= Math.exp(-dt * LEVEL);
     }
-    const v = SPEED, sn = Math.sin(this.yaw), cs = Math.cos(this.yaw), ease = 1 - Math.exp(-dt * 10);
+    const v = SPEED * (this.pace ?? 1), sn = Math.sin(this.yaw), cs = Math.cos(this.yaw), ease = 1 - Math.exp(-dt * 10);
     this.vel.x += ((-sn * f + cs * s) * v - this.vel.x) * ease; this.vel.z += ((-cs * f - sn * s) * v - this.vel.z) * ease;
     const steps = Math.max(1, Math.ceil((Math.hypot(this.vel.x, this.vel.z) * dt) / 0.12)), x0 = this.pos.x, z0 = this.pos.z;
     for (let i = 0; i < steps; i++) {

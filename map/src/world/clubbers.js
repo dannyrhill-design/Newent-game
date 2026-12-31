@@ -25,10 +25,14 @@ const company = [
 ];
 /** The dance floor: apart from one another, with a way left through the middle. */
 const dancers = (() => {
-  const r = rng(1984), out = []; for (let k = 0; k < 900 && out.length < 25; k++) { const x = r.range(-5.2, 5.2), z = r.range(-22.1, -11.7); if (Math.abs(x) < 0.85 || out.some((q) => Math.hypot(q.x - x, q.z - z) < 1.5)) continue; out.push({ move: DANCES[out.length % 5], x, y: 0, z, face: IN + r.range(-0.8, 0.8) * (r.chance(0.3) ? 3 : 1), dances: true }); } return out;
+  const r = rng(1984), out = []; for (let k = 0; k < 900 && out.length < 30; k++) { const x = r.range(-5.2, 5.2), z = r.range(-22.1, -11.7); if (Math.abs(x) < 0.85 || out.some((q) => Math.hypot(q.x - x, q.z - z) < 1.38)) continue; out.push({ move: DANCES[out.length % 5], x, y: 0, z, face: IN + r.range(-0.8, 0.8) * (r.chance(0.3) ? 3 : 1), dances: true }); } return out;
 })();
 let n = 0; const HOLDING = [7, 8, 13, 15], named = (list, skip) => list.map((o) => { do n++; while (skip && HOLDING.includes(((n - 1) % 16) + 1)); return { who: fan(n), ...o }; });
-export const CLUBBERS = [...staff, ...named(company), ...named(dancers, true)]; // nobody dances with a glass in their hand
+const seated = named(company);
+export const CLUBBERS = [...staff, ...seated, ...named(dancers, true)]; // nobody dances with a glass in their hand
+
+/** Who can tell you something (clues.js): everybody who stays where they are and is not at work, by their number in CLUBBERS. The first eight of the regulars are women, the rest men; the second number is how fast the voice is played. */
+export const TALKERS = Object.fromEntries(seated.map((o, i) => [staff.length + i, [Number(o.who.slice(4)) <= 8 ? 'w' : 'm', 0.92 + ((i * 7) % 11) * 0.02]]));
 
 /** Which dance someone is on after so many beats: a new one every sixteen, not all at the same moment. */
 export const danceAt = (i, beat) => { const turn = Math.floor((beat + (i % 4) * 4) / 16), k = Math.abs(Math.sin(i * 12.9898 + turn * 78.233) * 43758.5453) % 1; return k > 0.93 ? 'cheer' : k > 0.87 ? 'clap' : DANCES[Math.floor((k / 0.87) * 5)]; };

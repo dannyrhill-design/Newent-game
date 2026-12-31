@@ -26,7 +26,7 @@ export class Beast {
   constructor({ spots, physics, terrain, seed = 1789 }) {
     this.spots = spots; this.physics = physics; this.terrain = terrain; this.r = rng(seed); this.doing = 'walk';
     this.next = Math.floor(this.r() * spots.length); this.from = this.next; const s = spots[this.next];
-    this.pos = { x: s.x, y: terrain.height(s.x, s.z), z: s.z }; this.yaw = 0; this.time = 0; this.rest = 25; this.shy = 0; this.waveFor = 3; this.greeted = 0; this.aboard = null; this.hail = 0; this.vx = this.vz = 0; this.choose();
+    this.pos = { x: s.x, y: terrain.height(s.x, s.z), z: s.z }; this.yaw = 0; this.time = 0; this.rest = 25; this.shy = 0; this.waveFor = 3; this.greeted = 0; this.aboard = null; this.hail = 0; this.gone = 0; this.vx = this.vz = 0; this.choose();
   }
 
   /** The next spot along: straight on where possible, any branch at a fork, back only from a dead end. */
@@ -40,6 +40,7 @@ export class Beast {
 
   /** `eye`: where the player's eyes are, or null when there is nobody about. */
   update(dt, eye) {
+    if (this.gone > 0) { if (!this.aboard && (this.gone -= dt) > 0) return; this.gone = 0; if (!this.aboard) this.slipAway(eye || this.pos); }
     if (this.aboard) { const a = this.aboard, p = this.pos; this.vx = dt ? (a.x - p.x) / dt : 0; this.vz = dt ? (a.z - p.z) / dt : 0; if (Math.hypot(this.vx, this.vz) > 9) this.vx = this.vz = 0; Object.assign(p, { x: a.x, y: a.y, z: a.z }); this.yaw = a.yaw; this.doing = a.doing; return; }
     this.time += dt; this.shy -= dt; this.hail -= dt; const p = this.pos, x0 = p.x, z0 = p.z, dx = eye ? eye.x - p.x : 0, dz = eye ? eye.z - p.z : 0, d = eye ? Math.hypot(dx, dz) : Infinity, near = d < NOTICE, to = Math.atan2(dx, dz);
     if (this.doing === 'wave') { this.face(to, dt, 1.2); if ((this.left -= dt) < 0) { this.doing = 'idle'; this.left = this.r.range(2.5, 4.5); this.watching = true; } }
@@ -57,6 +58,12 @@ export class Beast {
     p.y += (this.terrain.height(p.x, p.z) - p.y) * (1 - Math.exp(-dt * 12)); if (dt) { this.vx = (p.x - x0) / dt; this.vz = (p.z - z0) / dt; }
   }
 
+  /** Be nowhere at all for so many seconds, and then somewhere else on the lake paths. The ferry can still call him. */
+  vanish(seconds) { this.gone = seconds; this.vx = this.vz = 0; }
+
+  /** Is he anywhere to be found? */
+  get about() { return !(this.gone > 0) || !!this.aboard; }
+
   /** Slip away to somewhere else on the lake paths, well away from `eye` and out of its sight if there is such a place. */
   slipAway(eye) {
     const far = this.spots.map((s, i) => ({ i, d: Math.hypot(s.x - eye.x, s.z - eye.z), s })), most = Math.max(...far.map((f) => f.d)), away = far.filter((f) => f.d > Math.min(70, most * 0.7));
@@ -65,5 +72,5 @@ export class Beast {
   }
 
   /** Keep someone from walking through him. */
-  push(q, radius = 0.85) { if (this.aboard) return; const dx = q.x - this.pos.x, dz = q.z - this.pos.z, d = Math.hypot(dx, dz); if (d < radius && d > 1e-4 && Math.abs(q.y - this.pos.y) < 2) { q.x += (dx / d) * (radius - d); q.z += (dz / d) * (radius - d); } }
+  push(q, radius = 0.85) { if (this.aboard || this.gone > 0) return; const dx = q.x - this.pos.x, dz = q.z - this.pos.z, d = Math.hypot(dx, dz); if (d < radius && d > 1e-4 && Math.abs(q.y - this.pos.y) < 2) { q.x += (dx / d) * (radius - d); q.z += (dz / d) * (radius - d); } }
 }
