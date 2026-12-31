@@ -40,5 +40,5 @@ test('there are plenty of clues, some vague and some clear, and every one is rec
 
 test('everybody who can speak is there, with a model of their own', () => {
   for (const [v, all] of Object.entries(speakers)) for (const id of Object.keys(all)) { if (v === 'glam') { assert.ok(CLUBBERS[id] && !CLUBBERS[id].dances); continue; } assert.ok(CAST[v].includes(id)); }
-  for (const [v, ids] of Object.entries(CAST)) { assert.ok(ids.length >= 14); assert.equal(new Set(ids).size, ids.length); for (const id of ids) { assert.ok(SPOTS[v].some((s) => s.id === id)); for (const far of ['', '-far']) assert.ok(fs.existsSync(new URL(`../public/models/people/${v}-${id}${far}.json`, import.meta.url))); } }
+  for (const [v, ids] of Object.entries(CAST)) { assert.ok(v === 'kebab' ? ids.length === 1 : ids.length >= 14); assert.equal(new Set(ids).size, ids.length); for (const id of ids) { assert.ok(SPOTS[v].some((s) => s.id === id)); for (const far of ['', '-far']) assert.ok(fs.existsSync(new URL(`../public/models/people/${v}-${id}${far}.json`, import.meta.url))); } }
 });

@@ -109,4 +109,4 @@ export class Figure {
     const s = f.safe > 0 && f.down <= 0 ? Math.sin(T * 40) > -0.2 : true; this.root.visible = s;
   }
 }
-export { G, put, plain, glossy, bright };
+export { G, bones, bright, faced, glossy, hand, looks, plain, put };

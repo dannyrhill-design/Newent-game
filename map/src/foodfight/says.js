@@ -35,4 +35,7 @@ export const SAYS = {
   'you-lead': 'The contender is winning!',
   'you-win': 'The contender wins the Food Fight!',
   'draw': 'A draw! Nobody gets that one.',
+  'forsaken-laugh-1': 'Ha ha ha ha!',
+  'forsaken-laugh-2': 'Hoo hoo hoo!',
+  'forsaken-laugh-3': 'Mwah ha ha ha ha ha ha!',
 };

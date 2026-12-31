@@ -29,7 +29,7 @@ const HIDDEN = {
   'pergola-1': [-134.5, -61.5, -114.7, -36.5], 'pergola-2': [-37.5, 34.5, -10.8, 42.8], // the western fields; behind Broad Street
   'statue-1': [92.8, -165.9, 114.3, -163], 'statue-2': [-76.1, -314.9, -66.9, -299.9], // the edge of the forest; the woods over the lake
   'statue-3': [5, -180, 0, -169.1], 'statue-4': [175, -60, 177.1, -30.1], // the rough ground between Culver Street and the lake; the wild ground behind Church Street
-  'bird-bath-1': [20.5, 84.5, -12, 84], 'bird-bath-2': [288.5, -107.5, 302.5, -83], 'bird-bath-3': [-169.5, -191.5, -157.7, -161], // beyond the railway; past the scarecrow field; the north-west corner
+  'bird-bath-1': [20.5, 84.5, -12, 84], 'bird-bath-2': [288.5, -107.5, 292, -87], 'bird-bath-3': [-169.5, -191.5, -157.7, -161], // beyond the railway; past the scarecrow field; the north-west corner
 };
 export const PATCH = 32;
 

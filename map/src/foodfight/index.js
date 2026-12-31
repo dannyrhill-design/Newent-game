@@ -3,7 +3,8 @@ import './style.css';
 import { Physics } from '../world/physics.js';
 import { bone, coarser, join, melt, rod, skin, turned } from './clay.js';
 import { SPLASH } from './food.js';
-import { FLAT, HALL, STARTS } from './hall.js';
+import { Forsaken } from './forsaken.js';
+import { FLAT, HALL, STARTS, THRONE } from './hall.js';
 import { Ink } from './ink.js';
 import { Board, LOOKS } from './board.js';
 import { Mess } from './mess.js';
@@ -25,7 +26,7 @@ export class FoodFight {
 
   /** Made while the door is still growing, so that you walk straight in. */
   prepare() {
-    if (this.made) return; this.made = true; coarser(this.low ? 1.45 : 1); this.scene = new THREE.Scene(); this.scene.background = new THREE.Color('#0a0612'); this.camera = new THREE.PerspectiveCamera(68, 1, 0.1, 80); this.scene.add(this.camera); this.ink = new Ink(this.post); this.room = new Room(this.base, { low: this.low }); this.cast = Object.fromEntries(FOUR.map((id) => { const f = new Figure(id); this.scene.add(f.root); return [id, f]; })); this.mess = new Mess(this.low); this.scene.add(this.room.group, this.mess.group);
+    if (this.made) return; this.made = true; coarser(this.low ? 1.45 : 1); this.scene = new THREE.Scene(); this.scene.background = new THREE.Color('#0a0612'); this.camera = new THREE.PerspectiveCamera(68, 1, 0.1, 80); this.scene.add(this.camera); this.ink = new Ink(this.post); this.room = new Room(this.base, { low: this.low }); this.cast = Object.fromEntries(FOUR.map((id) => { const f = new Figure(id); this.scene.add(f.root); return [id, f]; })); this.mess = new Mess(this.low); this.lord = new Forsaken(); this.scene.add(this.room.group, this.mess.group, this.lord.group);
     // your own arm: a dark coat and a white glove, as in every old cartoon
     const arm = (this.arm = new THREE.Group()); arm.add(new THREE.Mesh(join(rod([[0.05, -0.34, 0.42], [0.02, -0.2, 0.18], [0, -0.1, 0.02]], 0.062, '#2a2f45', 8, 9), turned([[0.066, 0], [0.078, 0.03], [0.066, 0.06]], '#fff', 14).rotateX(-0.6).translate(0, -0.115, 0.045), skin(melt([bone([0, -0.07, 0], [0, -0.045, -0.06], 0.05, 0.052), bone([-0.045, -0.04, -0.05], [-0.085, 0.015, -0.06], 0.02, 0.018), bone([0.03, -0.035, -0.1], [0.045, 0.03, -0.12], 0.02, 0.017), bone([0, -0.035, -0.11], [0, 0.03, -0.14], 0.02, 0.017), bone([0.05, -0.04, -0.07], [0.08, 0.02, -0.08], 0.019, 0.016)], 0.03), 0.011, '#fff')), cel({ shine: 0.2 }))); arm.position.set(0.3, -0.24, -0.52); this.camera.add(arm); this.held = null;
     this.post.renderer.compileAsync(this.scene, this.camera).catch(() => {});
@@ -50,18 +51,22 @@ export class FoodFight {
     you.yaw = this.player.yaw; if (this.match.shoot(eye, d)) this.tossed = 0;
   }
 
+  /** The Forsaken, on his throne, finds it funny: `big` when it is worth throwing his head back for. */
+  amused(big = false) { if (!this.on || (!big && this.t < (this.laughed || 0))) return; const long = this.sounds.say(big ? 'forsaken-laugh-3' : `forsaken-laugh-${some(2)}`, this.near(big ? 0.5 : 0.35), 0.15) || (big ? 3 : 1.6); this.laughed = this.t + long + 1.2; this.lord.amuse(long + 0.15); }
+  near(least) { const c = this.camera, d = c.getWorldDirection(new THREE.Vector3()), at = this.sounds.from(THRONE, { x: c.position.x, z: c.position.z, yaw: Math.atan2(-d.x, -d.z) }); return { k: Math.max(least, at.k), pan: at.pan }; }
+
   /** Something has happened. */
   heard(what, o) {
     if (!this.board) return; const { sounds: s, board: b } = this, you = { x: this.player.pos.x, z: this.player.pos.z, yaw: this.player.yaw }, from = (p) => s.from(p, you), m = this.match, name = (f) => (f.id === 'you' ? 'You' : f.name);
-    if (what === 'round') { this.start(); this.mess.clear(); this.camera.up.set(0, 1, 0); this.said = false; s.say(o <= 5 ? `round-${o}` : 'round-last', {}, 1.2); s.horn(); b.shout(`ROUND ${o}`, 'Run to a table for food, then let fly', 3.6); }
+    if (what === 'round') { this.start(); this.mess.clear(); this.camera.up.set(0, 1, 0); this.said = false; this.laughed = 0; s.say(o <= 5 ? `round-${o}` : 'round-last', {}, 1.2); s.horn(); b.shout(`ROUND ${o}`, 'Run to a table for food, then let fly', 3.6); }
     if (what === 'fight') { s.say('fight'); b.shout('FOOD FIGHT!', '', 1.4); this.flash = 0.7; s.cheer(1); this.cheer = 1; }
     if (what === 'take') { if (o.who === m.you) s.take(); }
     if (what === 'empty') s.empty(); if (what === 'throw') { s.whoosh(o.by === m.you ? { k: 1.1, pan: 0 } : from(o.by)); const f = this.cast[o.by.id]; if (f) f.toss = 0; }
     if (what === 'splat') { this.mess.splash(o); s.splat(from(o)); }
-    if (what === 'blocked') { this.mess.splash(o.p, true); this.mess.splash({ ...o.p, food: 'jelly' }, true); this.mess.burst(o.p.x, o.p.y + 0.2, o.p.z); s.clash(from(o.p)); this.cheer = 0.9; s.cheer(0.5); }
+    if (what === 'blocked') { this.mess.splash(o.p, true); this.mess.splash({ ...o.p, food: 'jelly' }, true); this.mess.burst(o.p.x, o.p.y + 0.2, o.p.z); s.clash(from(o.p)); this.cheer = 0.9; s.cheer(0.5); this.amused(); }
     if (what === 'hit') { const { who, by, p } = o, at = from(who); if (who !== m.you) this.mess.splash(p, true); s.splat(who === m.you ? { k: 1.4, pan: 0 } : at, true); this.cheer = Math.min(1, this.cheer + 0.5); s.cheer(by === m.you || who === m.you ? 1 : 0.45, at.pan);
-      if (who === m.you) { this.hurt = 1; b.splat(SPLASH[p.food]); b.shout('', `${name(by)} got you with a ${p.food}!`, 1.8); s.fall({ k: 1, pan: 0 }); } else { this.mess.burst(who.x, who.tall * 0.75, who.z); s.fall(at); const id = `${who.id}-hit-${some(4)}`, long = s.say(id, { k: 0.45 + 0.55 * at.k, pan: at.pan }, 0.12); this.cast[who.id].talk = (long || 1.2) + 0.1; b.says(who.id, id, long || 1.2); } if (by === m.you) { b.hit(); s.point(); } }
-    if (what === 'time') { for (const q of Object.values(b.bubbles)) q.t = 0; const w = o; s.horn(); s.cheer(1); this.cheer = 1; this.player.held = true; this.hurt = 0; const done = m.phase === 'end'; if (done) s.say(w.id === 'you' ? 'you-win' : `${w.id}-win`, {}, 0.8); else s.say(w ? 'time' : 'draw'); b.shout(done ? (w.id === 'you' ? 'YOU WIN THE FOOD FIGHT!' : `${w.name.toUpperCase()} WINS!`) : w ? (w.id === 'you' ? 'YOUR ROUND!' : `${w.name.toUpperCase()} TAKES IT!`) : 'A DRAW!', done ? 'Three rounds' : w ? `${w.score} hits` : 'Nobody gets that one', done ? 8 : 4); this.angle = Math.random() * 6; if (done && w.id !== 'you') { this.cast[w.id].talk = 2.6; b.says(w.id, `${w.id}-win`, 3.4); } this.said = done; }
+      if (who === m.you) { this.hurt = 1; b.splat(SPLASH[p.food]); b.shout('', `${name(by)} got you with a ${p.food}!`, 1.8); s.fall({ k: 1, pan: 0 }); } else { this.mess.burst(who.x, who.tall * 0.75, who.z); s.fall(at); const id = `${who.id}-hit-${some(4)}`, long = s.say(id, { k: 0.45 + 0.55 * at.k, pan: at.pan }, 0.12); this.cast[who.id].talk = (long || 1.2) + 0.1; b.says(who.id, id, long || 1.2); } if (by === m.you) { b.hit(); s.point(); } this.amused(); }
+    if (what === 'time') { for (const q of Object.values(b.bubbles)) q.t = 0; const w = o; s.horn(); s.cheer(1); this.cheer = 1; setTimeout(() => this.amused(true), m.phase === 'end' ? 3400 : 1500); this.player.held = true; this.hurt = 0; const done = m.phase === 'end'; if (done) s.say(w.id === 'you' ? 'you-win' : `${w.id}-win`, {}, 0.8); else s.say(w ? 'time' : 'draw'); b.shout(done ? (w.id === 'you' ? 'YOU WIN THE FOOD FIGHT!' : `${w.name.toUpperCase()} WINS!`) : w ? (w.id === 'you' ? 'YOUR ROUND!' : `${w.name.toUpperCase()} TAKES IT!`) : 'A DRAW!', done ? 'Three rounds' : w ? `${w.score} hits` : 'Nobody gets that one', done ? 8 : 4); this.angle = Math.random() * 6; if (done && w.id !== 'you') { this.cast[w.id].talk = 2.6; b.says(w.id, `${w.id}-win`, 3.4); } this.said = done; }
     if (what === 'over') this.end(o.id === 'you' ? 'won' : 'lost');
   }
 
@@ -77,7 +82,7 @@ export class FoodFight {
       if (star.id === 'you' && !this.said && m.left < RULES.pause - 4.2) { this.said = true; s.say('you-lead'); b.shout('', `You are in front, with ${star.wins} round${star.wins === 1 ? '' : 's'} won`, 6); } if (m.phase === 'break' && Math.ceil(m.left) <= 3 && Math.ceil(m.left) !== this.tick) { this.tick = Math.ceil(m.left); s.tick(false); } }
     if (m.phase === 'play' && m.left <= 10 && Math.ceil(m.left) !== this.tick) { this.tick = Math.ceil(m.left); s.tick(m.left <= 1); }
     const dark = m.phase === 'play' || m.phase === 'end' || (m.phase === 'intro' && m.left < 3.2) ? 1 : watching ? 0.72 : 0; this.club += (dark - this.club) * Math.min(1, dt * 2.2); this.cheer = Math.max(watching ? 0.75 : 0.22, this.cheer - dt * 0.45); this.flash = Math.max(0, this.flash - dt * 1.6);
-    s.update(dt, this.sound.musicVolume, { loud: watching ? 0.65 : 1, open: dark > 0.5, crowd: this.cheer }); this.beat = s.beat; const calm = this.ui.settings?.calm; this.room.update(dt, calm ? T * 0.35 : T, this.club, calm ? 0.4 : this.beat, this.cheer);
+    s.update(dt, this.sound.musicVolume, { loud: watching ? 0.65 : 1, open: dark > 0.5, crowd: this.cheer }); this.beat = s.beat; const calm = this.ui.settings?.calm; this.room.update(dt, calm ? T * 0.35 : T, this.club, calm ? 0.4 : this.beat, this.cheer); if (this.lord.update(dt, T, this.beat, this.cheer)) s.clap(this.near(0.12));
     for (const f of m.all) { const g = this.cast[f.id]; if (!g) continue; g.update(dt, T, f, this.beat, watching ? (f === star ? 'taunt' : 'sad') : ''); if (star && f !== star) g.root.visible = star.id === 'you' && !f.down; for (const [i, h] of g.hold.entries()) { const want = i === 1 ? f.hands[0] : null; if (h.userData.food !== want) { h.clear(); h.userData.food = want; if (want) { const q = this.mess.item(want); q.scale.setScalar(f.id === 'blob' ? 1.7 : 1.1); h.add(q); } } } }
     for (const q of this.food) { if (q.food !== q.t.food) { q.food = q.t.food; q.g.clear(); q.k = 0; if (q.food) q.g.add(this.mess.item(q.food)); } q.k = Math.min(1, q.k + dt * 4); q.g.scale.setScalar(1.55 * q.k * (1 + 0.3 * Math.sin(q.k * Math.PI)) + 0.001); q.g.children[0] && (q.g.children[0].position.y = 0.05 + 0.04 * Math.abs(Math.sin(T * 4 + q.t.id)), q.g.children[0].rotation.y = T * 1.2 + q.t.id); }
     this.mess.update(dt, m.flying);

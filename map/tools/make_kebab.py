@@ -9,6 +9,7 @@ import numpy as np, soundfile as sf
 from scipy.signal import resample
 from kokoro_onnx import Kokoro
 from make_whispers import FS, trim
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'catacombs-sound'))
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
 HIM = 'am_michael'
 # id: (words, voice, speed, how much deeper the voice is made: 1 leaves it alone)
@@ -24,6 +25,9 @@ FIGHT = {
     'blob-hit-1': ('Blub! That tickled.', *B), 'blob-hit-2': ('Mind the boots!', *B), 'blob-hit-3': ('Oooh. Second helpings.', *B), 'blob-hit-4': ('Blorp!', *B), 'blob-taunt': ('Blobber hungry. Blobber winning.', *B), 'blob-win': ('Blobber champion! Blobber full.', *B),
     'round-1': ('Round one!', *A), 'round-2': ('Round two!', *A), 'round-3': ('Round three!', *A), 'round-4': ('Round four!', *A), 'round-5': ('Round five!', *A), 'round-last': ('Another round!', *A), 'fight': ('Food fight!', 'am_onyx', .86, 1.04), 'time': ('Time! Put the food down!', *A), 'you-lead': ('The contender is winning!', *A), 'you-win': ('The contender wins the Food Fight!', *A), 'draw': ('A draw! Nobody gets that one.', *A),
 }
+
+# the Forsaken on his throne: the films' laugh (catacombs-sound/voices.py), quicker and higher, for a cartoon. Strokes, pitch, speed, words
+LAUGHS = {'forsaken-laugh-1': (6, 104, 1.35, 'Ha ha ha ha ha ha!'), 'forsaken-laugh-2': (7, 122, 1.5, 'Hoo hoo hoo hoo hoo hoo hoo!'), 'forsaken-laugh-3': (15, 112, 1.4, 'Mwah ha ha ha ha ha ha ha ha ha ha ha!')}
 
 
 def accent(p):
@@ -42,4 +46,11 @@ if __name__ == '__main__':
             x, fs = k.create(said, voice=voice, speed=speed * deep, lang=lang, is_phonemes=True); assert fs == FS; x = trim(x.astype(float)); x = resample(x, int(len(x) * deep)); x = np.tanh(1.5 * x / np.sqrt((x ** 2).mean()) * .15) / 1.3
             with tempfile.NamedTemporaryFile(suffix='.wav') as w: sf.write(w.name, x, FS); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w.name, '-ac', '1', '-b:a', '56k', f'{out}/{name}.mp3'], check=True)
             long[name] = round(len(x) / FS, 2)
+        if folder.startswith('foodfight'):
+            for i, (name, (beats, pitch, speed, words)) in enumerate(LAUGHS.items()):
+                if sys.argv[2:] and name not in sys.argv[2:]: continue
+                from voices import LORD, laugh; y = laugh(np.random.default_rng(31 + i), beats, pitch, speed); style = sum(k.get_voice_style(v) * w for v, w in LORD.items()).astype(np.float32); x, _ = k.create(words, voice=style, speed=1.15, lang='en-gb'); x = trim(x.astype(float)); x = resample(x, len(y)) if .7 < len(y) / len(x) < 1.4 else resample(x, int(len(x) * 1.15))
+                n = max(len(x), len(y)); z = np.zeros(n); z[:len(y)] += .55 * y / y.std(); z[:len(x)] += x / x.std(); z = np.tanh(z * .3) / 1.3; print(name, len(x) / FS, len(y) / FS)
+                with tempfile.NamedTemporaryFile(suffix='.wav') as w: sf.write(w.name, z, FS); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w.name, '-ac', '1', '-b:a', '56k', f'{out}/{name}.mp3'], check=True)
+                long[name] = round(n / FS, 2)
         json.dump(long, open(index, 'w'), indent=0)

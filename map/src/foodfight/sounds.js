@@ -27,6 +27,8 @@ export class HallSounds {
   empty() { this.note('square', 170, 120, 0.05, 0.12); }
   clash({ k, pan }) { this.splat({ k, pan }, true); this.note('triangle', 1600, 700, 0.12 * k, 0.25, pan); }
   tick(last) { this.note('square', last ? 1200 : 800, last ? 1190 : 790, 0.06, last ? 0.3 : 0.06); }
+  /** Two very large hands. */
+  clap({ k, pan }) { this.puff('bandpass', 1500, 750, 0.55 * k, 0.09, pan); this.puff('bandpass', 620, 380, 0.5 * k, 0.12, pan, 0.006); }
   horn() { for (const f of [311, 392, 466, 622]) for (const d of [0, 0.24, 0.42]) this.note('sawtooth', f, f * 0.995, 0.055, d > 0.3 ? 1.1 : 0.15, (f - 440) / 600, d); }
   cheer(k = 1, pan = 0) { if (!this.c) return; if (k > 0.6 && this.c.currentTime > (this.quiet || 0)) { this.quiet = this.c.currentTime + 2.2; this.people.cheer(pan); } else this.puff('bandpass', 900, 1300, 0.09 * k, 1.1, pan, 0, 0.25); }
   /** `loud`: 0 to 1, the music. `open`: whether it is being played in the room or heard through the floor. */

@@ -4,14 +4,14 @@
 |---|---|
 | **Game** | The Newent Horror (Danny's name, 25 December 2026; "Welcome To Newent" before that; package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration and puzzles in a web browser |
-| **Version described** | 0.1.0, as the code stood on 25 December 2026 (commit `2152da6`, with the pull request that changed this line) |
-| **Status** | The game can be played from beginning to end. The world is built, all five puzzles are built, and solving them opens a door in the lake that leads to the Red Room and the last scene. From then on the town is clean and in bright sunshine |
+| **Version described** | 2.0.0, 31 December 2026 |
+| **Status** | **Live**, at [thenewenthorror.uk](https://thenewenthorror.uk/play/). The game is complete from beginning to end: the town, five puzzles, five endings, the catacombs below with two endings of their own, and the Food Fight. Films made beforehand will take the place of the game's own cut scenes one at a time, as they are finished |
 
 This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
 
-The pictures are from the game itself, taken on 23 and 24 December 2026.
+The pictures are from the game itself, taken between 23 and 31 December 2026.
 
-![The front page: the town in a snow globe](pictures/snow-globe-opening.jpg)
+![The opening: the town in a snow globe](pictures/snow-globe-opening.jpg)
 
 ## Contents
 
@@ -37,7 +37,8 @@ The pictures are from the game itself, taken on 23 and 24 December 2026.
 20. [Building and hosting](#20-building-and-hosting)
 21. [History of design decisions](#21-history-of-design-decisions)
 22. [Known gaps and risks](#22-known-gaps-and-risks)
-23. [Keeping this document up to date](#23-keeping-this-document-up-to-date)
+23. [What it took to build](#23-what-it-took-to-build)
+24. [Keeping this document up to date](#24-keeping-this-document-up-to-date)
 
 ---
 
@@ -77,17 +78,21 @@ One story runs under both games. **The Forsaken** lies in the red clay beneath N
 | Part | State |
 |---|---|
 | Town centre, side streets, forest, lake, glass wall | Built |
-| Snow globe opening, front page, settings, pause, Start over | Built |
-| Cut scenes as films made beforehand: the opening, the Beast's lines, the flowers | The game can play them; the films are not rendered yet, so its own scenes are seen |
+| Snow globe opening, straight into the game, menu, settings, pause, Restart | Built |
+| Cut scenes as films made beforehand | The game can play them. **In progress**: they are being rendered in Unreal, the trailer first, and until each is ready the game's own scene is seen |
 | "How to play", an old document read aloud | Built |
 | Round map, with the places moved to fit inside it | Built |
 | Nine buildings to go into, each with a door of its own style | Built. Five of them lead to a puzzle |
 | The Shambles maze and the Living Forest | Built |
 | Twelve shops in the Shambles to go into | Built, each with a space bar action. They are ready for puzzles |
-| The great doorway in the Coffin Maker | Built. Opens once the grave of the Vile One has been read |
+| The great doorway in the Coffin Maker | Built. A blank wall at first, a ghost of itself to somebody with the glass eye, and real once the grave of the Vile One has been read |
 | The Newent Catacombs, a second game below the first | Built, but for its two ending films |
-| The catacombs behind it | **Planned** |
-| Three pubs, bigger inside than out, with 28 customers | Built |
+| The Newent Kebab House, and the door of flesh in it | Built |
+| The Food Fight | Built |
+| Portraits behind the four bars | Built |
+| The Forsaken behind your reflection in the glass | Built |
+| Counts for the owner, and settings that change without a new version | Built |
+| Three pubs, bigger inside than out, with their customers and people who know things | Built |
 | Onion Fayre, Birds of Prey Centre, scarecrow fields, circular railway and Culver Street Station | Built |
 | The town in sunshine, clean and mended, once it is saved | Built |
 | Birds of prey that dive at the player | Built |
@@ -118,7 +123,7 @@ One story runs under both games. **The Forsaken** lies in the red clay beneath N
 
 **How it happened.** The front page shows the snow globe, with **Start**. Pressing it plays the intro, with its music. It begins with Newent in full daylight, whole and in blossom, with fields and hills all round and no globe. A ring of light goes round the town and the glass grows up out of it, the country beyond crumbles away, and there is the town in a globe on a table. Then the snow and the ruin creep in from the rim until the middle has gone too, and the view goes straight on down into the town. It takes 20 seconds and can be skipped, and a narrator tells the story over it, with captions. **Restart**, and **Start again** after Game Over, are new games too, so they play it again. A game already begun has **Continue** in place of **New game**, and goes in without it.
 
-**The globe.** The front page then shows a snow globe on a wooden stand in a dark room, with NEWENT on a brass plate and snow falling inside. Look closely and the model under the glass is the whole game world. The title, "The Newent Horror", is in thorny letters, and under it: "The town and its lake, some time after everyone left." From there the view drops through the glass and down into a street. On the way a deep, echoing voice says: *"Do not kneel to the Forsaken. Solve the puzzles, and save Newent from eternal darkness. Seek the Beast. He can help."* It is a different street every time.
+**The globe.** There is no start page: as soon as the game has loaded it begins. You see a snow globe on a wooden stand in a dark room, with NEWENT on a brass plate and snow falling inside. Look closely and the model under the glass is the whole game world. The title, "The Newent Horror", is in thorny letters, and under it: "The town and its lake, some time after everyone left." From there the view drops through the glass and down into a street. On the way a deep, echoing voice says: *"Do not kneel to the Forsaken. Solve the puzzles, and save Newent from eternal darkness. Seek the Beast. He can help."* It is a different street every time.
 
 **The streets.** You stand on snow-covered tarmac under a dim moon. Terraces of brick, plaster and timber lean over you with real shop names above boarded or broken windows. Ivy climbs the walls, roofs have holes in them, a street lamp flickers, a telephone box glows. Your boots creak in the snow, wind moves over the roofs, and a felt piano plays a few slow notes that never quite repeat. Now and then, for a few seconds, somebody seems to be standing at the upper window of the Market House.
 
@@ -139,6 +144,10 @@ One story runs under both games. **The Forsaken** lies in the red clay beneath N
 **The lake.** The trees give way to reeds and black water. Pale lights drift along the banks and green and orange ones over the lake. They go out with a chime if they touch anything, and come back somewhere else. The Beast is out for a walk, with a few of the lights dancing round him. He stops, turns and waves. Go right up to him and the mist closes in, his face fills the screen, and he speaks; then he has gone, and is somewhere else by the lake. Narrow paths lead off to clearings in the evergreens where a candle burns in front of a statue of David, or a ruined temple, or a stone cat. Press the space bar and it joins your collection. If you stay by the water, sooner or later it begins to bubble.
 
 **Mind your face.** A portrait hangs in the corner, in an old gilt frame. It is you, and it is not well: the longer you stay out, the paler it gets, until the skin goes and the bone shows. The green onions in the street do you good, the red ones that glow are poison, and the Beast puts you right altogether. Near a scarecrow the edges of the picture redden and a heart begins to beat. At the Birds of Prey Centre a cry overhead means it is time to step aside.
+
+**The kebab shop.** At the end of Cheapside is a shuttered brick shop that you will have passed without a second look. Some way into the game somebody close by says "Nom nom nom", and when you look again its neon is lit and the door is open. Inside it is bright and warm, and the man behind the counter is almost closing. Have a kebab, and you are as good as new. Have the chicken burger, say no to salad, and he looks at you with new respect. "Ahhh, a contender! We have been expecting you." Something begins to grow out of the wall on your left.
+
+![The Newent Kebab House](pictures/kebab-house.jpg)
 
 **The edges.** In a field north of the lake a rotting carousel turns by itself to a broken organ. On the north bank fourteen owls turn their heads to keep watching you. Among the houses to the east there are scarecrows on poles, and when you look back one of the poles is empty. Just inside the glass a railway runs all the way round the town, and dives under the Onion Fayre. At Culver Street, the only station, a lamp is lit beside an armchair and red curtains hang from ribs. The rails begin to sing, and something with bone legs, a face and a round mouth full of teeth goes through without stopping.
 
@@ -199,9 +208,11 @@ One story runs under both games. **The Forsaken** lies in the red clay beneath N
 
 ### Screens
 
-- **Front page.** Title, **Start** (**Return to game** if one has been begun, or when paused), **Restart** unless there is nothing to restart, **How to play**, **About the game**, and three settings: Image settings, Volume and Brightness.
+- **The menu.** The game goes straight in when it has loaded, by way of the film of a new game or the flight into the globe. Only where the browser allows no sound before a key is pressed does the menu wait for one. After that it is what you see when you pause. It has the title, **Start** (**Return to game** if one has been begun, or when paused), **Restart** unless there is nothing to restart, **How to play**, **About the game**, the player's name, and three settings: Image settings, Volume and Brightness.
+- **The player's name.** Jeff, unless another is typed, of up to 16 letters. It hangs under the portrait and is used at game over. It stays in the browser.
 - **More options.** A second page of the menu: the endings left to find, once one has been seen, **Collection** with how many have been found, the other settings, key list, sources and credits.
-- **About the game.** Who made it, a contact address, the version and its date, and on the website how many games have been played by everyone.
+- **About the game.** Who made it, a contact address, the version and its date, on the website how many games have been played by everyone, links to the wiki, thanks to DJ T-Rex for the food fight music, everything the game is made with, and the privacy note: no cookies, no personal data, and a box to turn even the anonymous counting off.
+- **The Food Fight** has a screen of its own: the clock, five faces with points and rounds won, crosshairs and what is in your hands.
 - **How to play.** A button on the front page and the pause menu unrolls an ancient parchment: the goal, the controls (for keys or for touch, whichever the player has), the Beast, the puzzles, the finds, tokens and gold, staying alive, and that there are five endings, without giving them away. An old wizard reads it aloud in about three minutes, and each word lights up as he says it, with the page moving along. It can be paused, begun again, or read from any word by clicking on it. It is illustrated with engravings made from pictures of the game. The game stands still and silent meanwhile.
 - **The flight in.** From the globe to the street takes about ten seconds. The announcement begins with it, with its words shown as a caption, and ends over the street. It can be skipped, and the voice then carries on over the street. Opening the menu, starting over or meeting the Beast ends it.
 - **In the game.** The portrait that shows how much life is left, with a row of five flowers by it once the puzzles are open, grey until each is solved; the round mini map with the name of the street, the count of tokens and gold coins under it once there are any, short notes at the bottom, and the space bar prompt when there is one.
@@ -233,7 +244,7 @@ Round, see-through, north at the top, 230 m across. **M** opens the whole round 
 
 ### What is remembered
 
-A player's progress is kept in their own browser and is not sent anywhere. The website counts four totals for everyone together: games played, endings seen, catacombs entered and catacombs completed (won, not lost). They are on the About page. Only the totals are stored, and nothing about the players. If the counter can't be reached, or the game is played anywhere else, nothing is counted or shown and the game is the same. The rules are in `map/src/counter.js` and `map/deploy/newent-count/index.php`.
+A player's progress and name are kept in their own browser and are not sent anywhere. The website counts for everyone together: games played, endings seen and which, catacombs entered and completed, how each puzzle went (won, lost, given up, in how many seconds and at which go), time spent below, and how the Food Fight ended. Four totals are on the About page, and the rest only on the owner's page. Only totals are stored, and nothing about the players. The player can turn counting off, and then nothing is sent. If the counter can't be reached, or the game is played anywhere else, nothing is counted or shown and the game is the same. The rules are in `map/src/counter.js` and `map/deploy/newent-count/index.php`.
 
 | Stored as | Holds |
 |---|---|
@@ -244,9 +255,13 @@ A player's progress is kept in their own browser and is not sent anywhere. The w
 | `newent-puzzles` | Whether the Beast has opened the puzzles, which are solved, whether the door has risen from the lake, and whether Newent has been saved |
 | `newent-purse` | How many game tokens, gold coins and red tokens the player has, and how often they have teleported |
 | `newent-count` | Whether this game has been counted on the website, and the ticket that lets its ending count |
+| `newent-tuning` | The last numbers the owner's page gave, see below |
+| `newent-kebab` | Whether the kebab shop has served you in this game |
 | `newent-arcade-…` | The best scores on each arcade machine |
 
-**Restart** forgets the rooms, collection, actions, tokens, gold coins and puzzles solved, picks a new street and plays the intro. If Newent had been saved, it is dark, snowy and ruined again. If anything would be lost it says what, and asks first. Settings and arcade scores are kept.
+**Restart** forgets the rooms, collection, actions, tokens, gold coins and puzzles solved, picks a new street and plays the intro. If Newent had been saved, it is dark, snowy and ruined again. If anything would be lost it says what, and asks first. Settings, the player's name and arcade scores are kept.
+
+**Numbers the owner can change.** The owner's page on the website can change some of the game's numbers for everyone without a new version: time for the maze and the church picture, tries at the other puzzles, the odds of a gold and a red token, the time allowed below, and what onions, birds, scarecrows and time do to life. Each has a least and a most, so a slip can't leave a game that nobody can play. They are in `LIMITS` in `map/src/tuning.js`.
 
 ## 6. The world
 
@@ -346,6 +361,10 @@ Each is bigger inside than out, with its own light and music that ignore the nig
 ![The Black Dog](pictures/black-dog.jpg)
 ![The Red Lion](pictures/red-lion.jpg)
 
+Behind each bar, and in Chamber 22, hangs a large portrait: Diane Abbott in the Black Dog, David Lynch in the George, Danny Dyer in the Red Lion and Prince in Chamber 22. They are freely licensed photographs from Wikimedia Commons, framed and coloured to suit the room, with the faces left as they are. The credits name each photographer. Files: `map/public/portrait/bars/`, `map/src/build/portraits.js`.
+
+![David Lynch over the bar of the George](pictures/george-portrait.jpg)
+
 ### The chapel in St Mary's
 
 ![The nave, the octopus, the ceiling and the west wall](pictures/chapel.jpg)
@@ -359,7 +378,7 @@ The brief: the inside of the church as a psychedelic van Gogh reading of the Sis
 
 ### The club in Chamber 22
 
-![The dance floor of the club](pictures/club.jpg)
+![The dance floor of the club](pictures/club-purple.jpg)
 
 Asked for on 25 December: the inside should resemble Prince's Glam Slam club in the early 1990s, full of the people who were his fans in the 80s and early 90s, with music to suit. It follows what people who were there remember of the Minneapolis club ([prince.org](https://prince.org/msg/7/416720), [The Current](https://www.thecurrent.org/feature/2019/04/18/sharon-smith-akinsanya-on-glam-slam)): one great dark room with steel pillars, a stage, a balcony all round, painted walls, beds to lie on and a booth kept for one guest. The diamond velvet, the wall of screens and the glittering mesh come from memories of its sister club in Los Angeles.
 
@@ -368,7 +387,8 @@ Asked for on 25 December: the inside should resemble Prince's Glam Slam club in 
 | Room | 30 by 30 metres and 8.4 high, 740 metres above the town. Stairs to the balcony on the left as you come in |
 | Light | 26 lamps; moving beams, a mirror ball and a wall of screens that follow the beat of the music |
 | People | 60 at most: 25 dancers who change step every sixteen beats, others at the bars, in the booths and along the balcony, three bartenders, a DJ, a singer, a guitarist and a keytar player. On Low picture quality 14 dance |
-| Left out on purpose | Prince himself, the likeness of any real person, his symbol, the club's name and its logo. The sign says CHAMBER 22, and nobody sits in the roped-off booth |
+| Purple | Since version 2.0, at the owner's wish: purple rain in lights behind the stage, a purple motorcycle, doves, a cloud-shaped guitar, neon after song titles, and two press photographs of Prince behind the bars |
+| Left out on purpose | A made-up likeness of any real person, his symbol, and the Minneapolis club's name and logo. The sign says CHAMBER 22, and nobody sits in the roped-off booth |
 
 The club is solid where you would expect: people can be walked round but not through, and a lane is left open from the door to the stage. Files: `src/build/club.js` (room), `src/fx/club.js` (lights, screens, walls), `src/world/clubbers.js` (who stands where), `src/build/clubbers.js` (loads and moves them).
 
@@ -405,7 +425,7 @@ Each has a street door that shows its trade, a room a little bigger than its hou
 
 At the end of the Coffin Maker stands a doorway after Rodin's *The Gates of Hell*, about six metres wide and nine tall, some 1.4 times the size of the real one. Figures fall and climb over both doors and the posts beside them. The Thinker sits above, under a row of heads, and three Shades stand on top. Firelight shows through the crack between the doors. The shop is 14 by 18.5 metres and 11.5 high, so that the doorway towers over you.
 
-It is the way down to the catacombs. The doors stay shut until you have read the red gravestone behind the last cages of the birds of prey centre, "The Vile One", which warns you to resist. Without the glass eye the stone is blank and does nothing. With it the words glow, and a voice booms "He sees you" before the warning. Until then something on the other side tries them too. They open on an old brass lift, and its assistant tells you what going down means. **Stay Above** shuts the doors again; **Continue Below** begins the second game.
+It is the way down to the catacombs. At first there is only a blank stone wall there. Once you have the glass eye you see a pale, shivering ghost of the doorway, and the lift's assistant says from behind it: "You are almost ready. Find the resting place. The owls are not what they seem." It is there in full, and opens, once you have read the red gravestone behind the last cages of the birds of prey centre, "The Vile One", which warns you to resist. Without the glass eye the stone is blank and does nothing. With it the words glow, and a voice booms "He sees you" before the warning. Until then something on the other side tries them too. They open on an old brass lift, and its assistant tells you what going down means. **Stay Above** shuts the doors again; **Continue Below** takes you straight down into the second game, with no page in between.
 
 #### The Newent Catacombs and The Triumph of the Forsaken
 
@@ -463,6 +483,24 @@ They are kept until you start over, and are listed in the collection. The eye an
 
 Every shop in the Shambles, every pub and the club has things that do something small and change nothing: 112 in all, 5 to 9 in a shop and 11 or 12 in the larger rooms. None are in the puzzle rooms. They are listed in `map/src/world/touches.js`.
 
+### The Newent Kebab House
+
+The brick building at the end of Cheapside. Its name and place come from public listings; everything else about it is made up.
+
+| When | What |
+|---|---|
+| At first | Shut: shutter down, lights off |
+| The puzzles are open and at least one find is collected | Somebody near you says "Nom nom nom". The neon comes on and the door opens |
+| At the counter | "We're almost closing. What you would like?" Four choices: three dishes picked at random from twelve, and always the chicken burger and chips |
+| Any of the three | Full life |
+| The burger | "Salad?" Yes: full life. No: "Ahhh, a contender! We have been expecting you." |
+| The contender's door | A wall of wet flesh swells out beside the counter in the shape of a filled taco, waits, and gives way. What was backed up behind it floods the floor: meat, salad and grease |
+| Afterwards | Shut for the rest of that game. One order in each game; Restart gives another |
+
+The brief for the door was "fleshy, like a David Cronenberg designed it for Videodrome. It must be disgusting". It copies nothing from the film. Files: `src/world/kebab.js` (rules), `src/build/kebab.js` (shop), `src/fx/taco.js` (door).
+
+![The door](pictures/taco-door.jpg)
+
 ### Four haunted places
 
 **The Onion Fayre**, in the field north of the lake. An arch, stalls, a fallen marquee, a helter-skelter, a showman's wagon, a giant onion, and a carousel that turns by itself, sometimes stops, and sometimes runs backwards.
@@ -485,7 +523,11 @@ Every shop in the Shambles, every pub and the club has things that do something 
 
 ### The glass
 
-The edge of the world is a wall of glass that curves over into a dome. It gives back a faint, wavering reflection of the streets and of the player as a figure in a coat and hat. For the first few seconds the figure is nearly right. Then it slides through six ways of being wrong: stretched, rippling, melting, big-headed, wrung like a cloth, and two of you.
+The edge of the world is a wall of glass that curves over into a dome. **Do not stare.** Look at your reflection for a minute without touching anything, and something rises behind it. The Forsaken takes you by the shoulder and pulls you down through burning ground, and the game is over.
+
+![Something behind you](pictures/forsaken-at-the-glass.jpg)
+
+The glass gives back a faint, wavering reflection of the streets and of the player as a figure in a coat and hat. For the first few seconds the figure is nearly right. Then it slides through six ways of being wrong: stretched, rippling, melting, big-headed, wrung like a cloth, and two of you.
 
 ## 7. Characters and creatures
 
@@ -804,7 +846,7 @@ The rules are in `map/src/world/journey.js`, the conductor and the bell in `map/
 
 ### Searching for the other endings
 
-After any ending the front page says how many of the five have been found and asks "Do you want to search for them?" It never says what they are. **Not now** leaves the saved town as it is. **Yes, search** begins a new game: puzzles, finds, tokens and coins are forgotten, and Newent goes back into the dark. Once the player is in the street, the narrator says what was done last time and what to do now:
+After any ending the front page says how many of the five have been found and asks "Do you want to search for them?" It never says what they are. **Not now** leaves the saved town as it is. **Yes, search** begins a new game: puzzles solved, finds, tokens and coins are kept, what can be worn must be found again, and Newent goes back into the dark. Once the player is in the street, the narrator says what was done last time and what to do now:
 
 | Last time | What he says first | Then sends them after |
 |---|---|---|
@@ -940,6 +982,30 @@ On a touch screen: **Spin**, **Reel 1**, **Reel 2**, **Reel 3** and **Leave**.
 
 One go in a hundred, whatever the reels say, something else falls out: a red token with the ghost of a clown on it and a spiral on the back. The machine closes, and the token turns in the dark, close up, to a music box, while the narrator asks "What's this? Where can this be used?" It is counted under the mini map in red, and forgotten by Restart. With all eleven finds it brings a conductor to the station: see [The Train Journey](#the-train-journey). The odds are `RED` in `map/src/arcade/reels.js`, the token is `map/src/build/red-token.js` and the close-up `map/src/fx/keepsake.js`.
 
+### The Food Fight
+
+A game inside the game, reached through the kebab shop. Everything in it is drawn like a Japanese cartoon: flat colours, inked edges, big eyes.
+
+![The Food Fight with the lights down](pictures/food-fight.jpg)
+
+**The hall** is a banqueting hall in white and gold, with tables and other things to hide behind all round. From the painted ceiling hangs a chandelier that is half Louis XIV and half blown glass, with disco lights and mirror balls inside it. When a round starts the daylight goes and it turns into a club, with "The Taste" and "Minky Music" in laser light on the walls. People dance on the balconies and cheer at what happens. The music is a long track by DJ T-Rex, begun at a different place each time.
+
+**The rules.** Five of you, each for yourself. Food appears on the tables; run up to it and it is in your hand, two at most. The space bar or a click throws it at the crosshairs. A hit is a point, and whoever is hit falls down for two seconds and has something to say about it. Tables stop food. A table left empty for four seconds fills again. A round is three minutes, most points win it, a drawn round counts for nobody, and three rounds win the game. For fifteen seconds between rounds the winner shows off. Life and the usual screen are put away meanwhile.
+
+| | Speed | Range | Aim | |
+|---|---|---|---|---|
+| **You** | 5.6 m/s, 10% more in the boots | 20 m | Yours | |
+| **Bad Horse** | 5.6 | 15 m | Bad | A tall man with a horse's head |
+| **Liver Lips** | 2.5 | 8 m | Good | A small man, most of him mouth |
+| **The Event** | 7.2 | 10 m | Very good | A disco superstar on roller skates. Slow to stop, and can only throw standing still |
+| **Blobber** | 1.35 | 20 m | Very good | Enormous, in thigh boots. Throws food at food coming his way, and stops 85 in 100 |
+
+The four are fair: they see only what is in front of them and not behind a table, and throw at each other as readily as at you. In twelve trial matches a fairly good player won eight.
+
+**The end.** Win, lose or leave, you are outside the shut shop with full life.
+
+Files, in `map/src/foodfight/`: `rules.js` (the match, no drawing), `hall.js` (the plan), `room.js`, `people.js`, `food.js`, `mess.js` (what is drawn), `toon.js`, `ink.js` (the cartoon look), `board.js` (the screen), `sounds.js`, `says.js` (the words). `food-lab.html` shows it alone while working on it and is not part of the built game.
+
 ## 10. Look: light, weather and picture
 
 - **Palette.** Cold blue moonlight and grey mist against small warm lights: lamps, candles, windows. Green and orange belong to the lake. The pubs break the rule on purpose.
@@ -1055,6 +1121,7 @@ Metres, with x to the east, z to the south and y up. The origin is the Market Ho
 | `map/src/build/` | Turns that into shapes: houses, church, pubs, plants, street clutter |
 | `map/src/fx/` | Materials, sky, snow, water, mist, light, music and sound |
 | `map/src/puzzles/` | The four table puzzles. `index.js` opens one; the `-rules.js` files hold the rules, with no drawing |
+| `map/src/foodfight/` | The Food Fight |
 | `map/src/arcade/` | The arcade machines' games, with their pictures in `art/` |
 | `map/src/main.js` | Joins everything together and runs each frame |
 | `map/public/` | Models, textures, town data, voices, credits |
@@ -1064,7 +1131,7 @@ Metres, with x to the east, z to the south and y up. The origin is the Market Ho
 | `map/deploy/` | Hosting on a Proxmox server |
 | [`beast/`](../beast/), [`tentacle/`](../tentacle/), [`statues/`](../statues/), [`people/`](../people/), [`areas/`](../areas/), [`arcade/`](../arcade/), [`onions/`](../onions/), [`portrait/`](../portrait/), [`shops/`](../shops/), [`puzzles/`](../puzzles/), [`ending/`](../ending/) | The scripts for each family of models |
 
-The game is about 15,000 lines across its source, tests and tools. The [map README](../map/README.md) explains each file.
+The game is about 26,000 lines of JavaScript across its source, tests and tools, and the scripts that make its models and sounds are another 18,000 of Python. The [map README](../map/README.md) explains each file.
 
 ### Where to change things
 
@@ -1165,7 +1232,7 @@ On all but Ultra the picture shrinks a little when the game drops under 42 frame
 
 ## 16. Asset register
 
-Everything below is in [`map/public/`](../map/public/). It comes to about 309 MB. The build squeezes that to about 256 MB in 438 files. The arcade games' pictures are the exception: they are in `map/src/arcade/art/`. Players download it in pieces as they get near things, not all at once.
+Everything below is in [`map/public/`](../map/public/). The built game is 432 MB in about 900 files. The arcade games' pictures are the exception: they are in `map/src/arcade/art/`. Players download it in pieces as they get near things, not all at once.
 
 ### Models
 
@@ -1229,6 +1296,9 @@ Shop signs, inn signs, posters, other paintings, neon, leaves and bark are paint
 | Arcade and fruit machine pictures: characters, backgrounds, titles, reels, lettering | `src/arcade/art/` | 1.8 MB |
 | Collection pictures, one for each find | `finds/` | 0.6 MB |
 | Tree whispers | `sounds/whispers.json` | 1.0 MB |
+| Food fight music, by DJ T-Rex | `foodfight/trex.mp3`, sent in pieces as it plays, so the web server must allow parts of a file to be asked for | 54 MB |
+| Voices of the kebab shop and the Food Fight | `sounds/kebab/`, `foodfight/voices/` | 0.5 MB |
+| Portraits behind the bars | `portrait/bars/` | small |
 | Opening announcement, with the time of each sentence | `sounds/opening.json` | 0.2 MB |
 | Narrator, a file for the film and for each ending | `sounds/narration-*.json` | 1.1 MB |
 | Madame Vesper's voice, 200 questions, and the times of every sound | `models/puzzles/voice/` | 4.2 MB |
@@ -1267,6 +1337,7 @@ The survey covers a 2 km square with a height every 4 m. Only the part inside th
 | River crossing figures | `python3 figures.py` in `puzzles/src/` | Carved from solid shapes in code |
 | Fortune teller | `python3 fortune.py` in `people/src/` | |
 | Arcade cabinets and pictures | `arcade/all.sh` | Figures are shaped and posed in 3D, then photographed small to make the flat pictures |
+| Voices of the kebab shop and the Food Fight | `map/tools/make_kebab.py <folder with the voice models>` | The shop, the hall, the fighters and the food are made by code |
 | Tree whispers | `map/tools/make_whispers.py` | Speech is reversed, given a room's echo, and reversed back |
 
 Finished models are packed for the game with `map/tools/pack_beast.py` and `map/tools/pack_finds.py`. For the creatures, statues and haunted places, a very detailed shape is made first, its fine detail is baked into pictures, and those are put on a lighter shape.
@@ -1288,6 +1359,8 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Pub, hotel and venue web pages | Rooms | Looked at only |
 | Scan the World | David and Venus de Milo | **CC BY-SA 4.0. Credit needed, and our versions carry the same licence** |
 | Three D Scans | Nymph | No copyright |
+| Wikimedia Commons | The portraits behind the bars | CC BY 3.0, CC BY-SA 4.0 and public domain; each is named in the credits |
+| DJ T-Rex | Food fight music | Used by the wish of its maker. Named on the About page |
 | Poly Haven | Textures and models | CC0 |
 | MakeHuman and its community | Bodies, some clothes and hair, for the pub customers, arcade characters, fortune teller and life portrait, and the bronze figures of the great doorway | CC0 |
 | BodyParts3D, © The Database Center for Life Science | The skull inside the life portrait, fitted to the head and coloured | CC BY 4.0 |
@@ -1304,7 +1377,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 326 automatic tests in about half a minute. All 326 passed on 27 December 2026.
+`npm test` in `map/` runs @TESTS@ automatic tests in about half a minute. All of them passed on 31 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1331,6 +1404,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | The Train Journey | Only with the red token and every find, and then before any other ending; the train comes in slowly and stops at its mark; no way in without it; the way to the seat never jumps; the lap ends at the tunnel |
 | The doorway and its last scene | The doorway stands where it can be reached, somewhere else each time, and nobody walks through its sides; the scenes come in order with every change hidden; the camera is never in a wall; the glass is cut into pieces with none missing |
 | The saved town | It comes only with the last scene, is remembered, and Restart ends it; the fine day stays fine; the bright music takes the place of the lonely |
+| The kebab shop and the Food Fight | It opens only when it may; every order leads where it should, once a game; the four see, throw, fall, skate and defend as the rules say; tables stop food; rounds and matches end as they should |
 | Privacy | Nothing can ask for a microphone or camera |
 
 Adding `?test` to the address gives developers a `window.newent` object for looking at the running game.
@@ -1345,9 +1419,9 @@ Adding `?test` to the address gives developers a `window.newent` object for look
     npm test          # run the tests
     npm run build     # writes the finished site to dist/
 
-The result is a plain folder of files. It can go on any web server, in any sub-folder. The build also squeezes the models and ties the shops' pictures into one file. The private online copy may hold 256 MB (268 million bytes) and 512 files. The site is now 268 million bytes in 438 files, so anything that is added needs room made for it.
+The result is a plain folder of files. It can go on any web server, in any sub-folder. The build also squeezes the models and ties the shops' pictures into one file. The built site is 432 MB in about 900 files. It is live at [thenewenthorror.uk](https://thenewenthorror.uk/play/). The web server must allow parts of a file to be asked for (range requests), or the food fight music can't start in the middle.
 
-The plan is a small Proxmox container on a home network: Debian 12 or 13, one processor core, 256 MB of memory, 2 GB of disk and nginx. The steps are in [`map/deploy/README.md`](../map/deploy/README.md). They have not been tried on a real Proxmox server yet.
+It is served from the owner's own Proxmox server. How to set up such a server is in [`map/deploy/README.md`](../map/deploy/README.md).
 
 ## 21. History of design decisions
 
@@ -1420,6 +1494,16 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | | The opening and the endings are told as one cosmic horror story with the catacombs, from the side of those who resist the Forsaken. The film and the three endings get a narrator |
 | **27 December** | A cleaner front page, with everything else under More options. Mobile or Desktop replaces the four picture qualities and the weather setting. The titles in a modern gothic face. An About page, with totals for everyone who plays on the website. The railway round the town, and the red token. Version 1.9.0: four questions for the Beast, his jig, and the Train Journey ending |
 
+| **29 December** | Things to wear: glass eye, boots and hat. People in the pubs who know things, 128 clues in four colours. The hand out of the ground at game over. Version 1.10.0 |
+| **31 December** | Version 2.0. The Newent Kebab House, its door, and the Food Fight |
+| | No start page: the game begins at once. A name for the player, Jeff at first |
+| | The way to the catacombs is seen only with the glass eye, and opens after the grave. Agreeing to go down leads straight there |
+| | Portraits behind the four bars. Chamber 22 far more like Prince |
+| | The Forsaken behind the player's reflection |
+| | Looking for another ending keeps puzzles solved and finds collected |
+| | A page for the owner with counts and settings; no cookies; counting can be turned off |
+| | Status "Live". Films go in one at a time, and the game does not wait for them |
+
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
 ## 22. Known gaps and risks
@@ -1436,7 +1520,9 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 |---|---|
 | Speed on real computers is not known for the current game | Heavy views may stutter on ordinary laptops |
 | Sound is mostly unheard by its makers | Levels and balance may need work |
-| 268 million bytes of files once built, right at the online copy's limit (268,435,456) | Slow over a poor connection |
+| 432 MB of files once built | A player fetches about 14 MB before the first step and about 44 MB in the first 20 seconds, then more as they walk. Slow over a poor connection |
+| The Food Fight has not been tried on a real phone or graphics card, nor heard by ear by its makers | Both need a person |
+| The cut scenes are still the game's own | Films will replace them one at a time |
 | The Stop button is hidden during the last scene | On a phone it cannot be paused |
 | The ending has not been tried on a real phone, nor its sounds and music listened to by ear | Both need a person |
 | The saved town has not been seen on a real phone or graphics card, nor its music heard by ear | Both need a person |
@@ -1445,7 +1531,43 @@ The plan is a small Proxmox container on a home network: Debian 12 or 13, one pr
 | The Shambles and forest are easy to get lost in | Intended, but puzzles there will need landmarks |
 | Real business names appear in a ruined town | The credits say the ruin is invented. That note should stay |
 
-## 23. Keeping this document up to date
+## 23. What it took to build
+
+Counted on 31 December 2026 for version 2.0.
+
+**The work**
+
+| What | How much |
+|---|---|
+| Time | 10 days, 22 to 31 December 2026 |
+| AI tokens | About 1.69 billion in 42 working sessions: 1.59 billion rereading, 83 million newly stored, 5.6 million new and 10.9 million written. Sessions on the owner's own computers are not counted |
+| Code | About 46,700 lines: 26,300 JavaScript, 18,400 Python, 1,900 other |
+| Commits | About 440 |
+| Automatic tests | @TESTS@ |
+
+**Disk space**
+
+| What | Size |
+|---|---|
+| The built game | 432 MB in about 900 files: models 274 MB, food fight 55 MB (nearly all music), catacombs 44 MB, code with the arcade pictures 25 MB, sounds 14 MB, surfaces 14 MB |
+| The game's code as sent to a player | 2.46 MB, 0.84 MB squeezed |
+| Before the first step | About 14 MB |
+| The repository's files | About 680 MB in 1,900 files |
+| Working files of the films | About 422 GB, on the computer that renders them |
+
+**Models:** about 170 files, 6 million triangles, 170 movements. An ordinary street is 1.1 to 1.6 million triangles a frame; the Food Fight is about 430,000 to 450,000, and takes about a second to build.
+
+**The films.** They are made on one home computer: a six-core processor, 48 GB of memory and an NVIDIA RTX 3060 with 12 GB, with Unreal 5.9 (Lumen light, MetaHuman people) and Blender 5.3.
+
+| What | How much |
+|---|---|
+| Trailer | 37 shots, 2 minutes 12 seconds, 30 pictures a second, 3,960 pictures. First complete HD cut on 30 December; not final |
+| One picture, middle value | HD 2.3 seconds, 2K 3.1, 4K 5.7. The slowest 4K picture took 53 |
+| Time on the graphics card, 29 to 31 December | 33.7 hours in 326 finished jobs. Failed tries and the older Blender films are not counted |
+| A 4K trial | 24 shots, 1,998 pictures, 6.3 hours, using 9.9 to 11.96 of the card's 12 GB |
+| The town for the films | 102 detailed houses, 2,269 plainer ones and 10 km of real hills |
+
+## 24. Keeping this document up to date
 
 Change this document in the same pull request as the game whenever a place, character, control, setting, asset or rule changes. In particular:
 
