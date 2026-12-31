@@ -65,7 +65,7 @@ function scenes(string $play): array {
     foreach (is_array($all = $read('scenes.json')) ? $all : [] as $s) {
         if (!is_array($s) || !is_string($s['name'] ?? null) || !is_string($s['page'] ?? null) || !preg_match('~^(\./|\./catacombs\.html)\?show=[a-z0-9-]+$~D', $s['page'], $m)) continue;
         $film = is_string($s['film'] ?? null) ? $films[$m[1]][$s['film']] ?? null : null; $text = fn(string $k) => is_string($s[$k] ?? null) ? $s[$k] : '';
-        $out[$text('group') ?: 'Other'][] = ['name' => $s['name'], 'note' => $text('note'), 'page' => '/play/' . substr($s['page'], 2) . '&back=admin', 'is' => !is_array($film) ? 'Played by the game' : (empty($film['draft']) ? 'Finished film' : 'Draft film')];
+        $out[$text('group') ?: 'Other'][] = ['name' => $s['name'], 'note' => $text('note'), 'page' => '/play/' . substr($s['page'], 2) . '&back=admin', 'is' => !is_array($film) ? 'Played by the game' : (empty($film['draft']) && empty($s['draft']) ? 'Finished film' : 'Draft film')];
     }
     return $out;
 }
