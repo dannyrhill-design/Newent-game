@@ -988,7 +988,7 @@ A game inside the game, reached through the kebab shop. Everything in it is draw
 
 ![The Food Fight with the lights down](pictures/food-fight.jpg)
 
-**The hall** is a banqueting hall in white and gold, with tables and other things to hide behind all round. From the painted ceiling hangs a chandelier that is half Louis XIV and half blown glass, with disco lights and mirror balls inside it. When a round starts the daylight goes and it turns into a club, with "The Taste" and "Minky Music" in laser light on the walls. People dance on the balconies and cheer at what happens. The music is a long track by DJ T-Rex, begun at a different place each time.
+**The hall** is a banqueting hall in white and gold, with tables of food all round and things to hide behind in the middle: banquet tables thrown on their sides, with their cloths hanging off and the dinner on the floor, a glass swan, a piano. From the painted ceiling hangs a chandelier that is half Louis XIV and half blown glass, with disco lights and mirror balls inside it. When a round starts the daylight goes and it turns into a club, with "The Taste" and "Minky Music" in laser light on the walls. People dance on the balconies and cheer at what happens. On a throne at the far end sits the Forsaken as a cartoon would have him, clapping in time with the music. He laughs when somebody is hit, and laughs loudest when a round is over. He takes no part. The music is a long track by DJ T-Rex, begun at a different place each time.
 
 **The rules.** Five of you, each for yourself. Food appears on the tables; run up to it and it is in your hand, two at most. The space bar or a click throws it at the crosshairs. A hit is a point, and whoever is hit falls down for two seconds and has something to say about it. Tables stop food. A table left empty for four seconds fills again. A round is three minutes, most points win it, a drawn round counts for nobody, and three rounds win the game. For fifteen seconds between rounds the winner shows off. Life and the usual screen are put away meanwhile.
 
@@ -1004,7 +1004,7 @@ The four are fair: they see only what is in front of them and not behind a table
 
 **The end.** Win, lose or leave, you are outside the shut shop with full life.
 
-Files, in `map/src/foodfight/`: `rules.js` (the match, no drawing), `hall.js` (the plan), `room.js`, `people.js`, `food.js`, `mess.js` (what is drawn), `toon.js`, `ink.js` (the cartoon look), `board.js` (the screen), `sounds.js`, `says.js` (the words). `food-lab.html` shows it alone while working on it and is not part of the built game.
+Files, in `map/src/foodfight/`: `rules.js` (the match, no drawing), `hall.js` (the plan), `room.js`, `people.js`, `forsaken.js`, `food.js`, `mess.js` (what is drawn), `toon.js`, `ink.js` (the cartoon look), `board.js` (the screen), `sounds.js`, `says.js` (the words). `food-lab.html` shows it alone while working on it and is not part of the built game.
 
 ## 10. Look: light, weather and picture
 
@@ -1377,7 +1377,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs @TESTS@ automatic tests in about half a minute. All of them passed on 31 December 2026.
+`npm test` in `map/` runs 378 automatic tests in about half a minute. All of them passed on 31 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1543,7 +1543,7 @@ Counted on 31 December 2026 for version 2.0.
 | AI tokens | About 1.69 billion in 42 working sessions: 1.59 billion rereading, 83 million newly stored, 5.6 million new and 10.9 million written. Sessions on the owner's own computers are not counted |
 | Code | About 46,700 lines: 26,300 JavaScript, 18,400 Python, 1,900 other |
 | Commits | About 440 |
-| Automatic tests | @TESTS@ |
+| Automatic tests | 378 |
 
 **Disk space**
 

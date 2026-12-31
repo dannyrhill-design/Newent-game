@@ -52,7 +52,7 @@ export class FoodFight {
   }
 
   /** The Forsaken, on his throne, finds it funny: `big` when it is worth throwing his head back for. */
-  amused(big = false) { if (!this.on || (!big && this.t < (this.laughed || 0))) return; const long = this.sounds.say(big ? 'forsaken-laugh-3' : `forsaken-laugh-${some(2)}`, this.near(big ? 0.5 : 0.35), 0.15) || (big ? 3 : 1.6); this.laughed = this.t + long + 1.2; this.lord.amuse(long + 0.15); }
+  amused(big = false) { if (!this.on || (!big && this.t < (this.laughed || 0))) return; const long = this.sounds.say(big ? 'forsaken-laugh-3' : `forsaken-laugh-${some(2)}`, this.near(big ? 0.5 : 0.35), 0.15) || (big ? 3 : 1.6); this.laughed = this.t + long + 3.5; this.lord.amuse(long + 0.15); }
   near(least) { const c = this.camera, d = c.getWorldDirection(new THREE.Vector3()), at = this.sounds.from(THRONE, { x: c.position.x, z: c.position.z, yaw: Math.atan2(-d.x, -d.z) }); return { k: Math.max(least, at.k), pan: at.pan }; }
 
   /** Something has happened. */
