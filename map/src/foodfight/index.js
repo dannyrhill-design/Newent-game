@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import './style.css';
 import { Physics } from '../world/physics.js';
-import { bone, join, melt, rod, skin, turned } from './clay.js';
+import { bone, coarser, join, melt, rod, skin, turned } from './clay.js';
 import { SPLASH } from './food.js';
 import { FLAT, HALL, STARTS } from './hall.js';
 import { Ink } from './ink.js';
@@ -25,7 +25,7 @@ export class FoodFight {
 
   /** Made while the door is still growing, so that you walk straight in. */
   prepare() {
-    if (this.made) return; this.made = true; this.scene = new THREE.Scene(); this.scene.background = new THREE.Color('#0a0612'); this.camera = new THREE.PerspectiveCamera(68, 1, 0.1, 80); this.scene.add(this.camera); this.ink = new Ink(this.post); this.room = new Room(this.base, { low: this.low }); this.cast = Object.fromEntries(FOUR.map((id) => { const f = new Figure(id); this.scene.add(f.root); return [id, f]; })); this.mess = new Mess(this.low); this.scene.add(this.room.group, this.mess.group);
+    if (this.made) return; this.made = true; coarser(this.low ? 1.45 : 1); this.scene = new THREE.Scene(); this.scene.background = new THREE.Color('#0a0612'); this.camera = new THREE.PerspectiveCamera(68, 1, 0.1, 80); this.scene.add(this.camera); this.ink = new Ink(this.post); this.room = new Room(this.base, { low: this.low }); this.cast = Object.fromEntries(FOUR.map((id) => { const f = new Figure(id); this.scene.add(f.root); return [id, f]; })); this.mess = new Mess(this.low); this.scene.add(this.room.group, this.mess.group);
     // your own arm: a dark coat and a white glove, as in every old cartoon
     const arm = (this.arm = new THREE.Group()); arm.add(new THREE.Mesh(join(rod([[0.05, -0.34, 0.42], [0.02, -0.2, 0.18], [0, -0.1, 0.02]], 0.062, '#2a2f45', 8, 9), turned([[0.066, 0], [0.078, 0.03], [0.066, 0.06]], '#fff', 14).rotateX(-0.6).translate(0, -0.115, 0.045), skin(melt([bone([0, -0.07, 0], [0, -0.045, -0.06], 0.05, 0.052), bone([-0.045, -0.04, -0.05], [-0.085, 0.015, -0.06], 0.02, 0.018), bone([0.03, -0.035, -0.1], [0.045, 0.03, -0.12], 0.02, 0.017), bone([0, -0.035, -0.11], [0, 0.03, -0.14], 0.02, 0.017), bone([0.05, -0.04, -0.07], [0.08, 0.02, -0.08], 0.019, 0.016)], 0.03), 0.011, '#fff')), cel({ shine: 0.2 }))); arm.position.set(0.3, -0.24, -0.52); this.camera.add(arm); this.held = null;
     this.post.renderer.compileAsync(this.scene, this.camera).catch(() => {});

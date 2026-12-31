@@ -13,8 +13,10 @@ export const less = (f) => { const g = (x, y, z) => f(x, y, z); g.less = true; g
 /** All of them as one, blended over `k` metres. */
 export const melt = (list, k = 0.04) => { const f = (x, y, z) => { let d = 1e9; for (const s of list) { const e = s(x, y, z); if (s.less) { const h = Math.max(0, k * 0.5 - Math.abs(-e - d)) / (k * 0.5); d = Math.max(d, -e) + h * h * k * 0.125; } else { const h = Math.max(0, k - Math.abs(d - e)) / k; d = Math.min(d, e) - h * h * k * 0.25; } } return d; }; f.box = list.filter((s) => s.box).reduce((b, s) => b.map((v, i) => (i < 3 ? Math.min(v, s.box[i]) : Math.max(v, s.box[i]))), [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]); return f; };
 
-/** Skin over a shape, with cells `h` metres across. */
+/** Skin over a shape, with cells `h` metres across; larger ones all round for a phone (`coarser`). */
+let rough = 1; export const coarser = (k) => { rough = k; };
 export function skin(f, h = 0.03, colour = null) {
+  h *= rough;
   const o = f.box.slice(0, 3).map((v) => v - h * 2.5), n = [0, 1, 2].map((i) => Math.ceil((f.box[i + 3] - o[i]) / h + 3)), [X, Y, Z] = n, v = new Float32Array(X * Y * Z), at = (i, j, k) => i + X * (j + Y * k);
   for (let k = 0; k < Z; k++) for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) v[at(i, j, k)] = f(o[0] + i * h, o[1] + j * h, o[2] + k * h);
   const id = new Int32Array(X * Y * Z).fill(-1), pos = [], idx = [];
