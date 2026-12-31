@@ -30,3 +30,8 @@ test('there is a portrait for every bar, and each photographer is named', () => 
   for (const f of ['tavern', 'roadhouse', 'gastro', 'glam', 'glam-2']) assert.ok(fs.existsSync(here(`public/portrait/bars/${f}.jpg`)), f);
   const credits = fs.readFileSync(here('public/credits.html'), 'utf8'); for (const who of ['Chris McAndrew', 'Msubrizi', 'JaceMerlyn', 'Al Beaulieu', 'Joel Bernstein', 'DJ T-Rex']) assert.ok(credits.includes(who), who);
 });
+
+test('the scene in which you are taken plays, though the game under it is stopped', () => {
+  const s = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), take = s.slice(s.indexOf('takeMe = ('), s.indexOf('takeMe = (') + 900); assert.match(take, /freeze\(true\)/); const gate = /const frame = \(now\) => \{\s*if \((.*?)\) \{ last = now; return; \}/.exec(s)[1];
+  const stopped = new Function('game', 'claimed', 'ui', `return !!(${gate})`), ui = { howto: { open: false } }; assert.equal(stopped({}, { on: false }, ui), true); assert.equal(stopped(null, { on: false }, ui), false); assert.equal(stopped({}, { on: true }, ui), false, 'or it hangs at its first picture');
+});

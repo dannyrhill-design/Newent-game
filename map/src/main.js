@@ -749,7 +749,7 @@ async function start() {
   // keep it smooth: drop the picture size a little when frames run long
   let last = 0, sum = 0, warned = false; const times = [];
   const frame = (now) => {
-    if (game || ui.howto.open) { last = now; return; }
+    if ((game && !claimed.on) || ui.howto.open) { last = now; return; } // frozen, but for the scene in which you are taken
     if (now - last < 30 && document.body.dataset.state === 'paused') return; // half as often behind the menu, to spare the battery
     const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, raw || 0.016); update(dt, Math.min(0.5, raw || 0.016)); if (!cut()) render();
     if (raw < 0.5 && !document.hidden && document.body.dataset.state !== 'paused') { sum += raw; times.push(raw); }
@@ -789,7 +789,7 @@ async function start() {
   const finds = new Finds(town.finds, BASE, { renderer, scene, camera, anisotropy: aniso }); seek = finds;
   const stirring = arms.load(BASE, renderer, scene, camera).catch((e) => console.warn('Nothing stirs in the lake:', e));
   if (params.has('test')) window.newent = { kebabHouse, taco, kebabGroups, kebabLight, foodFight, order, gaze, behind, takeMe, get claimed() { return claimed; }, clues, get telling() { return telling; }, meeting, wear, wearView, storm, trifles, pubLight, answers, jig, journey, conductor, keepsake, slot, behold, reels, cut, below, vile, roost, eagleView, seen, tell, get aside() { return aside; }, get lifted() { return lifted; }, warp, grateful, teleport, jump, landing, doorway, doorwayView, shared, mats, pubMats, heavens, moon, ambient, get ascent() { return ascent; }, readyAscent, enough, ending, bigTop, bigTopView, open, intoLight, finale, redRoom, fetchEnding, stand, opening, narration, PUZZLES, quest, halls, hallView, trials, ways, gates, life, onions, onionView, startOver, actions, collection, showCollection, machines, playGame, purse, tokens, brass, get game() { return game; }, patrons, carousel, owls, crows, birds, train, raptors, grounds, haunting, mouths, taverns, clubbers, clubShow, shops, fronts, doors, swap, globe, found, rooms, finds, town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, lake, deep, arms, patches, cull, recentre, post, built, orbs, wisps, fires, beast, him, waking, prepareSpeech, SPEECHES, stirring, meeting, portrait, sound, HOME, get title() { return title; }, get arriving() { return arriving; }, QUALITY, level, play: () => { arrive(1); }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
-  else renderer.setAnimationLoop(frame);
+  if (!params.has('test') || params.has('live')) renderer.setAnimationLoop(frame); // `?test&live`: the real loop as well, for what only goes wrong in that
 }
 
 start().catch((e) => { console.error(e); bindUI().fail('The town failed to load. Reload the page, and if it keeps happening check that the whole site folder was copied to the server.'); });
