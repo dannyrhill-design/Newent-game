@@ -69,6 +69,9 @@ export class Globe {
     this.target = new THREE.WebGLRenderTarget(this.size, Math.round(this.size * 0.75), { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthTexture: new THREE.DepthTexture(this.size, Math.round(this.size * 0.75), THREE.UnsignedIntType) }); this.u.tSelf.value = this.target.texture; this.u.tSelfDepth.value = this.target.depthTexture;
   }
 
+  /** Are you facing it? */
+  faced(player) { const [nx, nz] = inward(player.pos.x, player.pos.z); return Math.sin(player.yaw) * nx + Math.cos(player.yaw) * nz > 0.72; }
+
   update(dt, time, player, eye, moon) {
     const d = (this.near = -past(player.pos.x, player.pos.z)), u = this.u; u.uTime.value = time; u.uMoon.value = moon; if (d > NEAR + 14) this.figure.settle();
     const show = d < NEAR ? 1 : 0; u.uSelf.value += (show - u.uSelf.value) * Math.min(1, dt * 3); if (!show && u.uSelf.value < 0.02) u.uSelf.value = 0; if (u.uSelf.value > 0) this.figure.update(dt, player);

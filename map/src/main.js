@@ -40,7 +40,7 @@ import { Actions } from './actions.js';
 import { Collection, EVERY, FULL, NEEDED, called as spoken } from './collection.js';
 import { FRUIT, TITLES, attract, openArcade } from './arcade/index.js';
 import { Purse } from './purse.js';
-import { TAKEN, Taken, TAKEN_SOUNDS } from './fx/taken.js';
+import { Taken, TAKEN_SOUNDS } from './fx/taken.js';
 import mineUrl from './catacombs/files/sound/mine.mp3?url';
 import { Keepsake, waltz } from './fx/keepsake.js';
 import { Pickups, scatter } from './world/pickups.js';
@@ -51,6 +51,7 @@ import { Life, RULES, OUT } from './life.js';
 import { OnionsView } from './build/onions.js';
 import { Patrons } from './build/patrons.js';
 import { CLUB } from './build/club.js';
+import { unveil } from './build/portraits.js';
 import { Clubbers } from './build/clubbers.js';
 import { GratefulView } from './build/grateful.js';
 import { ClubShow, clubMaterials } from './fx/club.js';
@@ -96,6 +97,7 @@ import { Player } from './player.js';
 import { Watcher } from './watcher.js';
 import { LakeWater, lakeChart, mirrored, MIRROR } from './fx/water.js';
 import { GLASS } from './fx/figure.js';
+import { BEHIND_SOUNDS, Behind, STARE } from './fx/behind.js';
 import { Globe } from './fx/globe.js';
 import { Deep } from './world/deep.js';
 import { TentacleView } from './fx/tentacle.js';
@@ -279,7 +281,7 @@ async function start() {
   const patrons = new Patrons(CAST, taverns, doors.list, BASE, { renderer, scene, camera, physics, light: pubLight });
   const machines = new Machines(taverns, doors.list, physics, attract, BASE, { renderer, scene, camera, light: pubLight });
   /** Stand in a room with its own light, or back in the town. */
-  const stand = (in_) => { if (pub) pub.group.visible = false; pub = in_; if (pub) pub.group.visible = true; pubLight.use(pub); camera.layers.set(pub ? ROOM_LAYER : 0); camera.fov = wide; camera.updateProjectionMatrix(); }, swap = (to) => { trifles?.clear(); stand(to ? taverns[to.id] : null); }; doors.onSwap = swap;
+  const stand = (in_) => { if (pub) pub.group.visible = false; pub = in_; if (pub) { pub.group.visible = true; unveil(pub, BASE); } pubLight.use(pub); camera.layers.set(pub ? ROOM_LAYER : 0); camera.fov = wide; camera.updateProjectionMatrix(); }, swap = (to) => { trifles?.clear(); stand(to ? taverns[to.id] : null); }; doors.onSwap = swap;
   // --- the five lobbies and the curtain maze: rooms of the same kind, and the curtains that lead to them
   const quest = new Quest(PUZZLES.map((p) => p.id), lent({ open: true, solved: SOLVED ? PUZZLES.map((p) => p.id) : [], risen: ENDING, saved: LOOKING })), ways = entrances(built.find((p) => p.enter === true), {}); for (const p of PUZZLES) { const w = ways[p.id], r = physics.rooms.find((q) => q.name === p.place); w.y = physics.ground(w.x + w.nx * 0.7, w.z + w.nz * 0.7, r.y0 + 0.5); }
   const halls = new Halls(ways), hallView = new HallsView(halls, pubMats, pubLight); hallSolids(physics, halls); hallView.group.visible = false; scene.add(hallView.group); halls.onSwap = () => stand(halls.at && hallView.enter(halls.at, halls.maze, { alive: quest.solved.has(halls.at.id), open: quest.open }));
@@ -410,13 +412,21 @@ async function start() {
   const freshOnions = (pos) => { for (const k of Object.values(onions)) k.clear(pos, 12); }; freshOnions(HOME); ui.life(life.shown);
   life.onTake = (o, kind) => { onionView.burst(o, kind); kind === 'red' ? sound.sting() : sound.heal(); if (life.first(kind)) ui.note(LESSON[kind]); };
   // your life runs out: you are taken under the ground (fx/taken.js), and only then does the screen say so
-  const claimed = new Taken(renderer, BASE, { low: level === 'low', calm: calm || matchMedia('(prefers-reduced-motion: reduce)').matches }), takeMe = (how) => {
-    freeze(true); hushed(); const late = new Promise((_, no) => { setTimeout(() => no(new Error('too slow')), 4000); }), over = () => { ui.meeting(false); ui.caption(''); game = null; player.held = false; sound.music?.duck?.(false); brighten(); ui.over(how); };
-    claimed.onMoment = (k) => { if (!sound.ctx) { if (k === 'words') ui.caption('You are mine!'); return; } if (TAKEN_SOUNDS[k]) sound.close(() => TAKEN_SOUNDS[k](sound)); if (k === 'words') { ui.caption('You are mine!'); sound.tell(mineUrl).catch((e) => console.warn('No voice:', e)); } };
+  const sunk = new Taken(renderer, BASE, { low: level === 'low', calm: calm || matchMedia('(prefers-reduced-motion: reduce)').matches }), behind = new Behind(renderer, BASE, { low: level === 'low', calm: calm || matchMedia('(prefers-reduced-motion: reduce)').matches });
+  let claimed = sunk; const takeMe = (how, by = sunk) => {
+    claimed = by; const noises = by === behind ? BEHIND_SOUNDS : TAKEN_SOUNDS; freeze(true); hushed(); const late = new Promise((_, no) => { setTimeout(() => no(new Error('too slow')), 4000); }), over = () => { ui.meeting(false); ui.caption(''); game = null; player.held = false; sound.music?.duck?.(false); brighten(); ui.over(how); };
+    claimed.onMoment = (k) => { if (!sound.ctx) { if (k === 'words') ui.caption('You are mine!'); return; } if (noises[k]) sound.close(() => noises[k](sound)); if (k === 'words') { ui.caption('You are mine!'); sound.tell(mineUrl).catch((e) => console.warn('No voice:', e)); } };
     claimed.onEnd = over; Promise.race([claimed.ready(wear.hat), late]).then(() => { hush(); claimed.begin(wear.hat); ui.meeting(true); sound.music?.duck?.(true); }).catch((e) => { console.warn('Straight to the end:', e); over(); });
   };
   { const on = (e) => { if (!claimed.on || !playing) return; if (e.type === 'keydown' && !/^(Space|Enter|Escape)$/.test(e.code)) return; e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat && claimed.free) claimed.end(); }; addEventListener('keydown', on, true); addEventListener('pointerdown', on, true); }
-  life.onChange = (n, by, cause) => { ui.life(n, by); if (n && n <= 45) claimed.ready(wear.hat).catch(() => {}); if (cause === 'ebb' && n && life.first('ebb')) ui.note(LESSON.ebb); }; life.onOver = (cause) => { ui.drain((drinking = false)); sound.over(); takeMe(ENDS[cause] || 'Your life has run out.'); };
+  // stand at the glass and look at yourself for a whole minute, touching nothing, and somebody comes to look with you (fx/behind.js)
+  const gaze = { t: 0, x: 0, z: 0, yaw: 0, pitch: 0 }; for (const e of ['keydown', 'pointerdown', 'wheel', 'touchstart']) addEventListener(e, () => { gaze.t = 0; }, { passive: true, capture: true });
+  const stare = (dt) => {
+    const p = player, still = Math.hypot(p.pos.x - gaze.x, p.pos.z - gaze.z) < 0.004 && Math.abs(p.yaw - gaze.yaw) < 0.002 && Math.abs(p.pitch - gaze.pitch) < 0.002; Object.assign(gaze, { x: p.pos.x, z: p.pos.z, yaw: p.yaw, pitch: p.pitch });
+    if (!still || globe.near > 2.2 || !p.enabled || !globe.faced(p)) { gaze.t = 0; return; } const was = gaze.t; gaze.t += dt; if (was < 20 && gaze.t >= 20) behind.ready().catch(() => {}); if (was < 48 && gaze.t >= 48 && sound.ctx) sound.slide('sine', 38, 44, 0.16, 9, 0, 0, 3);
+    if (gaze.t > STARE) { gaze.t = 0; sound.over(); takeMe('You looked at yourself for too long, and somebody looked back.', behind); }
+  };
+  life.onChange = (n, by, cause) => { ui.life(n, by); if (n && n <= 45) sunk.ready(wear.hat).catch(() => {}); if (cause === 'ebb' && n && life.first('ebb')) ui.note(LESSON.ebb); }; life.onOver = (cause) => { ui.drain((drinking = false)); sound.over(); takeMe(ENDS[cause] || 'Your life has run out.'); };
   raptors.onCry = (q, dive) => { haunting.cry(q, dive); if (dive && life.first('raptor')) ui.note(LESSON.raptor); }; raptors.onMiss = (q) => haunting.swoop(q, false);
   raptors.onStrike = (q) => { haunting.swoop(q, true); raptors.shed?.(q); sound.sting(); life.add(RULES.raptor, 'raptor'); };
   /** One moment of it, while you are out and about. */
@@ -624,7 +634,7 @@ async function start() {
   function update(dt, real = dt) {
     ui.jump(purse.tokens >= fare(purse.jumps) && atWill(), fare(purse.jumps)); if (reels.running) { clock += dt; stream.work(3); ui.caption(wordsAt(reels.t)); return; } opening.update(); if (ascent?.on) { ascend(Math.min(real, 0.25)); return; }
     if (title?.on) { const film = title.film; clock += dt; wx.update(dt); if (!film) stream.work(3); if (film) narration.update(film.t, real); const there = title.update(Math.min(real, 0.1), clock, camera.aspect, camera.fov, post.scene.height); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = Math.max(fade = Math.max(0, fade - dt / 2.2), title.fade); sound.update(dt, { snow: wx.snow, covered: false, time: clock, church: toChurch(), moods: mood, fine: SAVED }); accompany(real); if (film && !title.film) filmOver(); if (there) arrive(title.still ? 0.999 : 0); return; }
-    if (claimed.on) { clock += dt; claimed.update(Math.min(real, 0.1), camera.aspect); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = claimed.fade; if (claimed.t > TAKEN.end) claimed.end(); return; }
+    if (claimed.on) { clock += dt; claimed.update(Math.min(real, 0.1), camera.aspect); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = claimed.fade; if (claimed.t > claimed.times.end) claimed.end(); return; }
     if (keepsake.on) { clock += dt; keepsake.update(Math.min(real, 0.1), camera.aspect); narration.update(keepsake.t, real); post.final.uniforms.uDread.value = post.final.uniforms.uFade.value = 0; if (keepsake.t > 14) keepsake.end(); return; }
     if (meeting.on) meeting.update(real, playing && !player.enabled); else if (playing && player.enabled && !warp.on && portrait.ready && sound.takes?.has(voice(speech)) && him.ready && beast.about && !beast.aboard && !ending.dark && fade < 0.05 && meeting.meets(camera.position, beast, physics)) { player.held = true; asked = false; shows = null; prepareSpeech(foresee()); meeting.begin(quest.open); ui.meeting(true); sound.music?.duck?.(true); }
     if (meeting.face && meeting.waiting && !portrait.idle) portrait.say('face_idle', true); if (meeting.dancing) { jig.update(meeting.t, camera.aspect); if (playing && !player.enabled) tune.stop(); else tune.update(meeting.t); }
@@ -635,7 +645,7 @@ async function start() {
     if (playing) { below.update(dt); below.carry(camera); }
     camera.updateMatrixWorld();
     // the glass at the edge of the world
-    globe.update(dt, clock, player, camera.position, wx.moon); sinceKnock += dt; if (playing && globe.near < 0.5) { if (!touched) { touched = true; sinceKnock = 0; sound.glass(); ui.note('Glass. The whole town is under it.'); } } else if (globe.near > 1.2 && sinceKnock > 1.5) touched = false;
+    globe.update(dt, clock, player, camera.position, wx.moon); sinceKnock += dt; if (playing && globe.near < 0.5) { if (!touched) { touched = true; sinceKnock = 0; sound.glass(); ui.note('Glass. The whole town is under it.'); } } else if (globe.near > 1.2 && sinceKnock > 1.5) touched = false; if (playing && !SAVED) stare(real);
     recentre(player.pos.x, player.pos.z, true); if ((sinceCull += dt) > 0.3) { sinceCull = 0; cull(player.pos.x, player.pos.z); lit = SAVED ? [] : lamps.filter((l) => l.top !== undefined && Math.abs(l.x - player.pos.x) < Q.far && Math.abs(l.z - player.pos.z) < Q.far); }
     stream.work(3.5); stream.tick(clock);
     fade += Math.sign(fadeTo - fade) * Math.min(Math.abs(fadeTo - fade), dt / (fadeTo ? 1.1 : 2.2));
@@ -742,7 +752,7 @@ async function start() {
   const waking = him.load(BASE, renderer, scene, camera).catch((e) => console.warn('The Beast stayed at home:', e)).then(() => Promise.all([portrait.load(BASE, renderer), ...Object.values(SPEECHES).flat().map((s) => sound.record(voice(s)))])).then(() => jig.load(him, portrait, renderer)).catch((e) => console.warn('The Beast has lost his tongue:', e));
   const finds = new Finds(town.finds, BASE, { renderer, scene, camera, anisotropy: aniso }); seek = finds;
   const stirring = arms.load(BASE, renderer, scene, camera).catch((e) => console.warn('Nothing stirs in the lake:', e));
-  if (params.has('test')) window.newent = { clues, get telling() { return telling; }, meeting, wear, wearView, storm, trifles, pubLight, answers, jig, journey, conductor, claimed, keepsake, slot, behold, reels, cut, below, vile, roost, eagleView, seen, tell, get aside() { return aside; }, get lifted() { return lifted; }, warp, grateful, teleport, jump, landing, doorway, doorwayView, shared, mats, pubMats, heavens, moon, ambient, get ascent() { return ascent; }, readyAscent, enough, ending, bigTop, bigTopView, open, intoLight, finale, redRoom, fetchEnding, stand, opening, narration, PUZZLES, quest, halls, hallView, trials, ways, gates, life, onions, onionView, startOver, actions, collection, showCollection, machines, playGame, purse, tokens, brass, get game() { return game; }, patrons, carousel, owls, crows, birds, train, raptors, grounds, haunting, mouths, taverns, clubbers, clubShow, shops, fronts, doors, swap, globe, found, rooms, finds, town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, lake, deep, arms, patches, cull, recentre, post, built, orbs, wisps, fires, beast, him, waking, prepareSpeech, SPEECHES, stirring, meeting, portrait, sound, HOME, get title() { return title; }, get arriving() { return arriving; }, QUALITY, level, play: () => { arrive(1); }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
+  if (params.has('test')) window.newent = { gaze, behind, takeMe, get claimed() { return claimed; }, clues, get telling() { return telling; }, meeting, wear, wearView, storm, trifles, pubLight, answers, jig, journey, conductor, keepsake, slot, behold, reels, cut, below, vile, roost, eagleView, seen, tell, get aside() { return aside; }, get lifted() { return lifted; }, warp, grateful, teleport, jump, landing, doorway, doorwayView, shared, mats, pubMats, heavens, moon, ambient, get ascent() { return ascent; }, readyAscent, enough, ending, bigTop, bigTopView, open, intoLight, finale, redRoom, fetchEnding, stand, opening, narration, PUZZLES, quest, halls, hallView, trials, ways, gates, life, onions, onionView, startOver, actions, collection, showCollection, machines, playGame, purse, tokens, brass, get game() { return game; }, patrons, carousel, owls, crows, birds, train, raptors, grounds, haunting, mouths, taverns, clubbers, clubShow, shops, fronts, doors, swap, globe, found, rooms, finds, town, map, stream, ready, repaint, update, render, player, wx, physics, terrain, camera, watcher, scene, renderer, lamps, mh, stMary, lake, deep, arms, patches, cull, recentre, post, built, orbs, wisps, fires, beast, him, waking, prepareSpeech, SPEECHES, stirring, meeting, portrait, sound, HOME, get title() { return title; }, get arriving() { return arriving; }, QUALITY, level, play: () => { arrive(1); }, info: () => ({ ...renderer.info.render, ...renderer.info.memory }) };
   else renderer.setAnimationLoop(frame);
 }
 

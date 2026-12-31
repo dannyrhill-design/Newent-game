@@ -199,7 +199,7 @@ test('random weather brings both snow and clear spells', () => {
 test('Mobile gets lighter snow than Desktop, and nobody is asked about the weather', () => {
   const most = (heft) => { const w = new Weather(Math.random, false, heft); let m = 0; for (let t = 0; t < 36000; t += 0.1) { w.update(0.1); m = Math.max(m, w.snow); } return m; };
   assert.ok(most(0.6) <= 0.6 && most(1) > 0.8); const page = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), front = page.slice(page.indexOf('<div class="front">'), page.indexOf('<div class="extra">'));
-  assert.ok(!page.includes('name="weather"')); assert.deepEqual([...front.matchAll(/name="(\w+)"/g)].map((m) => m[1]), ['image', 'image', 'volume', 'brightness']);
+  assert.ok(!page.includes('name="weather"')); assert.deepEqual([...front.matchAll(/name="(\w+)"/g)].map((m) => m[1]), ['name', 'image', 'image', 'volume', 'brightness']);
 });
 
 test('lake orbs roam without passing through anything: a touch puts one out, and it returns a few metres away', () => {

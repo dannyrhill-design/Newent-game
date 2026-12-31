@@ -14,7 +14,7 @@ const basis = (f, n) => { const y = f.clone().normalize(), z = n.clone().addScal
 const NOISE = 'float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); } float fbm(vec2 p){ return vn(p)*.5 + vn(p*2.1 + 7.)*.25 + vn(p*4.3 + 3.)*.125 + vn(p*9.1)*.0625; }';
 
 export class Taken {
-  constructor(renderer, base, { low = false, calm = false } = {}) { Object.assign(this, { renderer, base, low, calm, on: false, t: 0 }); }
+  constructor(renderer, base, { low = false, calm = false } = {}) { Object.assign(this, { renderer, base, low, calm, on: false, t: 0, times: TAKEN }); }
 
   /** Fetch the two models, and the hat if it is worn. Asked for when your life is getting low. */
   ready(hat = false) {

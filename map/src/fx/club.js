@@ -8,7 +8,7 @@ import { rng } from '../world/rng.js';
  * With "Steady lights" on, the lamps drift slowly and nothing pulses.
  */
 const HASH = 'float h1(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }';
-const COLOURS = [[1, 0.12, 0.75], [0.5, 0.16, 1], [0.12, 0.3, 1], [1, 0.62, 0.12], [0.9, 0.06, 0.25], [0.1, 0.75, 0.9]];
+const COLOURS = [[0.62, 0.12, 1], [1, 0.12, 0.75], [0.45, 0.1, 1], [0.85, 0.4, 1], [0.24, 0.16, 1], [1, 0.62, 0.2]];
 
 function canvas(w, h, draw) { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 
@@ -58,6 +58,10 @@ export function clubMaterials(out, mats) {
   out.glitter = shader(`
     void main(){ vec2 q = vUv * vec2(26., 26.); vec2 id = floor(q), f = fract(q) - .5; float s = h1(id), t = h1(id + 17.3); vec3 V = normalize(cameraPosition - vP); float turn = sin(s * 40. + dot(V, vec3(17., 23., 19.)) * (1.5 + t) + uTime * (.5 + t)); float spark = pow(max(turn, 0.), 18.) * smoothstep(.42, .1, length(f)); float web = .035 + .05 * smoothstep(.38, .5, max(abs(f.x), abs(f.y)));
       vec3 c = mix(vec3(.75, .5, 1.), vec3(1., .85, .6), t) * vC; gl_FragColor = vec4(c * (web + spark * (1.5 + .8 * uHit)), 1.); }`, { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  // purple rain: streaks of light falling, brightest on the beat, that never hide what is behind them
+  out.rain = shader(`
+    void main(){ float s = 0.; for (float i = 0.; i < 2.; i++) { vec2 q = vUv * vec2(46. + 30. * i, 2.2 + i); float k = h1(vec2(floor(q.x), vC.r * 9. + i)); q.y += uTime * (1.5 + k * 1.3) + k * 13.; float c = h1(vec2(floor(q.x), floor(q.y) + 3.)), y = fract(q.y), x = abs(fract(q.x) - .5); s += step(.45, c) * smoothstep(.09, .0, x) * smoothstep(.0, .02, y) * smoothstep(.34 + c * .2, .02, y) * (1. - .3 * i); }
+      float edge = smoothstep(0., .05, vUv.x) * smoothstep(1., .95, vUv.x) * smoothstep(1., .9, vUv.y) * (.55 + .45 * smoothstep(0., .3, vUv.y)); gl_FragColor = vec4(vec3(.5, .13, 1.) * s * edge * vC.g * (.62 + .3 * uHit), 1.); }`, { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
   return out;
 }
 

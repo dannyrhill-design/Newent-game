@@ -4,13 +4,14 @@ import { frameAt } from './batch.js';
 import { furniture, room as inner } from './furnish.js';
 import { floor } from './interiors.js';
 import { turned, drape, write, neon, wayOut, hole, bottles, guitar } from './pubs.js';
+import { purple } from './purple.js';
 
 /**
  * Inside Chamber 22: a night club after the Glam Slam in Minneapolis as it was about 1990, with a few things from its
  * Los Angeles sister. A maple dance floor among riveted steel pillars, everything else black; a mirrored bar down each side
  * and a third on the balcony; a reserved booth up there with the best view and its own small television; a stairwell full of
  * graffiti and neon from film sets. The diamond velvet, the wall of screens and the glittering mesh are from Los Angeles.
- * Where it was all read is in the game design document. Our own sign, our own graffiti: nobody's name, face or emblem.
+ * Where it was all read is in the game design document. Our own sign and graffiti. What is Prince's in it is in purple.js.
  *
  * As in the pubs, x runs across, z = 0 is the wall with the way out and -z goes in.
  */
@@ -19,7 +20,7 @@ export const CLUB = {
   balcony: 3.6, rail: 1.05, stage: { x: 8, z: -24.4, h: 0.9 }, dance: { x: 5.8, z0: -22.7, z1: -11.1 }, bar: { x: 12.2, z0: -22.5, z1: -12.5, h: 1.1 }, stairs: { x0: -15, x1: -13.2, z0: -8.5, z1: -1.5 }, over: { x: 10.8, z: -9 }, dj: { x: 11.4, z: -26.9, h: 0.5 },
   ball: [0, 6.3, -16.9],
 };
-const BLACK = [0.02, 0.019, 0.024], STEEL = [0.62, 0.64, 0.68], PURPLE = [0.2, 0.025, 0.34], GOLD = [0.62, 0.36, 0.07], RED = [0.42, 0.015, 0.035], GREEN = [0.015, 0.2, 0.09], SUN = [5.2, 3.7, 0.25];
+const BLACK = [0.02, 0.019, 0.024], STEEL = [0.62, 0.64, 0.68], PURPLE = [0.2, 0.025, 0.34], GOLD = [0.62, 0.36, 0.07], RED = [0.4, 0.02, 0.2], GREEN = [0.13, 0.05, 0.42], SUN = [5.2, 3.7, 0.25];
 
 /** Padded velvet along a path: `at(u)` gives [x, z, nx, nz], the middle of the back at u and the way you face when sitting there. Buttoned in diamonds. */
 function sofa(b, F, at, long, tint, { back = 1.05, deep = 0.62, seat = 0.46 } = {}) {
@@ -128,6 +129,7 @@ export function club(b, s, p, lamp) {
   for (const z of [-12, -15.6, -19.2, -22.6]) { const x = -13.75; b.box('gloss', x, G + 0.13, z, 2.1, 0.22, 2.5, null, [0.1, 0.02, 0.14]); const m = 14, rows = Array.from({ length: m + 1 }, (_, j) => Array.from({ length: m + 1 }, (_, i) => { const u = i / m, v = j / m, q = (1 - Math.abs(2 * u - 1) ** 7) * (1 - Math.abs(2 * v - 1) ** 7); return [x + (u - 0.5) * 2.1, G + 0.24 + 0.24 * q ** 0.5 + 0.02 * Math.sin(u * 17) * Math.sin(v * 15) * q, z - (v - 0.5) * 2.5]; })); b.sheet('velvet', rows, { tint: () => (z > -13 || (z < -17 && z > -21) ? PURPLE : mul(GOLD, 0.8)) }); for (const [q, c] of [[-0.8, GOLD], [-0.1, RED], [0.65, PURPLE]]) { b.sheet('velvet', Array.from({ length: 7 }, (_, j) => Array.from({ length: 7 }, (_, i) => { const u = i / 6, v = j / 6, d = (16 * u * (1 - u) * v * (1 - v)) ** 0.45; return [x - 0.78 + 0.2 * d + v * -0.14, G + 0.46 + v * 0.52, z + q - (u - 0.5) * 0.62]; })), { tint: () => c }); } s.solid(x - 1.1, x + 1.05, z - 1.25, z + 1.25, G - 0.3, G + 0.9, true); mesh(-1.2, 1.2, G + 0.6, H - 0.4, z + 1.55, 0, x); }
   for (const z of [-12.2, -16.2, -20.2]) { sofa(b, G, (u) => [hw - 0.12, z + 1.4 - u * 2.8, -1, 0], 2.8, z === -16.2 ? PURPLE : RED); up.round(13.3, z, 0.32, { h: 0.62, top: [0.03, 0.03, 0.035] }); s.solid(hw - 0.85, hw, z - 1.45, z + 1.45, G - 0.3, G + 1, true); }
   for (const [side, u0] of [['w', 0], ['e', 0.5]]) on(side, (l, at) => { const [a, c] = [at(S.z + 0.2), at(O.z - 0.2)].sort((q, t) => q - t); b.quad('mural', [a, G + 1.25, 0.012], [c, G + 1.25, 0.012], [c, H - 0.1, 0.012], [a, H - 0.1, 0.012], [[0, u0], [1, u0], [1, u0 + 0.5], [0, u0 + 0.5]], [1, 1, 1]); }); for (const e of [-1, 1]) lampAt(e * 12.4, 6.6, -16.6, e < 0 ? [0.55, 0.5, 1] : [1, 0.5, 0.75], 26, 11);
+  purple(b, s, p, { face, lampAt, S, G, O, H });
   // --- the rig: a square truss over the floor with moving lamps on it, and the ball
   const Y = 7.2, truss = (x0, z0, x1, z1) => { const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.45), d = Math.hypot(x1 - x0, z1 - z0), ox = ((z1 - z0) / d) * 0.14, oz = ((x1 - x0) / d) * 0.14; for (const [q, h] of [[-1, 0], [1, 0], [0, 0.24]]) b.beam('brass', [x0 + ox * q, Y + h, z0 + oz * q], [x1 + ox * q, Y + h, z1 + oz * q], 0.04, 0.04, STEEL); for (let i = 0; i < n; i++) { const u = i / n, v = (i + 1) / n, q = i % 2 ? 1 : -1; b.beam('brass', [x0 + (x1 - x0) * u + ox * q, Y, z0 + (z1 - z0) * u + oz * q], [x0 + (x1 - x0) * v, Y + 0.24, z0 + (z1 - z0) * v], 0.018, 0.018, STEEL); } };
   truss(-6.35, -11.4, 6.35, -11.4); truss(-6.35, -22.4, 6.35, -22.4); truss(-6.35, -22.4, -6.35, -11.4); truss(6.35, -22.4, 6.35, -11.4); for (const e of [-1, 1]) for (const z of [-11.4, -22.4]) b.beam('iron', [e * 6.35, Y, z], [e * 6.35, H, z], 0.03);

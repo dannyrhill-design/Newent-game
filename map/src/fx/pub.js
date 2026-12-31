@@ -24,7 +24,7 @@ function lamplight(s) {
     reflectedLight.indirectDiffuse += pkFill * material.diffuseColor * (.75 + .25 * dot(geometryNormal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz));`);
 }
 
-const FLAMES = /* glsl */`
+export const FLAMES = /* glsl */`
   varying vec2 vUv; varying float vSeed; uniform float uTime;
   float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
