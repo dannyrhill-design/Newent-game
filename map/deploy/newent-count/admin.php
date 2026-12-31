@@ -1,6 +1,6 @@
 <?php
 /**
- * Danny's own page: how the games go, and the rules that can be changed. https://thenewenthorror.uk/newent-count/admin.php
+ * Danny's own page: how the games go, every cut scene to watch, and the rules that can be changed. https://thenewenthorror.uk/newent-count/admin.php
  *
  * It uses WordPress's own sign-in, so there is no password here: only an administrator of the whole network gets in.
  * Nothing links to it and search engines are told to leave it out. The settings go in settings.php beside this file;
@@ -37,6 +37,7 @@ $of = fn($a, $b) => $b > 0 ? round(100 * $a / $b) . '%' : 'None yet';
 $span = function ($s): string { $s = (int) round($s); return $s < 60 ? "$s s" : ($s < 3600 ? intdiv($s, 60) . ' min ' . $s % 60 . ' s' : intdiv($s, 3600) . ' h ' . intdiv($s % 3600, 60) . ' min'); };
 $each = fn($sum, $many) => $many > 0 ? $sum / $many : null;
 $day = fn($d) => $d ? date('j F Y', strtotime($d)) : '';
+$scenes = scenes(dirname(__DIR__) . '/play');
 $below = ($more['below'] ?? []) + ['triumph' => 0, 'failure' => 0, 'left' => 0, 'seconds' => 0];
 ?>
 <!doctype html>
@@ -53,6 +54,7 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:1re
 .wide{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:.5rem .6rem;border-bottom:1px solid #2b323a;white-space:nowrap}th:first-child,td:first-child{text-align:left}thead th{color:#b9b2a3;font-weight:400;font-size:.9rem}tbody th{font-weight:400}
 .rule{display:grid;grid-template-columns:1fr 7rem 8rem;gap:.2rem 1rem;align-items:center;padding:.55rem 0;border-bottom:1px solid #2b323a}.rule small{color:#b9b2a3}
 input{width:100%;min-height:2.6rem;padding:.4rem .6rem;border:1px solid #5a626b;border-radius:4px;background:#151b22;color:inherit;font:inherit;text-align:right}input[aria-invalid]{border-color:#ff8f7d}
+.scenes{list-style:none;margin:.6rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:.7rem}.scenes a{display:grid;gap:.15rem;align-content:start;height:100%;padding:.8rem 1rem;border:1px solid #5a626b;border-radius:4px;color:inherit;text-decoration:none}.scenes a:hover{background:#1b232b}.scenes b{font-weight:600}.scenes span,.scenes small{color:#b9b2a3}.scenes span{font-size:.95rem}
 button{margin-top:1.4rem;min-height:2.8rem;padding:0 1.6rem;border:0;border-radius:4px;background:#d9b56a;color:#14100a;font:inherit;font-weight:600;cursor:pointer}:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .said{margin:1.2rem 0;padding:.7rem 1rem;border-radius:4px;background:#1d3324;color:#d8f0dd}.said.bad{background:#40201b;color:#ffd9d1}
 @media(max-width:34rem){.rule{grid-template-columns:1fr 7rem}.rule small{grid-column:1/-1}}
@@ -87,6 +89,12 @@ button{margin-top:1.4rem;min-height:2.8rem;padding:0 1.6rem;border:0;border-radi
 <dl><div><dt>Times entered</dt><dd><?= $n($t['entered']) ?></dd></div><div><dt>Triumphs</dt><dd><?= $n($t['completed']) ?></dd></div><div><dt>Failures</dt><dd><?= $n($below['failure']) ?></dd></div><div><dt>Success</dt><dd><?= $of($t['completed'], $t['completed'] + $below['failure']) ?></dd></div><div><dt>Time spent, all players</dt><dd><?= $span($below['seconds']) ?></dd></div><div><dt>Average for each entry</dt><dd><?= $t['entered'] && $below['seconds'] ? $span($below['seconds'] / $t['entered']) : 'None yet' ?></dd></div></dl>
 <p>Failures and time are counted from version 2. Someone who closes the browser suddenly may be missed.</p>
 <?php endif ?>
+
+<?php if ($scenes): ?><h2 id="scenes">Cut scenes</h2>
+<p>Watch any of them without playing. Your saved game stays as it is and nothing is counted. Scenes played by the game take a moment to load.</p>
+<?php foreach ($scenes as $in => $list): ?><h3><?= $e($in) ?></h3>
+<ul class="scenes"><?php foreach ($list as $s): ?><li><a href="<?= $e($s['page']) ?>"><b><?= $e($s['name']) ?></b><?php if ($s['note'] !== ''): ?><span><?= $e($s['note']) ?></span><?php endif ?><small><?= $e($s['is']) ?></small></a></li><?php endforeach ?></ul>
+<?php endforeach; endif ?>
 
 <h2>Settings</h2>
 <p>These change the live game for everyone. Leave a box empty to use the game’s own value.</p>

@@ -53,3 +53,19 @@ function changed(array|false|null $o): array {
     }
     return $out;
 }
+
+/**
+ * Every cut scene that can be watched by itself, as the game lists them in play/scenes.json, each with what it is made of so far.
+ * `$play` is the game's folder. Anything in the list that isn't a plain link into the game is left out. [] if there is no list.
+ */
+function scenes(string $play): array {
+    $read = fn(string $f) => is_file("$play/$f") ? json_decode((string) file_get_contents("$play/$f"), true) : null;
+    $films = ['./' => [], './catacombs.html' => is_array($below = $read('catacombs/films.json')) ? $below : []]; $out = [];
+    foreach ($read('films/films.json')['films'] ?? [] as $k => $f) { $id = is_string($f) ? $f : (is_array($f) ? $f['name'] ?? $f['id'] ?? $k : $k); $films['./'][$id] = is_array($f) ? $f : []; } // there, a film is a name, or its name and more about it
+    foreach (is_array($all = $read('scenes.json')) ? $all : [] as $s) {
+        if (!is_array($s) || !is_string($s['name'] ?? null) || !is_string($s['page'] ?? null) || !preg_match('~^(\./|\./catacombs\.html)\?show=[a-z0-9-]+$~D', $s['page'], $m)) continue;
+        $film = is_string($s['film'] ?? null) ? $films[$m[1]][$s['film']] ?? null : null; $text = fn(string $k) => is_string($s[$k] ?? null) ? $s[$k] : '';
+        $out[$text('group') ?: 'Other'][] = ['name' => $s['name'], 'note' => $text('note'), 'page' => '/play/' . substr($s['page'], 2) . '&back=admin', 'is' => !is_array($film) ? 'Played by the game' : (empty($film['draft']) && empty($s['draft']) ? 'Finished film' : 'Draft film')];
+    }
+    return $out;
+}
