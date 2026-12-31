@@ -147,6 +147,7 @@ import { foundBefore, keepFound } from './found.js';
 import { nearestFirst } from './fx/order.js';
 import { NAMES } from './world/names.js';
 import { Flyers } from './fx/flyers.js';
+import { FoodFight } from './foodfight/index.js';
 import { SAVED, ALONE, TRIALS, TRYING, carry, either } from './world/saved.js';
 
 const LANDMARK = /SHAMBLES$|CHURCH|CHAMBER|MARKET HOUSE|LOURDES|LIBRARY|HALL|SCHOOL|HOTEL|LION|DOG|ARMS|HEALTH|FIRE|COMMUNITY|CO-OP|CHAPEL/; // named first when the big map is crowded
@@ -363,13 +364,13 @@ async function start() {
   function sunny() { return SAVED && !pub && !meeting.face; }
   let glow = 1, bright = saved.brightness ?? 1; function brighten(k = bright) { bright = k; post.final.uniforms.uExposure.value = (ascent?.on && ascent.exposure ? ascent.exposure : ascent?.on || sunny() ? SAVED ? 1.9 * glow : 1.55 : 4.4) * k; }
   if (!SAVED) brighten();
-  addEventListener('keydown', (e) => { if (!player.enabled || e.repeat) return; if (e.code === 'KeyM') map.toggle(); if (e.code === 'KeyC') showCollection(); });
+  addEventListener('keydown', (e) => { if (!player.enabled || e.repeat || foodFight.on) return; if (e.code === 'KeyM') map.toggle(); if (e.code === 'KeyC') showCollection(); });
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && player.enabled && !player.touch && !game && below.state !== 'asking' && !meeting.asks) ui.pause(); });
   canvas.addEventListener('pointerdown', () => { if (playing && player.enabled && !player.touch && !game && !meeting.asks && !document.pointerLockElement) lockMouse(); });
 
   // look at something and press the space bar
   const actions = new Actions((a, b) => physics.lineOfSight(a, b), lent({ has: /^[fbj]/.test(TRYING) ? town.finds.slice(0, { fair: NEEDED, journey: EVERY }[TRYING] ?? FULL).map((f) => `find-${f.id}`) : [], done: [] })); let game = null; actions.onSay = ui.note; actions.onChange = (a, says) => { player.near = !!a; ui.act(says); };
-  const act = () => { if (playing && player.enabled && !player.held && !game) actions.press(); }; ui.onAct(act); addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat && !e.target.closest?.('input,select,button')) act(); });
+  const act = () => { if (playing && player.enabled && !player.held && !game && !foodFight.on) actions.press(); }; ui.onAct(act); addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat && !e.target.closest?.('input,select,button')) act(); });
 
   // what can be worn: the eye and the boots, hidden in their shops, and the hat that only the eye can tell from any other
   const wear = new Wearables(actions), wearView = new WearView({ wear, shops, wearer, fire: hatFire, scene, base: BASE, weather: (m) => grounds.weather(m) }), storm = new Storm(scene, sound);
@@ -490,6 +491,10 @@ async function start() {
     if (o.fx) trifles.begin(o.fx, o.from ? put(o.from) : at, camera.position, o.from ? d.y : player.pos.y); if (o.stir) shops.all[id]?.movers?.stir(o.stir); if (o.lamps) pubLight.wink(o.lamps); if (sound.ctx && o.sound) sound.close(() => TOUCH_SOUNDS[o.sound](sound)); } }); }); }
   // Newent Kebab House: one order, taken at the counter, and what may come of it
   const kebabSound = (id) => `${BASE}sounds/kebab/${id}.mp3`, kebabHouse = new KebabHouse({ ready: () => !SAVED && quest.open && collection.size > 0 }); street2.kebab.shut = () => !kebabHouse.open(); let ordering = false, nextNom = 2; const nomTake = {};
+  // the Food Fight, on the other side of that door: a hall, a picture and sounds of its own (src/foodfight). Afterwards you are in the street, and the shop is shut
+  const foodFight = new FoodFight({ player, post, sound, ui, base: BASE, freeze, low: level === 'low', onEnd: (how, seconds) => {
+    counter.tried('food', how, seconds); kebabHouse.leave(); taco.reset(); const { x, z, nx, nz } = kebabDoor(); doors.reset(); room = null; stand(null); travel({ x: x + nx * 1.6, z: z + nz * 1.6, yaw: Math.atan2(nx, nz) }).catch(console.error); life.add(RULES.most, 'food'); fade = 1; fadeTo = 0; last = performance.now(); ui.note(how === 'won' ? 'You won the Food Fight! The shop is dark. Nobody will ever believe you.' : how === 'lost' ? 'The kebab shop is shut. You are full of cake, and nobody will ever believe you.' : 'The kebab shop is shut. You feel strangely well fed.', 8);
+  } });
   /** He says one of his lines: heard, written, and his lips move. Resolves when he has done. */
   const heSays = async (id) => { const long = (await (nomTake.long ??= fetch(`${BASE}sounds/kebab/voices.json`).then((r) => r.json()).catch(() => ({}))))[id] ?? 2.5; hushed(); const mine = (telling = { id: 'attendant', t: -1e9, lead: 0, long: 0 }); sound.music?.duck?.(true); await sound.tell(kebabSound(id)).catch((e) => console.warn('No voice:', e)); if (telling !== mine) return; Object.assign(mine, { t: 0, long }); ui.note('', 0); ui.caption(SAYS[id]); await new Promise((f) => setTimeout(f, long * 1000 + 250)); };
   const handOver = async (line) => { kebabHouse.serve('fed'); life.add(RULES.most, 'food'); sound.heal(true); freeze(false); ordering = false; await heSays(line); };
@@ -500,7 +505,7 @@ async function start() {
       await heSays('salad'); ui.questions([{ id: 'yes', asks: 'Yes, please' }, { id: 'no', asks: 'No salad' }], async (a) => { if (a !== 'no') return handOver('yes'); kebabHouse.serve('contender'); freeze(false); ordering = false; taco.reset(); await heSays('no'); }, 'Salad?');
     }, 'What will it be?');
   };
-  kebabHouse.onMoment = (k) => { if (sound.ctx) sound.close(() => TACO_SOUNDS[k](sound)); if (k === 'swell') ui.note('Something is coming through the wall, on your left.', 5); if (k === 'open') { heSays('go'); } }; let splats = 0; taco.onSplat = (size) => { if (sound.ctx && splats < 5) { splats++; sound.close(() => TACO_SOUNDS.splat(sound, size)); } };
+  kebabHouse.onMoment = (k) => { if (sound.ctx) sound.close(() => TACO_SOUNDS[k](sound)); if (k === 'swell') ui.note('Something is coming through the wall, on your left.', 5); if (k === 'open') heSays('go'); if (k === 'shiver') foodFight.prepare(); }; let splats = 0; taco.onSplat = (size) => { if (sound.ctx && splats < 5) { splats++; sound.close(() => TACO_SOUNDS.splat(sound, size)); } };
   actions.add({ id: 'kebab-order', at: () => patrons.head('kebab', 'attendant'), size: 0.6, reach: 2.6, kept: false, when: () => doors.inside?.id === 'kebab' && !ordering && !kebabHouse.contender, does: () => (kebabHouse.served ? 'Say good night' : 'Order something to eat'), run: () => order().catch((e) => { console.error(e); ordering = false; ui.questions(); freeze(false); }) });
   /** One moment of it: who is open, who is heard from the street, and the thing in the wall. */
   const kebabs = (dt, T) => {
@@ -508,7 +513,6 @@ async function start() {
     if (within) { for (const [i, s] of spits.entries()) s.rotation.y = T * (i ? 0.5 : 0.42); splats = Math.max(0, splats - dt * 14); kebabHouse.update(dt); taco.update(dt, T, kebabHouse.grown, kebabHouse.gape); if (kebabHouse.entered(player.pos.x - kebabRoom.x, player.pos.z - kebabRoom.z) && !player.held && !foodFight.on) foodFight.begin(); }
     else { if (kebabHouse.contender && !foodFight.on) { kebabHouse.leave(); taco.reset(); } if (lit_ && !room && playing && player.enabled && d < 34 && sound.ctx && (nextNom -= dt) < 0) { nextNom = 7 + Math.random() * 6; const id = Math.random() < 0.6 ? 'nom' : 'nom-2'; (nomTake[id] ??= fetch(kebabSound(id)).then((r) => r.arrayBuffer()).then((b) => sound.ctx.decodeAudioData(b))).then((take) => { const c = sound.ctx, s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(), from = sound.from(street2.kebab.x, street2.kebab.z); s.buffer = take; g.gain.value = 1.5 * from.k; p.pan.value = from.pan; s.connect(g).connect(p).connect(sound.out); s.start(); if (d < 22) { ui.caption(SAYS.nom); setTimeout(() => ui.caption(''), 2200); } }).catch(() => { nomTake[id] = null; }); } }
   };
-  const foodFight = { on: false, begin() { this.on = true; ui.note('The Food Fight is not built yet.'); } };
   // the way down to the catacombs: the red grave, the great doorway, the lift and the choice (below.js)
   const below = new WayBelow({ actions, shops, sound, ui, mats: pubMats, stone: vile, eye: () => wear.eye, where: () => player.pos, physics, renderer, scene, camera, leave: (to) => { location.href = to; }, hold: (on, mouse) => { if (on) { player.held = true; player.keys.clear(); player.vel.set(0, 0, 0); actions.look(null); if (mouse && document.pointerLockElement) document.exitPointerLock(); } else { player.held = false; if (player.enabled && !player.touch) lockMouse(); } } }); below.at = () => doors.inside?.id;
   const flick = (t, s) => { const a = Math.sin(t * 7.1 + s) * Math.sin(t * 3.3 + s * 2) + Math.sin(t * 23.7 + s * 3) * 0.35; const cut = Math.sin(t * 0.37 + s) * Math.sin(t * 0.91 + s * 1.7); return cut > 0.62 ? (a > 0.3 ? 0.5 : 0.04) : 0.86 + a * 0.1; };
@@ -663,7 +667,8 @@ async function start() {
   addEventListener('keydown', (e) => { if (!e.repeat && /^(Space|Enter)$/.test(e.code)) skip(); }); canvas.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') skip(); });
 
   function update(dt, real = dt) {
-    ui.jump(purse.tokens >= fare(purse.jumps) && atWill(), fare(purse.jumps)); if (reels.running) { clock += dt; stream.work(3); ui.caption(wordsAt(reels.t)); return; } opening.update(); if (ascent?.on) { ascend(Math.min(real, 0.25)); return; }
+    ui.jump(!foodFight.on && purse.tokens >= fare(purse.jumps) && atWill(), fare(purse.jumps)); if (reels.running) { clock += dt; stream.work(3); ui.caption(wordsAt(reels.t)); return; } opening.update(); if (ascent?.on) { ascend(Math.min(real, 0.25)); return; }
+    if (foodFight.on) { clock += dt; foodFight.update(real); return; }
     if (title?.on) { const film = title.film; clock += dt; wx.update(dt); if (!film) stream.work(3); if (film) narration.update(film.t, real); const there = title.update(Math.min(real, 0.1), clock, camera.aspect, camera.fov, post.scene.height); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = Math.max(fade = Math.max(0, fade - dt / 2.2), title.fade); sound.update(dt, { snow: wx.snow, covered: false, time: clock, church: toChurch(), moods: mood, fine: SAVED }); accompany(real); if (film && !title.film) filmOver(); if (there) arrive(title.still ? 0.999 : 0); return; }
     if (claimed.on) { clock += dt; claimed.update(Math.min(real, 0.1), camera.aspect); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = claimed.fade; if (claimed.t > claimed.times.end) claimed.end(); return; }
     if (keepsake.on) { clock += dt; keepsake.update(Math.min(real, 0.1), camera.aspect); narration.update(keepsake.t, real); post.final.uniforms.uDread.value = post.final.uniforms.uFade.value = 0; if (keepsake.t > 14) keepsake.end(); return; }
@@ -732,7 +737,7 @@ async function start() {
   };
   const toChurch = () => { const dx = stMary.door.x - camera.position.x, dz = stMary.door.z - camera.position.z, d = Math.hypot(dx, dz) || 1; return { near: Math.max(0, 1 - d / 160), pan: ((dx * Math.cos(player.yaw) - dz * Math.sin(player.yaw)) / d) * 0.7 }; };
   const covered = () => { if (room) return true; const c = MARKET_HOUSE, rx = camera.position.x - c.x, rz = camera.position.z - c.z; return Math.abs(rx * c.dx + rz * c.dz) < c.length / 2 && Math.abs(-rx * c.dz + rz * c.dx) < c.width / 2; };
-  const render = () => { renderer.info.reset(); if (SAVED && !ascent?.on) { brighten(); post.final.uniforms.uJoy.value = sunny() ? 1 : 0; } if (ascent?.on) { if (ascent.draw) ascent.draw(post, clock); else { ascent.reflect(renderer); post.portrait(ascent.scene, ascent.camera, clock); } } else if (title?.on) { post.final.uniforms.uExposure.value = title.exposure * bright; post.final.uniforms.uJoy.value = title.joy; post.portrait(title.scene, title.camera, clock); } else if (claimed.on) { post.final.uniforms.uExposure.value = 1.7 * bright; post.portrait(claimed.scene, claimed.camera, clock); } else if (keepsake.on) { post.final.uniforms.uExposure.value = 1.5 * bright; post.portrait(keepsake.scene, keepsake.camera, clock); } else if (meeting.face) post.portrait(portrait.scene, portrait.camera, clock); else if (meeting.dancing) post.portrait(jig.scene, jig.camera, clock); else { if (!room) { lake.reflect(renderer, scene, camera); globe.reflect(renderer, scene, camera); } post.render(scene, camera); } };
+  const render = () => { renderer.info.reset(); if (foodFight.on) return foodFight.draw(); if (SAVED && !ascent?.on) { brighten(); post.final.uniforms.uJoy.value = sunny() ? 1 : 0; } if (ascent?.on) { if (ascent.draw) ascent.draw(post, clock); else { ascent.reflect(renderer); post.portrait(ascent.scene, ascent.camera, clock); } } else if (title?.on) { post.final.uniforms.uExposure.value = title.exposure * bright; post.final.uniforms.uJoy.value = title.joy; post.portrait(title.scene, title.camera, clock); } else if (claimed.on) { post.final.uniforms.uExposure.value = 1.7 * bright; post.portrait(claimed.scene, claimed.camera, clock); } else if (keepsake.on) { post.final.uniforms.uExposure.value = 1.5 * bright; post.portrait(keepsake.scene, keepsake.camera, clock); } else if (meeting.face) post.portrait(portrait.scene, portrait.camera, clock); else if (meeting.dancing) post.portrait(jig.scene, jig.camera, clock); else { if (!room) { lake.reflect(renderer, scene, camera); globe.reflect(renderer, scene, camera); } post.render(scene, camera); } };
 
   /** Lays the film over the scene it was made of, if there is one of either. True if nothing else can be seen. */
   const cut = () => {

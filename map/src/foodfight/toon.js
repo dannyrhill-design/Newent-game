@@ -38,7 +38,7 @@ const FRAG = /* glsl */`
     vec4 t = texture2D(tMap, vUv); c *= t.rgb; a = t.a; if (a < .35) discard;
   #endif
     float l = dot(N, normalize(vec3(.35, .9, .45))) * .5 + .5, band = smoothstep(.40, .43, l) * .30 + smoothstep(.70, .73, l) * .14 + .56, shine = uShine * smoothstep(.93, .95, dot(N, normalize(normalize(vec3(.35, .9, .45)) + E))), rim = smoothstep(.70, .76, 1. - max(0., dot(N, E)));
-    vec3 day = c * mix(vec3(.80, .70, .98), vec3(1.03, 1., .95), (band - .5) * 2.) * band * 1.08 * uTint + shine * vec3(.9) + rim * c * .22;
+    vec3 day = c * mix(vec3(.80, .70, .98), vec3(1.03, 1., .95), (band - .5) * 2.) * band * .9 * uTint + shine * vec3(.9) + rim * c * .22;
     vec3 night = c * vec3(.10, .085, .22) * (.55 + .9 * band) + rim * c * vec3(.25, .12, .55);
     for (int i = 0; i < 4; i++) { vec3 to = vW - uFrom[i]; float d = length(to); vec3 q = to / d, ax = normalize(uAim[i] - uFrom[i]); float k = smoothstep(.965, .972, dot(q, ax)) + .16 * smoothstep(.86, .9, dot(q, ax)), f = dot(N, -q) * .5 + .5; night += c * uHue[i] * k * (smoothstep(.45, .5, f) * .8 + .2) * (.75 + .5 * uBeat); }
     { vec3 q = normalize(vW - uBall); float ph = atan(q.z, q.x) + uSpin, th = acos(clamp(q.y, -1., 1.)); vec2 g = vec2(ph / 6.2832 * 34., th / 3.1416 * 17.), id = floor(g); id.x = mod(id.x, 34.); vec2 u = fract(g) - .5 + (vec2(h1(id), h1(id + 7.)) - .5) * .35; float dot_ = smoothstep(.17, .11, length(u * vec2(max(.25, sin(th)), 1.))) * step(.35, h1(id + 3.)) * step(0., dot(N, -q)) * step(length(q), 2.); vec3 hue = .5 + .5 * cos(6.2832 * (h1(id + 11.) + vec3(0., .33, .67))); night += dot_ * mix(vec3(1.), hue, .55) * (.25 + .75 * c) * .85; }

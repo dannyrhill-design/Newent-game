@@ -1,0 +1,39 @@
+import { ShowSounds } from '../fx/show-sounds.js';
+
+const some = (a, b) => a + Math.random() * (b - a);
+/** All that is heard in the hall: Danny's own record from wherever the needle falls, the balcony, food in flight and food arriving, and what everybody shouts about it. */
+export class HallSounds {
+  constructor(sound, base) {
+    this.sound = sound; this.base = base; this.takes = {}; this.beat = 0; this.low = 0.2; this.t = 0; this.next = 3; const c = (this.c = sound.ctx); this.track = new Audio(`${base}foodfight/trex.mp3`); this.track.loop = true; this.track.preload = 'metadata';
+    // somewhere else in the record each time, but not in its last two minutes
+    const drop = () => { const long = this.track.duration; if (Number.isFinite(long) && long > 200) this.track.currentTime = Math.random() * (long - 120); }; if (this.track.readyState > 0) drop(); else this.track.addEventListener('loadedmetadata', drop, { once: true });
+    if (!c) return; this.out = c.createGain(); this.out.connect(sound.cabinet); this.music = c.createGain(); this.music.gain.value = 0; this.tone = c.createBiquadFilter(); this.tone.type = 'lowpass'; this.tone.frequency.value = 700; const src = c.createMediaElementSource(this.track); src.connect(this.tone).connect(this.music).connect(this.out);
+    this.ear = c.createAnalyser(); this.ear.fftSize = 1024; this.ear.smoothingTimeConstant = 0.2; src.connect(this.ear); this.bins = new Uint8Array(this.ear.frequencyBinCount); this.people = new ShowSounds(sound);
+  }
+  /** The voices, fetched while the first round is announced. */
+  async load(ids) { if (!this.c) return; await Promise.all(ids.map(async (id) => { try { const r = await fetch(`${this.base}foodfight/voices/${id}.mp3`); this.takes[id] = await this.c.decodeAudioData(await r.arrayBuffer()); } catch (e) { console.warn('No voice:', id, e); } })); }
+  play() { this.track.play().catch(() => {}); } pause() { this.track.pause(); }
+  /** How far off, and on which side: `at` is { x, z }, `you` the player. */
+  from(at, you) { if (!at) return { k: 1, pan: 0 }; const dx = at.x - you.x, dz = at.z - you.z, d = Math.hypot(dx, dz) || 1; return { k: 1 / (1 + (d / 11) ** 1.4), pan: ((dx * Math.cos(you.yaw) - dz * Math.sin(you.yaw)) / d) * 0.75 }; }
+  say(id, { k = 1, pan = 0 } = {}, delay = 0) { const b = this.takes[id]; if (!b) return 0; const c = this.c, s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(); s.buffer = b; g.gain.value = 1.7 * k; p.pan.value = pan; s.connect(g).connect(p).connect(this.out); s.start(c.currentTime + delay); this.ducked = c.currentTime + delay + b.duration; return b.duration; }
+  puff(type, f0, f1, peak, dur, pan = 0, delay = 0, attack = 0.004, brown = false) { if (!this.c) return; const c = this.c, t = c.currentTime + delay, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner(); s.buffer = brown ? this.sound.brown : this.sound.white; f.type = type; f.Q.value = 1.1; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0008, t + dur); p.pan.value = pan; s.connect(f).connect(g).connect(p).connect(this.out); s.start(t, Math.random() * 2); s.stop(t + dur + 0.05); }
+  note(type, f0, f1, peak, dur, pan = 0, delay = 0) { if (!this.c) return; const c = this.c, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0008, t + dur); p.pan.value = pan; o.connect(g).connect(p).connect(this.out); o.start(t); o.stop(t + dur + 0.05); }
+  whoosh({ k, pan }) { this.puff('bandpass', 700, 2300, 0.35 * k, 0.22, pan, 0, 0.07); }
+  splat({ k, pan }, big = false) { const v = (big ? 1.1 : 0.55) * k; this.puff('lowpass', 1900, 180, v, 0.16, pan); this.puff('bandpass', some(900, 1500), 350, v * 0.7, 0.3, pan, 0.03, 0.02); this.note('sine', 190, 60, v * 0.7, 0.16, pan); for (let i = 0; i < 4; i++) this.note('sine', some(300, 700), some(90, 160), v * 0.12, 0.08, pan, 0.08 + i * some(0.03, 0.07)); }
+  /** A slide whistle down, and a thump. */
+  fall({ k, pan }) { this.note('triangle', 1250, 260, 0.13 * k, 0.4, pan, 0.08); this.note('sine', 120, 45, 0.8 * k, 0.2, pan, 0.46); }
+  take() { this.note('square', 620, 640, 0.045, 0.06); this.note('square', 930, 940, 0.05, 0.1, 0, 0.06); }
+  point() { [784, 988, 1319].forEach((f, i) => this.note('triangle', f, f, 0.16, 0.2, 0, i * 0.055)); }
+  empty() { this.note('square', 170, 120, 0.05, 0.12); }
+  clash({ k, pan }) { this.splat({ k, pan }, true); this.note('triangle', 1600, 700, 0.12 * k, 0.25, pan); }
+  tick(last) { this.note('square', last ? 1200 : 800, last ? 1190 : 790, 0.06, last ? 0.3 : 0.06); }
+  horn() { for (const f of [311, 392, 466, 622]) for (const d of [0, 0.24, 0.42]) this.note('sawtooth', f, f * 0.995, 0.055, d > 0.3 ? 1.1 : 0.15, (f - 440) / 600, d); }
+  cheer(k = 1, pan = 0) { if (!this.c) return; if (k > 0.6 && this.c.currentTime > (this.quiet || 0)) { this.quiet = this.c.currentTime + 2.2; this.people.cheer(pan); } else this.puff('bandpass', 900, 1300, 0.09 * k, 1.1, pan, 0, 0.25); }
+  /** `loud`: 0 to 1, the music. `open`: whether it is being played in the room or heard through the floor. */
+  update(dt, volume, { loud = 1, open = 1, crowd = 0.5 } = {}) {
+    this.t += dt; if (!this.c) { this.track.volume = Math.min(1, volume * loud * 0.6); this.beat = Math.max(0, Math.sin(this.t * 13)) ** 3; return; } const now = this.c.currentTime, talk = now < (this.ducked || 0) ? 0.6 : 1; this.music.gain.setTargetAtTime(volume * loud * talk * 0.75, now, 0.12); this.tone.frequency.setTargetAtTime(open ? 19000 : 520, now, 0.25);
+    this.people.crowd(crowd * 0.32); this.people.update(dt); if ((this.next -= dt) < 0) { this.next = some(3, 8); this.puff('bandpass', 1000, 1400, 0.05, 1.4, some(-0.7, 0.7), 0, 0.4); }
+    this.ear.getByteFrequencyData(this.bins); let e = 0; for (let i = 1; i < 4; i++) e += this.bins[i] / 765; this.low += (e - this.low) * Math.min(1, dt * 1.2); const kick = Math.max(0, Math.min(1, (e - this.low * 0.96) * 5)); this.beat = Math.max(this.beat - dt * 3.6, kick, 0);
+  }
+  stop() { this.pause(); this.track.removeAttribute('src'); this.track.load(); if (!this.c) return; this.people.stop(0.6); this.out.gain.setTargetAtTime(0, this.c.currentTime, 0.15); setTimeout(() => this.out.disconnect(), 1500); }
+}

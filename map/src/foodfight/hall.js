@@ -8,7 +8,7 @@ export const TABLES = [
 /** Things to get behind: round tables on their sides, statues, a piano, a barrel of something. `a` turns it. */
 export const THINGS = [
   { kind: 'fallen', x: -3.3, z: -5.2, a: 0.5, hx: 0.95, hz: 0.14, high: 1.9 }, { kind: 'fallen', x: 3.5, z: 5.4, a: 0.35, hx: 0.95, hz: 0.14, high: 1.9 }, { kind: 'fallen', x: -3.6, z: 6.9, a: -0.6, hx: 0.95, hz: 0.14, high: 1.9 }, { kind: 'fallen', x: 3.2, z: -7.2, a: -0.45, hx: 0.95, hz: 0.14, high: 1.9 },
-  { kind: 'swan', x: 0, z: 9.6, a: 0, hx: 0.5, hz: 0.5, high: 2.1 }, { kind: 'piano', x: 0.3, z: -9.9, a: 0.2, hx: 0.95, hz: 0.75, high: 1.45 }, { kind: 'tower', x: 0, z: 0.4, a: 0, hx: 0.6, hz: 0.6, high: 2.3 },
+  { kind: 'swan', x: 0, z: 9.6, a: 0, hx: 0.5, hz: 0.5, high: 2.1 }, { kind: 'piano', x: -3.7, z: -9.5, a: 0.2, hx: 0.95, hz: 0.75, high: 1.45 }, { kind: 'tower', x: 0, z: 0.4, a: 0, hx: 0.6, hz: 0.6, high: 2.3 },
   { kind: 'fallen', x: -0.6, z: 5, a: 1.5, hx: 0.95, hz: 0.14, high: 1.9 }, { kind: 'fallen', x: 0.7, z: -4.6, a: 1.7, hx: 0.95, hz: 0.14, high: 1.9 },
 ];
 export const COLUMNS = [-13.6, -8.8, -3.6, 1.6, 6.8, 12].flatMap((z) => [-1, 1].map((s) => ({ x: s * 8.75, z, r: 0.3 })));

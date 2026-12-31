@@ -11,7 +11,7 @@ export const FIGHTERS = {
   horse: { name: 'Bad Horse', speed: 5.6, range: 15, tall: 2.15, wide: 0.42, every: 1.1, off: 0.15, lead: 0.1, quick: 0.45, grip: 9 },
   lips: { name: 'Liver Lips', speed: 2.5, range: 8, tall: 1.45, wide: 0.38, every: 1.3, off: 0.03, lead: 0.8, quick: 0.5, grip: 9 },
   event: { name: 'The Event', speed: 7.2, range: 10, tall: 1.9, wide: 0.38, every: 1.0, off: 0.014, lead: 0.95, quick: 0.35, grip: 1.15, wheels: true }, // brakes slowly, and throws only standing still
-  blob: { name: 'Blobber', speed: 1.35, range: 20, tall: 2.5, wide: 0.85, every: 1.9, off: 0.012, lead: 0.95, quick: 0.8, grip: 7, guards: 0.85 },
+  blob: { name: 'Blobber', speed: 1.35, range: 20, tall: 2.7, wide: 0.85, every: 1.9, off: 0.012, lead: 0.95, quick: 0.8, grip: 7, guards: 0.85 },
 };
 export const RULES = { round: 180, pause: 15, intro: 5, wins: 3, down: 2, safe: 0.9, back: 4, hold: 2, reach: 1.15, fast: 17, drop: 5, end: 9 };
 export const FOOD = ['cupcake', 'chicken', 'pie', 'tomato', 'donut', 'jelly', 'burger', 'cake'];
