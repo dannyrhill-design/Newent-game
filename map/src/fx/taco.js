@@ -6,7 +6,8 @@ import { ROOM_LAYER, litToo } from './pub.js';
 /**
  * The door that comes out of the wall of the Kebab House: a taco of living flesh. It swells out of the tiles,
  * shut, breathing, stuffed to the rim; then the near side lets go and flops to the floor like a drawbridge, its
- * filling slides out after it, and behind is a wet throat with something flickering at the far end.
+ * filling slides out after it, with everything that was backed up behind: a wave of flesh in greasy gel that
+ * fills the way to the top, pours over the shell and spreads across the floor. Behind is a wet throat with something flickering at the far end.
  *
  * Everything is in the wall's own frame: x along it, y up, z out into the room, with 0 in the middle of the way.
  */
@@ -76,6 +77,9 @@ export class Taco {
     // slime that joins the two sides until it can't
     this.strands = Array.from({ length: 26 }, () => { const u = r.range(0.14, 0.86); return { u, thick: r.range(0.006, 0.02), snaps: r.range(0.25, 0.85), sag: r.range(0.02, 0.12), gone: 0, off: r.range(-0.1, 0.1) }; }); this.slime = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 7, 1), litToo(new THREE.MeshPhysicalMaterial({ color: 0xd8c08a, roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.72 })), this.strands.length * 6); this.slime.frustumCulled = false; swell.add(this.slime);
     this.pool = new THREE.Mesh(grid(60, 8, (u, v) => { const a = u * TAU, k = v * (1 + 0.18 * Math.sin(a * 3 + 1) + 0.13 * Math.sin(a * 7) + 0.07 * Math.sin(a * 13)); return [Math.cos(a) * k * 1.12, 0.006 + 0.006 * (1 - v), 1.35 + Math.sin(a) * k * 1.35]; }, (u, v) => [0.26, 0.085, 0.035]), litToo(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.08, clearcoat: 1, transparent: true, opacity: 0.88, side: THREE.DoubleSide }))); this.group.add(this.pool);
+    // what was backed up behind it: a slurry of flesh with a skin of grease over it, and the lumps that ride out on it
+    this.slurry = new THREE.Mesh(grid(44, 70, () => [0, 0, 0], (u, v) => { const k = 0.8 + 0.25 * Math.sin(u * 23 + v * 31) * Math.sin(v * 17); return [k, k * 0.82, k * 0.62]; }), flesh(time, { live: 0.35, wet: 0.1 })); this.grease = new THREE.Mesh(this.slurry.geometry.clone(), litToo(new THREE.MeshPhysicalMaterial({ color: 0xb08a35, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false }))); this.grease.renderOrder = 2; for (const m of [this.slurry, this.grease]) { m.frustumCulled = false; this.group.add(m); }
+    this.lumps = Array.from({ length: 46 }, () => ({ u: r.range(-0.85, 0.85), late: r() ** 1.3 * 0.9, size: r.range(0.09, 0.24), a: [r() * TAU, r() * TAU, r() * TAU], roll: r.range(3, 7), side: r.range(-1, 1) })); this.meatballs = new THREE.InstancedMesh(lump(r, (d) => 1 + 0.38 * Math.sin(d[0] * 4 + 2) * Math.sin(d[1] * 5) + 0.2 * Math.sin(d[2] * 9 + d[0] * 4), [1, 0.7, 0.62], 16, 12), meat, this.lumps.length); this.meatballs.frustumCulled = false; this.group.add(this.meatballs); this.ran = 0;
     this.group.traverse((o) => { o.layers.set(ROOM_LAYER); if (o.isMesh) { o.receiveShadow = true; o.castShadow = false; } }); this.onSplat = null; this.place(0);
   }
 
@@ -88,11 +92,26 @@ export class Taco {
 
   place(g) { this.bend(g); this.bent = g; }
 
+  /** How high the fallen shell is, `z` metres out from the wall: what comes out runs over it and off its edge. */
+  under(z) { const { y, z: Z } = this.tip; for (let j = 1; j <= this.M; j++) if (Z[j] >= z) { const t = (z - Z[j - 1]) / (Z[j] - Z[j - 1] || 1); return z < 0 ? 0 : y[j - 1] + (y[j] - y[j - 1]) * t; } return 0; }
+  /** The flood, `t` seconds after the shell began to give: how far out it has got, and its height and half width anywhere. */
+  flood(t) {
+    const tz = Math.max(...this.tip.z), ty = this.tip.y[this.M], run = 0.03 + 3.3 * (1 - Math.exp(-t * 0.95)) * Math.min(1, t * 2), reach = Math.min(run, tz * 0.94 + Math.max(0, 3.3 - tz) * ease(0.5, 0.1, ty)), shell = (z) => HALF * 1.04 * Math.max(0.1, 1 - clamp(z / tz) ** 3.2) ** 0.4;
+    const full = 2.02 * Math.exp(-Math.max(0, t - 0.35) * 0.6), left = 0.055 + 0.05 * Math.exp(-t * 0.2); return { reach, high: (z) => { const k = clamp(z / reach), end = Math.sqrt(Math.max(0, 1 - k ** 5)); return z < 0 ? (full * (1 - 0.1 * Math.min(1, -z)) + left) : ((full * Math.exp(-z * (1.5 + 0.25 * t)) + 0.14 * Math.exp(-t * 0.16) * k + left) * end); }, up: ty, tz, half: (z) => Math.min(z > 0 && z < tz && this.under(z) > 0.14 ? shell(z) : 9, (z < 0 ? HALF * (0.98 + 0.1 * z) : HALF * 0.96 + 0.62 * (1 - Math.exp(-z * 0.9)) * Math.min(1, t * 0.5)) * (z > 0 ? Math.sqrt(Math.max(0.02, 1 - clamp(z / reach) ** 7)) : 1)) };
+  }
+  gush(dt, T, gape) {
+    const on = gape > 0.015; for (const m of [this.slurry, this.grease, this.meatballs]) m.visible = on; if (!on) return; if (gape > 0.44) this.ran += dt; const t = this.ran, f = this.flood(t), n = 45, w = this.calm ? 0.3 : 1, S = this.slurry.geometry.attributes.position, G = this.grease.geometry.attributes.position; let q = 0;
+    for (let j = 0; j <= 70; j++) { const v = j / 70, z = v < 0.22 ? -1.5 + (v / 0.22) * 1.5 : f.reach * ((v - 0.22) / 0.78) ** 0.9, h = f.high(z), half = f.half(z), low = this.under(z), base = low > 0.02 ? (low + 0.1) * Math.min(1, z * 5) : 0; for (let i = 0; i < n; i++, q++) { const u = (i / (n - 1)) * 2 - 1, e = Math.sqrt(Math.max(0, 1 - Math.abs(u) ** (z < 0 ? 9 : 3.2))), ooze = 1 + w * (0.13 * Math.sin(u * 7 + z * 5 - t * 2.6) + 0.1 * Math.sin(u * 13 - z * 9 + t * 1.7) + 0.05 * Math.sin(u * 29 + z * 21 - t * 3)), x = u * half * (1 + 0.09 * Math.sin(z * 4.3 + (u > 0 ? 1 : 4)) + 0.05 * Math.sin(z * 9.7 + u)), roof = z < 0.12 ? HIGH * 0.985 * Math.max(0, 1 - Math.min(1, Math.abs(x) / HALF) ** 2.7) ** 0.37 : 9, y = Math.max(0.004, Math.min(roof, base * (1 - (1 - Math.min(1, e * 1.6)) * ease(0.45, 0.15, low)) + h * e * ooze * (base > 0.4 && z > 0 ? 0.55 : 1))); S.setXYZ(q, x, y, z); G.setXYZ(q, x * 1.03, y + (0.012 + 0.03 * e) * (h > 0.02 ? 1 : 0), z * 1.02 + 0.02); } }
+    S.needsUpdate = G.needsUpdate = true; this.slurry.geometry.computeVertexNormals(); this.grease.geometry.computeVertexNormals();
+    const m = new THREE.Matrix4(), p = new THREE.Vector3(), r = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(); this.lumps.forEach((o, i) => { const go = Math.max(0, t - o.late * 3.2), far = -0.9 + (f.reach + 0.75) * (1 - Math.exp(-go * 0.8)) * (0.45 + 0.55 * (1 - o.late * 0.6)), z = Math.min(far, f.reach - o.size * 0.4), lie = clamp((z - 0.4) / 1.2), y = Math.max(o.size * 0.3, (z > 0 ? this.under(z) + 0.05 : 0) + f.high(z) * (0.9 - 0.25 * Math.abs(o.side)) + o.size * 0.12), roll = o.roll * (1 - Math.exp(-go * 0.8)); m.compose(p.set(o.u * f.half(z) * 0.92, y, z), r.setFromEuler(e.set(o.a[0] + roll, o.a[1], o.a[2] + roll * o.side * 0.4)), s.set(o.size, o.size * (1 - 0.25 * lie), o.size)); this.meatballs.setMatrixAt(i, m); }); this.meatballs.instanceMatrix.needsUpdate = true;
+  }
+
   /** `grown`, `gape`: from the shop's rules, 0 to 1. */
   update(dt, T, grown, gape) {
     const show = grown > 0; this.group.visible = show; this.plug.visible = grown < 1; for (const l of this.lamps) l.power = 0; const dark = grown * (this.calm ? 0.55 : 0.5 + 0.16 * Math.sign(Math.sin(T * 13) + Math.sin(T * 5.7) - 1.1)); for (const { l, power } of this.others) l.power = power * (1 - dark); if (!show) return; this.time.value = this.calm ? T * 0.35 : T;
     const k = ease(0, 1, grown) * (1 + 0.09 * Math.sin(grown * 19) * (1 - grown)), slow = 0.02 + 0.98 * k; this.swell.scale.set(slow, slow * (0.92 + 0.08 * grown), 0.25 + 0.75 * k); this.swell.position.set(0, (1 - slow) * 0.95 * (1 - ease(0.6, 1, grown)), 0.012 * (1 - grown)); this.throat.visible = gape > 0;
     if (gape !== this.bent) this.place(gape); const flick = this.calm ? 0.9 : 0.75 + 0.25 * Math.sin(T * 31) * Math.sin(T * 17.3) + 0.12 * Math.sin(T * 71); this.on.value = gape * flick; this.lamps[0].power = 5.5 * ease(0.1, 0.8, gape) * flick; this.lamps[1].power = 2.4 * grown;
+    this.gush(dt, T, gape);
     const m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), shake = gape > 0 ? 0 : grown >= 1 ? 1 : 0;
     for (const b of this.bits) {
       if (gape > b.go && b.t < 0 && !b.stays) { b.t = 0; Object.assign(b, { px: b.x, py: b.y, pz: b.z + 0.1, vy: 0.3 }); }
@@ -105,7 +124,7 @@ export class Taco {
     const wetness = ease(0.3, 1, gape); this.pool.visible = wetness > 0; this.pool.scale.set(0.3 + 0.7 * wetness, 1, 0.3 + 0.7 * wetness);
   }
 
-  reset() { for (const b of this.bits) { b.t = -1; b.down = 0; } for (const o of this.strands) o.gone = 0; this.place(0); this.group.visible = false; this.plug.visible = true; for (const l of this.lamps) l.power = 0; }
+  reset() { for (const b of this.bits) { b.t = -1; b.down = 0; } for (const o of this.strands) o.gone = 0; this.ran = 0; this.place(0); this.group.visible = false; this.plug.visible = true; for (const l of this.lamps) l.power = 0; }
 }
 
 /** What it sounds like, for the sound in fx/audio.js. */
@@ -114,6 +133,7 @@ export const TACO_SOUNDS = {
   swell: (s) => { s.slide('sine', 31, 58, 0.5, 3.4, 0, 0, 1.2); s.slide('sawtooth', 46, 71, 0.05, 3.2, -0.2, 0.2, 1.4); wet(s, 16, 3.2, 0.5, 0.8); for (let i = 0; i < 7; i++) s.burst(s.brown, 'lowpass', 300 + 90 * i, 120, 0.5, 0.5, -0.2, 0.15, i * 0.45); },
   shiver: (s) => { for (let i = 0; i < 9; i++) s.slide('triangle', 66 + (i % 2) * 7, 50, 0.13, 0.14, -0.2, i * 0.15, 0.02); s.burst(s.white, 'bandpass', 500, 260, 0.35, 1.3, -0.2, 0.5); }, // a long breath in
   split: (s) => { s.burst(s.white, 'bandpass', 420, 2600, 0.9, 1.5, -0.2, 0.5); s.burst(s.brown, 'lowpass', 700, 90, 1.6, 1.3, -0.2, 0.02); wet(s, 26, 1.6, 0.9); s.slide('sawtooth', 92, 38, 0.1, 1.8, -0.2, 0, 0.1); },
+  flood: (s) => { s.burst(s.brown, 'lowpass', 900, 160, 2.2, 3.6, -0.2, 0.12); s.burst(s.white, 'bandpass', 260, 900, 0.8, 2.8, -0.2, 0.3); for (let i = 0; i < 26; i++) { const f = 70 + Math.random() * 150; s.slide('sine', f, f * (1.6 + Math.random()), 0.24, 0.1 + Math.random() * 0.16, -0.3 + Math.random() * 0.3, Math.random() * 4.6, 0.012); } wet(s, 34, 5, 0.9, 0.55); }, // a blocked drain letting go
   spill: (s) => { wet(s, 46, 2.6, 1.05, 0.75); for (let i = 0; i < 6; i++) s.burst(s.white, 'bandpass', 700 + i * 120, 2300, 0.5, 0.42, -0.25, 0.3, 0.3 + i * 0.36); }, // slurping
   open: (s) => { s.burst(s.brown, 'lowpass', 260, 60, 2, 0.7, -0.2, 0.004); s.slide('sine', 96, 41, 0.55, 1.6, -0.2, 0.1, 0.1); wet(s, 14, 2.4, 0.6, 0.7); },
   splat: (s, size) => { const f = 900 - size * 4200; s.burst(s.white, 'lowpass', Math.max(300, f) * 3, 180, 0.45, 0.09, -0.25, 0.002); s.burst(s.brown, 'lowpass', 300, 70, 0.6, 0.12, -0.25, 0.002); s.slide('sine', 260, 95, 0.1, 0.09, -0.25, 0.01, 0.004); },

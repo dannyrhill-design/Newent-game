@@ -24,7 +24,7 @@ export const LINES = {
 
 const KEY = 'newent-kebab', kept = { read() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* private browsing */ } } };
 /** Seconds: the flesh swells out of the wall, waits, and gives way. */
-export const TACO = { grow: 3.4, wait: 1.5, open: 4.2 };
+export const TACO = { grow: 3.4, wait: 1.5, open: 5.2 };
 
 export class KebabHouse {
   /** `ready()`: may it open at all yet? `random` picks the three dishes. */
@@ -42,7 +42,7 @@ export class KebabHouse {
   /** The door in the wall. `grown` and `gape` run from 0 to 1. */
   get grown() { return this.t < 0 ? 0 : Math.min(1, this.t / TACO.grow); }
   get gape() { return this.t < 0 ? 0 : Math.min(1, Math.max(0, (this.t - TACO.grow - TACO.wait) / TACO.open)); }
-  update(dt) { if (this.t < 0) return; const was = this.t; this.t += dt; for (const [name, at] of [['swell', 0.01], ['shiver', TACO.grow], ['split', TACO.grow + TACO.wait], ['spill', TACO.grow + TACO.wait + TACO.open * 0.35], ['open', TACO.grow + TACO.wait + TACO.open]]) if (was < at && this.t >= at) this.onMoment?.(name); }
+  update(dt) { if (this.t < 0) return; const was = this.t; this.t += dt; for (const [name, at] of [['swell', 0.01], ['shiver', TACO.grow], ['split', TACO.grow + TACO.wait], ['flood', TACO.grow + TACO.wait + TACO.open * 0.44], ['spill', TACO.grow + TACO.wait + TACO.open * 0.35], ['open', TACO.grow + TACO.wait + TACO.open]]) if (was < at && this.t >= at) this.onMoment?.(name); }
 
   /** Has somebody at x, z in the room walked into it? */
   entered(x, z) { return this.gape >= 1 && x < -KEBAB.w / 2 + 0.95 && Math.abs(z - INSIDE.taco.z) < INSIDE.taco.half; }
