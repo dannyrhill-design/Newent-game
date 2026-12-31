@@ -30,9 +30,12 @@ SPOTS.glam = [
   { id: 'dj', kind: 'stand', x: 11.4, z: -26.95, y: 0.5, face: OUT },
 ];
 
+SPOTS.kebab = [{ id: 'attendant', kind: 'stand', x: 0.35, z: -5.2, y: 0, face: OUT }];
+
 /** Who is in tonight: the places that have somebody in them, one model each in public/models/people. */
 export const CAST = {
   roadhouse: ['singer', 'guitar', 'keys', 'drums', 'booth-1', 'booth-2', 'stool-1', 'table-1', 'floor', 'barman', 'booth-3', 'stool-2', 'table-2', 'corner', 'curtain'],
+  kebab: ['attendant'],
   gastro: ['barman', 'stool-1', 'stool-2', 'wall-1', 'wall-2', 'front', 'middle-1', 'middle-2', 'floor', 'chef', 'wall-3', 'burner', 'middle-3', 'middle-4'],
   tavern: ['hearth-1', 'hearth-2', 'long-1', 'long-2', 'settle', 'keeper', 'front-1', 'side-2', 'fireside', 'side-1', 'front-2', 'bar', 'long-3', 'hearth-3'],
 };

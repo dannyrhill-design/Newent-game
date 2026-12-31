@@ -35,6 +35,8 @@ const CLOSES = [[-52, 44], [58, 44], [58, 66], [48, 118], [-52, 118]];
 
 /** Paths laid across the joins, in the game's own places. */
 const JOINS = [
+  // from the end of Cheapside to the door of the Kebab House
+  [[60.8, -21.5], [62.3, -19.5], [64.6, -16.4]],
   // from the forest and the streets to the lake's south shore
   [[-40, -232], [-42, -243]], [[-3, -215], [-4, -228], [-2, -243]], [[23, -210], [22, -226], [27, -242]], [[47, -205], [58, -216], [70, -224]], [[127, -168], [134, -176], [139, -186]],
   [[-118, -240], [-104, -237]], [[-118, -240], [-132, -236], [-155, -234]],

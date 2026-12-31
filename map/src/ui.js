@@ -81,8 +81,8 @@ export function bindUI() {
     saved: (words = '', more = '') => { const s = $('#saved'), [p, small] = s.children; if (p.textContent !== words) p.textContent = words; if (small.textContent !== more) small.textContent = more; if (words) s.offsetWidth; s.classList.toggle('on', !!words); s.classList.toggle('done', !!more); },
     collection: openShelf, collected: (n) => { for (const b of document.querySelectorAll('.finds')) b.textContent = `Collection, ${n}`; },
     /** What you can ask the Beast: `list` of { id, asks }. `f` is called with the id of the one chosen, or null for none. An empty list takes the questions away. */
-    questions: (list, f) => {
-      const q = $('#questions'), row = q.querySelector('ol'); asking = list?.length ? { list, f } : null; q.hidden = !asking; if (!asking) return;
+    questions: (list, f, title = 'Ask the Beast') => {
+      const q = $('#questions'), row = q.querySelector('ol'); asking = list?.length ? { list, f } : null; q.hidden = !asking; if (!asking) return; q.querySelector('h2').textContent = title; q.querySelector(':scope > button').hidden = title === 'Salad?';
       row.replaceChildren(...list.map(({ id, asks }, i) => { const li = document.createElement('li'), b = document.createElement('button'), k = document.createElement('kbd'); b.type = 'button'; k.textContent = i + 1; b.append(k, asks); b.onclick = () => chosen(id); li.append(b); return li; })); q.querySelector(':scope > button').onclick = () => chosen(null); row.querySelector('button').focus({ preventScroll: true });
     },
     /** Life: how much, how much it just moved by (0 for no show of it), and whether something is drinking it. */

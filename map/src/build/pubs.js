@@ -7,6 +7,8 @@ import { furniture, picture, room as inner } from './furnish.js';
 import { candle, floor } from './interiors.js';
 import { siteOf } from './venues.js';
 import { club } from './club.js';
+import { kebab } from './kebab.js';
+import { KEBAB } from '../world/kebab.js';
 import { hang } from './portraits.js';
 
 /**
@@ -21,12 +23,12 @@ const N = Math.PI, E = -Math.PI / 2, W = Math.PI / 2, mul = (c, k) => c.map((v) 
 /** Build all three. Returns their groups, each hidden from the town's camera, with their lamps in town metres. */
 export function pubs(doors, terrain, physics, signs, mats) {
   const apart = { addBox: (o) => physics.addBox({ ...o, pocket: true }), addFloor: (o) => physics.addFloor({ ...o, pocket: true }), addRoom: (o) => physics.addRoom({ ...o, pocket: true }) }, out = {};
-  for (const p of POCKETS) {
+  for (const p of [...POCKETS, KEBAB]) {
     const at = doors[p.id], s = siteOf({ x: at.x, z: at.z, dx: 1, dz: 0, room: p.name }, p.up, terrain, apart, signs), b = new Batch(), lamps = [], half = p.w / 2, d = p.door;
     // walls you can't walk through, with a gap for the way out
     s.solid(-half - 1, -half, -p.d - 1, 1, -2, 12); s.solid(half, half + 1, -p.d - 1, 1, -2, 12); s.solid(-half, half, -p.d - 1, -p.d, -2, 12); s.solid(-half, d.x - d.w / 2, 0, 1, -2, 12); s.solid(d.x + d.w / 2, half, 0, 1, -2, 12); s.solid(d.x - 2, d.x + 2, 1, 2, -2, 12); s.room(-half, half, -p.d, 1, 0, p.h + 4);
     const lamp = (x, y, z, colour, power, reach, more = {}) => lamps.push({ x: at.x + x, y: p.up + y, z: at.z + z, colour, power, reach, ...more, ...(more.to && { dir: new THREE.Vector3(more.to[0] - x, more.to[1] - y, more.to[2] - z).normalize().toArray() }) });
-    b.frame(s.local); const made = { roadhouse, tavern, gastro, glam: club }[p.id](b, s, p, lamp), portraits = hang(b, s, p, frameAt), g = b.build(mats), k = made.key; if (portraits.length) { const wall = new THREE.Group(); wall.position.set(at.x, p.up, at.z); wall.add(...portraits); g.add(wall); } g.traverse((o) => { o.layers.set(ROOM_LAYER); if (/^(neon|fire|flame|ember|void|leaded|glass|video|mirror|glitter|rain|portrait)$/.test(o.name)) o.castShadow = false; if (o.name === 'fire') o.renderOrder = 3; });
+    b.frame(s.local); const made = { roadhouse, tavern, gastro, glam: club, kebab }[p.id](b, s, p, lamp), portraits = hang(b, s, p, frameAt), g = b.build(mats), k = made.key; if (portraits.length) { const wall = new THREE.Group(); wall.position.set(at.x, p.up, at.z); wall.add(...portraits); g.add(wall); } g.traverse((o) => { o.layers.set(ROOM_LAYER); if (/^(neon|fire|flame|ember|void|leaded|glass|video|mirror|glitter|rain|portrait)$/.test(o.name)) o.castShadow = false; if (o.name === 'fire') o.renderOrder = 3; });
     out[p.id] = { group: g, portraits, lamps, fill: made.fill, haze: made.haze, show: made.show, key: { ...k, at: [at.x + k.at[0], p.up + k.at[1], at.z + k.at[2]], to: [at.x + k.to[0], p.up + k.to[1], at.z + k.to[2]] } };
   }
   return out;
