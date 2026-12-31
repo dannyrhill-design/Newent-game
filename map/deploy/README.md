@@ -35,7 +35,9 @@ domain as a new site with a Play button on its front page; how to run it is at i
 
 ## The totals on the About page
 
-`newent-count/index.php` counts games played, endings seen, catacombs entered and catacombs completed. Put the folder in
-WordPress's web root, beside `play`, and let the web server write in it. It makes its own `totals.php` there on the first
-request. It answers only at `thenewenthorror.uk`. Without it the game works the same, and the About page shows no totals.
-To look: `https://thenewenthorror.uk/newent-count/index.php`. Back up `totals.php` with the rest; deleting it starts from zero.
+`newent-count/` counts how the games go and holds the rules that can be changed without a new version: `index.php` is what the
+game asks and tells, `admin.php` is the owner's page with the figures and the settings, and `store.php` is what they share. Put the
+folder in WordPress's web root, beside `play`, and let the web server write in it. It makes its own `totals.php` and `settings.php`
+there. It answers only at `thenewenthorror.uk`. Without it the game works the same, with its own rules, and the About page shows no totals.
+The owner's page, `https://thenewenthorror.uk/newent-count/admin.php`, uses WordPress's sign-in and opens only for an administrator
+of the whole network. Back up `totals.php` and `settings.php` with the rest; deleting them starts from zero, or from the game's own rules.
