@@ -1377,7 +1377,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 378 automatic tests in about half a minute. All of them passed on 31 December 2026.
+`npm test` in `map/` runs 381 automatic tests in about half a minute. All of them passed on 31 December 2026.
 
 | Covers | Examples |
 |---|---|
@@ -1543,7 +1543,7 @@ Counted on 31 December 2026 for version 2.0.
 | AI tokens | About 1.69 billion in 42 working sessions: 1.59 billion rereading, 83 million newly stored, 5.6 million new and 10.9 million written. Sessions on the owner's own computers are not counted |
 | Code | About 46,700 lines: 26,300 JavaScript, 18,400 Python, 1,900 other |
 | Commits | About 440 |
-| Automatic tests | 378 |
+| Automatic tests | 381 |
 
 **Disk space**
 

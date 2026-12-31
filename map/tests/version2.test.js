@@ -4,7 +4,10 @@ import fs from 'node:fs';
 import { LIMITS, TUNING, tune, tuneFrom, inWords } from '../src/tuning.js';
 import { RULES } from '../src/life.js';
 import { Quest } from '../src/quest.js';
-import { winning } from '../src/world/wins.js';
+import { ENDINGS, winning } from '../src/world/wins.js';
+import { SCENES, after } from '../src/world/scenes.js';
+import { asked, isSaved, shown } from '../src/world/saved.js';
+import { PUZZLES } from '../src/world/lobbies.js';
 
 const store = (o = null) => ({ read: () => o, write: (v) => { o = structuredClone(v); } }), here = (f) => new URL(`../${f}`, import.meta.url);
 
@@ -33,5 +36,15 @@ test('there is a portrait for every bar, and each photographer is named', () => 
 
 test('the scene in which you are taken plays, though the game under it is stopped', () => {
   const s = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), take = s.slice(s.indexOf('takeMe = ('), s.indexOf('takeMe = (') + 900); assert.match(take, /freeze\(true\)/); const gate = /const frame = \(now\) => \{\s*if \((.*?)\) \{ last = now; return; \}/.exec(s)[1];
-  const stopped = new Function('game', 'claimed', 'ui', `return !!(${gate})`), ui = { howto: { open: false } }; assert.equal(stopped({}, { on: false }, ui), true); assert.equal(stopped(null, { on: false }, ui), false); assert.equal(stopped({}, { on: true }, ui), false, 'or it hangs at its first picture');
+  const stopped = (game, claimed, ui) => new Function('game', 'claimed', 'ui', 'keepsake', 'ordering', `return !!(${gate})`)(game, claimed, ui, { on: false }, false), ui = { howto: { open: false } }; assert.equal(stopped({}, { on: false }, ui), true); assert.equal(stopped(null, { on: false }, ui), false); assert.equal(stopped({}, { on: true }, ui), false, 'or it hangs at its first picture');
+});
+
+test("every cut scene is on the owner's list, opens by itself, and goes back to where it was opened from", () => {
+  const list = JSON.parse(fs.readFileSync(here('public/scenes.json'), 'utf8')), ids = list.map((o) => /^\.\/(catacombs\.html)?\?show=([a-z0-9-]+)$/.exec(o.page)[2]); assert.deepEqual([...ids].sort(), [...SCENES, ...ENDINGS, 'saved', 'triumph', 'failure'].sort());
+  for (const o of list) { assert.ok(o.group && o.name && o.note); if (!o.page.includes('catacombs')) { const search = `?show=${/show=(.*)/.exec(o.page)[1]}`; assert.ok(shown({ search })); assert.ok(asked({ search })); } } for (const id of SCENES) { assert.equal(asked({ search: `?show=${id}` }), 'scene'); assert.equal(isSaved('scene', { saved: true }), false); } for (const p of PUZZLES) assert.ok(SCENES.includes(`flower-${p.id}`));
+  assert.equal(after({ search: '?show=death&back=admin' }), '/newent-count/admin.php#scenes'); assert.equal(after({ search: '?show=death&back=https://elsewhere.example' }), './endings.html');
+});
+
+test('time never runs backwards, or the taco door would stop for good at its first moment', () => {
+  assert.match(fs.readFileSync(here('src/main.js'), 'utf8'), /const raw = Math\.max\(0, now - last\) \/ 1000/);
 });

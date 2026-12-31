@@ -72,7 +72,7 @@ async function start() {
   keeper.places.get(first).seen = true; keeper.update(0, player.pos); view.fade = 0; screen.place(plan.rooms[first].name); screen.ready(!!kept, ALONE && 'Show the ending'); if (straight) setTimeout(() => { screen.go(); screen.note(kept ? 'You serve Him still. The hour goes on.' : `You serve Him now. Seven vials of blood lie hidden in eighty rooms. Find them within ${game.left === 3600 ? 'the hour' : inWords(game.left)}, and He will rise.`, 9); }, 60); const chart = new Chart(plan, seen, screen.canvas());
 
   const pace = { sum: 0, n: 0 }; // a picture the machine can't keep up with is drawn smaller
-  function frame(now, dt = Math.min(0.1, (now - last) / 1000 || 0)) {
+  function frame(now, dt = Math.min(0.1, Math.max(0, now - last) / 1000 || 0)) {
     if (!running) return; if (!TEST || !params.has('stop')) requestAnimationFrame(frame); last = now; const playing = screen.is('playing') && !over, real = dt; dt = Math.min(dt, 0.05); time += dt;
     if (playing) { left -= real; if (left <= 0) { left = 0; screen.clock('0:00', true); return void ending('failure'); } if (Math.floor(left) !== Math.floor(left + real)) { screen.clock(clock(left), left < LATE); if (left < LATE && left + real >= LATE) { films.prepare('failure', how()); screen.note('Five minutes are left.', 6); sound.make('late'); } } if (time - savedAt > 20) keep(); }
     if (hop) { hop += dt; } player.held = over; player.update(dt); if (hop) { const h = up * hop - 4.9 * hop * hop; if (h <= 0) { hop = 0; } else view.camera.position.y += h * 0.8; }
