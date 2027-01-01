@@ -18,6 +18,7 @@
   <header><h1 aria-label="The Newent Horror"><span>The Newent</span><span>Horror</span></h1><p>The town and its lake, some time after everyone left.</p></header>
   <div id="load"><span id="status" role="status">Finding the way</span><i><b id="bar"></b></i></div>
   <section id="others" aria-labelledby="othersays" hidden><h2 id="othersays"></h2><p></p><button type="button">Yes, search</button><button type="button">Not now</button></section>
+  <p class="flashes"><b>Warning: flashing lights.</b> This game has lightning, disco lights and a strobe. If flashing lights affect you, turn on Steady lights, under More options, before you start.</p>
   <div class="front">
     <div class="go"><button id="enter">Start</button><button id="newer" type="button" hidden>Load the new version<small>What you have found is kept.</small></button><button id="again" type="button" hidden>Restart</button><small id="lose" role="status"></small><button id="help" type="button">How to play</button><button id="who" type="button">About the game</button></div>
     <div class="set">
@@ -36,7 +37,7 @@
       <label>Look speed<input type="range" name="sensitivity" min="0.3" max="2.5" step="0.1"></label>
       <label id="detail">Desktop detail<select name="detail"><option value="medium">Standard</option><option value="high">High</option><option value="ultra">Ultra, for a strong graphics card</option></select></label>
     </div>
-    <label class="check"><input type="checkbox" name="calm"><span>Steady lights<small>Street lamps stop flickering, and the walls of the church stop moving. Turn this on if flicker or movement affects you.</small></span></label>
+    <label class="check"><input type="checkbox" name="calm"><span>Steady lights<small>Street lamps stop flickering, the strobe in the Food Fight is off, and the walls of the church stop moving. Turn this on if flashing, flicker or movement affects you. It calms the flashes, but can't promise that none are left.</small></span></label>
     <label class="check touch"><input type="checkbox" name="steer"><span>One-thumb walking<small>The joystick turns you as you walk. Turn this off to sidestep with it and look with your other thumb.</small></span></label>
     <label class="check touch"><input type="checkbox" name="flip"><span>Reverse looking around<small>Drag left to turn right, and up to look down, as if you were pulling the picture along.</small></span></label>
     <label class="check touch"><input type="checkbox" name="swap"><span>Joystick on the right<small>The joystick and the buttons change sides, in town and on the pub machines.</small></span></label>

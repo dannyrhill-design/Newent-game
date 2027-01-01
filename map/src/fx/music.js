@@ -35,7 +35,7 @@ export class Music extends Instruments {
     const gain = (v) => { const g = ctx.createGain(); g.gain.value = v; return g; };
     // a gentle ceiling, apart from the other sounds so footsteps don't pump the music
     const ceiling = ctx.createDynamicsCompressor(); ceiling.threshold.value = -12; ceiling.knee.value = 12; ceiling.ratio.value = 4; ceiling.attack.value = 0.05; ceiling.release.value = 0.6;
-    this.master = gain(0); this.speech = gain(1); this.speech.connect(this.master).connect(ceiling).connect(destination);
+    this.master = gain(0); this.speech = gain(1); this.speech.connect(this.master).connect(ceiling).connect(destination); this.rest = (on) => (on ? ceiling.disconnect() : ceiling.connect(destination));
     this.master.gain.setTargetAtTime(volume ** 1.5, ctx.currentTime, 2.5);
 
     // the town's music and the pubs' go through a door each, with their echoes, and only one is ever open

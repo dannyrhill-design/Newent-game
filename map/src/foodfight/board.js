@@ -11,16 +11,19 @@ export class Board {
   }
   scores(all, leader) { for (const f of all) { const r = this.rows[f.id]; if (r.n.textContent !== `${f.score}`) { r.n.textContent = f.score; r.li.classList.remove('pop'); void r.li.offsetWidth; r.li.classList.add('pop'); } [...r.pips.children].forEach((u, i) => u.classList.toggle('won', i < f.wins)); r.li.classList.toggle('first', f === leader); } }
   time(s) { const n = Math.max(0, Math.ceil(s)), t = `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; if (this.clock.textContent !== t) this.clock.textContent = t; this.clock.classList.toggle('low', n <= 10); }
+  /** What the Forsaken has changed, under the clock for as long as it lasts. `hot`: what is in your hand is about to go. */
+  twist(name = '') { this.clock.dataset.twist = name; }
+  hot(on) { this.hands.classList.toggle('hot', on); }
   hand(hands) { const k = hands.join(); if (k === this.held) return; this.held = k; this.hands.textContent = hands.length ? hands.map((f) => FOOD[f]).join(' ') : ''; this.hands.classList.toggle('none', !hands.length); this.hands.dataset.says = hands.length ? (this.touch ? '' : 'Space to throw') : 'Run to a table for food'; this.throw.hidden = !this.touch || !hands.length; }
   shout(text, small = '', long = 2) { this.big.textContent = text; this.small.textContent = small; for (const e of [this.big, this.small]) { e.classList.remove('on'); void e.offsetWidth; if (e.textContent) e.classList.add('on'); } this.till = long; }
-  says(id, line, long) { const q = this.bubbles[id]; q.textContent = SAYS[line]; q.t = Math.max(1.3, long + 0.3); }
+  says(id, line, long) { const q = this.bubbles[id]; q.textContent = SAYS[line] ?? line; q.t = Math.max(1.3, long + 0.3); }
   /** Food in your eyes. */
   splat(colour) {
     const one = (x, y, r) => { const n = 96, k = Math.random() * 9, p = Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, q = r * (0.74 + 0.17 * Math.sin(a * 5 + k) + 0.12 * Math.sin(a * 8 + k * 2)); return `${(x + Math.cos(a) * q).toFixed(1)},${(y + Math.sin(a) * q * (Math.sin(a) > 0.5 ? 1.35 : 1)).toFixed(1)}`; }); return `<polygon points="${p.join(' ')}"/>` + Array.from({ length: 5 }, () => { const a = Math.random() * 7, d = r * (1.1 + Math.random() * 0.5); return `<circle cx="${(x + Math.cos(a) * d).toFixed(1)}" cy="${(y + Math.sin(a) * d).toFixed(1)}" r="${(r * (0.05 + Math.random() * 0.1)).toFixed(1)}"/>`; }).join(''); };
     const all = Array.from({ length: 4 }, (_, i) => one([24, 74, 58, 12][i] + Math.random() * 10 - 5, [30, 62, 20, 72][i] + Math.random() * 10 - 5, 9 + Math.random() * 9)).join(''); this.goo.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" fill="${colour}" stroke="#1a0d22" stroke-width=".6" stroke-linejoin="round">${all}</svg>`; this.goo.classList.remove('on'); void this.goo.offsetWidth; this.goo.classList.add('on');
   }
   /** `where(id)`: that one's head on the screen, or null. */
-  update(dt, where, aiming) { if (this.till > 0 && (this.till -= dt) <= 0) { this.big.classList.remove('on'); this.small.classList.remove('on'); } this.cross.classList.toggle('off', !aiming); for (const [id, q] of Object.entries(this.bubbles)) { q.t -= dt; const p = q.t > 0 ? where(id) : null; q.classList.toggle('on', !!p); if (p) q.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -100%) scale(${p.k.toFixed(3)})`; } }
+  update(dt, where, aiming) { if (this.till > 0 && (this.till -= dt) <= 0) { this.big.classList.remove('on'); this.small.classList.remove('on'); } this.cross.classList.toggle('off', !aiming); const loud = this.till > 0 && this.big.textContent && !this.box.classList.contains('watch'); /* one thing to read at a time */ for (const [id, q] of Object.entries(this.bubbles)) { q.t -= dt; const p = q.t > 0 && !loud ? where(id) : null; q.classList.toggle('on', !!p); if (p) q.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -100%) scale(${p.k.toFixed(3)})`; } }
   mark(on) { this.cross.classList.toggle('on', on); } hit() { this.cross.classList.remove('hit'); void this.cross.offsetWidth; this.cross.classList.add('hit'); }
   dispose() { this.box.remove(); }
 }

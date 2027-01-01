@@ -4,7 +4,7 @@
 |---|---|
 | **Game** | The Newent Horror (Danny's name, 25 December 2026; "Welcome To Newent" before that; package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration and puzzles in a web browser |
-| **Version described** | 2.1.0, 1 January 2027 |
+| **Version described** | 2.2.0, 1 January 2027 |
 | **Status** | **Live**, at [thenewenthorror.uk](https://thenewenthorror.uk/play/). The game is complete from beginning to end: the town, five puzzles, five endings, the catacombs below with two endings of their own, and the Food Fight. Films made beforehand will take the place of the game's own cut scenes one at a time, as they are finished |
 
 This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
@@ -993,15 +993,34 @@ A game inside the game, reached through the kebab shop. Everything in it is draw
 
 ![The Food Fight with the lights down](pictures/food-fight.jpg)
 
-**The hall** is a banqueting hall in white and gold, with tables of food all round and things to hide behind in the middle: banquet tables thrown on their sides, with their cloths hanging off and the dinner on the floor, a glass swan, a piano. From the painted ceiling hangs a chandelier that is half Louis XIV and half blown glass, with disco lights and mirror balls inside it. When a round starts the daylight goes and it turns into a club, with "The Taste" and "Minky Music" in laser light on the walls. People dance on the balconies and cheer at what happens. On a throne at the far end sits the Forsaken as a cartoon would have him, clapping in time with the music. He laughs when somebody is hit, and laughs loudest when a round is over. He takes no part. The music is a long track by DJ T-Rex, begun at a different place each time.
+**The hall** is a banqueting hall in white and gold, with tables of food all round and things to hide behind in the middle: banquet tables thrown on their sides, with their cloths hanging off and the dinner on the floor, a glass swan, a piano. From the painted ceiling hangs a chandelier that is half Louis XIV and half blown glass, with disco lights and mirror balls inside it. When a round starts the daylight goes and it turns into a club, with "The Taste" and "Minky Music" in laser light on the walls. The balconies are empty but for the DJ: a crowd danced and cheered there until version 2.2, and the work of its noise made the sound stutter on phones. On a throne at the far end sits the Forsaken as a cartoon would have him, clapping in time with the music. He laughs when somebody is hit, and laughs loudest when a round is over. He takes no side, but it is worth hitting him: see below. The music is a long track by DJ T-Rex, begun at a different place each time.
 
-**The welcome.** The static clears on a turn round the hall: the crowd on the balconies, the four, the Forsaken laughing. A booming, cheerful voice says "Hey gang! Please welcome DJ T-Rex!!", he throws both arms up, his record starts, and the camera swoops down to where you stand. 12 seconds; space or a tap, twice, skips it.
+**The welcome.** The static clears on a turn round the hall, then the four, the Forsaken laughing. A booming, cheerful voice says "Hey gang! Please welcome DJ T-Rex!!", he throws both arms up, his record starts, and the camera swoops down to where you stand. 12 seconds; space or a tap, twice, skips it.
 
 **DJ T-Rex** is a real person, who made the music and has agreed to be drawn. Dark sunglasses with orange mirrored lenses (no maker's mark on them), very short dark hair, stubble, a white suit with black lapels, gold headphones round his neck. His left arm is a man's. His right is a tyrannosaur's, 24 inches from shoulder to claw, which is his own joke about an injured arm and is to be drawn as the coolest thing about him. He works two turntables, a mixer and a computer with a golden footprint on its lid, on the balcony over the throne, all through the match, and now and then points at the roof.
 
 ![DJ T-Rex at his decks](pictures/dj-t-rex.jpg)
 
-**The rules.** Five of you, each for yourself. Food appears on the tables; run up to it and it is in your hand, two at most. The space bar or a click throws it at the crosshairs. A hit is a point, and whoever is hit falls down for two seconds and has something to say about it. Tables stop food. A table left empty for four seconds fills again. A round is three minutes, most points win it, a drawn round counts for nobody, and three rounds win the game. For fifteen seconds between rounds the winner shows off. Life and the usual screen are put away meanwhile.
+**The rules.** Five of you, each for yourself. Food appears on the tables; run up to it and it is in your hand, two at most. The space bar or a click throws it at the crosshairs. A hit is a point, and whoever is hit falls down for two seconds and has something to say about it, in a speech bubble and not aloud: twelve lines each, none repeated until all have been used. Tables stop food. A table left empty for four seconds fills again. A round is three minutes, most points win it, a drawn round counts for nobody, and three rounds win the game. If nobody has won three after five rounds, the sixth is sudden death: whoever wins it wins everything. It can't be drawn. If it is level when the time is up, it goes on until somebody is in front. For fifteen seconds between rounds the winner shows off. Life and the usual screen are put away meanwhile.
+
+**Hitting the Forsaken.** Once a round, food that hits him, whoever threw it, changes the rules until the round is over. One of ten, at random, and none comes twice until all have been. Its name stays under the clock. In `twists.js`.
+
+| Change | What it does |
+|---|---|
+| Ricochet | A hit bounces on to whoever is nearest: a point for each, two in all |
+| Heavy food | Flies at half the speed |
+| Hot food | Vanishes from your hand if it isn't thrown within five seconds |
+| Strobe | The lights pulse for ten seconds, about once a second |
+| Giant food | Three times the size, and easier to hit with |
+| Custard floor | Nobody can stop or turn quickly |
+| Sugar rush | Everybody runs half as fast again |
+| The Forsaken joins in | He throws at everybody. He scores nothing |
+| Get the leader | Hitting whoever is in front is worth three points |
+| Rubber food | Bounces off walls, floor and furniture, up to three times |
+
+**Flashing lights.** The menu warns of them before the game begins. The strobe is kept slow because flashing three times a second or more can bring on seizures. With Steady lights on, the strobe is a dim light that does not change, and the white flashes in the Food Fight are almost gone.
+
+**Sound.** All sound but the record and the voices is made while you listen. During the Food Fight the town's own wind, music and echoes are disconnected altogether (`rest` in `fx/audio.js`), not just turned down.
 
 **On a phone or tablet** it all goes slower, because thumbs are slower: the four and the flying food at 65% of their speed, you at 80%. The clock, the music and the two seconds on the floor do not change, so a round is still three minutes. A round Throw button appears while there is food in your hand, and only then. A throw that is nearly right is helped onto its target. `TOUCH` in `rules.js`.
 
@@ -1017,7 +1036,7 @@ The four are fair: they see only what is in front of them and not behind a table
 
 **The end.** Win, lose or leave, you are outside the shut shop with full life.
 
-Files, in `map/src/foodfight/`: `rules.js` (the match, no drawing), `hall.js` (the plan), `room.js`, `people.js`, `forsaken.js`, `trex.js`, `dj.js` (him and his decks), `food.js`, `mess.js` (what is drawn), `welcome.js` (the welcome's times and camera), `toon.js`, `ink.js` (the cartoon look), `board.js` (the screen), `sounds.js`, `says.js` (the words). `food-lab.html` shows it alone while working on it and is not part of the built game.
+Files, in `map/src/foodfight/`: `rules.js` (the match, no drawing), `twists.js` (what the Forsaken changes), `hall.js` (the plan), `room.js`, `people.js`, `forsaken.js`, `trex.js`, `dj.js` (him and his decks), `food.js`, `mess.js` (what is drawn), `welcome.js` (the welcome's times and camera), `toon.js`, `ink.js` (the cartoon look), `board.js` (the screen), `sounds.js`, `says.js` (the words). `food-lab.html` shows it alone while working on it and is not part of the built game.
 
 ## 10. Look: light, weather and picture
 
@@ -1517,6 +1536,7 @@ It is served from the owner's own Proxmox server. How to set up such a server is
 | | Looking for another ending keeps puzzles solved and finds collected |
 | | A page for the owner with counts and settings; no cookies; counting can be turned off |
 | **1 January 2027** | Version 2.1. The kebab shop rebuilt inside and out. The way into the Food Fight is cut through its wall. A welcome to the Food Fight, and DJ T-Rex in person |
+| **1 January 2027** | Version 2.2. The Food Fight without spectators, with smoother sound, ten changes of rules and sudden death. A warning of flashing lights on the menu |
 | | Status "Live". Films go in one at a time, and the game does not wait for them |
 | | The endings made fuller: a castle for the ghost train, its line a ring; dodgems, a waltzer and an octopus in place of the roller coaster; the Onion Fayre crowded in every ending, with llamas; an arm that waves from the lake. The catacombs' failure fades to black before its words, which come one at a time |
 | | The game checks that it is the newest version, and fetches the newest if it isn't |

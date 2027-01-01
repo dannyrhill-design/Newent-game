@@ -1,14 +1,12 @@
-import { ShowSounds } from '../fx/show-sounds.js';
-
 const some = (a, b) => a + Math.random() * (b - a);
-/** All that is heard in the hall: Danny's own record from wherever the needle falls, the balcony, food in flight and food arriving, and what everybody shouts about it. */
+/** All that is heard in the hall: Danny's own record from wherever the needle falls, food in flight and food arriving, and what everybody shouts about it. */
 export class HallSounds {
   constructor(sound, base) {
-    this.sound = sound; this.base = base; this.takes = {}; this.beat = 0; this.low = 0.2; this.t = 0; this.next = 3; const c = (this.c = sound.ctx); this.track = new Audio(`${base}foodfight/trex.mp3`); this.track.loop = true; this.track.preload = 'metadata';
+    this.sound = sound; this.base = base; this.takes = {}; this.beat = 0; this.low = 0.2; this.t = 0; const c = (this.c = sound.ctx); this.track = new Audio(`${base}foodfight/trex.mp3`); this.track.loop = true; this.track.preload = 'metadata';
     // somewhere else in the record each time, but not in its last two minutes
-    const drop = () => { const long = this.track.duration; if (Number.isFinite(long) && long > 200) this.track.currentTime = Math.random() * (long - 120); }; if (this.track.readyState > 0) drop(); else this.track.addEventListener('loadedmetadata', drop, { once: true });
+    const drop = () => { const long = this.track.duration; if (Number.isFinite(long) && long > 200) this.track.currentTime = Math.random() * (long - 120); this.track.preload = 'auto'; }; /* and begin to fetch it there, before it is wanted */ if (this.track.readyState > 0) drop(); else this.track.addEventListener('loadedmetadata', drop, { once: true });
     if (!c) return; this.out = c.createGain(); this.out.connect(sound.cabinet); this.music = c.createGain(); this.music.gain.value = 0; this.tone = c.createBiquadFilter(); this.tone.type = 'lowpass'; this.tone.frequency.value = 700; const src = c.createMediaElementSource(this.track); src.connect(this.tone).connect(this.music).connect(this.out);
-    this.ear = c.createAnalyser(); this.ear.fftSize = 1024; this.ear.smoothingTimeConstant = 0.2; src.connect(this.ear); this.bins = new Uint8Array(this.ear.frequencyBinCount); this.people = new ShowSounds(sound);
+    this.ear = c.createAnalyser(); this.ear.fftSize = 1024; this.ear.smoothingTimeConstant = 0.2; src.connect(this.ear); this.bins = new Uint8Array(this.ear.frequencyBinCount);
   }
   /** The voices, fetched while the first round is announced. */
   async load(ids) { if (!this.c) return; await Promise.all(ids.map(async (id) => { try { const r = await fetch(`${this.base}foodfight/voices/${id}.mp3`); this.takes[id] = await this.c.decodeAudioData(await r.arrayBuffer()); } catch (e) { console.warn('No voice:', id, e); } })); }
@@ -32,12 +30,16 @@ export class HallSounds {
   /** Two very large hands. */
   clap({ k, pan }) { this.puff('bandpass', 1500, 750, 0.55 * k, 0.09, pan); this.puff('bandpass', 620, 380, 0.5 * k, 0.12, pan, 0.006); }
   horn() { for (const f of [311, 392, 466, 622]) for (const d of [0, 0.24, 0.42]) this.note('sawtooth', f, f * 0.995, 0.055, d > 0.3 ? 1.1 : 0.15, (f - 440) / 600, d); }
-  cheer(k = 1, pan = 0) { if (!this.c) return; if (k > 0.6 && this.c.currentTime > (this.quiet || 0)) { this.quiet = this.c.currentTime + 2.2; this.people.cheer(pan); } else this.puff('bandpass', 900, 1300, 0.09 * k, 1.1, pan, 0, 0.25); }
+  /** Something rubber, off a wall. */
+  boing({ k, pan }) { this.note('triangle', 170, 520, 0.3 * k, 0.16, pan); this.note('sine', 520, 240, 0.16 * k, 0.2, pan, 0.12); }
+  /** The rules have just changed: up a crooked stair. */
+  turn() { [196, 277, 370, 523, 740, 1047].forEach((f, i) => this.note('sawtooth', f, f * 1.03, 0.07, 0.14, (i - 2.5) * 0.2, i * 0.055)); }
+  /** It was in your hand a moment ago. */
+  poof() { this.puff('bandpass', 1800, 300, 0.3, 0.3); this.note('sine', 900, 200, 0.1, 0.25); }
   /** `loud`: 0 to 1, the music. `open`: whether it is being played in the room or heard through the floor. */
-  update(dt, volume, { loud = 1, open = 1, crowd = 0.5 } = {}) {
+  update(dt, volume, { loud = 1, open = 1 } = {}) {
     this.t += dt; if (!this.c) { this.track.volume = Math.min(1, volume * loud * 0.6); this.beat = Math.max(0, Math.sin(this.t * 13)) ** 3; return; } const now = this.c.currentTime, talk = now < (this.ducked || 0) ? 0.6 : 1; this.music.gain.setTargetAtTime(volume * loud * talk * 0.75, now, 0.12); this.tone.frequency.setTargetAtTime(open ? 19000 : 520, now, 0.25);
-    this.people.crowd(crowd * 0.32); this.people.update(dt); if ((this.next -= dt) < 0) { this.next = some(3, 8); this.puff('bandpass', 1000, 1400, 0.05, 1.4, some(-0.7, 0.7), 0, 0.4); }
     this.ear.getByteFrequencyData(this.bins); let e = 0; for (let i = 1; i < 4; i++) e += this.bins[i] / 765; this.low += (e - this.low) * Math.min(1, dt * 1.2); const kick = Math.max(0, Math.min(1, (e - this.low * 0.96) * 5)); this.beat = Math.max(this.beat - dt * 3.6, kick, 0);
   }
-  stop() { this.pause(); this.track.removeAttribute('src'); this.track.load(); if (!this.c) return; this.people.stop(0.6); this.out.gain.setTargetAtTime(0, this.c.currentTime, 0.15); setTimeout(() => this.out.disconnect(), 1500); }
+  stop() { this.pause(); this.track.removeAttribute('src'); this.track.load(); if (!this.c) return; this.out.gain.setTargetAtTime(0, this.c.currentTime, 0.15); setTimeout(() => this.out.disconnect(), 1500); }
 }

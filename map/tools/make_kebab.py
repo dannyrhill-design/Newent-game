@@ -20,11 +20,12 @@ SHOP = {
 }
 H, L, E, B, A = ('am_fenrir', 1.0, 1.12), ('am_puck', 1.12, .84), ('af_bella', 1.0, 1.0), ('bm_lewis', .95, 1.42), ('am_onyx', 1.0, 1.04)
 FIGHT = {
-    'horse-hit-1': ('Hay! Watch the mane!', *H), 'horse-hit-2': ('That was completely uncalled foal!', *H), 'horse-hit-3': ('Neigh! Neigh, I say!', *H), 'horse-hit-4': ('Why the long face? Because there is cake in it!', *H), 'horse-taunt': ('Bad Horse is in front, by a nose!', *H), 'horse-win': ('Bad Horse! Bad Horse! Bad Horse!', *H),
-    'lips-hit-1': ('Right in the kisser!', *L), 'lips-hit-2': ('Mmm! Needs salt!', *L), 'lips-hit-3': ('Oh, my beautiful lips!', *L), 'lips-hit-4': ('Mwah! Is that chicken?', *L), 'lips-taunt': ('Read my lips. You are losing!', *L), 'lips-win': ('Small man, big win! Mwah!', *L),
-    'event-hit-1': ('Darling! This is couture!', *E), 'event-hit-2': ('Not the sequins!', *E), 'event-hit-3': ('Oh, you did not just do that!', *E), 'event-hit-4': ('The show must go on!', *E), 'event-taunt': ('Try to keep up, darlings. I am The Event!', *E), 'event-win': ('Good night, Newent! You have been wonderful!', *E),
-    'blob-hit-1': ('Blub! That tickled.', *B), 'blob-hit-2': ('Mind the boots!', *B), 'blob-hit-3': ('Oooh. Second helpings.', *B), 'blob-hit-4': ('Blorp!', *B), 'blob-taunt': ('Blobber hungry. Blobber winning.', *B), 'blob-win': ('Blobber champion! Blobber full.', *B),
-    'round-1': ('Round one!', *A), 'round-2': ('Round two!', *A), 'round-3': ('Round three!', *A), 'round-4': ('Round four!', *A), 'round-5': ('Round five!', *A), 'round-last': ('Another round!', *A), 'fight': ('Food fight!', 'am_onyx', .86, 1.04), 'time': ('Time! Put the food down!', *A), 'you-lead': ('The contender is winning!', *A), 'you-win': ('The contender wins the Food Fight!', *A), 'draw': ('A draw! Nobody gets that one.', *A),
+    'horse-taunt': ('Bad Horse is in front, by a nose!', *H), 'horse-win': ('Bad Horse! Bad Horse! Bad Horse!', *H),
+    'lips-taunt': ('Read my lips. You are losing!', *L), 'lips-win': ('Small man, big win! Mwah!', *L),
+    'event-taunt': ('Try to keep up, darlings. I am The Event!', *E), 'event-win': ('Good night, Newent! You have been wonderful!', *E),
+    'blob-taunt': ('Blobber hungry. Blobber winning.', *B), 'blob-win': ('Blobber champion! Blobber full.', *B),
+    'round-1': ('Round one!', *A), 'round-2': ('Round two!', *A), 'round-3': ('Round three!', *A), 'round-4': ('Round four!', *A), 'round-5': ('Round five!', *A), 'fight': ('Food fight!', 'am_onyx', .86, 1.04), 'time': ('Time! Put the food down!', *A), 'you-lead': ('The contender is winning!', *A), 'you-win': ('The contender wins the Food Fight!', *A), 'draw': ('A draw! Nobody gets that one.', *A),
+    'twist': ('The Forsaken, changes the rules!', *A), 'sudden': ('Sudden death! The winner takes everything!', 'am_onyx', .9, 1.06), 'golden': ('Nobody is in front! Next hit wins!', *A),
     'welcome': ('Hey, gang! Please welcome! Dee-Jay, Tee, Rex!', 'af_nova', .98, .97),
 }
 

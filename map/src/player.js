@@ -55,7 +55,7 @@ export class Player {
       if (by) { const w = Math.atan2(s, f) - by; f = Math.cos(w); s = Math.sin(w); if (wheel) this.yaw += Math.sign(by) * Math.min(Math.abs(by), 2.2) * Math.min(1, dt * 2.2); }
       if (wheel && !this.eyes.size) this.pitch *= Math.exp(-dt * LEVEL);
     }
-    const v = SPEED * (this.pace ?? 1), sn = Math.sin(this.yaw), cs = Math.cos(this.yaw), ease = 1 - Math.exp(-dt * 10);
+    const v = SPEED * (this.pace ?? 1), sn = Math.sin(this.yaw), cs = Math.cos(this.yaw), ease = 1 - Math.exp(-dt * (this.grip ?? 10)); // less `grip`: a slippery floor
     this.vel.x += ((-sn * f + cs * s) * v - this.vel.x) * ease; this.vel.z += ((-cs * f - sn * s) * v - this.vel.z) * ease;
     const steps = Math.max(1, Math.ceil((Math.hypot(this.vel.x, this.vel.z) * dt) / 0.12)), x0 = this.pos.x, z0 = this.pos.z;
     for (let i = 0; i < steps; i++) {
