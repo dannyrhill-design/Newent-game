@@ -46,7 +46,7 @@ nav { display: none; }
 [data-state=loading] #collection, :is([data-state=loading], [data-state=failed]) #others { display: none; }
 #others { border: 1px solid #b98a4a; border-radius: 2px; background: rgba(10, 14, 19, .72); padding: 1rem 1.2rem 1.1rem; } #others h2 { margin: 0; font-size: 1.35rem; color: #f0b465; } #others p { margin: .45rem 0 .9rem; } #others button { background: rgba(10, 14, 19, .5); border: 1px solid var(--line); border-radius: 2px; padding: .6rem 1.2rem; font-size: 1.1rem; margin-right: .7rem; } #others button:first-of-type { border-color: #f0b465; color: #f0b465; } #others button:hover { border-color: var(--bone); }
 .finds { background: rgba(10, 14, 19, .5); border: 1px solid var(--line); border-radius: 2px; } .finds:hover { border-color: var(--bone); }
-body.meeting #act, body.meeting #map, body.meeting nav, body.meeting #note { visibility: hidden; }
+body.meeting #act, body.meeting #map, body.meeting nav, body.meeting:not(.skips) #note { visibility: hidden; } body.meeting.skips #note { top: 7vh; bottom: auto; }
 [data-state=paused] #caption { visibility: hidden; } [data-state=film] #caption { bottom: 6.5rem; } /* clear of the Skip button */
 
 /* life: a portrait in an old frame. #life i is the opening; its two layers are neighbouring faces of the eleven in portrait/faces.webp, the second fading in over the first (ui.js) */

@@ -109,4 +109,10 @@ export class Figure {
     const s = f.safe > 0 && f.down <= 0 ? Math.sin(T * 40) > -0.2 : true; this.root.visible = s;
   }
 }
-export { G, bones, bright, faced, glossy, hand, looks, plain, put };
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), DOWN = V(0, -1, 0), U = V(), W = V(), Qa = new THREE.Quaternion(), Qb = new THREE.Quaternion(), M = new THREE.Matrix4();
+/** Bend an arm, [upper, lower] metres long, so that the hand is at `to`, seen from the chest, with its palm turned to `palm` and its fingers along `tips`. */
+export function reach({ s, a, b, h }, [L1, L2], to, tips, palm) {
+  const d = Math.min(L1 + L2 - 0.005, U.copy(to).sub(a.position).length()); U.normalize(); const k = (L1 * L1 - L2 * L2 + d * d) / (2 * d), out = Math.sqrt(Math.max(0, L1 * L1 - k * k)); W.set(s * 0.75, -0.65, -0.25); W.addScaledVector(U, -W.dot(U)).normalize(); const elbow = U.clone().multiplyScalar(k).addScaledVector(W, out), fore = U.clone().multiplyScalar(d).sub(elbow).normalize();
+  a.quaternion.setFromUnitVectors(DOWN, elbow.normalize()); Qa.setFromUnitVectors(DOWN, fore); b.quaternion.copy(a.quaternion).invert().multiply(Qa); const y = tips.clone().normalize().negate(), z = palm.clone().addScaledVector(y, -palm.dot(y)).normalize(), x = y.clone().cross(z); Qb.setFromRotationMatrix(M.makeBasis(x, y, z)); h.quaternion.copy(Qa).invert().multiply(Qb);
+}
+export { G, bones, bright, eye, faced, glossy, hand, looks, plain, put };

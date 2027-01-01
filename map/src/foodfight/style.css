@@ -16,3 +16,6 @@ body.foodfight :is(#life, #hurt, #flowers, #map, #trial, #act, #note, #jump, #th
 @media (max-height: 30rem) { .ff-clock { top: calc(max(.4rem, env(safe-area-inset-top)) + 3.2rem); font-size: 1.4rem; } .ff-hands { font-size: 1.6rem; bottom: .5rem; } }
 @media (prefers-reduced-motion: reduce) { #foodfight * { animation-duration: .01s !important; } .ff-goo.on { animation: ff-goo 2.3s ease-in !important; } }
 #foodfight.watch :is(.ff-hands, .ff-throw, .ff-cross) { display: none; } #foodfight.done .ff-clock { display: none; } #foodfight.watch .ff-big { top: 70%; } #foodfight.watch .ff-small { top: calc(70% + clamp(2.8rem, 9vw, 6.8rem)); }
+
+/* while the MC welcomes the DJ there is nothing to read but names */
+#foodfight.welcome :is(.ff-scores, .ff-clock, .ff-hands, .ff-throw, .ff-cross, .ff-leave, .ff-says) { display: none; } body:has(#foodfight.welcome) .stick { visibility: hidden; } #foodfight.welcome .ff-big { top: 74%; transform-origin: 50% 50%; rotate: -4deg; }

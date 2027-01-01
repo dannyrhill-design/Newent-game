@@ -45,6 +45,6 @@ test("every cut scene is on the owner's list, opens by itself, and goes back to 
   assert.equal(after({ search: '?show=death&back=admin' }), '/newent-count/admin.php#scenes'); assert.equal(after({ search: '?show=death&back=https://elsewhere.example' }), './endings.html');
 });
 
-test('time never runs backwards, or the taco door would stop for good at its first moment', () => {
+test('time never runs backwards, or a scene would stop for good at its first moment', () => {
   assert.match(fs.readFileSync(here('src/main.js'), 'utf8'), /const raw = Math\.max\(0, now - last\) \/ 1000/);
 });
