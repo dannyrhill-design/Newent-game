@@ -68,9 +68,8 @@ def triumph():
     for a, b in (A, S): duck(music, a, b, .8); duck(laugh, a, b, .30); duck(fx, a, b, .6)
     duck(music, 141.2, 146.4, .7)
 def laughing(a, b):
-    """He laughs from a to b: laugh C, Danny's choice (1 January 2027); laugh.py puts it together."""
-    import laugh as L; out = np.zeros((N, 2), np.float32); add(out, a, L.laughing(L.read(f'{SND}/forsaken-laugh-c.wav'), b - a) * 1.5)
-    e = np.ones(N, np.float32); i, j = int((b - 3.) * FS), int(b * FS); e[i:j] = np.linspace(1, 0, j - i) ** 1.5; e[j:] = 0; return room(out * e[:, None], hall(4.5, 2600), .3)
+    """He laughs from a to b: laugh.py has him laugh anew, with the throat of laugh C, Danny's choice (1 January 2027)."""
+    import laugh as L; out = np.zeros((N, 2), np.float32); add(out, a, L.outside(L.laughing(f'{SND}/forsaken-laugh-source.wav', b - a)) * 2.); e = np.ones(N, np.float32); i, j = int((b - 3.) * FS), int(b * FS); e[i:j] = np.linspace(1, 0, j - i) ** 1.5; e[j:] = 0; return out * e[:, None]
 math_pan = lambda i: float(np.sin(i * 2 * np.pi / 7)) * .8
 def failure():
     import failure as T; add(music, 0, load('failure'), 1.); out = np.zeros((N, 2), np.float32)
