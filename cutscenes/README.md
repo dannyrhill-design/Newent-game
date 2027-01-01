@@ -9,7 +9,8 @@ which take many times longer, in a folder of their own.
 | --- | --- |
 | `src/flowers.mjs`, `src/flowers.py` | The five lobbies. The flowers are the game's own (`map/src/build/posy.js`), three times as fine |
 | `src/beast.py` | The Beast from his sculpture, every hair a hair, moving as in the game (`beast/src/acting.py`) |
-| `render/dream.py` | The opening's last shot, made out of the trailer's `cinematic-town-dome.blend` |
+| `render/dream.py` | The opening's first last shot, in Blender; no longer used since 1 January 2027 |
+| `src/rough.py` | Cuts the opening out of the trailer's finished film: the old, the current, then backwards into the globe |
 | `render/films.py` | Which pictures of the cinematic trailer the opening borrows |
 | `src/tell.py`, `src/sound.py` | The narrator's new lines; the opening's soundtrack |
 | `render/render.py`, `render.bat` | Renders on the graphics card, goes on where it was stopped, joins the films in three sizes |
