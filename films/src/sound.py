@@ -69,7 +69,7 @@ def triumph():
     duck(music, 141.2, 146.4, .7)
 def laughing(a, b):
     """He laughs from a to b: laugh C, Danny's choice (1 January 2027); laugh.py puts it together."""
-    import laugh as L; out = np.zeros((N, 2), np.float32); add(out, a, L.laughing(L.read(f'{SND}/forsaken-laugh-c.mp3'), b - a) * 1.5)
+    import laugh as L; out = np.zeros((N, 2), np.float32); add(out, a, L.laughing(L.read(f'{SND}/forsaken-laugh-c.wav'), b - a) * 1.5)
     e = np.ones(N, np.float32); i, j = int((b - 3.) * FS), int(b * FS); e[i:j] = np.linspace(1, 0, j - i) ** 1.5; e[j:] = 0; return room(out * e[:, None], hall(4.5, 2600), .3)
 math_pan = lambda i: float(np.sin(i * 2 * np.pi / 7)) * .8
 def failure():
