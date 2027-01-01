@@ -505,7 +505,7 @@ The brief was to be disgusting and off-putting, in the manner of 1980s body horr
 
 ### Four haunted places
 
-**The Onion Fayre**, in the field north of the lake. An arch, stalls, a fallen marquee, a helter-skelter, a showman's wagon, a giant onion, and a carousel that turns by itself, sometimes stops, and sometimes runs backwards.
+**The Onion Fayre**, in the field north of the lake, sprawling over it rather than set out in rows: stalls about the carousel on one side of the old path, more round a hollow on the other, and winding ways between them in the endings (`LANES` in `src/world/bustle.js`). An arch, stalls, a fallen marquee, a helter-skelter, a showman's wagon, a giant onion, and a carousel that turns by itself, sometimes stops, and sometimes runs backwards.
 
 ![The Onion Fayre](pictures/onion-fayre.jpg)
 

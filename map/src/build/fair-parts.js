@@ -32,7 +32,7 @@ export class Ground {
   constructor({ height, low = false, calm = false }) { Object.assign(this, { height, low, calm }); this.group = new THREE.Group(); this.moving = []; this.strings = { p: [], at: [], hue: [] }; this.u = { uScale: { value: 600 }, uTime: { value: 0 } }; this.paint = gloss(); }
 
   /** A place of its own in the fair: x along the midway, z to its right, y up from the ground there. */
-  spot(s, o, y) { const [x, z] = MIDWAY.at(s, o), g = new THREE.Group(); g.position.set(x, y ?? this.height(x, z), z); g.rotation.y = Math.atan2(-MIDWAY.dz, MIDWAY.dx); this.group.add(g); g.updateMatrixWorld(true); return g; }
+  spot(s, o, y, turn = 0) { const [x, z] = MIDWAY.at(s, o), g = new THREE.Group(); g.position.set(x, y ?? this.height(x, z), z); g.rotation.y = Math.atan2(-MIDWAY.dz, MIDWAY.dx) + turn; this.group.add(g); g.updateMatrixWorld(true); return g; }
   mesh(kit, parent, material = this.paint) { const m = new THREE.Mesh(kit.geometry ?? kit, material); m.castShadow = m.receiveShadow = true; parent.add(m); return m; }
   /** A string of lamps through some places in `parent`. Those that move have a string to themselves. */
   string(parent, pts, hue, turns = 1, moves = false) {
