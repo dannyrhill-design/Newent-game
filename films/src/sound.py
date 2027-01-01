@@ -61,7 +61,7 @@ def triumph():
     for t, side in H.releases(): add(out, t - .7, whoosh(1.7), .6, -.3 if side == 'R' else .3)
     for t, x, y, r in W.HITS:
         far = np.hypot(x - 100, y + 100) / 150; k = min(1.15, r / 14) / max(.8, far); add(out, t, boom(34 + rng.uniform(-6, 6), 4.5), .62 * k, float(np.clip(x / 160, -.7, .7))); add(out, t, hiss(1.8, [(0, 2.5), (.15, 1.4), (1.8, 0)], 120, 2600), .9 * k); add(out, t + .1, stones(2.6, 200, [(0, 1), (2.6, .05)], 120, 2400, .08), .55 * k)
-    add(out, 193.6, stones(4, 700, [(0, .3), (1.4, 1), (4, .05)], 80, 1500, .15), .9); laugh[:] += laughing(152.5, 284.) * .42
+    add(out, 194.5, stones(4, 700, [(0, .3), (1.4, 1), (4, .05)], 80, 1500, .15), .9); laugh[:] += laughing(152.5, 284.) * .42
     e = np.ones(N, np.float32); i, j = int(221.5 * FS), int(224.4 * FS); e[i:j] = np.linspace(1, 0, j - i) ** 1.6; e[j:] = 0; out *= e[:, None]; fx[:] += room(out, hall(4.2, 2200), .4)
     A = say('announcement', 225.6, 1.45); add(fx, 237, room(fire(48, [(0, .12), (24, .05), (48, 0)], .8), hall(2, 1500), .3), .3); add(fx, 237, rumble(52, [(0, .2), (30, .3), (44, .5), (48.5, 0), (52, 0)], 70), .5); S = say('story', 237.4, 1.55)
     duck(music, 152.5, 222., .75); duck(music, 223., 283., 1.); duck(fx, 152.5, 222., .6)   # narration first, then his laughter, then the music

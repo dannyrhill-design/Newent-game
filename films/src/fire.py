@@ -1,5 +1,30 @@
 """Flames, smoke, sparks and what he throws: clouds of cards that turn to the camera, all worked out from the film's clock."""
 from kit import *
+def scarlet(nt, hot, where, seed=0.):
+    """His fire (Danny, 1 January 2027): scarlet red, with licks of purple and neon green. hot: 0 dark to 1 at the heart."""
+    q = nt.add('ShaderNodeVectorMath', {0: where, 1: nt.add('ShaderNodeCombineXYZ', {0: nt.m('MULTIPLY', seed, 61.), 1: nt.m('MULTIPLY', seed, 23.), 2: nt.m('MULTIPLY', nt.attr('time', 'VIEW_LAYER').outputs['Fac'], .5)}).outputs[0]}).outputs[0]; a = nt.noise(q, 2.6, 4, .6); lit = nt.ss(hot, .12, .45)
+    c = nt.mix(nt.ss(hot, .05, .7), (.75, .004, .004), (1, .045, .022)); c = nt.mix(nt.ss(hot, .8, 1.25), c, (1, .30, .20)); edge = nt.ss(hot, 1.1, .5)
+    c = nt.mix(nt.m('MULTIPLY', nt.ss(a, .62, .69), nt.m('MULTIPLY', lit, nt.m('ADD', .25, nt.m('MULTIPLY', edge, .6)))), c, (.36, .015, 1)); return nt.mix(nt.m('MULTIPLY', nt.ss(a, .36, .30), nt.m('MULTIPLY', lit, nt.m('ADD', .2, nt.m('MULTIPLY', edge, .5)))), c, (.07, 1, .05))
+def magma():
+    """A lump of it: black crust, broken, with the fire showing in the cracks."""
+    m = bpy.data.materials.get('Magma')
+    if m: return m
+    m = bpy.data.materials.new('Magma'); m.use_nodes = True; nt = NT(m.node_tree); nt.n.clear(); p = nt.add('ShaderNodeTexCoord').outputs['Object']; t = nt.attr('time', 'VIEW_LAYER').outputs['Fac']; w = nt.add('ShaderNodeVectorMath', {0: p, 1: nt.add('ShaderNodeVectorMath', {0: nt.add('ShaderNodeTexNoise', {'Vector': p, 'Scale': 2.2, 'Detail': 4}).outputs[1], 1: (.55,) * 3}, operation='MULTIPLY').outputs[0]}).outputs[0]
+    e = lambda k: nt.add('ShaderNodeTexVoronoi', {'Vector': w, 'Scale': k}, feature='DISTANCE_TO_EDGE').outputs[0]; big, small = nt.ss(e(1.5), .045, .004), nt.ss(e(4.5), .018, 0); n = nt.noise(nt.add('ShaderNodeVectorMath', {0: p, 1: nt.add('ShaderNodeCombineXYZ', {2: nt.m('MULTIPLY', t, .9)}).outputs[0]}).outputs[0], 1.7, 5, .6); k = nt.m('MULTIPLY', nt.m('MAXIMUM', big, nt.m('MULTIPLY', small, nt.ss(n, .45, .6))), nt.m('ADD', .35, nt.m('MULTIPLY', n, 1.3)))
+    b = nt.add('ShaderNodeBsdfPrincipled', {'Base Color': nt.mix(nt.noise(p, 7, 6, .7), (.004, .003, .003), (.035, .026, .024)), 'Roughness': nt.m('SUBTRACT', .85, nt.m('MULTIPLY', nt.noise(p, 3, 3), .5)), 'Emission Color': scarlet(nt, nt.m('MULTIPLY', k, 1.25), p), 'Emission Strength': nt.m('MULTIPLY', nt.m('POWER', k, 1.6), 5)}); bump(nt, b, nt.m('SUBTRACT', nt.noise(p, 9, 8, .7), nt.m('MULTIPLY', big, .8))); nt.put(nt.add('ShaderNodeOutputMaterial').inputs[0], b.outputs[0]); return m
+def rocks():
+    """Five different lumps, a metre in radius."""
+    if 'Magma 0' in bpy.data.meshes: return [bpy.data.meshes[f'Magma {i}'] for i in range(5)]
+    import bmesh; from mathutils import noise as mn
+    for i in range(5):
+        b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=6, radius=1.); o = Vector((i * 7.3, i * 3.1, 0))
+        for v in b.verts:
+            p = v.co.copy(); d = mn.voronoi(p * 1.5 + o)[0]; v.co = p * (.82 + .42 * (d[1] - d[0]) + .30 * mn.fractal(p * 1.1 + o, 1., 2., 4) + .07 * mn.fractal(p * 6 + o, .8, 2., 4))
+        me = bpy.data.meshes.new(f'Magma {i}'); b.to_mesh(me); b.free(); me.materials.append(magma()); me.shade_smooth()
+    return rocks()
+def arc(p0, p1, t0, t1):
+    """Where a thrown thing is at the seconds `t`."""
+    p0, p1 = np.array(p0, float), np.array(p1, float); return lambda t: (lambda u: p0[None] * (1 - u) + p1[None] * u + np.array([0, 0, 1.])[None] * (4 * u * (1 - u)) * np.linalg.norm(p1 - p0) * .13)(np.clip((np.atleast_1d(np.asarray(t, float)) - t0) / (t1 - t0), 0, 1)[:, None])
 def group_puffs():
     """Every point sends up a card, over and over: attributes p_on, p_off (seconds of the film), p_life, p_phase, p_rise,
     p_from and p_to (sizes), p_seed, p_heat."""
@@ -41,16 +66,16 @@ def card(kind):
     uv = nt.add('ShaderNodeUVMap', uv_map='UVMap').outputs[0]; s = nt.add('ShaderNodeSeparateXYZ', {0: uv}); u, v = s.outputs[0], s.outputs[1]; at = lambda n: nt.attr(n, 'INSTANCER').outputs['Fac']; age, seed, heat = at('age'), at('seed'), at('heat'); t = nt.attr('time', 'VIEW_LAYER').outputs['Fac']; clear = nt.add('ShaderNodeBsdfTransparent').outputs[0]; add = lambda e: nt.add('ShaderNodeAddShader', {0: e, 1: clear}).outputs[0]
     if kind == 'flame':
         q = nt.add('ShaderNodeCombineXYZ', {0: nt.m('ADD', nt.m('MULTIPLY', u, 2.3), nt.m('MULTIPLY', seed, 91.)), 1: nt.m('SUBTRACT', nt.m('MULTIPLY', v, 1.9), nt.m('MULTIPLY', t, 1.55)), 2: nt.m('ADD', nt.m('MULTIPLY', t, .35), nt.m('MULTIPLY', seed, 37.))}).outputs[0]; warp = nt.noise(q, 1.1, 2); q = nt.add('ShaderNodeVectorMath', {0: q, 1: nt.add('ShaderNodeCombineXYZ', {0: nt.m('MULTIPLY', nt.m('SUBTRACT', warp, .5), 1.1)}).outputs[0]}).outputs[0]; no = nt.noise(q, 1.7, 5, .58); w = nt.m('ABSOLUTE', nt.m('SUBTRACT', u, .5)); f = nt.m('SUBTRACT', nt.m('ADD', nt.m('MULTIPLY', nt.m('SUBTRACT', 1, v), .92), nt.m('MULTIPLY', nt.m('SUBTRACT', no, .5), 2.0)), nt.m('MULTIPLY', w, nt.m('ADD', 1.35, nt.m('MULTIPLY', v, 1.2)))); k = nt.m('MULTIPLY', nt.m('MULTIPLY', nt.ss(f, .16, .55), nt.ss(w, .5, .30)), nt.m('MULTIPLY', nt.ss(v, 0, .10), nt.ss(v, 1, .72))); k = nt.m('MULTIPLY', k, nt.m('MULTIPLY', nt.ss(age, 0, .15), nt.ss(age, 1, .8)))
-        c = nt.mix(nt.ss(f, .25, .95), (1, .10, .010), (1, .50, .11)); c = nt.mix(nt.ss(f, .85, 1.35), c, (1, .80, .42)); out = add(nt.add('ShaderNodeEmission', {'Color': c, 'Strength': nt.m('MULTIPLY', nt.m('MULTIPLY', k, nt.m('ADD', .10, nt.m('MULTIPLY', nt.ss(f, .2, 1.1), .95))), nt.m('MULTIPLY', heat, 1.7))}).outputs[0]); m.surface_render_method = 'BLENDED'
+        c = scarlet(nt, f, uv, seed); out = add(nt.add('ShaderNodeEmission', {'Color': c, 'Strength': nt.m('MULTIPLY', nt.m('MULTIPLY', k, nt.m('ADD', .10, nt.m('MULTIPLY', nt.ss(f, .2, 1.1), .95))), nt.m('MULTIPLY', heat, 1.7))}).outputs[0]); m.surface_render_method = 'BLENDED'
     elif kind == 'puff':
         c0 = nt.add('ShaderNodeVectorMath', {0: uv, 1: (.5, .5, 0)}, operation='DISTANCE').outputs[1]; q = nt.add('ShaderNodeCombineXYZ', {0: nt.m('ADD', u, nt.m('MULTIPLY', seed, 53.)), 1: nt.m('ADD', v, nt.m('MULTIPLY', seed, 17.)), 2: nt.m('ADD', nt.m('MULTIPLY', age, .55), nt.m('MULTIPLY', seed, 29.))}).outputs[0]; no = nt.noise(q, 3.2, 6, .62); a = nt.ss(nt.m('ADD', nt.m('SUBTRACT', .44, c0), nt.m('MULTIPLY', nt.m('SUBTRACT', no, .5), .62)), 0, .20); a = nt.m('MULTIPLY', a, nt.ss(c0, .5, .40)); a = nt.m('MULTIPLY', a, nt.m('MULTIPLY', nt.ss(age, 0, .06), nt.ss(age, 1, .45)))
-        T = nt.m('MULTIPLY', heat, nt.m('SUBTRACT', nt.m('ADD', 1.05, nt.m('MULTIPLY', nt.m('SUBTRACT', no, .5), 1.5)), nt.m('MULTIPLY', age, 2.1))); c = nt.mix(nt.ss(T, .05, .55), (.9, .06, .008), (1, .40, .07)); c = nt.mix(nt.ss(T, .6, 1.), c, (1, .78, .40)); fire = nt.add('ShaderNodeEmission', {'Color': c, 'Strength': nt.m('MULTIPLY', nt.m('POWER', nt.m('MAXIMUM', T, 0), 1.6), 2.6)}).outputs[0]; under = nt.m('MULTIPLY', nt.ss(v, .9, .1), nt.ss(age, .8, 0)); smoke = nt.add('ShaderNodeEmission', {'Color': nt.mix(nt.m('MULTIPLY', under, nt.m('ADD', .15, nt.m('MULTIPLY', no, .7))), (.0065, .0045, .0050), (.050, .0090, .0040)), 'Strength': 1.}).outputs[0]
+        T = nt.m('MULTIPLY', heat, nt.m('SUBTRACT', nt.m('ADD', 1.05, nt.m('MULTIPLY', nt.m('SUBTRACT', no, .5), 1.5)), nt.m('MULTIPLY', age, 2.1))); c = scarlet(nt, T, uv, seed); fire = nt.add('ShaderNodeEmission', {'Color': c, 'Strength': nt.m('MULTIPLY', nt.m('POWER', nt.m('MAXIMUM', T, 0), 1.6), 2.6)}).outputs[0]; under = nt.m('MULTIPLY', nt.ss(v, .9, .1), nt.ss(age, .8, 0)); smoke = nt.add('ShaderNodeEmission', {'Color': nt.mix(nt.m('MULTIPLY', under, nt.m('ADD', .15, nt.m('MULTIPLY', no, .7))), (.0065, .0045, .0050), (.055, .0045, .0060)), 'Strength': 1.}).outputs[0]
         body = nt.add('ShaderNodeAddShader', {0: fire, 1: smoke}).outputs[0]; out = nt.add('ShaderNodeMixShader', {0: nt.m('MULTIPLY', a, .80), 1: clear, 2: body}).outputs[0]; m.surface_render_method = 'BLENDED'
     elif kind == 'dust':
         c0 = nt.add('ShaderNodeVectorMath', {0: uv, 1: (.5, .5, 0)}, operation='DISTANCE').outputs[1]; q = nt.add('ShaderNodeCombineXYZ', {0: nt.m('ADD', u, nt.m('MULTIPLY', seed, 53.)), 1: nt.m('ADD', v, nt.m('MULTIPLY', seed, 17.)), 2: nt.m('ADD', nt.m('MULTIPLY', age, .5), nt.m('MULTIPLY', seed, 29.))}).outputs[0]; no = nt.noise(q, 2.6, 6, .62); a = nt.ss(nt.m('ADD', nt.m('SUBTRACT', .40, c0), nt.m('MULTIPLY', nt.m('SUBTRACT', no, .5), .7)), 0, .42); a = nt.m('MULTIPLY', nt.m('MULTIPLY', a, nt.ss(c0, .5, .34)), nt.m('MULTIPLY', nt.ss(age, 0, .10), nt.ss(age, 1, .35))); a = nt.m('MULTIPLY', a, nt.ss(nt.add('ShaderNodeCameraData').outputs['View Distance'], .8, 3.))
         col = nt.mix(no, (.30, .25, .20), (.62, .54, .45)); lit = nt.add('ShaderNodeMixShader', {0: .5, 1: nt.add('ShaderNodeBsdfDiffuse', {'Color': col}).outputs[0], 2: nt.add('ShaderNodeBsdfTranslucent', {'Color': col}).outputs[0]}).outputs[0]; out = nt.add('ShaderNodeMixShader', {0: nt.m('MULTIPLY', nt.m('MULTIPLY', a, .42), nt.m('SUBTRACT', 1, heat)), 1: clear, 2: lit}).outputs[0]; m.surface_render_method = 'BLENDED'
     else:
-        c0 = nt.add('ShaderNodeVectorMath', {0: uv, 1: (.5, .5, 0)}, operation='DISTANCE').outputs[1]; out = add(nt.add('ShaderNodeEmission', {'Color': (1, .34, .06, 1), 'Strength': nt.m('MULTIPLY', nt.ss(c0, .5, .05), nt.m('MULTIPLY', nt.ss(age, 1, .5), nt.m('MULTIPLY', heat, 30)))}).outputs[0])
+        c0 = nt.add('ShaderNodeVectorMath', {0: uv, 1: (.5, .5, 0)}, operation='DISTANCE').outputs[1]; out = add(nt.add('ShaderNodeEmission', {'Color': nt.mix(nt.ss(seed, .90, .91), nt.mix(nt.ss(seed, .78, .79), (1, .06, .03), (.42, .03, 1)), (.10, 1, .06)), 'Strength': nt.m('MULTIPLY', nt.ss(c0, .5, .05), nt.m('MULTIPLY', nt.ss(age, 1, .5), nt.m('MULTIPLY', heat, 30)))}).outputs[0])
     nt.put(nt.add('ShaderNodeOutputMaterial').inputs[0], out); ob = bpy.data.objects.new('Card ' + kind, me); ob.visible_shadow = False; return ob
 
 def puffs(name, c, cam, kind, P, on, off, life, rise, size, heat=1., phase=None, upright=None, swirl=0., seed=0, body=None):
@@ -79,17 +104,16 @@ def burning(c, cam, places, zg, seed=0, k=1.):
 
 def fireballs(c, cam, s, throws, keep=.0):
     """throws: [(second it lands, (x, y, z) landed on, second it leaves, (x, y, z) left from, size)]: a burning ball, its light and its tail."""
-    rng = np.random.default_rng(7); T = []; m = bpy.data.materials.new('Ball of fire'); m.use_nodes = True; nt = NT(m.node_tree); nt.n.clear(); q = nt.add('ShaderNodeTexCoord').outputs['Object']; q = nt.add('ShaderNodeVectorMath', {0: q, 1: nt.add('ShaderNodeCombineXYZ', {0: nt.m('MULTIPLY', nt.attr('time', 'VIEW_LAYER').outputs['Fac'], 2.4)}).outputs[0]}).outputs[0]; f = nt.noise(q, 2.2, 6, .65); nt.put(nt.add('ShaderNodeOutputMaterial').inputs[0], nt.add('ShaderNodeEmission', {'Color': nt.mix(nt.ss(f, .4, .68), (1, .14, .015), (1, .72, .32)), 'Strength': nt.m('MULTIPLY', nt.ss(f, .22, .72), 5)}).outputs[0])
-    import bmesh; me = bpy.data.meshes.new('Ball of fire'); b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=4, radius=1.); b.to_mesh(me); b.free(); me.materials.append(m); me.shade_smooth()
+    rng = np.random.default_rng(7); T = []; L = rocks()
     for t1, p1, t0, p0, R in throws:
         a = np.arange(max(s.frame_start, fr(t0)), min(s.frame_end, fr(t1)) + 1)
         if len(a) < 2: continue
-        path = lambda t: (lambda u: np.array(p0)[None] * (1 - u) + np.array(p1)[None] * u + np.array([0, 0, 1.])[None] * (4 * u * (1 - u)) * np.linalg.norm(np.array(p1) - p0) * .13)(np.clip((np.asarray(t, float) - t0) / (t1 - t0), 0, 1)[:, None])
-        o = bpy.data.objects.new('Thrown fire', me); c.objects.link(o); o.visible_shadow = False; o.scale = (R,) * 3; bake(o, a, {'location': path((a - 1) / FPS)}); l = lamp(c, (0, 0, 0), (1, .42, .12), 900 * R, R, 'Light of thrown fire'); l.data.use_shadow = False; l.parent = o; l.matrix_parent_inverse.identity(); l.scale = (1 / R,) * 3
+        path = arc(p0, p1, t0, t1); k = int(t1 * 10) % 5
+        o = bpy.data.objects.new('Thrown fire', L[k]); c.objects.link(o); o.visible_shadow = False; o.scale = (R,) * 3; bake(o, a, {'location': path((a - 1) / FPS), 'rotation_euler': ((a - 1) / FPS - t0)[:, None] * np.array([[1.7, .9, .6]]) * (1 - .15 * k) + k}); l = lamp(c, (0, 0, 0), (1, .08, .05), 900 * R, R, 'Light of thrown fire'); l.data.use_shadow = False; l.parent = o; l.matrix_parent_inverse.identity(); l.scale = (1 / R,) * 3
         for q in (o, l): q.hide_render = True; q.keyframe_insert('hide_render', frame=fr(t0) - 1); q.hide_render = False; q.keyframe_insert('hide_render', frame=fr(t0)); q.hide_render = True; q.keyframe_insert('hide_render', frame=fr(t1) + 1)
-        n = 34; u = np.linspace(0, 1, n); T.append(np.c_[path(t0 + u * (t1 - t0)) + rng.normal(0, R * .25, (n, 3)), t0 + u * (t1 - t0), np.full(n, R)])
-    if T: T = np.concatenate(T); n = len(T); puffs('Tails of fire', c, cam, 'puff', T[:, :3], T[:, 3], T[:, 3] + .3, rng.uniform(.7, 1.5, n), rng.normal(0, 1, (n, 3)) * T[:, 4:5] * .7 + [0, 0, 2.5], (T[:, 4] * 1.7, T[:, 4] * 3.4), heat=1.05, phase=0., seed=9)
+        n = int(34 + 22 * max(0, t1 - t0 - 3)); u = np.linspace(0, 1, n); T.append(np.c_[path(t0 + u * (t1 - t0)) + rng.normal(0, R * .25, (n, 3)), t0 + u * (t1 - t0), np.full(n, R)])
+    if T: T = np.concatenate(T); n = len(T); puffs('Tails of fire', c, cam, 'puff', T[:, :3], T[:, 3], T[:, 3] + .3, rng.uniform(.45, .95, n), rng.normal(0, 1, (n, 3)) * T[:, 4:5] * .5 + [0, 0, 1.5], (T[:, 4] * 1.2, T[:, 4] * 2.0), heat=.8, phase=0., seed=9)
 def flashes(c, s, places, zg, k=1.):
     for t, x, y, R in places:
         if t > s.frame_end / FPS + 1: continue
-        l = lamp(c, (x, y, float(np.ravel(zg(x, y))[0]) + 8), (1, .36, .09), 1, 3., 'Light of the blast', 95); l.data.use_shadow = False; flicker(l, s, 1500 * k * R / 17, [(0, 0), (t - .02, 0), (t + .05, 7.), (t + .5, 2.2), (t + 2, .42), (999, .30)], .16, x)
+        l = lamp(c, (x, y, float(np.ravel(zg(x, y))[0]) + 8), (1, .07, .045), 1, 3., 'Light of the blast', 95); l.data.use_shadow = False; flicker(l, s, 1500 * k * R / 17, [(0, 0), (t - .02, 0), (t + .05, 7.), (t + .5, 2.2), (t + 2, .42), (999, .30)], .16, x)
