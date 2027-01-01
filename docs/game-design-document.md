@@ -663,7 +663,7 @@ If two things are in reach, the one nearer the middle of the view wins. Walls bl
 
 ### Life and game over
 
-The player has life, from 100 at the start of a game down to nothing. No number is shown. Instead a portrait hangs at the top left in an old gilt frame with an onion on top: a head in the red scarf that the reflection in the glass wears. At 100 it is well. As life goes it pales, its eyes cloud and sink, its hair falls out and its flesh is eaten away, and at nothing it is a bare skull. It is drawn in eleven stages, each fading into the next, so every point lost shows a little. Below 30 the frame glows red.
+The player has life, from 100 at the start of a game down to nothing. No number is shown. Instead a portrait hangs at the top left in an old gilt frame with an onion on top: a head in the red scarf that the reflection in the glass wears. At 100 it is well. As life goes it pales, its eyes cloud and sink, its hair falls out and its flesh is eaten away, and at nothing it is a bare skull. It is drawn in eleven stages, each fading into the next, so every point lost shows a little. Below 30 the frame glows red. Whenever life is draining a red light shimmers round it, faster near a scarecrow, and it goes out as you step indoors. It flares red when a red onion or a bird hurts you, and green whenever something does you good, even at full life.
 
 ![The portrait, from 100 life down to none](pictures/portrait-stages.jpg)
 

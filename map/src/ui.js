@@ -88,6 +88,10 @@ export function bindUI() {
     /** Life: how much, how much it just moved by (0 for no show of it), and whether something is drinking it. */
     wears: ({ eye, hat }) => { const m = $('#life'); m.classList.toggle('eye', eye); m.classList.toggle('hat', hat); },
     life: (n, by = 0) => { const m = $('#life'); m.setAttribute('aria-valuenow', n); face(n); m.classList.toggle('low', n <= 30); m.classList.toggle('bare', n <= 45); const still = () => { for (const e of [m, $('#hurt')]) e.classList.remove('lost', 'won'); }; if (!by) still(); if (Math.abs(by) > 1) { clearTimeout(shownFor); shownFor = setTimeout(still, 1700); for (const [e, c] of [[m, by < 0 ? 'lost' : 'won'], [$('#hurt'), by < 0 ? 'lost' : 'won']]) { e.classList.remove('lost', 'won'); void e.offsetWidth; e.classList.add(c); } m.lastElementChild.textContent = `${by < 0 ? '−' : '+'}${Math.abs(by)}`; } },
+    /** Time is taking it, too: a red shimmer round the portrait. */
+    /** Something did you good: the shimmer flares green, even when there was nothing to mend. */
+    gave: () => { const m = $('#life'); clearTimeout(shownFor); m.classList.remove('lost', 'won'); void m.offsetWidth; m.lastElementChild.textContent = ''; m.classList.add('won'); shownFor = setTimeout(() => { for (const e of [m, $('#hurt')]) e.classList.remove('lost', 'won'); }, 1700); },
+    ebb: (on) => { $('#life').classList.toggle('ebbing', on); },
     drain: (on) => { $('#hurt').classList.toggle('drain', on); $('#life').classList.toggle('drain', on); },
     /** The end of the game. The button waits a moment, so that a key already held down does not press it. */
     over: (how) => { if (body.dataset.state !== 'playing') return; body.dataset.state = 'over'; cb.leave?.(); $('#how').textContent = how; $('#ended').textContent = `Game Over, ${called()}`; const o = $('#over'), b = o.querySelector('button'); o.hidden = false; b.disabled = true; setTimeout(() => { b.disabled = false; b.focus({ preventScroll: true }); }, 1400); b.onclick = () => { o.hidden = true; body.dataset.state = 'loading'; cb.again?.(); }; },

@@ -439,14 +439,14 @@ async function start() {
     if (!still || globe.near > 2.2 || !p.enabled || !globe.faced(p)) { gaze.t = 0; return; } const was = gaze.t; gaze.t += dt; if (was < 20 && gaze.t >= 20) behind.ready().catch(() => {}); if (was < 48 && gaze.t >= 48 && sound.ctx) sound.slide('sine', 38, 44, 0.16, 9, 0, 0, 3);
     if (gaze.t > STARE) { gaze.t = 0; sound.over(); takeMe('You looked at yourself for too long, and somebody looked back.', behind); }
   };
-  life.onChange = (n, by, cause) => { ui.life(n, by); if (n && n <= 45) sunk.ready(wear.hat).catch(() => {}); if (cause === 'ebb' && n && life.first('ebb')) ui.note(LESSON.ebb); }; life.onOver = (cause) => { ui.drain((drinking = false)); sound.over(); takeMe(ENDS[cause] || 'Your life has run out.'); };
+  life.onChange = (n, by, cause) => { ui.life(n, by); if (n && n <= 45) sunk.ready(wear.hat).catch(() => {}); if (cause === 'ebb' && n && life.first('ebb')) ui.note(LESSON.ebb); }; life.onGive = () => ui.gave(); life.onOver = (cause) => { ui.drain((drinking = false)); sound.over(); takeMe(ENDS[cause] || 'Your life has run out.'); };
   raptors.onCry = (q, dive) => { haunting.cry(q, dive); if (dive && life.first('raptor')) ui.note(LESSON.raptor); }; raptors.onMiss = (q) => haunting.swoop(q, false);
   raptors.onStrike = (q) => { haunting.swoop(q, true); raptors.shed?.(q); sound.sting(); life.add(RULES.raptor, 'raptor'); };
   /** One moment of it, while you are out and about. */
   const sheltered = () => SAVED || !!room || !!doors.inside || !!halls.at || !!trials.now || ending.inRoom || bigTop.inRoom || doorway.inRoom || !!player.seat || lifted >= 0; // where time costs nothing: every building, the puzzle rooms and the maze, and from the ferry on
-  const live = (dt) => {
+  let shimmers = false; const live = (dt) => {
     if (SAVED) return; // there is no such thing as losing life in the saved town
-    if (!sheltered()) life.ebb(dt); if (life.over) return;
+    const ebbing = !sheltered(); if (ebbing) life.ebb(dt); if (ebbing !== shimmers) ui.ebb((shimmers = ebbing)); if (life.over) return;
     if (!room && fade < 0.3) life.update(dt, player.pos, either(crows.list, NOBODY), onions); const now = !room && life.drained && !life.over; if (now !== drinking) { ui.drain((drinking = now)); sinceBeat = 1; if (now && life.first('scarecrow')) ui.note(LESSON.scarecrow); }
     if (drinking && (sinceBeat += dt) >= 1) { sinceBeat = 0; sound.heartbeat(); } for (const k of Object.values(onions)) k.update(dt, player.pos);
   };
