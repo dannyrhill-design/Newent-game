@@ -110,7 +110,7 @@ def hair(f):
     S = Skin(f); L = f.L; x, y, z = np.abs(L[:, 0]), L[:, 1], L[:, 2]; hd = f.P[IX['head']]; Rh = f.R[IX['head']]; J = f.rig.J('head'); toworld = lambda P: (P + f.e - J) @ Rh.T + hd; q = float(os.environ.get('HAIR', 1)); near = y > -.25; HV, HN = L[near], S.N[near]
     # twice as fine a surface to lie on
     T_ = f.tri[near[f.tri].all(1)]; HV = np.concatenate([HV, L[T_].mean(1)]); HN = np.concatenate([HN, unit(S.N[T_].mean(1))]); tree = cKDTree(HV)
-    head = hair_mat('Hair of his head', .29, .13, .26, .7); dark = hair_mat('Beard', .32, .14, .32, .7); bodym = hair_mat('Body hair', .33, .14, .34, .6)
+    head = hair_mat('Hair of his head', .27, .06, .26, .7); dark = hair_mat('Beard', .27, .05, .32, .7); bodym = hair_mat('Body hair', .33, .08, .34, .6)
     az = np.degrees(np.arctan2(x, z + .085)); line = np.interp(az, [0, 14, 26, 38, 52, 64, 74, 84, 96, 108, 120, 135, 180], [.058, .060, .067, .066, .047, .020, -.006, -.002, .022, .018, -.022, -.060, -.082]) + .004 * wave(L, 160, 5); ear = (x > .078) & (z < -.055) & (z > -.115) & (y < .025) & (y > -.06); scalp = ss(-.004, .005, y - line) * (y > -.1) * ~ear
     p, n, _, _, W = S.roots(scalp * 1.35e6 * q); p = p - f.e; a = np.degrees(np.arctan2(np.abs(p[:, 0]), p[:, 2] + .085)); up = ss(.03, .085, p[:, 1]); front = ss(75, 15, a) * up; nape = ss(110, 150, a) * ss(.02, -.05, p[:, 1]); sd = np.tanh((p[:, 0] - .022) / .035)
     ln = (.085 + .075 * up + .035 * front + .020 * nape) * rng.uniform(.82, 1.08, len(p)); ln *= np.where((a < 84) & (p[:, 1] < .015), .28, 1); clear = .0015 + (.013 * up + .008 * front + .0035) * rng.uniform(.05, 1.15, len(p)) ** .8 * (1 + .35 * wave(p, 70, 8)); clear = np.where((a < 84) & (p[:, 1] < .015), .003, clear)
