@@ -67,12 +67,10 @@ def triumph():
     duck(music, 152.5, 222., .75); duck(music, 223., 283., 1.); duck(fx, 152.5, 222., .6)   # narration first, then his laughter, then the music
     for a, b in (A, S): duck(music, a, b, .8); duck(laugh, a, b, .30); duck(fx, a, b, .6)
     duck(music, 141.2, 146.4, .7)
-def laughing(a, b, holes=()):
-    """One long laugh, a to b: his three, each time a little deeper, slower or nearer, one running into the next (Danny, 1 January 2027)."""
-    import scipy.signal as g; out = np.zeros((N, 2), np.float32); t, k, r = a, 0, np.random.default_rng(1674); three = [load(f'laugh-{i}') for i in (1, 2, 3)]
-    while t < b - 1.5:
-        x = three[(0, 2, 1, 2, 0, 1)[k % 6]]; low = r.uniform(1.0, 1.16); x = g.resample_poly(x, int(100 * low), 100, axis=0); w = min(len(x), int(.35 * FS)); x = x.copy(); x[:w] *= np.linspace(0, 1, w)[:, None]; w = min(len(x), int(.9 * FS)); x[-w:] *= np.linspace(1, 0, w)[:, None]; add(out, t, x, r.uniform(.85, 1.)); t += len(x) / FS - 1.1 + r.uniform(0, .5); k += 1
-    e = np.ones(N, np.float32); i, j = int((b - 3.) * FS), int(b * FS); e[i:j] = np.linspace(1, 0, j - i) ** 1.5; e[j:] = 0; return room(out * e[:, None], hall(5.5, 1700), .5)
+def laughing(a, b):
+    """He laughs from a to b: laugh C, Danny's choice (1 January 2027); laugh.py puts it together."""
+    import laugh as L; out = np.zeros((N, 2), np.float32); add(out, a, L.laughing(L.read(f'{SND}/forsaken-laugh-c.mp3'), b - a) * 1.5)
+    e = np.ones(N, np.float32); i, j = int((b - 3.) * FS), int(b * FS); e[i:j] = np.linspace(1, 0, j - i) ** 1.5; e[j:] = 0; return room(out * e[:, None], hall(4.5, 2600), .3)
 math_pan = lambda i: float(np.sin(i * 2 * np.pi / 7)) * .8
 def failure():
     import failure as T; add(music, 0, load('failure'), 1.); out = np.zeros((N, 2), np.float32)
