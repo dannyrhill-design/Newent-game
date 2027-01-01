@@ -31,10 +31,13 @@ export class Ways {
   step(far, x, z) { let k = this.at(x, z); const seek = (k) => { const i = k % NX, j = (k - i) / NX; let best = k; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const p = i + a, r = j + b, n = r * NX + p; if (p < 0 || r < 0 || p >= NX || r >= NZ || !this.open[n] || (a && b && (!this.open[j * NX + p] || !this.open[r * NX + i]))) continue; if (far[n] < far[best]) best = n; } return best; }; for (let n = 0; n < 3; n++) k = seek(k); return this.mid(k); }
 }
 
+/** On a touch screen: how fast the four and the food go, and how fast you walk. You lose less than they do. */
+export const TOUCH = { pace: 0.65, legs: 0.8 };
+
 export class Match {
-  /** `physics`: a world of its own (hall.js puts the solids in). `you`: {x, y, z, yaw} of the player, moved from outside. `pace`: 1.1 with the boots. */
-  constructor(physics, { random = Math.random, on = () => {} } = {}) {
-    this.physics = physics; this.random = random; this.on = on; physics.terrain ??= FLAT; solids(physics); const ways = {};
+  /** `physics`: a world of its own (hall.js puts the solids in). `you`: {x, y, z, yaw} of the player, moved from outside. `pace`: below 1, the four and the food go slower (TOUCH, for thumbs); the clock, falls and full tables keep real time. */
+  constructor(physics, { random = Math.random, on = () => {}, pace = 1 } = {}) {
+    this.physics = physics; this.pace = pace; this.random = random; this.on = on; physics.terrain ??= FLAT; solids(physics); const ways = {};
     this.all = Object.entries(FIGHTERS).map(([id, f]) => ({ id, ...f, x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0, hands: [], score: 0, wins: 0, down: 0, safe: 0, wait: 0, think: 0, mood: this.random() * 10, ways: id === 'you' ? null : (ways[f.wide > 0.6 ? 'big' : 'small'] ??= new Ways(physics, f.wide)) }));
     this.you = this.all[0]; this.tables = TABLES.map((t) => ({ ...t, food: null, empty: 0 })); this.flying = []; this.round = 0; this.serial = 0; this.last = null; this.begin();
   }
@@ -49,11 +52,11 @@ export class Match {
 
   /** One moment of it. */
   update(dt) {
-    this.left -= dt; const live = this.phase === 'play';
+    this.left -= dt; const live = this.phase === 'play', slow = live ? dt * this.pace : dt;
     if (this.left <= 0) { if (this.phase === 'intro') { this.phase = 'play'; this.left = RULES.round; this.say('fight'); } else if (live) this.finish(); else if (this.phase === 'break') this.begin(); else if (this.phase === 'end') { this.phase = 'over'; this.say('over', this.champion); } }
-    for (const f of this.all) { f.wait = Math.max(0, f.wait - dt); f.safe = Math.max(0, f.safe - dt); if (f.down > 0 && (f.down -= dt) <= 0) { f.down = 0; f.safe = RULES.safe; this.say('up', f); } }
-    if (live) { for (const t of this.tables) if (!t.food && (t.empty += dt) >= RULES.back) { t.food = this.fresh(); t.empty = 0; this.say('food', t); } for (const f of this.all) { if (f !== this.you) this.play(f, dt); this.gather(f); } this.apart(); } else for (const f of this.all) if (f !== this.you) this.move(f, 0, 0, dt);
-    this.fly(dt);
+    for (const f of this.all) { f.wait = Math.max(0, f.wait - (f === this.you ? dt : slow)); f.safe = Math.max(0, f.safe - dt); if (f.down > 0 && (f.down -= dt) <= 0) { f.down = 0; f.safe = RULES.safe; this.say('up', f); } }
+    if (live) { for (const t of this.tables) if (!t.food && (t.empty += dt) >= RULES.back) { t.food = this.fresh(); t.empty = 0; this.say('food', t); } for (const f of this.all) { if (f !== this.you) this.play(f, slow); this.gather(f); } this.apart(); } else for (const f of this.all) if (f !== this.you) this.move(f, 0, 0, dt);
+    this.fly(slow);
   }
 
   gather(f) { if (f.down || f.hands.length >= RULES.hold) return; for (const t of this.tables) { if (!t.food) continue; const dx = Math.max(0, Math.abs(f.x - t.x) - t.hx), dz = Math.max(0, Math.abs(f.z - t.z) - t.hz); if (Math.hypot(dx, dz) > RULES.reach - 0.36 + Math.min(0.75, f.wide)) continue; f.hands.push(t.food); t.food = null; t.empty = 0; this.say('take', { who: f, table: t }); return; } }

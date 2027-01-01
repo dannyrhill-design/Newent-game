@@ -1000,6 +1000,8 @@ A game inside the game, reached through the kebab shop. Everything in it is draw
 
 **The rules.** Five of you, each for yourself. Food appears on the tables; run up to it and it is in your hand, two at most. The space bar or a click throws it at the crosshairs. A hit is a point, and whoever is hit falls down for two seconds and has something to say about it. Tables stop food. A table left empty for four seconds fills again. A round is three minutes, most points win it, a drawn round counts for nobody, and three rounds win the game. For fifteen seconds between rounds the winner shows off. Life and the usual screen are put away meanwhile.
 
+**On a phone or tablet** it all goes slower, because thumbs are slower: the four and the flying food at 65% of their speed, you at 80%. The clock, the music and the two seconds on the floor do not change, so a round is still three minutes. A round Throw button appears while there is food in your hand, and only then. A throw that is nearly right is helped onto its target. `TOUCH` in `rules.js`.
+
 | | Speed | Range | Aim | |
 |---|---|---|---|---|
 | **You** | 5.6 m/s, 10% more in the boots | 20 m | Yours | |
