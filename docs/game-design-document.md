@@ -994,7 +994,7 @@ A game inside the game, reached through the kebab shop. Everything in it is draw
 
 **The welcome.** The static clears on a turn round the hall: the crowd on the balconies, the four, the Forsaken laughing. A booming, cheerful voice says "Hey gang! Please welcome DJ T-Rex!!", he throws both arms up, his record starts, and the camera swoops down to where you stand. 12 seconds; space or a tap, twice, skips it.
 
-**DJ T-Rex** is a real person, who made the music and has agreed to be drawn. Dark sunglasses with orange mirrored lenses (no maker's mark on them), very short dark hair, stubble, a white suit with black lapels, gold headphones round his neck. His left arm is a man's. His right is a tyrannosaur's, 24 inches from shoulder to claw, which is his own joke about an injured arm and is to be drawn as the coolest thing about him. He works the decks on the balcony over the throne all through the match, and now and then points at the roof.
+**DJ T-Rex** is a real person, who made the music and has agreed to be drawn. Dark sunglasses with orange mirrored lenses (no maker's mark on them), very short dark hair, stubble, a white suit with black lapels, gold headphones round his neck. His left arm is a man's. His right is a tyrannosaur's, 24 inches from shoulder to claw, which is his own joke about an injured arm and is to be drawn as the coolest thing about him. He works two turntables, a mixer and a computer with a golden footprint on its lid, on the balcony over the throne, all through the match, and now and then points at the roof.
 
 ![DJ T-Rex at his decks](pictures/dj-t-rex.jpg)
 
