@@ -1,7 +1,7 @@
 /**
  * The player's life, and what gives and takes it. The numbers of the rules are all in RULES.
  *
- *   time             takes 1 a minute wherever you are, but not in the puzzle rooms or the puzzles (main.js says when)
+ *   time             takes 1 a minute out of doors. Inside a building, and in the puzzle rooms and the puzzles, it takes nothing (main.js says when)
  *   red onion        poison: walk into one and it takes 10
  *   green onion      walk into one and it gives 10; at full life it is left standing for later
  *   scarecrow        takes 1 a second while you are near one, however many are near
@@ -17,9 +17,9 @@ const KEY = 'newent-life';
 const kept = { read() { try { const o = JSON.parse(localStorage.getItem(KEY)); return { life: o?.life, told: o?.told || [] }; } catch { return { told: [] }; } }, write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* private browsing */ } } };
 
 export class Life {
-  /** `onChange(shown, by, cause)`: how much is left, how much it moved by, and why. `onOver(cause)`: there is none left. `onTake(onion, kind)`: one was walked into. */
+  /** `onChange(shown, by, cause)`: how much is left, how much it moved by, and why. `onGive(cause)`: something does you good, even if you were quite well. `onOver(cause)`: there is none left. `onTake(onion, kind)`: one was walked into. */
   constructor(store = kept) {
-    this.store = store; const { life, told } = store.read(); this.now = life > 0 && life <= RULES.most ? life : RULES.most; this.told = new Set(told); this.over = this.drained = false; this.onChange = this.onOver = null;
+    this.store = store; const { life, told } = store.read(); this.now = life > 0 && life <= RULES.most ? life : RULES.most; this.told = new Set(told); this.over = this.drained = false; this.onChange = this.onOver = this.onGive = null;
   }
 
   /** The whole number to show: 1 until the very last of it has gone. */
@@ -28,7 +28,7 @@ export class Life {
 
   /** Give (or, below nought, take) life. Returns how much it really changed. */
   add(n, cause) {
-    if (this.over) return 0; const was = this.now, before = this.shown; this.now = Math.min(RULES.most, Math.max(0, was + n));
+    if (this.over) return 0; if (n > 1) this.onGive?.(cause); const was = this.now, before = this.shown; this.now = Math.min(RULES.most, Math.max(0, was + n));
     if (this.now < 1e-6) { this.now = 0; this.over = true; }
     if (this.shown !== before) { this.keep(); this.onChange?.(this.shown, this.shown - before, cause); }
     if (this.over) this.onOver?.(cause); return this.now - was;

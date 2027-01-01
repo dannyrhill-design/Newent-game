@@ -94,8 +94,8 @@ export class Figure {
   constructor(id) { this.id = id; this.r = MAKE[id](); this.root = this.r.root; this.phase = 0; this.lie = 0; this.toss = 1; this.talk = 0; this.blink = 2; this.seed = id.length * 1.7; this.hold = [0, 1].map((i) => { const A = this.r.arms[i], g = G(id === 'blob' ? A.b : A.h, 0, id === 'blob' ? -0.62 : -0.17 * (this.r.hands || 1), 0.05); return g; }); this.root.traverse((o) => { o.frustumCulled = false; }); }
   look(i) { for (const e of this.r.eyes) e.userData.look(i); this.r.lipsPaint?.userData.look(this.talk > 0 && i !== 2 ? (Math.sin(this.talk * 26) > 0 ? 1 : 3) : i); }
   /** `f`: the fighter from rules.js. `beat`: 0 to 1. `mood`: '', 'taunt' or 'sad'. */
-  update(dt, T, f, beat, mood = '') {
-    const { r, id } = this, run = clamp((f.went || 0) / Math.max(1.4, f.speed), 0, 1), skate = id === 'event', big = id === 'blob', pace = big ? 1.5 : skate ? 0.9 : id === 'lips' ? 3 : 1.75; this.root.position.set(f.x, 0, f.z); this.root.rotation.y = f.yaw + Math.PI; this.phase += (f.went || 0) * dt * pace; this.toss = Math.min(1, this.toss + dt * 2.6); this.talk = Math.max(0, this.talk - dt);
+  update(dt, T, f, beat, mood = '', rate = 1) {
+    const { r, id } = this, run = clamp((f.went || 0) / Math.max(1.4, f.speed), 0, 1), skate = id === 'event', big = id === 'blob', pace = big ? 1.5 : skate ? 0.9 : id === 'lips' ? 3 : 1.75; this.root.position.set(f.x, 0, f.z); this.root.rotation.y = f.yaw + Math.PI; this.phase += (f.went || 0) * dt * pace * rate; this.toss = Math.min(1, this.toss + dt * 2.6); this.talk = Math.max(0, this.talk - dt);
     const flat = f.down > 0 ? Math.min(1, (2 - f.down) * 4.5) * Math.min(1, f.down * 3.2) : 0; this.lie += (flat - this.lie) * Math.min(1, dt * 16); const L = this.lie, bob = T * 6.1 + this.seed, p = this.phase * Math.PI, sw = Math.sin(p), cw = Math.cos(p), free = (1 - run) * (1 - L), show = mood === 'taunt' ? 1 : 0;
     const low = big ? 0.03 : 0.045; r.body.position.y = r.hip * (1 - L) + L * (big ? 0.62 : 0.17) - low * free * (0.5 + 0.5 * Math.sin(bob)) + (skate ? 0.02 : 0.05) * run * Math.abs(cw) * (big ? 0.6 : 1) + (skate ? 0.0 : 0); r.body.position.z = -L * r.hip * 0.45; r.body.rotation.x = -L * 1.5 + run * (skate ? 0.28 : big ? 0.05 : 0.22) * (1 - L); r.body.rotation.z = (skate ? sw * 0.16 * run : big ? sw * 0.13 * run : 0) + free * 0.05 * Math.sin(bob * 0.5); r.body.rotation.y = (skate ? sw * 0.2 : sw * 0.12) * run + show * 0.35 * Math.sin(T * 3);
     r.spine.rotation.set(0.05 * run + free * 0.04 * Math.sin(bob) - show * 0.12, -r.body.rotation.y * 0.7, -r.body.rotation.z * 0.7); r.head.rotation.set((-0.14 * run + 0.05 * Math.sin(bob)) * (1 - L) + L * 0.3 + show * -0.12, 0.12 * free * Math.sin(T * 0.9 + this.seed), 0.06 * free * Math.sin(bob * 0.5) + show * 0.14 * Math.sin(T * 5)); if (big) r.head.rotation.set(0, 0, 0);
@@ -109,4 +109,10 @@ export class Figure {
     const s = f.safe > 0 && f.down <= 0 ? Math.sin(T * 40) > -0.2 : true; this.root.visible = s;
   }
 }
-export { G, bones, bright, faced, glossy, hand, looks, plain, put };
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), DOWN = V(0, -1, 0), U = V(), W = V(), Qa = new THREE.Quaternion(), Qb = new THREE.Quaternion(), M = new THREE.Matrix4();
+/** Bend an arm, [upper, lower] metres long, so that the hand is at `to`, seen from the chest, with its palm turned to `palm` and its fingers along `tips`. */
+export function reach({ s, a, b, h }, [L1, L2], to, tips, palm) {
+  const d = Math.min(L1 + L2 - 0.005, U.copy(to).sub(a.position).length()); U.normalize(); const k = (L1 * L1 - L2 * L2 + d * d) / (2 * d), out = Math.sqrt(Math.max(0, L1 * L1 - k * k)); W.set(s * 0.75, -0.65, -0.25); W.addScaledVector(U, -W.dot(U)).normalize(); const elbow = U.clone().multiplyScalar(k).addScaledVector(W, out), fore = U.clone().multiplyScalar(d).sub(elbow).normalize();
+  a.quaternion.setFromUnitVectors(DOWN, elbow.normalize()); Qa.setFromUnitVectors(DOWN, fore); b.quaternion.copy(a.quaternion).invert().multiply(Qa); const y = tips.clone().normalize().negate(), z = palm.clone().addScaledVector(y, -palm.dot(y)).normalize(), x = y.clone().cross(z); Qb.setFromRotationMatrix(M.makeBasis(x, y, z)); h.quaternion.copy(Qa).invert().multiply(Qb);
+}
+export { G, bones, bright, eye, faced, glossy, hand, looks, plain, put };

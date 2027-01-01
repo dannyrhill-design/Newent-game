@@ -31,6 +31,10 @@ test('time takes one a minute, a whole game of it 100 minutes, and nothing else 
   const now = l.now; for (let i = 0; i < 600; i++) l.update(1 / 60, out, none, patch()); assert.equal(l.now, now); let end; l.onOver = (why) => (end = why); l.ebb(100 * 60); assert.equal(end, 'ebb'); assert.equal(l.shown, 0);
 });
 
+test('whatever gives life says so, even when there is nothing to mend', () => {
+  const l = new Life(shelf()), good = []; l.onGive = (why) => good.push(why); l.add(RULES.beast, 'beast'); assert.deepEqual(good, ['beast']); l.add(RULES.red, 'red'); l.ebb(60); assert.equal(good.length, 1); l.add(RULES.green, 'green'); assert.deepEqual(good, ['beast', 'green']);
+});
+
 test('scarecrows take one a second between them, only while you are near', () => {
   const l = new Life(shelf()), two = [{ x: 0, z: 0 }, { x: 1, z: 0 }]; for (let i = 0; i < 300; i++) l.update(1 / 60, { x: 0, y: 0, z: 1.75 }, two); assert.equal(l.shown, 95); assert.ok(l.drained);
   for (let i = 0; i < 300; i++) l.update(1 / 60, { x: 0, y: 0, z: RULES.near + 0.5 }, two); assert.equal(l.shown, 95); assert.ok(!l.drained);

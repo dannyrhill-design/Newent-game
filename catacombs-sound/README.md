@@ -5,7 +5,8 @@ The music and voices of the game within the game. The Python here writes and pla
 | File | What it makes |
 |---|---|
 | `catacombs.py` | the ten-minute ominous piece that goes round under the whole game: `music.mp3`, and `music.json` with the second at which it begins again over its own ending |
-| `films.py` | the music of the winning film (`triumph.wav`, 4:50) and the failure (`failure.wav`, stops dead at 0:34), cut to the films' times |
+| `films.py` | the music of the winning film (`triumph.wav`, 4:50) and the failure (`failure.wav`, goes on into the dark and fades with the last words), cut to the films' times |
+| `films.py`, `fall` | the music of the longer failure film that is still to be made (`fall.wav`, 1:46) |
 | `voices.py` | everything spoken, with its words at the top, and the Forsaken's roar and laugh |
 | `score.py` | how music is written down |
 | `orchestra.py` | how it is played: real recordings, seated in a made-up stone hall |

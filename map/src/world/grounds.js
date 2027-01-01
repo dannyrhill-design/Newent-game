@@ -15,7 +15,7 @@ export { LINE, railY };
 const inside = (pts, x, z) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [ax, az] = pts[i], [bx, bz] = pts[j]; if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) c = !c; } return c; };
 
 /** A strip of ground laid out along a line: `at(s, o)` is s metres along it and o to its left. */
-function along([ax, az], [bx, bz]) { const l = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / l, dz = (bz - az) / l; return { dx, dz, at: (s, o = 0) => [ax + dx * s + dz * o, az + dz * s - dx * o], left: [dz, -dx], right: [-dz, dx], on: [dx, dz], back: [-dx, -dz] }; }
+function along([ax, az], [bx, bz]) { const l = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / l, dz = (bz - az) / l; return { dx, dz, at: (s, o = 0) => [ax + dx * s + dz * o, az + dz * s - dx * o], take: (x, z) => [(x - ax) * dx + (z - az) * dz, (x - ax) * dz - (z - az) * dx], left: [dz, -dx], right: [-dz, dx], on: [dx, dz], back: [-dx, -dz] }; }
 export const MIDWAY = along([84, -345], [160, -335]), BANK = along(LAKE.put(70, -285), LAKE.put(165, -335));
 
 /** The two fields of scarecrows, moved in from the far end of Court Road: from where their plots are mapped to where they are here. */

@@ -30,6 +30,9 @@ cache, edge time one month whatever the headers say, browser time as the server
 says. Without it the models, which are JSON files, are fetched from the home
 connection for every visitor. After each update, purge the Cloudflare cache.
 
+Put `version.json` on the website last, after every other file. The game asks for it, under a new address each minute, and fetches
+its page again when it names another build: players would otherwise be sent to files that aren't there yet.
+
 On a WordPress Multisite, don't use `address`. `wordpress-add-site.php` adds the
 domain as a new site with a Play button on its front page; how to run it is at its top.
 

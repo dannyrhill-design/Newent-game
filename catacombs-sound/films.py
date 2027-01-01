@@ -1,6 +1,7 @@
-"""The music of the catacombs' two films, cut to their times: the Triumph of the Forsaken (4:50) and the failure (0:48).
+"""The music of the catacombs' two films, cut to their times: the Triumph of the Forsaken (4:50) and the failure (0:48), which dies away with the last words, and the longer
+failure still to be filmed, fall (1:46).
 It uses the tunes of catacombs.py: here FORSAKEN comes in the major at last. The times are those of the thread that makes the films.
-Usage: films.py <folder to write triumph.wav and failure.wav to>"""
+Usage: films.py <folder to write triumph.wav, failure.wav and fall.wav to>"""
 import sys
 import numpy as np, soundfile as sf
 import orchestra as o
@@ -78,7 +79,46 @@ def failure():
     c = 'Cm:2 Bm:2 Bbm:2 Am:2 Abm:2 Gm:2 F#m:2 Fm:2 Em:2 Ebm:2'; s.pad('vln2.trem vla.trem', c, 'C4', 'C6', 5, dyn=d); s.pad('choir horn trb2', c, 'G3', 'G5', 4, dyn=d, add=-.03); s.bass('cb tuba organ', c, 'Eb1', dyn=d)
     for i in range(10): s.mel('trb', 'C4:.75 G3:.25 Eb4:1', i / 2, -i, dyn=d).mel('trp', 'C5:.75 G4:.25 Eb5:1', i / 2, -i, dyn=d).mel('vln1', 'Eb6:.5 C6:.5 G5:.5 Eb5:.5', i / 2, -i, dyn=d); s.hit('drum', i / 2, .9); s.hit('crash', i / 2, .6) if i % 2 == 0 else None; s.put('timp', 48 - i, i * 2, 1, .95)
     s.pad('vln1.trem vln2.trem vla.trem', 'Bdim7/C:4', 'C4', 'C7', 8, 5, dyn=d); s.pad('horn trb trb2 trp choir', 'Bdim7/C:4', 'C3', 'F5', 7, 5, dyn=d); s.bass('cb tuba organ', 'Bdim7/C:4', 'C2', 5, dyn=d).roll('C2', 5, 1, [(5, .7), (6, 1)]).hit('swell', 6, 1, True).hit('gong', 5, 1).hit('crash', 5, 1)
-    return p
+    dark(p, 34); return p
+
+
+def fall():
+    """The longer failure, 1:46: the hour runs out, seven statues burst, a race through falling tunnels, he rises and is dragged down, the pit, dawn above, and the words."""
+    p = Score(23); s = p.section(3, t0=0, t1=9); d = [(0, .16), (2, .4), (3, .8)]   # the last grain falls; the candles go out room by room
+    for b in range(9): s.hit('anvil', b / 3, .18 + .05 * b)
+    s.pad('vln1.trem vln2.trem', 'Cm:4 | Ab/C:4 | Bdim7/C:4', 'C4', 'C6', 4, dyn=d); s.pad('choir', 'Cm:4 | Ab/C:4 | Bdim7/C:4', 'C3', 'C5', 4, dyn=d, add=-.05); s.bass('cb organ', 'Cm:4 | Ab/C:4 | Bdim7/C:4', 'C2', dyn=d); s.mel('vc', 'C4:1.5 C4:.5 Ab4:2 | G4:2.5 Gb4:.5 Eb4:1 | D4:4', 0, -12, dyn=d, add=.1); s.roll('C2', 1, 2, [(1, .2), (3, 1)]).hit('swell', 3, .95, True)
+    at = 9.; CALL = 'C4:.75 C4:.25 Ab4:2 G4:1'   # the seven statues, each sooner and higher than the last
+    for i, long in enumerate((4.2, 3.8, 3.4, 3.1, 2.8, 2.5, 2.2)):
+        s = p.section(1, t0=at, t1=at + long); d = .78 + .03 * i; s.hit('gong', 0, .7 + .04 * i).hit('crash', 0, .8).hit('drum', 0, .95).hit('drum', .5, .8).hit('drum', .75, .85); s.mel('trb horn', CALL, 0, i - 12, dyn=d).pad('trb2 horn', 'Cm:1 Ab/C:2 Cm/G:1', 'G2', 'G3', 3, tr=i, dyn=d, add=-.1); s.pad('vln2.trem vla.trem choir', 'Cm:1 Ab/C:2 Cm/G:1', 'C4', 'C6', 5, tr=i, dyn=d)
+        s.bass('tuba cb organ', 'Cm:1 Ab/C:2 Cm/G:1', 'C2', tr=i, dyn=d)
+        if i > 1: s.mel('trp', CALL, 0, i, dyn=d, add=-.06).mel('vln1', CALL, 0, i + 12, dyn=d)
+        at += long
+    s = p.section(8, t0=31, t1=47); d = [(0, .78), (4, .88), (8, 1)]   # the race: strings at a gallop, and the souls set free above them
+    c = 'Cm:3 Dm7b5/Ab:1 | Db/Ab:2 G7:2 | Cm:3 G/B:1 | Ab:4 | Cm/G:3 D7/F#:1 | G:4 | Fm:2 G7:2 | G7:4'; s.figure('vc.spic vla.spic', c, 'C3', (0, 2, 3, 4, 5, 4, 3, 2), .5, dyn=d); s.figure('horn.short trb.short', c, 'C3', (0, None, None, 0, 1, None, None, 1), .25, dyn=d, add=-.12); s.figure('timp', c, 'E2', (0, None, 0, 0, None, 0, 0, None), .5, dyn=d, add=-.12); s.bass('cb tuba', c, 'E1', dyn=d)
+    souls = 'G4:1 Eb5:2 D5:1 | Db5:2 C5:1 B4:1 | C5:3 D5:1 | Eb5:1.5 D5:.5 C5:1 Ab4:1 | G4:3 F#4:1 | G4:4 | Ab4:1.5 G4:.5 F4:1 D4:1 | G4:4'; s.mel('vln1', souls, 0, 12, dyn=d).mel('trp horn', souls, 0, 0, dyn=d, add=-.12); s.pad('choir vln2.trem', c, 'C4', 'C6', 5, dyn=d)
+    for b in range(8): s.hit('drum', b, .8).hit('crash', b, .55)
+    s.hit('swell', 8, 1, True)
+    s = p.section(6, t0=47, t1=59, bpm1=None)   # he stands up from his throne: his own tune as it should have been, in the major, with everybody
+    tutti(s, GLORY + ' | C4:1.5 C4:.5 A4:2 | G4:4', GLORY_C + ' | C:2 F/C:2 | C:4', 0, 6, dyn=.97)
+    for b in range(6): s.hit('gong' if b == 0 else 'crash', b, .9)
+    s = p.section(4, t0=59, t1=70); d = [(0, 1), (2, .9), (3, .7), (4, .4)]   # the souls pull him down, and he is ash
+    c = 'Abm:2 Gm:2 | F#m:2 Fm:2 | Em:2 Ebm:2 | Bdim7/C:4'; s.mel('trb horn', 'C4:1.5 C4:.5 Ab4:2 | G4:2.5 Gb4:.5 Eb4:1 | F4:1.5 Eb4:.5 Db4:2 | C4:4', 0, -12, dyn=d); s.pad('vln1.trem vln2.trem vla.trem choir', c, 'C4', 'C7', 7, dyn=d); s.pad('trb2', c, 'G2', 'G3', 3, dyn=d, add=-.1); s.bass('cb tuba organ', c, 'Eb1', dyn=d)
+    for b in range(3): s.hit('drum', b, .95).hit('drum', b + .5, .8).hit('crash', b, .8)
+    s.roll('C2', 3, 1, [(3, .3), (4, 1)]).hit('swell', 4, 1, True)
+    s = p.section(6, t0=70, t1=82); d = [(0, .95), (5, 1), (6, 1)]   # ring by ring into the pit
+    c = 'Cm:2 Bm:2 Bbm:2 Am:2 Abm:2 Gm:2 F#m:2 Fm:2 Em:2 Ebm:2 Bdim7/C:4'; s.pad('vln2.trem vla.trem', c, 'C4', 'C6', 5, dyn=d); s.pad('choir horn trb2', c, 'G3', 'G5', 4, dyn=d, add=-.03); s.bass('cb tuba organ', c, 'Eb1', dyn=d)
+    for i in range(10): s.mel('trb', 'C4:.75 G3:.25 Eb4:1', i / 2, -i, dyn=d).mel('trp', 'C5:.75 G4:.25 Eb5:1', i / 2, -i, dyn=d).mel('vln1', 'Eb6:.5 C6:.5 G5:.5 Eb5:.5', i / 2, -i, dyn=d); s.hit('drum', i / 2, .95); s.hit('crash', i / 2, .7)
+    s.roll('C2', 5, 1, [(5, .7), (6, 1)]).hit('gong', 5, 1).hit('crash', 5, 1)
+    s = p.section(3, t0=82.4, t1=92); d = [(0, .2), (1.5, .36), (3, .22)]   # Newent at dawn, knowing nothing of it
+    s.pad('vln1 vln2 vla', 'C:4 | F/C:2 G/B:2 | C:4', 'G4', 'G6', 5, dyn=d); s.mel('horn', 'G3:1 C4:2 D4:1 | E4:1.5 D4:.5 C4:1 B3:1 | C4:4', 0, 0, dyn=d, add=.1); s.figure('harp', 'C:4 | F/C:2 G/B:2 | C:4', 'C4', (0, 1, 2, 3, 4, 3, 2, 1), .5, dyn=d)
+    dark(p, 92); return p
+
+
+def dark(p, t):
+    """The last blow falls in the dark, and his tune dies away under the words."""
+    s = p.section(3, t0=t, t1=t + 12); d = [(0, .9), (.35, .4), (1, .34), (2, .3), (3, .12)]
+    s.hit('gong', 0, 1).hit('crash', 0, .9).hit('drum', 0, 1); s.pad('vln1.trem vln2.trem vla.trem choir', 'Cm:4 | Bbm:2 Db/Ab:2 | Cm:4', 'C3', 'G5', 5, dyn=d, add=-.04); s.pad('trb2 horn', 'Cm:4', 'C3', 'G4', 4, dyn=d); s.bass('cb tuba organ', 'Cm:4 | Bbm:2 Db/Ab:2 | Cm:4', 'C2', dyn=d)
+    s.mel('horn vc', 'C4:1.5 C4:.5 Ab4:2 | F4:1.5 Eb4:.5 Db4:2 | C4:4', 0, -12, dyn=[(0, .6), (1, .5), (2, .42), (3, .15)]); s.roll('C2', 0, 3, [(0, .7), (.5, .3), (2, .25), (3, .08)])
 
 
 def fade(x, a, b): i, j = int(a * o.FS), int(b * o.FS); x[i:j] *= np.cos(np.linspace(0, np.pi / 2, j - i))[:, None]; x[j:] = 0; return x
@@ -86,5 +126,5 @@ def fade(x, a, b): i, j = int(a * o.FS), int(b * o.FS); x[i:j] *= np.cos(np.lins
 
 if __name__ == '__main__':
     out = sys.argv[1]
-    for name, make, long, cut in (('triumph', triumph, 290, (281, 286)), ('failure', failure, 48, (33.96, 34))):
+    for name, make, long, cut in (('triumph', triumph, 290, (281, 286)), ('failure', failure, 48, (42.2, 46)), ('fall', fall, 106, (100.2, 104))):
         p = make(); x = p.play(tail=max(0, long - p.end)); x = np.pad(x, ((0, max(0, int(long * o.FS) - len(x))), (0, 0)))[:int(long * o.FS)]; x = fade(o.master(x, -15), *cut); sf.write(f'{out}/{name}.wav', x, o.FS, subtype='PCM_24'); print(name, len(x) / o.FS, 's', p.levels)

@@ -4,12 +4,12 @@
 |---|---|
 | **Game** | The Newent Horror (Danny's name, 25 December 2026; "Welcome To Newent" before that; package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration and puzzles in a web browser |
-| **Version described** | 2.0.0, 31 December 2026 |
+| **Version described** | 2.1.0, 1 January 2027 |
 | **Status** | **Live**, at [thenewenthorror.uk](https://thenewenthorror.uk/play/). The game is complete from beginning to end: the town, five puzzles, five endings, the catacombs below with two endings of their own, and the Food Fight. Films made beforehand will take the place of the game's own cut scenes one at a time, as they are finished |
 
 This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
 
-The pictures are from the game itself, taken between 23 and 31 December 2026.
+The pictures are from the game itself, taken between 23 December 2026 and 1 January 2027.
 
 ![The opening: the town in a snow globe](pictures/snow-globe-opening.jpg)
 
@@ -87,7 +87,7 @@ One story runs under both games. **The Forsaken** lies in the red clay beneath N
 | Twelve shops in the Shambles to go into | Built, each with a space bar action. They are ready for puzzles |
 | The great doorway in the Coffin Maker | Built. A blank wall at first, a ghost of itself to somebody with the glass eye, and real once the grave of the Vile One has been read |
 | The Newent Catacombs, a second game below the first | Built, but for its two ending films |
-| The Newent Kebab House, and the door of flesh in it | Built |
+| The Newent Kebab House, and the way through its wall | Built |
 | The Food Fight | Built |
 | Portraits behind the four bars | Built |
 | The Forsaken behind your reflection in the glass | Built |
@@ -145,7 +145,7 @@ One story runs under both games. **The Forsaken** lies in the red clay beneath N
 
 **Mind your face.** A portrait hangs in the corner, in an old gilt frame. It is you, and it is not well: the longer you stay out, the paler it gets, until the skin goes and the bone shows. The green onions in the street do you good, the red ones that glow are poison, and the Beast puts you right altogether. Near a scarecrow the edges of the picture redden and a heart begins to beat. At the Birds of Prey Centre a cry overhead means it is time to step aside.
 
-**The kebab shop.** At the end of Cheapside is a shuttered brick shop that you will have passed without a second look. Some way into the game somebody close by says "Nom nom nom", and when you look again its neon is lit and the door is open. Inside it is bright and warm, and the man behind the counter is almost closing. Have a kebab, and you are as good as new. Have the chicken burger, say no to salad, and he looks at you with new respect. "Ahhh, a contender! We have been expecting you." Something begins to grow out of the wall on your left.
+**The kebab shop.** At the end of Cheapside is a shuttered brick shop that you will have passed without a second look. Some way into the game somebody close by says "Nom nom nom", and when you look again its neon is lit and the door is open. Inside it is bright and warm, and the man behind the counter is almost closing. Have a kebab, and you are as good as new. Have the chicken burger, say no to salad, and he looks at you with new respect. "Ahhh, a contender! We have been expecting you." He waves a hand at the bare wall on your right. Something on the other side of it has a blade.
 
 ![The Newent Kebab House](pictures/kebab-house.jpg)
 
@@ -494,12 +494,14 @@ The brick building at the end of Cheapside. Its name and place come from public 
 | At the counter | "We're almost closing. What you would like?" Four choices: three dishes picked at random from twelve, and always the chicken burger and chips |
 | Any of the three | Full life |
 | The burger | "Salad?" Yes: full life. No: "Ahhh, a contender! We have been expecting you." |
-| The contender's door | A wall of wet flesh swells out beside the counter in the shape of a filled taco, waits, and gives way. What was backed up behind it floods the floor: meat, salad and grease |
+| The wall | You are seen from behind, at the counter. He points to the beige wall on your right: "Look to your right, my friend. To the wall. It has been waiting for you." A blade comes through from the other side, three quarters of the way up, and cuts down. The wall stretches like skin, its edges go red and raw, and veins push out under it |
+| The tunnel | The wound tears open, folds back and lets out what was backed up behind it: fluid and meat. Behind it is a tunnel of flesh, 5 metres long, with lidless eyes on stalks that follow you, and the static of an old television at its end. You walk in, every step squelches, the static bends, and you are through |
+| Skipping | Space or a tap, twice |
 | Afterwards | Shut for the rest of that game. One order in each game; Restart gives another |
 
-The brief for the door was "fleshy, like a David Cronenberg designed it for Videodrome. It must be disgusting". It copies nothing from the film. Files: `src/world/kebab.js` (rules), `src/build/kebab.js` (shop), `src/fx/taco.js` (door).
+The brief was to be disgusting and off-putting, in the manner of 1980s body horror. It copies nothing from any film, and it is a wound in a wall and nothing else: it must not look like any part of a person but skin, eyes and meat. The scene takes 31 seconds and the game itself plays it. Files: `src/world/kebab.js` (rules, times and the camera), `src/build/kebab.js` (shop), `src/fx/wound.js` (wall, tunnel and their sounds), `src/fx/back-view.js` (you from behind, and his arm).
 
-![The door](pictures/taco-door.jpg)
+![The wall is cut, tears open, and the tunnel behind it](pictures/kebab-wall.jpg)
 
 ### Four haunted places
 
@@ -661,13 +663,13 @@ If two things are in reach, the one nearer the middle of the view wins. Walls bl
 
 ### Life and game over
 
-The player has life, from 100 at the start of a game down to nothing. No number is shown. Instead a portrait hangs at the top left in an old gilt frame with an onion on top: a head in the red scarf that the reflection in the glass wears. At 100 it is well. As life goes it pales, its eyes cloud and sink, its hair falls out and its flesh is eaten away, and at nothing it is a bare skull. It is drawn in eleven stages, each fading into the next, so every point lost shows a little. Below 30 the frame glows red.
+The player has life, from 100 at the start of a game down to nothing. No number is shown. Instead a portrait hangs at the top left in an old gilt frame with an onion on top: a head in the red scarf that the reflection in the glass wears. At 100 it is well. As life goes it pales, its eyes cloud and sink, its hair falls out and its flesh is eaten away, and at nothing it is a bare skull. It is drawn in eleven stages, each fading into the next, so every point lost shows a little. Below 30 the frame glows red. Whenever life is draining a red light shimmers round it, faster near a scarecrow, and it goes out as you step indoors. It flares red when a red onion or a bird hurts you, and green whenever something does you good, even at full life.
 
 ![The portrait, from 100 life down to none](pictures/portrait-stages.jpg)
 
 | What | Life | How it works |
 |---|---|---|
-| **Time** | -1 a minute | Everywhere, indoors too, except in the puzzle lobbies, the curtain maze and the puzzles, on the ferry and in the Red Room. Nothing is lost while the game is paused, or at an arcade or fruit machine |
+| **Time** | -1 a minute | Out of doors only. Nothing is lost in any building, in the puzzle lobbies, the curtain maze and the puzzles, on the ferry or in the Red Room. Nothing is lost while the game is paused, or at an arcade or fruit machine |
 | **Red onion** | -10 | Poison. Walk into one and it bursts. 48 are out at once, only where there is room to walk round them |
 | **Green onion** | +10 | Walk into one. 48 are out at once, as many as the red ones, and each glows green on the ground around it. At full life it is left standing for later |
 | **Bird of prey** | -5 | When a diving bird strikes. Loose feathers, a thump of wings and a red flash |
@@ -676,7 +678,7 @@ The player has life, from 100 at the start of a game down to nothing. No number 
 
 ![A red onion and a green onion, with the portrait at 45 life](pictures/life-and-onions.jpg)
 
-Onions lie along the streets, paths and haunted places, in new spots on every visit. One that is used up is replaced somewhere else, after 60 seconds for a red one and 75 for a green one, and never within 45 m of the player. None lies within 12 m of where the player starts. Indoors only time takes life. The first time each danger is met, a short line explains it.
+Onions lie along the streets, paths and haunted places, in new spots on every visit. One that is used up is replaced somewhere else, after 60 seconds for a red one and 75 for a green one, and never within 45 m of the player. None lies within 12 m of where the player starts. Indoors nothing takes life. The first time each danger is met, a short line explains it.
 
 At nothing the screen says **Game Over** and what did it. **Start again** does the same as Restart: rooms, finds, tokens, gold coins and solved puzzles are forgotten, and the player begins somewhere new with 100 life. All the numbers are in `RULES` in `map/src/life.js`.
 
@@ -753,7 +755,7 @@ The door, the jetty and the ferry's course are worked out from the shape of the 
 
 ![The last scene: the lake and the town by day, then the fireworks and the words](pictures/finale.jpg)
 
-**The last scene** lasts a little over a minute, and nothing has to be pressed. Its mood is joy, the opposite of the rest of the game.
+**The last scene** lasts a little over a minute, and nothing has to be pressed. Its mood is joy, the opposite of the rest of the game. Wherever an ending shows the lake, what lived at the bottom of it stands up out of the water and waves (`map/src/fx/jolly.js`), and wherever one shows the field of the Onion Fayre from the air, the fair is there and full.
 
 | Seconds | What happens |
 |---|---|
@@ -779,7 +781,7 @@ The times are in `map/src/world/finale.js`, and the music is written to them: a 
 | Seconds | What happens |
 |---|---|
 | 0 to 3 | The white clears. It is a bright day, and twelve dancers go round a maypole, winding its ribbons, with people clapping all round |
-| 3 to 22 | Round the dancers and up over the arch. The whole fair is mended and painted. People buy and sell at the stalls, throw hoops, sit and talk, and ride the carousel, the big wheel, the swing boats and the helter-skelter |
+| 3 to 22 | Round the dancers and up over the arch. The whole fair is mended and painted. A brass band plays, giant vegetables are judged, there are a tug of war, Morris dancers, a juggler, an onion eating contest and people on stilts, a hot-air balloon like an onion hangs over it all, and llamas in woven blankets, bells and tassels are led about and made a fuss of (`map/src/world/bustle.js`, `map/src/build/bustle.js`, `map/src/build/llamas.js`). People buy and sell at the stalls, throw hoops, sit and talk, and ride the carousel, the big wheel, the swing boats and the helter-skelter |
 | 22 to 48 | The view rises and turns with the fair in the middle of it, until the lake and the town beyond come into sight |
 | 48 to 58 | The sun goes down. Bulbs come on all over the stalls and rides |
 | 58 | The first firework |
@@ -839,7 +841,10 @@ Only for whoever has [the red token](#the-red-token) and every one of the eleven
 1. **The bell.** At Culver Street a bell hangs from a post on the platform, and beside it stands a conductor with a wooden face, a peaked cap and a lantern. A line on the screen says that somebody is waiting at the station, and the bell is on the map.
 2. **The train.** Ring, and it comes in from the dark, slowly, and stops. The conductor opens the door of the first carriage and holds it.
 3. **The seat.** Go in, and you sit down on red plush, facing the door. It shuts, and the light goes.
-4. **The film.** From there a film takes over: once round the town as if seen from a drone, into the tunnel, and out through swing doors into daylight, on a carriage of a travelling ghost train at a crowded Onion Fayre. It is still to be rendered. Until then the game shows the lap from the air, the dark, and the fair of [the Onion Fayre's ending](#the-ending-at-the-onion-fayre).
+4. **The film.** From there a film takes over: once round the town as if seen from a drone, into the tunnel, and out through swing doors into daylight, on a carriage of a travelling ghost train at a crowded Onion Fayre. It is still to be rendered. Until then the game shows the lap from the air, the dark, and a great modern fair drawn by the game itself (`map/src/world/new-fair.js`, `map/src/build/new-fair.js`):
+   - **The castle** the ghost train lives in (`map/src/build/castle.js`), after Neuschwanstein and Hohenschwangau: white stone and steep slate cones, a red gatehouse, an ochre wing with battlements, and a sheet ghost as big as a house looking over the gate. Its line is a ring. You come out of the left arch and stop at the platform; riders get off, others get on, and the cars go round and in again by the right arch, four of them on one timetable.
+   - **The rides**: a great wheel, chairs on a tower, a drop tower, dodgems, a waltzer and an octopus. There is no roller coaster.
+   - **The crowd**: nearly six hundred people, about half as many on a phone.
 5. **The last words.** "The world famous Newent Onion Fayre once again spread joy to all who went. Some say the ghost train was the best they have ever ridden, and very few said it took them somewhere strange. Somewhere *strange*." The last two words are a sentence of their own. Then "You saved Newent".
 
 The rules are in `map/src/world/journey.js`, the conductor and the bell in `map/src/build/conductor.js`, the inside of the carriage in `map/src/build/creature.js`, and what is shown until there is a film in `map/src/fx/journey.js`.
@@ -990,7 +995,15 @@ A game inside the game, reached through the kebab shop. Everything in it is draw
 
 **The hall** is a banqueting hall in white and gold, with tables of food all round and things to hide behind in the middle: banquet tables thrown on their sides, with their cloths hanging off and the dinner on the floor, a glass swan, a piano. From the painted ceiling hangs a chandelier that is half Louis XIV and half blown glass, with disco lights and mirror balls inside it. When a round starts the daylight goes and it turns into a club, with "The Taste" and "Minky Music" in laser light on the walls. People dance on the balconies and cheer at what happens. On a throne at the far end sits the Forsaken as a cartoon would have him, clapping in time with the music. He laughs when somebody is hit, and laughs loudest when a round is over. He takes no part. The music is a long track by DJ T-Rex, begun at a different place each time.
 
+**The welcome.** The static clears on a turn round the hall: the crowd on the balconies, the four, the Forsaken laughing. A booming, cheerful voice says "Hey gang! Please welcome DJ T-Rex!!", he throws both arms up, his record starts, and the camera swoops down to where you stand. 12 seconds; space or a tap, twice, skips it.
+
+**DJ T-Rex** is a real person, who made the music and has agreed to be drawn. Dark sunglasses with orange mirrored lenses (no maker's mark on them), very short dark hair, stubble, a white suit with black lapels, gold headphones round his neck. His left arm is a man's. His right is a tyrannosaur's, 24 inches from shoulder to claw, which is his own joke about an injured arm and is to be drawn as the coolest thing about him. He works two turntables, a mixer and a computer with a golden footprint on its lid, on the balcony over the throne, all through the match, and now and then points at the roof.
+
+![DJ T-Rex at his decks](pictures/dj-t-rex.jpg)
+
 **The rules.** Five of you, each for yourself. Food appears on the tables; run up to it and it is in your hand, two at most. The space bar or a click throws it at the crosshairs. A hit is a point, and whoever is hit falls down for two seconds and has something to say about it. Tables stop food. A table left empty for four seconds fills again. A round is three minutes, most points win it, a drawn round counts for nobody, and three rounds win the game. For fifteen seconds between rounds the winner shows off. Life and the usual screen are put away meanwhile.
+
+**On a phone or tablet** it all goes slower, because thumbs are slower: the four and the flying food at 65% of their speed, you at 80%. The clock, the music and the two seconds on the floor do not change, so a round is still three minutes. A round Throw button appears while there is food in your hand, and only then. A throw that is nearly right is helped onto its target. `TOUCH` in `rules.js`.
 
 | | Speed | Range | Aim | |
 |---|---|---|---|---|
@@ -1004,7 +1017,7 @@ The four are fair: they see only what is in front of them and not behind a table
 
 **The end.** Win, lose or leave, you are outside the shut shop with full life.
 
-Files, in `map/src/foodfight/`: `rules.js` (the match, no drawing), `hall.js` (the plan), `room.js`, `people.js`, `forsaken.js`, `food.js`, `mess.js` (what is drawn), `toon.js`, `ink.js` (the cartoon look), `board.js` (the screen), `sounds.js`, `says.js` (the words). `food-lab.html` shows it alone while working on it and is not part of the built game.
+Files, in `map/src/foodfight/`: `rules.js` (the match, no drawing), `hall.js` (the plan), `room.js`, `people.js`, `forsaken.js`, `trex.js`, `dj.js` (him and his decks), `food.js`, `mess.js` (what is drawn), `welcome.js` (the welcome's times and camera), `toon.js`, `ink.js` (the cartoon look), `board.js` (the screen), `sounds.js`, `says.js` (the words). `food-lab.html` shows it alone while working on it and is not part of the built game.
 
 ## 10. Look: light, weather and picture
 
@@ -1166,6 +1179,7 @@ The game is about 26,000 lines of JavaScript across its source, tests and tools,
 | Who sits where in the pubs | `CAST` and `SPOTS` in `src/world/regulars.js` |
 | The intro of a new game | its times in `src/world/film.js`; the picture is `look(rot, globe)` in `src/fx/title.js` |
 | Cut scenes made beforehand | made in `cutscenes/`; played by `src/reels.js`, laid over the game's own scene and in step with it; `public/films/films.json` lists which there are and where. One that is not listed, late or broken leaves the game's scene to be seen |
+| The newest version | `src/newest.js`, written into the head of each built page by `vite.config.js`: it asks the website for `version.json` when the page opens, when you come back to it, and every quarter of an hour. An old copy is changed for the new one before you begin; once you play, the menu offers "Load the new version" and nothing is forced. Without a connection you play on |
 | What the narrator says in the film and the endings, and when | `src/narration.json`; after changing words, run `tools/make_narration.py` |
 | The opening announcement | `LINES`, the voice and the echo at the top of `tools/make_opening.py`; how it plays is in `src/fx/opening.js` |
 | The fortune teller's questions | `src/puzzles/questions.js`, then record them with `puzzles/voice/speak.py` |
@@ -1377,7 +1391,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 381 automatic tests in about half a minute. All of them passed on 31 December 2026.
+`npm test` in `map/` runs 397 automatic tests in about half a minute. All of them passed on 1 January 2027.
 
 | Covers | Examples |
 |---|---|
@@ -1502,7 +1516,10 @@ It is served from the owner's own Proxmox server. How to set up such a server is
 | | The Forsaken behind the player's reflection |
 | | Looking for another ending keeps puzzles solved and finds collected |
 | | A page for the owner with counts and settings; no cookies; counting can be turned off |
+| **1 January 2027** | Version 2.1. The kebab shop rebuilt inside and out. The way into the Food Fight is cut through its wall. A welcome to the Food Fight, and DJ T-Rex in person |
 | | Status "Live". Films go in one at a time, and the game does not wait for them |
+| | The endings made fuller: a castle for the ghost train, its line a ring; dodgems, a waltzer and an octopus in place of the roller coaster; the Onion Fayre crowded in every ending, with llamas; an arm that waves from the lake. The catacombs' failure fades to black before its words, which come one at a time |
+| | The game checks that it is the newest version, and fetches the newest if it isn't |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
@@ -1543,7 +1560,7 @@ Counted on 31 December 2026 for version 2.0.
 | AI tokens | About 1.69 billion in 42 working sessions: 1.59 billion rereading, 83 million newly stored, 5.6 million new and 10.9 million written. Sessions on the owner's own computers are not counted |
 | Code | About 46,700 lines: 26,300 JavaScript, 18,400 Python, 1,900 other |
 | Commits | About 440 |
-| Automatic tests | 381 |
+| Automatic tests | 385 |
 
 **Disk space**
 

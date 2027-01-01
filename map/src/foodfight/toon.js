@@ -49,5 +49,7 @@ export function cel({ colour = '#fff', coloured = true, glow = 0, shine = 0, map
   const defines = {}; if (coloured && !map) defines.COLOURED = 1; if (map) defines.MAP = 1; if (dance) defines.DANCE = 1; const c = new THREE.Color(colour);
   return new THREE.ShaderMaterial({ defines, vertexShader: VERT.replace('attribute vec3 color;', coloured && !map ? 'attribute vec3 color;' : ''), fragmentShader: FRAG, side, uniforms: { ...LIGHT, uColour: { value: v3(c.r, c.g, c.b) }, uGlow: { value: glow }, uShine: { value: shine }, tMap: { value: map }, uCheer: { value: 0 }, ...uniforms } });
 }
+/** Every picture painted larger, for a film seen close to (film.js). */
+let sharp = 1; export const sharper = (k) => { sharp = k; };
 /** A canvas to paint on. */
-export function painted(w, h, draw, { repeat = null } = {}) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); } return t; }
+export function painted(w, h, draw, { repeat = null } = {}) { const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = w * sharp; c.height = h * sharp; q.scale(sharp, sharp); draw(q, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); } return t; }

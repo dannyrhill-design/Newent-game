@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { Physics } from '../src/world/physics.js';
 import { rng } from '../src/world/rng.js';
 import { FLAT, HALL, STARTS, TABLES } from '../src/foodfight/hall.js';
-import { FIGHTERS, FOOD, Match, RULES } from '../src/foodfight/rules.js';
+import { FIGHTERS, FOOD, Match, RULES, TOUCH } from '../src/foodfight/rules.js';
 import { SAYS } from '../src/foodfight/says.js';
 
 const begin = (seed = 5, on) => { const r = rng(seed); return new Match(new Physics(FLAT), { random: () => r(), on }); }, run = (m, s, each) => { for (let t = 0; t < s; t += 1 / 30) { each?.(); m.update(1 / 30); } };
@@ -45,3 +45,8 @@ test('it is each for themselves: you are not the target of all four', () => {
 });
 
 test('everything said is recorded, and has its length', () => { const long = JSON.parse(fs.readFileSync(new URL('../public/foodfight/voices/voices.json', import.meta.url), 'utf8')); for (const id of Object.keys(SAYS)) { assert.ok(fs.existsSync(new URL(`../public/foodfight/voices/${id}.mp3`, import.meta.url)), id); assert.ok(long[id] > 0.3, id); } });
+
+test('on a touch screen the four and the food are slower, and the clock is not', () => {
+  const both = [1, TOUCH.pace].map((pace) => { const m = alone(); m.pace = pace; const h = m.get('horse'); h.x = 9; h.z = 0; m.play = (f, dt) => { if (f === h) m.move(h, 0, 5, dt); }; m.you.hands = ['cake']; const left = m.left, p = m.shoot({ x: 0, y: 1.66, z: 12 }, { x: 0, y: 0, z: 1 }), at = m.flying[0].z; for (let i = 0; i < 6; i++) m.update(1 / 60); return { clock: left - m.left, food: m.flying[0].z - at, walked: h.z }; });
+  assert.ok(Math.abs(both[0].clock - both[1].clock) < 1e-9); assert.ok(Math.abs(both[1].food / both[0].food - TOUCH.pace) < 0.02, `${both[1].food / both[0].food}`); assert.ok(both[1].walked < both[0].walked * 0.75); assert.ok(TOUCH.legs > TOUCH.pace);
+});
