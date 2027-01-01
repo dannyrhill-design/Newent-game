@@ -73,15 +73,16 @@ export function made() {
 }
 
 const P = V(), Tip = V(), Palm = V();
-/** One hand on the record, one claw on the fader. `update(dt, T, beat, greet)` as the decks' own. */
+/** One hand on the record, one claw on the fader. `update(dt, T, beat, greet)` as the decks' own; `move` ('decks', 'point' or 'up') takes the choice from him, for a film. */
 export class TRex {
   constructor() { this.r = made(); this.root = this.r.root; this.up = 0; this.at = [V(-0.2, 0.1, 0.35), V(0.34, -0.1, 0.4)]; this.root.traverse((o) => { o.frustumCulled = false; }); }
-  update(dt, T, beat = 0, greet = false) {
-    const { r } = this; this.up += ((greet ? 1 : 0) - this.up) * Math.min(1, dt * 8); const k = this.up, sway = Math.sin(T * 3.4), point = Math.max(0, Math.sin(T * 0.43) - 0.72) / 0.28, high = Math.max(k, Math.min(1, point * 3)); // now and then he points at the roof
-    r.body.position.y = r.hip - 0.035 * beat; r.body.rotation.z = 0.035 * sway; r.spine.rotation.set(0.1 * (1 - high) + 0.05 * beat - 0.07 * high, 0.1 * Math.sin(T * 1.7) * (1 - k) - 0.14 * high, -0.05 * sway); r.head.rotation.set((0.16 + 0.05 * beat) * (1 - high) - 0.1 * high + 0.09 * beat, 0.24 * Math.sin(T * 0.85) * (1 - high) + 0.1 * high, 0.07 * sway);
-    for (const L of r.legs) { const b = 0.18 * beat; L.a.rotation.set(-b, 0, L.s * 0.1 - r.body.rotation.z); L.b.rotation.x = b * 2; L.h.rotation.x = -b; }
-    P.set(0.36 + 0.06 * Math.sin(T * 9), -0.14, 0.45).lerp(Tip.set(0.5, 0.86 + 0.06 * beat, 0.16), high); this.at[1].lerp(P, Math.min(1, dt * 14)); reach(r.arms[1], ARMS.left, this.at[1], Tip.set(0, -0.35, 1).lerp(Palm.set(0.12, 1, 0), high), Palm.set(0, -1, -0.2).lerp(V(0, 0, 1), high));
-    P.set(-0.17 + 0.07 * Math.sin(T * 6.8), 0.17 + 0.05 * beat, 0.31).lerp(Tip.set(-0.42, 0.56 + 0.05 * Math.sin(T * 13), 0.26), k); this.at[0].lerp(P, Math.min(1, dt * 14)); reach(r.arms[0], ARMS.right, this.at[0], Tip.set(0.1, -0.15 - 0.3 * beat, 1).lerp(Palm.set(-0.2, 1, 0.35 + 0.5 * Math.sin(T * 13)), k), Palm.set(0, -1, 0).lerp(V(0, 0, 1), k));
+  update(dt, T, beat = 0, greet = false, move = '') {
+    if (move) greet = move === 'up';
+    const { r } = this; this.up += ((greet ? 1 : 0) - this.up) * Math.min(1, dt * 8); const k = this.up, sway = Math.sin(T * 3.4), point = Math.max(0, Math.sin(T * 0.43) - 0.72) / 0.28, high = this.aim = move ? (this.aim ?? 0) + ((move === 'decks' ? 0 : 1) - (this.aim ?? 0)) * Math.min(1, dt * 9) : Math.max(k, Math.min(1, point * 3)); // now and then he points at the roof
+    r.body.position.y = r.hip - 0.05 * beat; r.body.rotation.z = 0.035 * sway; r.spine.rotation.set(0.1 * (1 - high) + 0.05 * beat - 0.07 * high, 0.1 * Math.sin(T * 1.7) * (1 - k) - 0.14 * high, -0.05 * sway); r.head.rotation.set((0.16 + 0.05 * beat) * (1 - high) - 0.1 * high + 0.09 * beat, 0.24 * Math.sin(T * 0.85) * (1 - high) + 0.1 * high, 0.07 * sway);
+    for (const L of r.legs) { const b = 0.24 * beat; L.a.rotation.set(-b, 0, L.s * 0.1 - r.body.rotation.z); L.b.rotation.x = b * 2; L.h.rotation.x = -b; }
+    P.set(0.36 + 0.06 * Math.sin(T * 9), -0.14, 0.45).lerp(Tip.set(0.5, 0.8 + 0.13 * beat, 0.16), high); this.at[1].lerp(P, Math.min(1, dt * 14)); reach(r.arms[1], ARMS.left, this.at[1], Tip.set(0, -0.35, 1).lerp(Palm.set(0.12, 1, 0), high), Palm.set(0, -1, -0.2).lerp(V(0, 0, 1), high));
+    P.set(-0.17 + 0.07 * Math.sin(T * 6.8), 0.17 + 0.05 * beat, 0.31).lerp(Tip.set(-0.42, 0.5 + 0.12 * beat, 0.26), k); this.at[0].lerp(P, Math.min(1, dt * 14)); reach(r.arms[0], ARMS.right, this.at[0], Tip.set(0.1, -0.15 - 0.3 * beat, 1).lerp(Palm.set(-0.2, 1, 0.35 + 0.5 * Math.sin(T * 13)), k), Palm.set(0, -1, 0).lerp(V(0, 0, 1), k));
     const wink = T % 4.1 < 0.13; for (const e of r.eyes) e.userData.look(wink ? 1 : 0); r.mouth.userData.look(greet ? 1 : high > 0.5 || beat > 0.72 ? 3 : 0);
   }
 }

@@ -3,7 +3,7 @@ import './style.css';
 import { Physics } from '../world/physics.js';
 import { bone, coarser, join, melt, rod, skin, turned } from './clay.js';
 import { SPLASH } from './food.js';
-import { DJ } from './dj.js';
+import { DJ, STAR } from './dj.js';
 import { Forsaken } from './forsaken.js';
 import { FLAT, HALL, STARTS, THRONE } from './hall.js';
 import { Ink } from './ink.js';
@@ -95,7 +95,7 @@ export class FoodFight {
       if (star.id === 'you' && !this.said && m.left < RULES.pause - 4.2) { this.said = true; s.say('you-lead'); b.shout('', `You are in front, with ${star.wins} round${star.wins === 1 ? '' : 's'} won`, 6); } if (m.phase === 'break' && Math.ceil(m.left) <= 3 && Math.ceil(m.left) !== this.tick) { this.tick = Math.ceil(m.left); s.tick(false); } }
     if (m.phase === 'play' && m.left <= 10 && Math.ceil(m.left) !== this.tick) { this.tick = Math.ceil(m.left); s.tick(m.left <= 1); }
     const dark = this.welcoming ? (T > WELCOME.music ? 1 : 0.25) : m.phase === 'play' || m.phase === 'end' || (m.phase === 'intro' && (m.left < 3.2 || m.round === 1)) ? 1 : watching ? 0.72 : 0; this.club += (dark - this.club) * Math.min(1, dt * 2.2); this.cheer = Math.max(watching ? 0.75 : 0.22, this.cheer - dt * 0.45); this.flash = Math.max(0, this.flash - dt * 1.6);
-    s.update(dt, this.sound.musicVolume, { loud: watching ? 0.65 : 1, open: dark > 0.5, crowd: this.cheer }); this.beat = s.beat; const calm = this.ui.settings?.calm; this.room.update(dt, calm ? T * 0.35 : T, this.club, calm ? 0.4 : this.beat, this.cheer); this.dj.update(dt, T, calm ? 0.4 : this.beat, this.welcoming && T > WELCOME.music - 0.3); if (this.lord.update(dt, T, this.beat, this.cheer)) s.clap(this.near(0.12));
+    s.update(dt, this.sound.musicVolume, { loud: watching ? 0.65 : 1, open: dark > 0.5, crowd: this.cheer }); this.beat = s.beat; const calm = this.ui.settings?.calm; this.room.follow = this.welcoming && this.shot === 'dj' ? STAR : null; this.room.update(dt, calm ? T * 0.35 : T, this.club, calm ? 0.4 : this.beat, this.cheer); this.dj.update(dt, T, calm ? 0.4 : this.beat, this.welcoming && T > WELCOME.music - 0.3); if (this.lord.update(dt, T, this.beat, this.cheer)) s.clap(this.near(0.12));
     for (const f of m.all) { const g = this.cast[f.id]; if (!g) continue; g.update(dt, T, f, this.beat, watching ? (f === star ? 'taunt' : 'sad') : this.welcoming && this.shot === f.id ? 'taunt' : ''); if (star && f !== star) g.root.visible = star.id === 'you' && !f.down; for (const [i, h] of g.hold.entries()) { const want = i === 1 ? f.hands[0] : null; if (h.userData.food !== want) { h.clear(); h.userData.food = want; if (want) { const q = this.mess.item(want); q.scale.setScalar(f.id === 'blob' ? 1.7 : 1.1); h.add(q); } } } }
     for (const q of this.food) { if (q.food !== q.t.food) { q.food = q.t.food; q.g.clear(); q.k = 0; if (q.food) q.g.add(this.mess.item(q.food)); } q.k = Math.min(1, q.k + dt * 4); q.g.scale.setScalar(1.55 * q.k * (1 + 0.3 * Math.sin(q.k * Math.PI)) + 0.001); q.g.children[0] && (q.g.children[0].position.y = 0.05 + 0.04 * Math.abs(Math.sin(T * 4 + q.t.id)), q.g.children[0].rotation.y = T * 1.2 + q.t.id); }
     this.mess.update(dt, m.flying);
