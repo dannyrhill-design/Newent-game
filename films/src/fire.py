@@ -4,14 +4,14 @@ def scarlet(nt, hot, where, seed=0.):
     """His fire (Danny, 1 January 2027): scarlet red, with licks of purple and neon green. hot: 0 dark to 1 at the heart."""
     q = nt.add('ShaderNodeVectorMath', {0: where, 1: nt.add('ShaderNodeCombineXYZ', {0: nt.m('MULTIPLY', seed, 61.), 1: nt.m('MULTIPLY', seed, 23.), 2: nt.m('MULTIPLY', nt.attr('time', 'VIEW_LAYER').outputs['Fac'], .5)}).outputs[0]}).outputs[0]; a = nt.noise(q, 2.6, 4, .6); lit = nt.ss(hot, .12, .45)
     c = nt.mix(nt.ss(hot, .05, .7), (.75, .004, .004), (1, .045, .022)); c = nt.mix(nt.ss(hot, .8, 1.25), c, (1, .30, .20)); edge = nt.ss(hot, 1.1, .5)
-    c = nt.mix(nt.m('MULTIPLY', nt.ss(a, .62, .69), nt.m('MULTIPLY', lit, nt.m('ADD', .25, nt.m('MULTIPLY', edge, .6)))), c, (.36, .015, 1)); return nt.mix(nt.m('MULTIPLY', nt.ss(a, .36, .30), nt.m('MULTIPLY', lit, nt.m('ADD', .2, nt.m('MULTIPLY', edge, .5)))), c, (.07, 1, .05))
+    c = nt.mix(nt.m('MULTIPLY', nt.ss(a, .58, .65), nt.m('MULTIPLY', lit, nt.m('ADD', .25, nt.m('MULTIPLY', edge, .6)))), c, (.36, .015, 1)); return nt.mix(nt.m('MULTIPLY', nt.ss(a, .38, .32), nt.m('MULTIPLY', lit, nt.m('ADD', .2, nt.m('MULTIPLY', edge, .5)))), c, (.07, 1, .05))
 def magma():
     """A lump of it: black crust, broken, with the fire showing in the cracks."""
     m = bpy.data.materials.get('Magma')
     if m: return m
     m = bpy.data.materials.new('Magma'); m.use_nodes = True; nt = NT(m.node_tree); nt.n.clear(); p = nt.add('ShaderNodeTexCoord').outputs['Object']; t = nt.attr('time', 'VIEW_LAYER').outputs['Fac']; w = nt.add('ShaderNodeVectorMath', {0: p, 1: nt.add('ShaderNodeVectorMath', {0: nt.add('ShaderNodeTexNoise', {'Vector': p, 'Scale': 2.2, 'Detail': 4}).outputs[1], 1: (.55,) * 3}, operation='MULTIPLY').outputs[0]}).outputs[0]
     e = lambda k: nt.add('ShaderNodeTexVoronoi', {'Vector': w, 'Scale': k}, feature='DISTANCE_TO_EDGE').outputs[0]; big, small = nt.ss(e(1.5), .045, .004), nt.ss(e(4.5), .018, 0); n = nt.noise(nt.add('ShaderNodeVectorMath', {0: p, 1: nt.add('ShaderNodeCombineXYZ', {2: nt.m('MULTIPLY', t, .9)}).outputs[0]}).outputs[0], 1.7, 5, .6); k = nt.m('MULTIPLY', nt.m('MAXIMUM', big, nt.m('MULTIPLY', small, nt.ss(n, .45, .6))), nt.m('ADD', .35, nt.m('MULTIPLY', n, 1.3)))
-    b = nt.add('ShaderNodeBsdfPrincipled', {'Base Color': nt.mix(nt.noise(p, 7, 6, .7), (.004, .003, .003), (.035, .026, .024)), 'Roughness': nt.m('SUBTRACT', .85, nt.m('MULTIPLY', nt.noise(p, 3, 3), .5)), 'Emission Color': scarlet(nt, nt.m('MULTIPLY', k, 1.25), p), 'Emission Strength': nt.m('MULTIPLY', nt.m('POWER', k, 1.6), 5)}); bump(nt, b, nt.m('SUBTRACT', nt.noise(p, 9, 8, .7), nt.m('MULTIPLY', big, .8))); nt.put(nt.add('ShaderNodeOutputMaterial').inputs[0], b.outputs[0]); return m
+    b = nt.add('ShaderNodeBsdfPrincipled', {'Base Color': nt.mix(nt.noise(p, 7, 6, .7), (.004, .003, .003), (.035, .026, .024)), 'Roughness': nt.m('SUBTRACT', .85, nt.m('MULTIPLY', nt.noise(p, 3, 3), .5)), 'Emission Color': scarlet(nt, nt.m('MULTIPLY', k, 1.25), p), 'Emission Strength': nt.m('MULTIPLY', nt.m('POWER', k, 1.6), 2.2)}); bump(nt, b, nt.m('SUBTRACT', nt.noise(p, 9, 8, .7), nt.m('MULTIPLY', big, .8))); nt.put(nt.add('ShaderNodeOutputMaterial').inputs[0], b.outputs[0]); return m
 def rocks():
     """Five different lumps, a metre in radius."""
     if 'Magma 0' in bpy.data.meshes: return [bpy.data.meshes[f'Magma {i}'] for i in range(5)]
