@@ -4,7 +4,7 @@
 |---|---|
 | **Game** | The Newent Horror (Danny's name, 25 December 2026; "Welcome To Newent" before that; package name `newent-after-dark`, also called "Newent After Dark" in the credits) |
 | **Kind** | First-person exploration and puzzles in a web browser |
-| **Version described** | 2.2.0, 1 January 2027 |
+| **Version described** | 2.3.0, 1 January 2027 |
 | **Status** | **Live**, at [thenewenthorror.uk](https://thenewenthorror.uk/play/). The game is complete from beginning to end: the town, five puzzles, five endings, the catacombs below with two endings of their own, and the Food Fight. Films made beforehand will take the place of the game's own cut scenes one at a time, as they are finished |
 
 This document describes the game **as it stands**. Anything that is not in the game yet is marked **Planned** or **In progress**. Where this document and the code disagree, the code is right and this document needs correcting.
@@ -48,7 +48,7 @@ Newent is a real market town in Gloucestershire. In the game it is night, it is 
 
 **The town is shut inside a snow globe, and that is its curse.** The game opens with the globe closing over it, and anyone who walks far enough meets the glass.
 
-The one friendly face belongs to the **Beast of Newent**, a seven-foot, winged, pig-headed creature who strolls round the lake and waves. Walk up to him and he tells you what the game is about: *"Solve the puzzles! Save Newent! The puzzles are open! GO!"*
+The one friendly face belongs to the **Beast of Newent**, a seven-foot, winged, pig-headed creature who strolls round the lake and waves. Walk up to him and he tells you what the game is about: *"Listen, the puzzles are open now. Solve the puzzles, and save Newent. Go on, off you go!"*
 
 | | |
 |---|---|
@@ -68,10 +68,10 @@ One story runs under both games. **The Forsaken** lies in the red clay beneath N
 | Where | Words |
 |---|---|
 | The film of a new game | This was Newent: a small town, and a merry one. But in the clay beneath it lay something older than the stars. The Forsaken. He dreamed of glass, and of winter without end. And Newent went dark, inside the dream. |
-| The lake ending | The five flowers are awake, and their roots go deep. Far below, the Forsaken felt them close about him, and for the first time in all his ages, he was afraid. He is not dead. Such things do not die. But he sleeps, and this day belongs to Newent. |
-| The Onion Fayre ending | He wanted Newent to forget. A town that forgets itself is easily swallowed. But you went out into the dark, and brought back the lovely things, one by one, and the town remembered its own name. So let them dance. Far below, the Forsaken hears the music, and cannot bear the sound. |
-| The ending at the birds of prey centre | See what the dark has made of the last train. It left Newent long ago, and never found its way out. Round and round it goes, along the edge of his dream, looking for a door. Down it goes, beneath the Onion Fayre, as near to him as any rails dare run. But tonight it has a passenger who knows where one is. The Forsaken learned every road and every name. But he dreams with his face to the clay, and he forgot the sky. The birds did not. They have been waiting to show you. |
-| The ending for doing everything | You did all that could be done. Five flowers wake, and their roots close over the Forsaken like a fist. His watchers in the fields let go their shape, and are only straw, and wings. The music he silenced is playing again. And the names he had learned are called from door to door, by those who own them. There is the glass he dreamed about you. Look how thin it is. The dream is broken. And if, some winter's night, you feel the ground listening, do not kneel. |
+| The lake ending | The five flowers are awake, and their roots go deep. Far below, the Forsaken felt them close about him, and for the first time in all his ages, he was afraid. He isn't dead. Things like him don't die. But he's asleep, and today belongs to Newent. |
+| The Onion Fayre ending | He wanted Newent to forget. A town that forgets itself is easily swallowed. But you went out into the dark, and brought back the lovely things, one by one, and the town remembered its own name. So let them dance. Far below, the Forsaken can hear the music, and he can't bear it. |
+| The ending at the birds of prey centre | See what the dark has made of the last train. It left Newent long ago, and it never found its way out. Round and round it goes, along the edge of his dream, looking for a door. Down it goes, under the Onion Fayre, as close to him as any rails dare run. But tonight there's a passenger on board who knows where one is. The Forsaken learned every road and every name. But he dreams with his face in the clay, and he forgot about the sky. The birds didn't. They've been waiting to show you. |
+| The ending for doing everything | You did all that could be done. Five flowers wake, and their roots close over the Forsaken like a fist. His watchers in the fields let go, and now they're only straw, and wings. The music he silenced is playing again. And the names he'd learned are called from door to door, by the people who own them. There's the glass he dreamed around you. Look how thin it is. The dream is broken. And if, some winter's night, you feel the ground listening, do not kneel. |
 
 ## 2. What is built and what is not
 
@@ -499,7 +499,7 @@ The brick building at the end of Cheapside. Its name and place come from public 
 | Skipping | Space or a tap, twice |
 | Afterwards | Shut for the rest of that game. One order in each game; Restart gives another |
 
-The brief was to be disgusting and off-putting, in the manner of 1980s body horror. It copies nothing from any film, and it is a wound in a wall and nothing else: it must not look like any part of a person but skin, eyes and meat. The scene takes 31 seconds and the game itself plays it. Files: `src/world/kebab.js` (rules, times and the camera), `src/build/kebab.js` (shop), `src/fx/wound.js` (wall, tunnel and their sounds), `src/fx/back-view.js` (you from behind, and his arm).
+The brief was to be disgusting and off-putting, in the manner of 1980s body horror. It copies nothing from any film, and it is a wound in a wall and nothing else: it must not look like any part of a person but skin, eyes and meat. The scene takes 33 seconds and the game itself plays it. Files: `src/world/kebab.js` (rules, times and the camera), `src/build/kebab.js` (shop), `src/fx/wound.js` (wall, tunnel and their sounds), `src/fx/back-view.js` (you from behind, and his arm).
 
 ![The wall is cut, tears open, and the tunnel behind it](pictures/kebab-wall.jpg)
 
@@ -552,31 +552,31 @@ Seven feet tall and heavily muscled, with matted, oily, black-brown fur, a head 
 
 | When | Words |
 |---|---|
-| **The first meeting** | "Solve the puzzles! Save Newent! The puzzles are open! GO!" |
-| **Every meeting after that** | "Hello again! You may ask me one question." |
-| **Where is a puzzle?** Market House | "The Market House, behind blue curtains! When you are lost, stand still, and a finger will show you." |
-| **Where is a puzzle?** Library | "The library, behind green curtains! The one in the middle makes all the trouble. Take it first!" |
-| **Where is a puzzle?** Health centre | "The doctor, behind purple curtains! Do not weigh them all at once. Four against four!" |
-| **Where is a puzzle?** Circle Club | "The Circle Club, behind yellow curtains! She has the questions. The answers are in your head!" |
-| **Where is a puzzle?** Church | "Saint Mary's Church, behind gold curtains! I am in pieces. Find my edges first!" |
-| All five solved | "You did it! The flowers are alive, and Newent is saved! Thank you!" |
-| **Where is a collectable?** David | "A giant, a very long way from Florence. He must be freezing!" |
-| **Where is a collectable?** Venus de Milo | "She is beautiful. But she will never wave back!" |
-| **Where is a collectable?** Timber pergola | "It was a roof, once. Now the ivy is holding it up!" |
-| **Where is a collectable?** Stone temple | "Eight friends stood in a ring. One of them fell over!" |
-| **Where is a collectable?** Veiled figure | "She has a crown, a book, and a chain. But nobody has seen her face." |
-| **Where is a collectable?** Nymph | "Shh! She is listening. She heard you coming." |
-| **Where is a collectable?** Stone cat | "It has nine lives, and every one of them is stone." |
-| **Where is a collectable?** Gnome | "A little man, with a little light. He never sleeps!" |
-| **Where is a collectable?** Bird bath | "A bath for very small guests. They stopped coming." |
-| **Where is a collectable?** Shell bird bath | "A shell, that has never heard the sea." |
-| **Where is a collectable?** Staddle stone bird bath | "Once it kept out the rats. Now it waits for wings." |
-| All collected | "You have found them all! Every single one!" |
-| **Are there hidden things?** The red gravestone | "There are always hidden things. Somebody is lying very still, under a red stone." |
-| **Are there hidden things?** The way down to the catacombs | "There are always hidden things. Not every door goes out. Some of them go down." |
-| **Are there hidden things?** The red token | "There are always hidden things. Something red is laughing, inside the machines." |
-| **Are there hidden things?** All three known | "There are always hidden things. But you have seen what I have seen!" |
-| **How are you?** | "How am I? I am happy! So happy, that I have to dance!" Then he dances |
+| **The first meeting** | "Oh! There you are. I was starting to think nobody would come. Listen, the puzzles are open now. Solve the puzzles, and save Newent. Go on, off you go!" |
+| **Every meeting after that**, one of three | "Oh, it's you again! Good. Go on then, ask me something. Just the one, mind."<br>"Back already? I was only watching the fish. So, what would you like to know?"<br>"Ah, hello you. I was hoping you'd come by. What's on your mind?" |
+| **Where is a puzzle?** Market House | "Hmm, have you tried the Market House? Look for the blue curtains. And if you get lost in there, just stand still for a moment. A finger will show you the way." |
+| **Where is a puzzle?** Library | "There's one in the library, behind the green curtains. It's the one in the middle that makes all the trouble, so I'd take that one first." |
+| **Where is a puzzle?** Health centre | "Well, you could try the doctor's. Purple curtains, you can't miss them. Oh, and don't weigh them all at once. Start with four against four." |
+| **Where is a puzzle?** Circle Club | "Ah, the Circle Club! It's behind the yellow curtains. She'll ask you a few things, but don't worry. You know more than you think." |
+| **Where is a puzzle?** Church | "Try Saint Mary's Church, behind the gold curtains. It's a picture of me, actually, all in pieces. I'd start with the edges." |
+| All five solved | "You did it! You really did it! The flowers are alive, and Newent is saved. Oh, thank you. Thank you!" |
+| **Where is a collectable?** David | "Oh, I like this one. He's a giant, and he's a very long way from Florence. He must be freezing!" |
+| **Where is a collectable?** Venus de Milo | "She's beautiful, isn't she? I wave to her every morning. She never waves back." |
+| **Where is a collectable?** Timber pergola | "You know, that used to be a roof. I think it's only the ivy holding it up now." |
+| **Where is a collectable?** Stone temple | "There were eight friends, standing in a ring. Then one of them fell over, and nobody's helped him up yet." |
+| **Where is a collectable?** Veiled figure | "She's got a crown, and a book, and a chain. But do you know, I've never once seen her face." |
+| **Where is a collectable?** Nymph | "Shh, keep your voice down. She's listening. I think she heard you coming." |
+| **Where is a collectable?** Stone cat | "They say it's got nine lives. Well, every one of them has turned to stone, poor thing." |
+| **Where is a collectable?** Gnome | "Look for a little man with a little light. I don't think he ever sleeps, you know." |
+| **Where is a collectable?** Bird bath | "It's a bath, but only for very small guests. They don't come any more. I do miss the splashing." |
+| **Where is a collectable?** Shell bird bath | "It's a shell. Funny, isn't it? It's never even heard the sea." |
+| **Where is a collectable?** Staddle stone bird bath | "That one used to keep the rats out. Now it just sits there, waiting for the birds." |
+| All collected | "But you've found them all! Every single one. I couldn't have done that, and I live here." |
+| **Are there hidden things?** The red gravestone | "Oh, there's always something hidden. Between you and me, somebody's lying very still under a red stone." |
+| **Are there hidden things?** The way down to the catacombs | "Well, not every door around here takes you out, you know. Some of them go down." |
+| **Are there hidden things?** The red token | "Have you listened to those machines? There's something red inside them, and it's laughing." |
+| **Are there hidden things?** All three known | "There's always something hidden. But honestly? I think you've seen everything I've seen." |
+| **How are you?** | "Me? Nobody ever asks me that! I'm happy. I'm really happy. Actually, hold on, I've got to dance!" Then he dances |
 
 **One question each time.** Once the puzzles are open his face waits beside four questions, chosen with the number keys, the arrows, the mouse or a finger. He answers the one, and vanishes. For half a minute he is nowhere, not even on the map, and then he is somewhere else by the lake. That rations the answers. He only speaks of what is still to be done or found, and never gives the same answer twice running if there is another. Saying nothing costs the same half a minute.
 
@@ -694,7 +694,7 @@ When life runs out you are seen lying face down in the snow. The Forsaken's hand
 
 ### The five puzzles
 
-**How it begins.** Every puzzle door is shut until the player has found the Beast once. He says *"Solve the puzzles! Save Newent! The puzzles are open! GO!"* The lobbies can be found before that, but their puzzle doors only answer that he must be found first. This replaces the first idea, from the start of the project, of finding the Beast without being seen by him.
+**How it begins.** Every puzzle door is shut until the player has found the Beast once. He says *"Solve the puzzles, and save Newent. Go on, off you go!"* The lobbies can be found before that, but their puzzle doors only answer that he must be found first. This replaces the first idea, from the start of the project, of finding the Beast without being seen by him.
 
 **The lobbies.** Behind each curtain is the same square room, 9 m a side and far bigger than there is space for: curtains on all four walls, a zigzag floor, two tall brass lamps, and a square Victorian table with a vase of dead flowers. One door says "Leave the lobby" and goes back to the building. The other says "Enter the puzzle".
 
@@ -1353,7 +1353,7 @@ The survey covers a 2 km square with a height every 4 m. Only the part inside th
 | Madame Vesper's questions | `python3 puzzles/voice/speak.py <folder with the voice models>` | Must be run again for any question that is changed: she stays silent for words she has not recorded, and a test fails |
 | Her cheers, claps and cackles | `python3 puzzles/voice/replies.py <folder with the voice models>` | Her hands and shoulders move by the same `timing.json` |
 | The Beast's speeches | `beast/voice/speak.py`, then `map/tools/pack_speeches.py` | Also writes the captions. `beast/src/bake.py` then adds the movements to the finished face, without Blender |
-| The Beast's jig | `python3 beast/src/bake.py jig map/public/models/beast/beast.json` | The steps are in `beast/src/jig.py` |
+| The Beast's dance | `python3 beast/src/bake.py jig map/public/models/beast/beast.json` | The steps are in `beast/src/jig.py` |
 | The paintings inside St Mary's | `chapel/all.sh` | Needs `people/get-data.sh` first. The room's shape is in `map/src/build/chapel.js`, the octopus in `map/src/build/octopus.js` |
 | The church puzzle's picture | `beast/src/puzzle_picture.py` | |
 | Tentacle | `tentacle/all.sh` | |
@@ -1540,6 +1540,9 @@ It is served from the owner's own Proxmox server. How to set up such a server is
 | | Status "Live". Films go in one at a time, and the game does not wait for them |
 | | The endings made fuller: a castle for the ghost train, its line a ring; dodgems, a waltzer and an octopus in place of the roller coaster; the Onion Fayre crowded in every ending, with llamas; an arm that waves from the lake. The catacombs' failure fades to black before its words, which come one at a time |
 | | The game checks that it is the newest version, and fetches the newest if it isn't |
+| **1 January 2027** | Version 2.3. A new opening film that tells the story before you go into the globe. A replay of the best shots once the Food Fight is won. The Beast dances to eurodance, on a jetty on his lake, with two tentacles. A last word from the player for whoever dies with the hat on |
+| | The Onion Fayre sprawls over its field, in the town and in every ending, instead of standing along a street. The Forsaken has a voice and a laugh of his own. All spoken lines are told, not read out, and the Beast's are new |
+| | Pub people with a clue come back after half a minute. Memory on phones cut by more than half, and the town's sound made lighter |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 
@@ -1577,7 +1580,7 @@ Counted on 31 December 2026 for version 2.0.
 | What | How much |
 |---|---|
 | Time | 10 days, 22 to 31 December 2026 |
-| AI tokens | About 1.69 billion in 42 working sessions: 1.59 billion rereading, 83 million newly stored, 5.6 million new and 10.9 million written. Sessions on the owner's own computers are not counted |
+| AI tokens | About 1.94 billion, counted in the evening of 1 January 2027, nearly all of it rereading. Sessions on the owner's own computers are not counted |
 | Code | About 46,700 lines: 26,300 JavaScript, 18,400 Python, 1,900 other |
 | Commits | About 440 |
 | Automatic tests | 385 |

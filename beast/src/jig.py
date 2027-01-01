@@ -35,8 +35,9 @@ def arm(s, t, w):
     a['wave'] = (V3(s * .46 + .27 * g, -.14, 2.00 - .09 * s * g + .05 * dip(t, .35)), V3(.9, .35, -.7), 10, -14 * (late - g) * s, 1., 11)
     turn = TAU * (1.0 * (t - 24) + .16 * max(0, t - 24) ** 2) + (0 if s > 0 else np.pi); sink = ease(24.2, 27.5, t)
     a['roll'] = (V3(s * .03, -.50 - .12 * float(np.cos(turn)), 1.34 - .22 * sink + .13 * float(np.sin(turn))), V3(1., .15, -.25), 50, 8, 0., 5)
-    hit = dip(t, .48) ** 1.2; lead = s < 0 if t < 32.4 else s > 0; fling = up(t, np.mean(TWIRL), .55)
-    a['jump'] = (V3(s * (.50 - .05 * hit), -.16, 1.84 + .46 * hit + .12 * air(t)), V3(.9, .35, -.7), 66, 4, 1., 6 + 10 * hit) if lead else (V3(s * (.46 + .30 * fling), -.22 + .1 * fling, 1.14 + .12 * hit + .34 * fling), V3(.9, .6, -.3), 46, 10, 0., 4)
+    hit = dip(t, .48) ** 1.2; k = ease(32.02, 32.86, t); lead = 1 - k if s < 0 else k; fling = up(t, np.mean(TWIRL), .55)          # the fist changes hands as he comes out of his turn
+    fist = (V3(s * (.50 - .05 * hit), -.16, 1.84 + .46 * hit + .12 * air(t)), V3(.9, .35, -.7), 66, 4, 1., 6 + 10 * hit); other = (V3(s * (.46 + .30 * fling), -.22 + .1 * fling, 1.14 + .12 * hit + .34 * fling), V3(.9, .6, -.3), 46, 10, 0., 4)
+    a['jump'] = tuple(f * lead + o * (1 - lead) for f, o in zip(fist, other))
     a['proud'] = (V3(-.50, -.22, 2.10 + .012 * puff), V3(1., .4, -.5), 16, 0, 1., 12) if s < 0 else (V3(.40, -.06, 1.10 + .01 * puff), V3(1., .8, .1), 40, 26, 0., 2 + 3 * puff)
     mix = [sum(w[n] * a[n][k] for n in a) for k in range(6)]; lean = .34 * late * w['wave']
     return dict(p=mix[0], pole=mix[1], curl=mix[2], bend=mix[3], greet=min(max(mix[4], 0), 1), fingers=(lean + (-.55 * w['proud'] if s < 0 else 0), -.10, 1.), palm=(0., -1., -.1), shrug=mix[5])

@@ -29,7 +29,7 @@ const clamp = (v) => Math.min(1, Math.max(0, v)), ease = (a, b, x) => { const t 
  * your right; a blade comes through it three quarters of the way up and cuts down; the wall, which is skin by now, tears open,
  * and what was behind it falls out; then you walk in, to the static at the far end, and through.
  */
-export const WAY = { no: 0.5, wall: 4, point: 5, turn: 6, cut: 8.6, cutEnd: 13.4, breath: 13.5, open: 14.8, flood: 15.7, opened: 19.4, go: 19.8, walk: 21.5, bend: 29, through: 31.4 };
+export const WAY = { no: 0.5, wall: 4.75, point: 5.8, turn: 6.9, cut: 10.4, cutEnd: 15.2, breath: 15.3, open: 16.6, flood: 17.5, opened: 21.2, go: 21.6, walk: 23.3, bend: 30.8, through: 33.2 };
 export const MOMENTS = ['no', 'wall', 'cut', 'breath', 'open', 'flood', 'opened', 'go', 'bend', 'through'];
 /** Where you stand meanwhile, and where the blade starts: metres, in the room. */
 export const STAND = { x: 0.3, z: -3.3 }, BLADE = { from: 2.25, to: 0.05 };

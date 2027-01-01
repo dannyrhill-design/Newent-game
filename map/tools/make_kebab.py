@@ -29,8 +29,17 @@ FIGHT = {
     'welcome': ('Hey, gang! Please welcome! Dee-Jay, Tee, Rex!', 'af_nova', .98, .97),
 }
 
-# the Forsaken on his throne: the laugh Danny chose (catacombs-sound/laugh_real.py, `c`), whole, or from one of its strokes on. Seconds into it
-LAUGHS = {'forsaken-laugh-1': 1.14, 'forsaken-laugh-2': .68, 'forsaken-laugh-3': 0}
+# the Forsaken on his throne laughs anew, with the throat of the laugh Danny chose (films/src/laugh.py): how hard, and which of the chances it is
+LAUGHS = {'forsaken-laugh-1': (.5, 8), 'forsaken-laugh-2': (.72, 1), 'forsaken-laugh-3': (.97, 6)}
+
+
+def laugh(force, seed):
+    """One breath of his laughter, in the hall. 48 kHz."""
+    import pyworld as pw
+    sys.path.insert(0, f'{HERE}/../../films/src'); import laugh as his
+    T, rng = his.Throat(f'{HERE}/../../catacombs-sound/forsaken-laugh-source.wav'), np.random.default_rng(seed); f, s, a = his.phrase(T, force, rng); y = pw.synthesize(f.astype(float), np.exp(np.ascontiguousarray(s)), np.clip(np.ascontiguousarray(a), 0, 1).astype(float), his.FS, his.STEP * 1000)
+    y = his.sosfilt(his.butter(2, 50, 'highpass', fs=his.FS, output='sos'), y); m = int(.9 * his.FS); q = np.arange(m) / his.FS; hall = his.sosfilt(his.butter(1, 2200, fs=his.FS, output='sos'), rng.normal(0, 1, m)) * np.exp(-q * 5.5) * np.clip(q / .02, 0, 1); hall[0] = 0
+    dry = np.r_[y, np.zeros(m)]; wet = his.fftconvolve(y, hall)[:len(dry)]; z = dry + .32 * dry.std() / wet.std() * wet[:len(dry)] if len(wet) == len(dry) else dry + .32 * np.r_[wet, np.zeros(len(dry) - len(wet))] * dry.std() / wet.std(); z[-int(.2 * his.FS):] *= np.linspace(1, 0, int(.2 * his.FS)); return np.tanh(1.3 * z / np.abs(z).max()) / 1.05, his.FS
 
 
 def booming(x):
@@ -60,10 +69,9 @@ if __name__ == '__main__':
             with tempfile.NamedTemporaryFile(suffix='.wav') as w: sf.write(w.name, x, FS); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w.name, '-ac', '1', '-b:a', '56k', f'{out}/{name}.mp3'], check=True)
             long[name] = round(len(x) / FS, 2)
         if folder.startswith('foodfight'):
-            whole, fs = sf.read(f'{HERE}/../../catacombs-sound/forsaken-laugh.wav')
-            for name, since in LAUGHS.items():
+            for name, (force, seed) in LAUGHS.items():
                 if sys.argv[2:] and name not in sys.argv[2:]: continue
-                z = whole[int(since * fs):].copy(); rise = int(.02 * fs); z[:rise] *= np.linspace(0, 1, rise) if since else 1; z = np.tanh(1.6 * z / np.abs(z).max()) / 1.1; print(name, round(len(z) / fs, 2))
+                z, fs = laugh(force, seed); print(name, round(len(z) / fs, 2))
                 with tempfile.NamedTemporaryFile(suffix='.wav') as w: sf.write(w.name, z, fs); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w.name, '-ac', '1', '-b:a', '80k', f'{out}/{name}.mp3'], check=True)
                 long[name] = round(len(z) / fs, 2)
         json.dump(long, open(index, 'w'), indent=0)

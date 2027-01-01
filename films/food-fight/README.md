@@ -46,4 +46,6 @@ The film is played by the game's own code (`map/src/foodfight/film.js`, shots an
     python build.py work/record work/film                              # Python with bpy 5.3
     python sound.py work/record/record.json work/film/food-fight-entrance.wav ../../map
 
+The three lines of the shop in this film are the recordings of version 2.1 (commit 9441fc3): his mouth in the pictures was made for them, and the longer ones of 2.3 don't fit it. For `sound.py`, put those three (`no`, `wall`, `go`) in the folder of sounds it is given. Of the pictures' record it needs only `AT`, `FRAMES` and the camera's `steps`, which `film-cut.js` gives by itself.
+
 The font of the name cards is Inter (Open Font Licence), turned into shapes.

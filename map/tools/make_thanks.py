@@ -14,7 +14,7 @@ EMMA, ISABELLA, ALICE, LILY, GEORGE, LEWIS, DANIEL, FABLE = 'bf_emma', 'bf_isabe
 YOUNG = 1.2   # how much higher, and quicker, a child is than the voice that speaks for them
 # what is said, by whom, and how fast
 LINES = {
-    'woman': [('Thank you! Oh, thank you!', EMMA, 1), ('You saved us all!', ISABELLA, 1), ('Bless you, my love.', ALICE, .92), ("The sun's out! Look at it! That's you, that is!", LILY, 1), ('You saved Newent!', EMMA, .98),
+    'woman': [('Thank you! Oh, thank you!', EMMA, 1), ('You saved us all!', ISABELLA, 1), ('Bless you, my love.', ALICE, .92), ("The sun's out! That's you, that is!", LILY, 1), ('You saved Newent!', EMMA, .98),
               ("Oh, we never thought we'd see daylight again!", ISABELLA, 1), ('Look, everyone! There they are!', ALICE, 1.05), ("We'll never forget this. Never!", LILY, .95)],
     'man': [('Thank you, my friend!', GEORGE, 1), ('You did it! You really did it!', DANIEL, 1.05), ('Well done, you!', LEWIS, .95), ("We owe you everything, you know.", FABLE, .95), ('Three cheers for you!', GEORGE, 1),
             ("I can't thank you enough. Really, I can't.", LEWIS, .98), ('Oh, it\'s good to have the old place back.', DANIEL, .98), ('Ah, much obliged to you!', FABLE, .95)],
