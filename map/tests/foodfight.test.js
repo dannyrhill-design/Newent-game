@@ -5,6 +5,7 @@ import { Physics } from '../src/world/physics.js';
 import { rng } from '../src/world/rng.js';
 import { FLAT, HALL, STARTS, TABLES } from '../src/foodfight/hall.js';
 import { FIGHTERS, FOOD, Match, RULES, TOUCH } from '../src/foodfight/rules.js';
+import { HallSounds, REEL } from '../src/foodfight/sounds.js';
 import { Clip, REPLAY, Recorder, caption, direct, when } from '../src/foodfight/replay.js';
 import { OUCH, SAYS } from '../src/foodfight/says.js';
 import { CHANGES, LORD, TWISTS, atLord } from '../src/foodfight/twists.js';
@@ -81,6 +82,11 @@ test('whoever is hit says something new each time, in a bubble and not aloud; an
   for (const id of ['horse', 'lips', 'event', 'blob']) { assert.ok(OUCH[id].length >= 10); assert.equal(new Set(OUCH[id]).size, OUCH[id].length); assert.ok(OUCH[id].every((l) => l.length < 60)); } assert.ok(!Object.keys(SAYS).some((id) => /hit/.test(id))); const src = fs.readFileSync(new URL('../src/foodfight/index.js', import.meta.url), 'utf8'); assert.ok(+src.match(/STROBE = ([\d.]+)/)[1] < 1.5); assert.match(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), /Warning: flashing lights/);
 });
 
+test('the replay has its own music, and the drop comes as the first shot hits', () => {
+  assert.ok(Math.abs(when(REEL)) < 1e-6); assert.ok(fs.existsSync(new URL('../public/foodfight/replay.mp3', import.meta.url)));
+  const el = (plays) => ({ paused: true, currentTime: 0, play() { if (!plays) return Promise.reject(new Error('no')); this.paused = false; return Promise.resolve(); }, pause() { this.paused = true; } }), hall = (plays) => { const h = Object.create(HallSounds.prototype); h.track = h.record = el(true); h.track.paused = false; h.reel = el(plays); return h; };
+  const a = hall(true), b = hall(false); a.cue(); b.cue(); return new Promise((r) => setTimeout(r, 5)).then(() => { assert.equal(a.track, a.reel); assert.ok(a.record.paused && !a.reel.paused); a.reel.currentTime = 3; a.drop(); assert.equal(a.reel.currentTime, REEL); assert.equal(b.track, b.record); assert.ok(!b.record.paused, 'his record goes on if it will not play'); });
+});
 test('the replay: five moments at most, yours first among equals, four seconds each, and nobody in them stands where they never stood', () => {
   const rec = new Recorder(), r = rng(11), m = new Match(new Physics(FLAT), { random: () => r(), on: (what, o) => { if (!rec) return; if (what === 'hit') rec.event('hit', o); if (what === 'blocked') rec.event('blocked', { p: o.p, who: m.get('blob') }); if (what === 'lord') rec.event('lord', { p: o }); } }); rec.round = 1;
   const seen = []; for (let t = 0; t < 120; t += 1 / 30) { m.update(1 / 30); if (m.phase === 'play') { rec.note(1 / 30, m); seen.push([rec.t, ...m.all.map((f) => [f.x, f.z])]); } } rec.close(); const best = rec.best(); assert.ok(rec.kept.length <= REPLAY.keep); assert.equal(best.length, REPLAY.clips); for (let i = 1; i < best.length; i++) assert.ok(best[i].good >= best[i - 1].good, 'the best last');

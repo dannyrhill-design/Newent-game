@@ -1540,7 +1540,7 @@ It is served from the owner's own Proxmox server. How to set up such a server is
 | | Status "Live". Films go in one at a time, and the game does not wait for them |
 | | The endings made fuller: a castle for the ghost train, its line a ring; dodgems, a waltzer and an octopus in place of the roller coaster; the Onion Fayre crowded in every ending, with llamas; an arm that waves from the lake. The catacombs' failure fades to black before its words, which come one at a time |
 | | The game checks that it is the newest version, and fetches the newest if it isn't |
-| **1 January 2027** | Version 2.3. A new opening film that tells the story before you go into the globe. A replay of the best shots once the Food Fight is won. The Beast dances to eurodance, on a jetty on his lake, with two tentacles. A last word from the player for whoever dies with the hat on |
+| **1 January 2027** | Version 2.3. A new opening film that tells the story before you go into the globe. A replay of the best shots once the Food Fight is won, with its own piece of DJ T-Rex's record: the drop comes as the first shot hits. The Beast dances to eurodance, on a jetty on his lake, with two tentacles. A last word from the player for whoever dies with the hat on |
 | | The Onion Fayre sprawls over its field, in the town and in every ending, instead of standing along a street. The Forsaken has a voice and a laugh of his own. All spoken lines are told, not read out, and the Beast's are new |
 | | Pub people with a clue come back after half a minute. Memory on phones cut by more than half, and the town's sound made lighter |
 

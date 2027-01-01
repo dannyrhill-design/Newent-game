@@ -1,16 +1,25 @@
+/** Seconds into replay.mp3 at which the drop comes: when the first clip's hit does (`when(REEL)` is 0 in replay.js). Cut from Danny's record, 861.54 s in. */
+export const REEL = 2.5375;
 const some = (a, b) => a + Math.random() * (b - a);
 /** All that is heard in the hall: Danny's own record from wherever the needle falls, food in flight and food arriving, and what everybody shouts about it. */
 export class HallSounds {
   constructor(sound, base) {
-    this.sound = sound; this.base = base; this.takes = {}; this.beat = 0; this.low = 0.2; this.t = 0; const c = (this.c = sound.ctx); this.track = new Audio(`${base}foodfight/trex.mp3`); this.track.loop = true; this.track.preload = 'metadata';
+    this.sound = sound; this.base = base; this.takes = {}; this.beat = 0; this.low = 0.2; this.t = 0; const c = (this.c = sound.ctx); this.track = new Audio(`${base}foodfight/trex.mp3`); this.track.loop = true; this.track.preload = 'metadata'; this.record = this.track;
+    this.reel = new Audio(`${base}foodfight/replay.mp3`); this.reel.loop = true; this.reel.preload = 'none'; // for the best shots: the same record, two and a half seconds before its biggest drop, which comes as the first of them hits
     // somewhere else in the record each time, but not in its last two minutes
     const drop = () => { const long = this.track.duration; if (Number.isFinite(long) && long > 200) this.track.currentTime = Math.random() * (long - 120); this.track.preload = 'auto'; }; /* and begin to fetch it there, before it is wanted */ if (this.track.readyState > 0) drop(); else this.track.addEventListener('loadedmetadata', drop, { once: true });
-    if (!c) return; this.out = c.createGain(); this.out.connect(sound.cabinet); this.music = c.createGain(); this.music.gain.value = 0; this.tone = c.createBiquadFilter(); this.tone.type = 'lowpass'; this.tone.frequency.value = 700; const src = c.createMediaElementSource(this.track); src.connect(this.tone).connect(this.music).connect(this.out);
-    this.ear = c.createAnalyser(); this.ear.fftSize = 1024; this.ear.smoothingTimeConstant = 0.2; src.connect(this.ear); this.bins = new Uint8Array(this.ear.frequencyBinCount);
+    if (!c) return; this.out = c.createGain(); this.out.connect(sound.cabinet); this.music = c.createGain(); this.music.gain.value = 0; this.tone = c.createBiquadFilter(); this.tone.type = 'lowpass'; this.tone.frequency.value = 700; const src = c.createMediaElementSource(this.track), reel = c.createMediaElementSource(this.reel); for (const s of [src, reel]) s.connect(this.tone); this.tone.connect(this.music).connect(this.out);
+    this.ear = c.createAnalyser(); this.ear.fftSize = 1024; this.ear.smoothingTimeConstant = 0.2; src.connect(this.ear); reel.connect(this.ear); this.bins = new Uint8Array(this.ear.frequencyBinCount);
   }
   /** The voices, fetched while the first round is announced. */
   async load(ids) { if (!this.c) return; await Promise.all(ids.map(async (id) => { try { const r = await fetch(`${this.base}foodfight/voices/${id}.mp3`); this.takes[id] = await this.c.decodeAudioData(await r.arrayBuffer()); } catch (e) { console.warn('No voice:', id, e); } })); }
   play() { this.track.play().catch(() => {}); } pause() { this.track.pause(); }
+  /** It is won: fetch the replay's music before it is wanted. */
+  ready() { this.reel.preload = 'auto'; this.reel.load(); }
+  /** The DJ changes over for the replay. If that piece won't play, his record goes on as it was. */
+  cue() { const old = this.track, reel = this.reel; if (old === reel) return; reel.play().then(() => { if (this.over) return reel.pause(); if (old.paused) reel.pause(); else old.pause(); this.track = reel; }, () => {}); }
+  /** The first hit, and the drop with it, however slowly the pictures have come. */
+  drop() { if (this.track === this.reel && Math.abs(this.reel.currentTime - REEL) > 0.15) this.reel.currentTime = REEL; }
   /** How far off, and on which side: `at` is { x, z }, `you` the player. */
   from(at, you) { if (!at) return { k: 1, pan: 0 }; const dx = at.x - you.x, dz = at.z - you.z, d = Math.hypot(dx, dz) || 1; return { k: 1 / (1 + (d / 11) ** 1.4), pan: ((dx * Math.cos(you.yaw) - dz * Math.sin(you.yaw)) / d) * 0.75 }; }
   say(id, { k = 1, pan = 0 } = {}, delay = 0) { const b = this.takes[id]; if (!b) return 0; const c = this.c, s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(); s.buffer = b; g.gain.value = 1.7 * k; p.pan.value = pan; s.connect(g).connect(p).connect(this.out); s.start(c.currentTime + delay); const from = c.currentTime + delay, to = from + b.duration; if (id.startsWith('forsaken')) this.under(g.gain, k, from, to); else { this.spoken = Math.max(this.spoken || 0, to); if (this.laughing && this.laughing.to > from) this.under(this.laughing.gain, this.laughing.k, from, this.laughing.to); } this.ducked = Math.max(this.ducked || 0, to); if (id === 'welcome') this.mc = g; return b.duration; }
@@ -43,5 +52,5 @@ export class HallSounds {
     this.t += dt; if (!this.c) { this.track.volume = Math.min(1, volume * loud * 0.6); this.beat = Math.max(0, Math.sin(this.t * 13)) ** 3; return; } const now = this.c.currentTime, talk = now < (this.ducked || 0) ? 0.6 : 1; this.music.gain.setTargetAtTime(volume * loud * talk * 0.75, now, 0.12); this.tone.frequency.setTargetAtTime(open ? 19000 : 520, now, 0.25);
     this.ear.getByteFrequencyData(this.bins); let e = 0; for (let i = 1; i < 4; i++) e += this.bins[i] / 765; this.low += (e - this.low) * Math.min(1, dt * 1.2); const kick = Math.max(0, Math.min(1, (e - this.low * 0.96) * 5)); this.beat = Math.max(this.beat - dt * 3.6, kick, 0);
   }
-  stop() { this.pause(); this.track.removeAttribute('src'); this.track.load(); if (!this.c) return; this.out.gain.setTargetAtTime(0, this.c.currentTime, 0.15); setTimeout(() => this.out.disconnect(), 1500); }
+  stop() { this.over = true; for (const a of new Set([this.track, this.reel, this.record])) { a.pause(); a.removeAttribute('src'); a.load(); } if (!this.c) return; this.out.gain.setTargetAtTime(0, this.c.currentTime, 0.15); setTimeout(() => this.out.disconnect(), 1500); }
 }
