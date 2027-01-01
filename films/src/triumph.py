@@ -72,6 +72,7 @@ def hands(s, a, b): return giant(s, a, b, [(a, (6, -46, 23), (0, S[1] - 5, 20.5)
 @shot('13 his body burns', 161, 170)
 def body(s, a, b): return giant(s, a, b, [(a, (18, -62, 14), (0, S[1], 18)), (b, (34, -84, 16), (0, S[1], 16))], 27, keyed=.45)[0]
 CHURCH = next(h for h in N.HITS if h[1:3] == (91, 118)); thrown = lambda: min(H.releases(), key=lambda z: abs(z[0] - 189.))   # the one the camera follows
+landing = lambda zg: np.array([85.5, 110., 14. + float(zg(91, 118)[0])])   # the face of the tower that looks at him
 def burning_town(name, a, b, pts, lens=26, **k):
     s, c = giant(name, a, b, pts, lens, keyed=0, **k); near = [h for h in N.HITS if h[0] < b + 1]; zg = N._ground_grid(); fire.burning(c, s.camera, near, zg); fire.flashes(c, s, near, zg); R = H.releases(); T = []
     for t, x, y, r in near:
@@ -79,7 +80,7 @@ def burning_town(name, a, b, pts, lens=26, **k):
         if not q or t < a - .5: continue
         t0, side = q[-1]; t0 = max(t0, t - 3.2)
         if (x, y) == CHURCH[1:3]: t0, side = thrown()
-        T.append((t, (x, y, float(zg(x, y)[0]) + (9 if (x, y) == CHURCH[1:3] else 1)), t0, tuple(H.hand(t0, side)), 1.5 * float(H.grown(t0))))
+        T.append((t, tuple(landing(zg)) if (x, y) == CHURCH[1:3] else (x, y, float(zg(x, y)[0]) + 1), t0, tuple(H.hand(t0, side)), 1.5 * float(H.grown(t0))))
     fire.fireballs(c, s.camera, s, T); return s
 @shot('14 he grows', 170, 180)
 def grows(s, a, b): return burning_town(s, a, b, [(a, (56, -88, 20), (2, -10, 15)), (b, (70, -112, 24), (2, -10, 24))], 26)
@@ -88,7 +89,7 @@ def first(s, a, b): return burning_town(s, a, b, [(a, (84, -74, 32), (8, -2, 20)
 @shot('14 the chase', 190.5, CHURCH[0])
 def chase(s, a, b):
     '''Behind and above a lump of magma, all the way to St Mary's; it lands on the last picture.'''
-    t, x, y, r = CHURCH; t0, side = thrown(); p0 = H.hand(t0, side); p1 = np.array([x, y, 9. + float(N._ground_grid()(x, y)[0])]); P = fire.arc(p0, p1, t0, t); pts = []
+    t, x, y, r = CHURCH; t0, side = thrown(); p0 = H.hand(t0, side); p1 = landing(N._ground_grid()); P = fire.arc(p0, p1, t0, t); pts = []
     for q in np.linspace(a, b, 9):
         u = (q - a) / (b - a); at = P(q)[0]; d = P(q + .05)[0] - P(q - .05)[0]; d[2] = 0; d /= np.linalg.norm(d); eye = at - d * (19 - 5 * u) + [0, 0, 12.5 - 4. * u]; pts.append((q, tuple(eye), tuple(at * .55 + p1 * .45 + [0, 0, 2.]) if u < .5 else tuple(at * (1.05 - u) / 1. + p1 * (u - .05))))
     return burning_town(s, a, b, pts, 24, hand=.8, shake=[(192.8, .3, .8)])
