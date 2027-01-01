@@ -9,28 +9,29 @@ import numpy as np, soundfile as sf
 from scipy.signal import resample
 from kokoro_onnx import Kokoro
 from make_whispers import FS, trim
+from tell import told
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'catacombs-sound'))
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
 HIM = 'am_michael'
 # id: (words, voice, speed, how much deeper the voice is made: 1 leaves it alone)
 SHOP = {
-    'nom': ('Nom, nom, nom.', 'am_puck', .72, 1.04), 'nom-2': ('Nom nom nom nom. Mmmm.', 'bf_emma', .8, .97), 'hello': ("We're almost closing. What you would like?", HIM, .95, 1.03), 'good': ('Very good choice, my friend. Here you are. Enjoy.', HIM, .95, 1.03), 'salad': ('Salad?', HIM, .9, 1.03),
-    'yes': ('Salad, of course. Here you are. Good for the heart.', HIM, .95, 1.03), 'no': ('Ahhh! A contender! We have been expecting you.', HIM, .82, 1.06), 'bye': ('We are closed now, my friend. Good night.', HIM, .95, 1.03), 'go': ('Go on. They are hungry.', HIM, .8, 1.06),
-    'wall': ('Look to your right, my friend. To the wall. It has been waiting for you.', HIM, .84, 1.06),
+    'nom': ('Nom, nom, nom.', 'am_puck', .72, 1.04), 'nom-2': ('Nom nom nom nom. Mmmm.', 'bf_emma', .8, .97), 'hello': ("Ah, come in, come in. We're almost closing. So, what you would like?", HIM, .95, 1.03), 'good': ('Very good choice, my friend. There you go. Enjoy!', HIM, .95, 1.03), 'salad': ('Salad?', HIM, .9, 1.03),
+    'yes': ('Salad, of course. There you go. Is good for the heart.', HIM, .95, 1.03), 'no': ("Ahhh! A contender! We've been expecting you.", HIM, .82, 1.06), 'bye': ("Sorry, my friend, we're closed now. Good night, eh?", HIM, .95, 1.03), 'go': ("Go on, go on. They're hungry.", HIM, .8, 1.06),
+    'wall': ("Look to your right, my friend. No, no, the wall. It's been waiting for you.", HIM, .84, 1.06),
 }
 H, L, E, B, A = ('am_fenrir', 1.0, 1.12), ('am_puck', 1.12, .84), ('af_bella', 1.0, 1.0), ('bm_lewis', .95, 1.42), ('am_onyx', 1.0, 1.04)
 FIGHT = {
     'horse-taunt': ('Bad Horse is in front, by a nose!', *H), 'horse-win': ('Bad Horse! Bad Horse! Bad Horse!', *H),
-    'lips-taunt': ('Read my lips. You are losing!', *L), 'lips-win': ('Small man, big win! Mwah!', *L),
-    'event-taunt': ('Try to keep up, darlings. I am The Event!', *E), 'event-win': ('Good night, Newent! You have been wonderful!', *E),
+    'lips-taunt': ("Read my lips. You're losing!", *L), 'lips-win': ('Small man, big win! Mwah!', *L),
+    'event-taunt': ("Oh, do try to keep up, darlings! I'm The Event!", *E), 'event-win': ("Good night, Newent! You've been wonderful!", *E),
     'blob-taunt': ('Blobber hungry. Blobber winning.', *B), 'blob-win': ('Blobber champion! Blobber full.', *B),
-    'round-1': ('Round one!', *A), 'round-2': ('Round two!', *A), 'round-3': ('Round three!', *A), 'round-4': ('Round four!', *A), 'round-5': ('Round five!', *A), 'fight': ('Food fight!', 'am_onyx', .86, 1.04), 'time': ('Time! Put the food down!', *A), 'you-lead': ('The contender is winning!', *A), 'you-win': ('The contender wins the Food Fight!', *A), 'draw': ('A draw! Nobody gets that one.', *A),
-    'twist': ('The Forsaken, changes the rules!', *A), 'sudden': ('Sudden death! The winner takes everything!', 'am_onyx', .9, 1.06), 'golden': ('Nobody is in front! Next hit wins!', *A),
+    'round-1': ('Round one!', *A), 'round-2': ('Round two!', *A), 'round-3': ('Round three!', *A), 'round-4': ('Round four!', *A), 'round-5': ('Round five!', *A), 'fight': ('Food fight!', 'am_onyx', .86, 1.04), 'time': ('Time! Put the food down!', *A), 'you-lead': ("The contender's winning!", *A), 'you-win': ('The contender wins the Food Fight!', *A), 'draw': ('A draw! Nobody gets that one.', *A),
+    'twist': ('The Forsaken, has changed the rules!', *A), 'sudden': ('Sudden death! The winner takes everything!', 'am_onyx', .9, 1.06), 'golden': ("Nobody's in front! Next hit wins!", *A),
     'welcome': ('Hey, gang! Please welcome! Dee-Jay, Tee, Rex!', 'af_nova', .98, .97),
 }
 
-# the Forsaken on his throne: the films' laugh (catacombs-sound/voices.py), quicker and higher, for a cartoon. Strokes, pitch, speed, words
-LAUGHS = {'forsaken-laugh-1': (6, 104, 1.35, 'Ha ha ha ha ha ha!'), 'forsaken-laugh-2': (7, 122, 1.5, 'Hoo hoo hoo hoo hoo hoo hoo!'), 'forsaken-laugh-3': (15, 112, 1.4, 'Mwah ha ha ha ha ha ha ha ha ha ha ha!')}
+# the Forsaken on his throne: catacombs-sound/laughs.py, a little higher and quicker than in the films. Which of his laughs, how much deeper than he speaks, how quick
+LAUGHS = {'forsaken-laugh-1': ('chuckle-2', 1.04, 1.12), 'forsaken-laugh-2': ('laugh-1', 1.02, 1.1), 'forsaken-laugh-3': ('laugh-3', 1.02, 1.08)}
 
 
 def booming(x):
@@ -52,16 +53,19 @@ if __name__ == '__main__':
         out = f'{HERE}/{folder}'; os.makedirs(out, exist_ok=True); index = f'{out}/voices.json'; long = json.load(open(index)) if os.path.exists(index) else {}
         for name, (words, voice, speed, deep) in lines.items():
             if sys.argv[2:] and name not in sys.argv[2:]: continue
-            lang = 'en-gb' if voice[0] == 'b' else 'en-us'; said = k.tokenizer.phonemize(words, lang)
-            if voice == HIM: said = accent(said); print(name, said)
-            x, fs = k.create(said, voice=voice, speed=speed * deep, lang=lang, is_phonemes=True); assert fs == FS; x = trim(x.astype(float)); x = resample(x, int(len(x) * deep)); x = booming(x) if name == 'welcome' else x; x = np.tanh(1.5 * x / np.sqrt((x ** 2).mean()) * .15) / 1.3
+            lang = 'en-gb' if voice[0] == 'b' else 'en-us'
+            def say(text, fast):
+                said = k.tokenizer.phonemize(text, lang); said = accent(said) if voice == HIM else said; x, fs = k.create(said, voice=voice, speed=speed * deep * fast, lang=lang, is_phonemes=True); assert fs == FS; return trim(x.astype(float))
+            x = say(words, 1) if name == 'welcome' else told(say, words, FS, .8 if folder.startswith('foodfight') else 1)[0]   # the MC in one breath: the pictures are cut to her (welcome.js)
+            x = resample(x, int(len(x) * deep)); x = booming(x) if name == 'welcome' else x; x = np.tanh(1.5 * x / np.sqrt((x ** 2).mean()) * .15) / 1.3
             with tempfile.NamedTemporaryFile(suffix='.wav') as w: sf.write(w.name, x, FS); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w.name, '-ac', '1', '-b:a', '56k', f'{out}/{name}.mp3'], check=True)
             long[name] = round(len(x) / FS, 2)
         if folder.startswith('foodfight'):
-            for i, (name, (beats, pitch, speed, words)) in enumerate(LAUGHS.items()):
+            from laughs import Laugher
+            him = None
+            for name, (which, lower, quick) in LAUGHS.items():
                 if sys.argv[2:] and name not in sys.argv[2:]: continue
-                from voices import LORD, laugh; y = laugh(np.random.default_rng(31 + i), beats, pitch, speed); style = sum(k.get_voice_style(v) * w for v, w in LORD.items()).astype(np.float32); x, _ = k.create(words, voice=style, speed=1.15, lang='en-gb'); x = trim(x.astype(float)); x = resample(x, len(y)) if .7 < len(y) / len(x) < 1.4 else resample(x, int(len(x) * 1.15))
-                n = max(len(x), len(y)); z = np.zeros(n); z[:len(y)] += .55 * y / y.std(); z[:len(x)] += x / x.std(); z = np.tanh(z * .3) / 1.3; print(name, len(x) / FS, len(y) / FS)
-                with tempfile.NamedTemporaryFile(suffix='.wav') as w: sf.write(w.name, z, FS); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w.name, '-ac', '1', '-b:a', '56k', f'{out}/{name}.mp3'], check=True)
-                long[name] = round(n / FS, 2)
+                him = him or Laugher(k); z = him.laugh(which, lower, quick); z = np.tanh(z * 1.6) / 1.15; print(name, round(len(z) / FS, 2))
+                with tempfile.NamedTemporaryFile(suffix='.wav') as w: sf.write(w.name, z, FS); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w.name, '-ac', '1', '-b:a', '64k', f'{out}/{name}.mp3'], check=True)
+                long[name] = round(len(z) / FS, 2)
         json.dump(long, open(index, 'w'), indent=0)

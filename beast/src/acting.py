@@ -54,10 +54,9 @@ def solve(P):
     FACE.append(P['morph']); return D, X
 anim.solve = solve
 
-COMMON = [('solve', 'ɒ', 0, .06), ('puz', 'ʌ', 0, .05), ('save', 'e', 0, .06), ('new', 'u', 0, .04)]
-SAY = [('say_open', *speech('puzzles-are-open', COMMON + [('puz', 'ʌ', 1, .05), ('save', 'ʊ', 0, -.03)], lambda t: -11 * ease(3.45, 3.95, t) + 5 * ease(5.0, 5.5, t), -3, (.26, 2.02, 3.45, 5.12, 7.4)))]
-for path in sorted(p for p in glob.glob('voice/*.json') if not re.search('the-puzzles|puzzles-are', p)):                   # his answers: nods on stressed words, a blink and a new angle for each sentence
+SAY = []
+for path in sorted(p for p in glob.glob('voice/*.json') if 'the-puzzles' not in p):                   # his answers: nods on stressed words, a blink and a new angle for each sentence
     line = os.path.basename(path)[:-5]; q = json.load(open(path)); beats = []
     for t in q['stress']:
         if not beats or t - beats[-1][1] > .46: beats.append((('solve', 'puz', 'save', 'new')[len(beats) % 4], t))
-    begins = [w[0] for w in q['words']][1:]; way = 1 if len(line) % 2 else -1; SAY.append(('say_' + line.replace('-', '_'), *speech(line, beats, lambda t, begins=begins, way=way: sum(way * (-1) ** i * 7 * ease(b - .35, b + .25, t) for i, b in enumerate(begins)), None, (.26, *[b - .16 for b in begins], q['length'] - .4))))
+    begins = [w[0] for w in q['words']][1:]; way = 1 if len(line) % 2 else -1; SAY.append(('say_open' if line == 'puzzles-are-open' else 'say_' + line.replace('-', '_'), *speech(line, beats, lambda t, begins=begins, way=way: sum(way * (-1) ** i * 7 * ease(b - .35, b + .25, t) for i, b in enumerate(begins)), None, (.26, *[b - .16 for b in begins], q['length'] - .4))))

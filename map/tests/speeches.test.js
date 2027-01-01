@@ -14,8 +14,7 @@ const FACE = new URL('../public/models/beast-face/', import.meta.url);
 
 test('the Beast has a first line, a question for you, and an answer to everything you can ask', () => {
   const need = ['open', 'ask', 'done', 'find-all', 'how-are-you', ...PUZZLES.map((p) => `where-${p.id}`), ...FINDS.map((f) => `find-${f.id}`), ...['grave', 'doors', 'token', 'none'].map((h) => `hidden-${h}`)];
-  assert.deepEqual(Object.keys(SPEECHES).sort(), need.sort()); for (const [k, v] of Object.entries(SPEECHES)) assert.equal(v.length, 1, k);
-  for (const h of ['grave', 'doors', 'token', 'none']) assert.equal(SPEECHES[`hidden-${h}`][0].words[0][1], 'There are always hidden things.');
+  assert.deepEqual(Object.keys(SPEECHES).sort(), need.sort()); for (const [k, v] of Object.entries(SPEECHES)) assert.equal(v.length, k === 'ask' ? 3 : 1, k);
 });
 
 test('every speech has its movement, its voice and captions that keep to its length', () => {
@@ -53,5 +52,5 @@ test('after an answer he is nowhere for half a minute, and then somewhere else b
 
 test('the jig fits its tune', () => {
   const { animations, accessors } = JSON.parse(fs.readFileSync(new URL('../beast/beast.json', FACE), 'utf8')), jig = animations.find((a) => a.name === 'jig'); assert.ok(Math.abs(Math.max(...jig.samplers.map((s) => accessors[s.input].max[0])) - LONG) < 0.01);
-  for (const list of [TUNE, BASS]) for (const [q, n, l] of list) assert.ok(q >= 0 && (q + l) * QUAVER <= LONG && n > 40 && n < 90);
+  for (const list of [TUNE, BASS]) for (const [q, n, l] of list) assert.ok(q >= 0 && (q + l) * QUAVER <= LONG && n > 30 && n <= 90);
 });

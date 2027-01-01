@@ -19,7 +19,7 @@ export const BURGER = { id: 'burger', asks: 'Chicken burger and chips' };
 
 /** What he says. Each is a file of its own in public/sounds/kebab. */
 export const LINES = {
-  nom: 'Nom nom nom.', hello: "We're almost closing. What you would like?", good: 'Very good choice, my friend. Here you are. Enjoy.', salad: 'Salad?', yes: 'Salad, of course. Here you are. Good for the heart.', no: 'Ahhh, a contender! We have been expecting you.', bye: 'We are closed now, my friend. Good night.', go: 'Go on. They are hungry.', wall: 'Look to your right, my friend. To the wall. It has been waiting for you.',
+  nom: 'Nom nom nom.', hello: "Ah, come in, come in. We're almost closing. So, what you would like?", good: 'Very good choice, my friend. There you go. Enjoy!', salad: 'Salad?', yes: 'Salad, of course. There you go. Is good for the heart.', no: "Ahhh, a contender! We've been expecting you.", bye: "Sorry, my friend, we're closed now. Good night, eh?", go: "Go on, go on. They're hungry.", wall: "Look to your right, my friend. No, no, the wall. It's been waiting for you.",
 };
 
 const KEY = 'newent-kebab', kept = { read() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* private browsing */ } } };

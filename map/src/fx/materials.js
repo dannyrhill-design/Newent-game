@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { SAVED, either } from '../world/saved.js';
+import { lend, most, picture } from '../build/pictures.js';
 
 /**
  * A lamp too far off to reach, one that is out, and any light behind the surface add nothing, so the shader leaves them
@@ -113,10 +114,13 @@ function stainedGlass() {
   return { map, emissiveMap: map };
 }
 
+const file = async (url) => { const res = await fetch(url); if (!res.ok) throw new Error(`${url}: ${res.status}`); return res.blob(); };
+
 export async function loadMaterials(base, onStep, anisotropy) {
   const loader = new THREE.TextureLoader();
   const tex = async (name, srgb) => {
-    const t = await loader.loadAsync(`${base}tex/${name}.webp`);
+    const at = `${base}tex/${name}.webp`, small = most(srgb) < Infinity; // a phone gets smaller ones
+    const t = small ? await picture(await file(at), { colour: !!srgb, imageOrientation: 'flipY' }) : await loader.loadAsync(at); if (small) t.flipY = false;
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = anisotropy;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     onStep(); return t;
@@ -172,13 +176,13 @@ function bark() {
 }
 
 async function groundMaterial(loader, base, onStep, anisotropy) {
-  const layers = ['asphalt_02', 'floor_pattern_02', 'concrete_pavement', 'forest_leaves_03'], S = 1024;
-  const cnv = Object.assign(document.createElement('canvas'), { width: S, height: S }), ctx = cnv.getContext('2d', { willReadFrequently: true });
+  const layers = ['asphalt_02', 'floor_pattern_02', 'concrete_pavement', 'forest_leaves_03'];
   const array = async (suffix, srgb) => {
-    const data = new Uint8Array(S * S * 4 * layers.length);
-    const imgs = await Promise.all(layers.map((n) => new THREE.ImageLoader().loadAsync(`${base}tex/${n}_${suffix}.webp`)));
-    imgs.forEach((im, i) => { ctx.setTransform(1, 0, 0, -1, 0, S); ctx.drawImage(im, 0, 0, S, S); data.set(ctx.getImageData(0, 0, S, S).data, i * S * S * 4); onStep(); });
-    const t = new THREE.DataArrayTexture(data, S, S, layers.length);
+    const S = Math.min(1024, most(srgb)), make = async (told) => {
+      const ctx = Object.assign(document.createElement('canvas'), { width: S, height: S }).getContext('2d', { willReadFrequently: true }), data = new Uint8Array(S * S * 4 * layers.length); ctx.imageSmoothingQuality = 'high'; ctx.setTransform(1, 0, 0, -1, 0, S);
+      const imgs = await Promise.all(layers.map((n) => new THREE.ImageLoader().loadAsync(`${base}tex/${n}_${suffix}.webp`))); imgs.forEach((im, i) => { ctx.clearRect(0, 0, S, S); ctx.drawImage(im, 0, 0, S, S); data.set(ctx.getImageData(0, 0, S, S).data, i * S * S * 4); told?.(); });
+      return { data, width: S, height: S, depth: layers.length };
+    }, { data } = await make(onStep), t = lend(new THREE.DataArrayTexture(data, S, S, layers.length), make);
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
     t.generateMipmaps = true; t.anisotropy = anisotropy; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
     return t;

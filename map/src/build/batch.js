@@ -188,6 +188,15 @@ export class Batch {
 /** For things that will never move again: works out where they are once, instead of in every frame. */
 export function still(object) { object.updateMatrixWorld(true); object.traverse((o) => { o.matrixAutoUpdate = false; }); return object; }
 
+const GONE = new Float32Array(0), letGo = function () { this.array = GONE; };
+/**
+ * Lets go of our copy of a shape once the graphics card has it: only for shapes that are never read, changed or copied again
+ * and are thrown away whole. `count` is kept, and where it lies is worked out first.
+ */
+export function handOver(object) {
+  object.traverse((o) => { if (o.userData.own !== true || !o.geometry) return; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); for (const a of [...Object.values(g.attributes), g.index]) if (a?.isBufferAttribute) a.onUpload(letGo); }); return object;
+}
+
 /** Matrix with local x along (dx,dz), y up, z = to the right-hand rule. */
 export function frameAt(x, y, z, dx, dz) {
   return new THREE.Matrix4().makeBasis(new THREE.Vector3(dx, 0, dz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(-dz, 0, dx)).setPosition(x, y, z);

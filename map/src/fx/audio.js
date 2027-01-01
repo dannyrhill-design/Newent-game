@@ -12,7 +12,7 @@ export class Sound {
   start() {
     if (this.ctx) return this.ctx.resume();
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not every browser has it */ } // this page only ever plays sound: tell the system it never listens
-    const c = (this.ctx = new (window.AudioContext || window.webkitAudioContext)(matchMedia('(pointer: coarse)').matches ? { latencyHint: 0.08 } : {})); // a phone is given more time to work each piece out, so that it doesn't stutter
+    const phone = matchMedia('(pointer: coarse)').matches, c = (this.ctx = new (window.AudioContext || window.webkitAudioContext)(phone ? { latencyHint: 0.08 } : {})); // a phone is given more time to work each piece out, so that it doesn't stutter
     this.main = c.createGain(); this.main.gain.value = this.volume;
     // everything goes through `out`, which is shut inside the pubs, but for what is in the room with you: see `close`
     this.out = c.createGain(); this.out.connect(this.main); this.into = this.out; this.shut = false;
@@ -22,7 +22,7 @@ export class Sound {
     this.wind = this.loop(this.brown, 'bandpass', 380, 0.7); this.howl = this.loop(this.white, 'bandpass', 620, 14);
     this.drone = c.createGain(); this.drone.gain.value = 0.035; this.drone.connect(this.out);
     for (const f of [43.65, 44.05, 65.4, 87.3]) { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f; const g = c.createGain(); g.gain.value = f > 80 ? 0.18 : 0.5; o.connect(g).connect(this.drone); o.start(); }
-    this.music = new Music(c, { volume: this.volume * this.musicVolume });
+    this.music = new Music(c, { volume: this.volume * this.musicVolume, brief: phone });
     this.whispers = new Whispers(c, this.out, loadPhrases(`${import.meta.env.BASE_URL}sounds/whispers.json`)); this.whispers.ready.catch((e) => console.warn('The trees have nothing to say:', e));
     this.nextBell = 18; this.nextCreak = 9;
   }

@@ -3,7 +3,7 @@
  * radius and a `make` generator that builds it in small steps, so walking never
  * waits on a whole street being raised at once.
  */
-import { still } from './build/batch.js';
+import { handOver, still } from './build/batch.js';
 
 const SPARE = 55; // metres past its reach before a patch is thrown away
 
@@ -28,7 +28,7 @@ export class Stream {
     if (!j.run) { j.run = j.make(); j.state = 'building'; }
     const { done, value } = j.run.next(); if (!done) return false;
     j.run = null; j.state = 'ready'; j.objects = (value || []).filter(Boolean);
-    for (const o of j.objects) { o.visible = j.d < Math.min(j.reach, o.userData.reach ?? Infinity) && j.d >= j.from; this.scene.add(o); if (o.userData.tick) o.updateMatrixWorld(true); else still(o); }
+    for (const o of j.objects) { o.visible = j.d < Math.min(j.reach, o.userData.reach ?? Infinity) && j.d >= j.from; this.scene.add(handOver(o)); if (o.userData.tick) o.updateMatrixWorld(true); else still(o); }
     this.live.add(j); return true;
   }
 
@@ -43,6 +43,9 @@ export class Stream {
     for (const o of j.objects) { this.scene.remove(o); o.traverse((q) => { if (q.userData.own === 'instances') q.dispose(); else if (q.userData.own) q.geometry.dispose(); }); }
     j.objects = null; j.state = 'idle'; this.live.delete(j); j.gone?.();
   }
+
+  /** The graphics card has lost everything (a phone does that to a page left in the background), and our own copies are gone too: build it all again. */
+  again(x, z) { for (const j of [...this.live]) this.drop(j); this.update(x, z); }
 
   tick(t) { for (const j of this.live) for (const o of j.objects) if (o.visible) o.userData.tick?.(t); }
 }
