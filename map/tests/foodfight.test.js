@@ -5,7 +5,8 @@ import { Physics } from '../src/world/physics.js';
 import { rng } from '../src/world/rng.js';
 import { FLAT, HALL, STARTS, TABLES } from '../src/foodfight/hall.js';
 import { FIGHTERS, FOOD, Match, RULES, TOUCH } from '../src/foodfight/rules.js';
-import { SAYS } from '../src/foodfight/says.js';
+import { OUCH, SAYS } from '../src/foodfight/says.js';
+import { CHANGES, LORD, TWISTS, atLord } from '../src/foodfight/twists.js';
 
 const begin = (seed = 5, on) => { const r = rng(seed); return new Match(new Physics(FLAT), { random: () => r(), on }); }, run = (m, s, each) => { for (let t = 0; t < s; t += 1 / 30) { each?.(); m.update(1 / 30); } };
 /** Playing, with everybody else out of the way and doing nothing. */
@@ -49,4 +50,32 @@ test('everything said is recorded, and has its length', () => { const long = JSO
 test('on a touch screen the four and the food are slower, and the clock is not', () => {
   const both = [1, TOUCH.pace].map((pace) => { const m = alone(); m.pace = pace; const h = m.get('horse'); h.x = 9; h.z = 0; m.play = (f, dt) => { if (f === h) m.move(h, 0, 5, dt); }; m.you.hands = ['cake']; const left = m.left, p = m.shoot({ x: 0, y: 1.66, z: 12 }, { x: 0, y: 0, z: 1 }), at = m.flying[0].z; for (let i = 0; i < 6; i++) m.update(1 / 60); return { clock: left - m.left, food: m.flying[0].z - at, walked: h.z }; });
   assert.ok(Math.abs(both[0].clock - both[1].clock) < 1e-9); assert.ok(Math.abs(both[1].food / both[0].food - TOUCH.pace) < 0.02, `${both[1].food / both[0].food}`); assert.ok(both[1].walked < both[0].walked * 0.75); assert.ok(TOUCH.legs > TOUCH.pace);
+});
+
+/** Playing, and the Forsaken has just been hit: `id` is what came out of the hat. */
+const after = (id, seed) => { const m = alone(seed); m.change(id); return m; };
+test('food that hits the Forsaken changes one thing, once a round, and never the same again until all have been', () => {
+  const heard = [], m = alone(); m.on = (w, o) => heard.push([w, o]); const at = () => { m.you.hands = ['pie']; m.you.wait = 0; Object.assign(m.you, { x: 0, z: -9 }); assert.ok(m.shoot({ x: 0, y: 1.66, z: -9 }, { x: 0, y: 0.05, z: -1 })); run(m, 0.8); }; at(); assert.equal(m.you.score, 0); assert.ok(m.twist in TWISTS); const first = m.twist; at(); assert.equal(heard.filter(([w]) => w === 'lord').length, 2); assert.deepEqual(heard.filter(([w]) => w === 'twist').map(([, o]) => o), [first]);
+  const seen = [first]; while (seen.length < Object.keys(TWISTS).length) { m.begin(); assert.equal(m.twist, null); m.change(); seen.push(m.twist); } assert.equal(new Set(seen).size, seen.length); assert.ok(atLord({ x: 0, y: 2, z: LORD.z })); assert.ok(!atLord({ x: 0, y: 2, z: 0 }));
+});
+test('ricochet: a hit goes on to whoever is nearest, and is two points in all', () => {
+  const m = after('bounce'), h = m.get('horse'), l = m.get('lips'); Object.assign(h, { x: 0, z: 14.5 }); Object.assign(l, { x: 2.5, z: 15.5 }); Object.assign(m.you, { x: 0, z: 10.8, hands: ['cake'], wait: 0 }); m.shoot({ x: 0, y: 1.66, z: 10.8 }, { x: 0, y: -0.04, z: 1 }); run(m, 1); assert.equal(m.you.score, 2); assert.ok(h.down > 0 && l.down > 0); assert.equal(m.flying.length, 0);
+});
+test('heavy food is slower, giant food is easier to hit with, and hot food is gone after five seconds', () => {
+  const far = (id) => { const m = id ? after(id) : alone(); m.you.hands = ['cake']; m.shoot({ x: 0, y: 1.66, z: 12 }, { x: 0, y: 0, z: 1 }); const p = m.flying[0], z = p.z; run(m, 0.15); return p.z - z; }; assert.ok(Math.abs(far('heavy') / far() - CHANGES.heavy) < 0.05);
+  const near = (id) => { const m = id ? after(id) : alone(); const h = m.get('horse'); Object.assign(h, { x: 0.8, z: 15 }); m.you.hands = ['cake']; m.launch(m.you, 'cake', { x: 0, y: 1.5, z: 11 }, { x: 0, y: 1.3, z: 16 }); run(m, 0.8); return m.you.score; }; assert.equal(near(), 0); assert.equal(near('giant'), 1);
+  const m = after('hot'), gone = []; m.on = (w, o) => w === 'gone' && o.who === m.you && gone.push(o.food); m.you.hands = ['pie', 'jelly']; run(m, 4.8); assert.deepEqual(gone, []); run(m, 0.4); assert.deepEqual(gone, ['pie']); run(m, 4.4); assert.deepEqual(m.you.hands, ['jelly']); run(m, 0.6); assert.deepEqual(m.you.hands, []);
+});
+test('the strobe is ten seconds, the leader is worth three, rubber food bounces, and the Forsaken has no score', () => {
+  const s = after('strobe'); run(s, 9.8); assert.equal(s.twist, 'strobe'); run(s, 0.4); assert.equal(s.twist, null); assert.ok(s.twisted);
+  const b = after('bounty'), h = b.get('horse'); h.score = 4; Object.assign(h, { x: 0, z: 14.5 }); b.launch(b.you, 'pie', { x: 0, y: 1.5, z: 11 }, { x: 0, y: 1.3, z: 14.5 }); run(b, 0.5); assert.equal(b.you.score, 3);
+  const r = after('rubber'); let n = 0; r.on = (w) => { if (w === 'boing') n++; }; r.launch(r.you, 'pie', { x: 0, y: 1.5, z: 12 }, { x: 2, y: 2, z: 17 }); run(r, 4); assert.ok(n > 0 && n <= CHANGES.bounces, `${n}`); assert.equal(r.flying.length, 0);
+  const l = after('lord'); let got = 0, threw = 0; l.on = (w, o) => { if (w === 'throw' && o.by === LORD) threw++; if (w === 'hit' && o.by === LORD) got++; }; run(l, 40); assert.ok(threw > 10 && got > 0, `${threw} ${got}`); assert.equal(LORD.score, 0); assert.ok(l.all.every((f) => f.score === 0 && f.foe !== LORD));
+});
+test('no winner after five rounds: sudden death, which cannot be drawn and wins everything', () => {
+  const heard = [], m = begin(3, (w) => heard.push(w)), play = (id) => { while (m.phase !== 'play') m.update(1 / 30); m.play = () => {}; for (const f of m.all) f.score = 0; if (id) m.get(id).score = 5; m.flying.length = 0; m.left = 0.001; m.update(1 / 30); }; for (const id of ['lips', 'lips', 'horse', 'horse', null]) { assert.equal(m.sudden, false); play(id); assert.equal(m.phase, 'break'); }
+  play(null); assert.equal(m.round, 6); assert.ok(m.sudden && m.golden); assert.equal(m.phase, 'play'); run(m, 3); assert.equal(m.phase, 'play'); assert.equal(heard.filter((w) => w === 'golden').length, 1); m.get('blob').score = 1; run(m, 0.1); assert.equal(m.phase, 'end'); assert.equal(m.champion.id, 'blob'); assert.equal(m.champion.wins, 1);
+});
+test('whoever is hit says something new each time, in a bubble and not aloud; and the strobe is slow', () => {
+  for (const id of ['horse', 'lips', 'event', 'blob']) { assert.ok(OUCH[id].length >= 10); assert.equal(new Set(OUCH[id]).size, OUCH[id].length); assert.ok(OUCH[id].every((l) => l.length < 60)); } assert.ok(!Object.keys(SAYS).some((id) => /hit/.test(id))); const src = fs.readFileSync(new URL('../src/foodfight/index.js', import.meta.url), 'utf8'); assert.ok(+src.match(/STROBE = ([\d.]+)/)[1] < 1.5); assert.match(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), /Warning: flashing lights/);
 });

@@ -12,11 +12,11 @@ export class Sound {
   start() {
     if (this.ctx) return this.ctx.resume();
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not every browser has it */ } // this page only ever plays sound: tell the system it never listens
-    const c = (this.ctx = new (window.AudioContext || window.webkitAudioContext)());
+    const c = (this.ctx = new (window.AudioContext || window.webkitAudioContext)(matchMedia('(pointer: coarse)').matches ? { latencyHint: 0.08 } : {})); // a phone is given more time to work each piece out, so that it doesn't stutter
     this.main = c.createGain(); this.main.gain.value = this.volume;
     // everything goes through `out`, which is shut inside the pubs, but for what is in the room with you: see `close`
     this.out = c.createGain(); this.out.connect(this.main); this.into = this.out; this.shut = false;
-    const comp = c.createDynamicsCompressor(); this.main.connect(comp).connect(c.destination); this.cabinet = c.createGain(); this.cabinet.gain.value = this.volume; this.cabinet.connect(comp); // the arcade machines' own way out
+    const comp = (this.comp = c.createDynamicsCompressor()); this.main.connect(comp).connect(c.destination); this.cabinet = c.createGain(); this.cabinet.gain.value = this.volume; this.cabinet.connect(comp); // the arcade machines' own way out
     const n = c.sampleRate * 4; this.white = c.createBuffer(2, n, c.sampleRate); this.brown = c.createBuffer(2, n, c.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const w = this.white.getChannelData(ch), b = this.brown.getChannelData(ch); let l = 0; for (let i = 0; i < n; i++) { w[i] = Math.random() * 2 - 1; l = (l + 0.02 * w[i]) / 1.02; b[i] = l * 3.5; } }
     this.wind = this.loop(this.brown, 'bandpass', 380, 0.7); this.howl = this.loop(this.white, 'bandpass', 620, 14);
@@ -31,6 +31,9 @@ export class Sound {
 
   /** Turn everything else down to `left` while an arcade game is being played. */
   game(on, left = 0.08) { this.playing = on; this.left = left; this.setVolume(this.volume, this.musicVolume); }
+
+  /** Take the town's wind, music and echoes off altogether, once they have faded, while something else has the whole screen: turned right down they are still worked out, and a phone has no time for that. */
+  rest(on) { clearTimeout(this.resting); if (!this.ctx) return; if (on) this.resting = setTimeout(() => { this.rested = true; this.main.disconnect(); this.music.rest(true); }, 900); else if (this.rested) { this.rested = false; this.main.connect(this.comp); this.music.rest(false); } }
 
   loop(buffer, type, freq, q) {
     const c = this.ctx, s = c.createBufferSource(); s.buffer = buffer; s.loop = true; const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(f).connect(g).connect(this.out); s.start(0, Math.random() * 3); return { f, g };
