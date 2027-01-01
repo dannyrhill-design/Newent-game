@@ -32,10 +32,13 @@ LINES = [('A thousand years ago, before there was a town, something ruled this v
 LOUDER, NOT_HIM = 1.45, {13}   # "he" and "him" are the Forsaken, and are leant on (Danny, 27 December 2026); line 13's "him" is the Beast
 
 
+FARE = lambda p: re.sub(r'f([ˈˌ]?)eə(?!ɹ)', r'f\1ɛː', p)   # "fair" and "Fayre" as "fare", one steady vowel, not "fayer" (Danny, 1 January 2027)
+
+
 def stressed(mouth, on=True):
     """Has the voice itself lean on "he" and "him", which it otherwise swallows."""
     t = mouth.k.tokenizer; plain = t.__dict__.setdefault('plain', t.phonemize)
-    t.phonemize = (lambda *a, **k: re.sub(r'(?<![^\s])h[ˈˌ]?ɪm(?![^\s,.])', 'hˈɪːm', re.sub(r'(?<![^\s])h[ˈˌ]?iː(?![^\s,.])', 'hˈiːː', plain(*a, **k)))) if on else plain
+    t.phonemize = (lambda *a, **k: re.sub(r'(?<![^\s])h[ˈˌ]?ɪm(?![^\s,.])', 'hˈɪːm', re.sub(r'(?<![^\s])h[ˈˌ]?iː(?![^\s,.])', 'hˈiːː', FARE(plain(*a, **k))))) if on else plain
 
 
 def lean(x, words):
