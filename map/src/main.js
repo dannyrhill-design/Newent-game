@@ -48,6 +48,7 @@ import { FRUIT, TITLES, attract, openArcade } from './arcade/index.js';
 import { Purse } from './purse.js';
 import { Taken, TAKEN_SOUNDS } from './fx/taken.js';
 import mineUrl from './catacombs/files/sound/mine.mp3?url';
+import hatUrl from './catacombs/files/sound/my-hat.mp3?url';
 import { Keepsake, waltz } from './fx/keepsake.js';
 import { Pickups, scatter } from './world/pickups.js';
 import { Tokens } from './build/tokens.js';
@@ -431,7 +432,7 @@ async function start() {
   const sunk = new Taken(renderer, BASE, { low: level === 'low', calm: calm || matchMedia('(prefers-reduced-motion: reduce)').matches }), behind = new Behind(renderer, BASE, { low: level === 'low', calm: calm || matchMedia('(prefers-reduced-motion: reduce)').matches });
   let claimed = sunk; const takeMe = (how, by = sunk) => {
     claimed = by; const noises = by === behind ? BEHIND_SOUNDS : TAKEN_SOUNDS; freeze(true); hushed(); const late = new Promise((_, no) => { setTimeout(() => no(new Error('too slow')), 4000); }), over = () => { if (SCENE) return void goBack(); ui.meeting(false); ui.caption(''); game = null; player.held = false; sound.music?.duck?.(false); brighten(); ui.over(how); };
-    claimed.onMoment = (k) => { if (!sound.ctx) { if (k === 'words') ui.caption('You are mine!'); return; } if (noises[k]) sound.close(() => noises[k](sound)); if (k === 'words') { ui.caption('You are mine!'); sound.tell(mineUrl).catch((e) => console.warn('No voice:', e)); } };
+    claimed.onMoment = (k) => { if (k === 'hat') ui.caption('My hat!'); if (!sound.ctx) { if (k === 'words') ui.caption('You are mine!'); return; } if (k === 'hat') sound.tell(hatUrl).catch((e) => console.warn('No voice:', e)); if (noises[k]) sound.close(() => noises[k](sound)); if (k === 'words') { ui.caption('You are mine!'); sound.tell(mineUrl).catch((e) => console.warn('No voice:', e)); } };
     claimed.onEnd = over; Promise.race([claimed.ready(wear.hat), late]).then(() => { hush(); claimed.begin(wear.hat); ui.meeting(true); sound.music?.duck?.(true); }).catch((e) => { console.warn('Straight to the end:', e); over(); });
   };
   { const on = (e) => { if (!claimed.on || !playing) return; if (e.type === 'keydown' && !/^(Space|Enter|Escape)$/.test(e.code)) return; e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat && claimed.free) claimed.end(); }; addEventListener('keydown', on, true); addEventListener('pointerdown', on, true); }
@@ -671,7 +672,7 @@ async function start() {
     if (!score.rung && t > FILM.globe) { score.rung = true; if (t < FILM.decay) sounds.globe(); } if (!score.frozen && t > FILM.decay) { score.frozen = true; if (t < FILM.menu - 2) sounds.freeze(FILM.menu - t); } if (t > FILM.menu + 5) quieten(1);
   };
   /** `click`: this comes from a press of the button, so there can be sound, and the mouse can be had for the walk that follows. */
-  const showFilm = (click = false) => { watched = true; if (reels.ready(OPENING) && !unmoving()) return showReel(click); narration.begin('film'); fade = 1; title.sun.shadow.needsUpdate = title.moon.shadow.needsUpdate = true; title.play(matchMedia('(prefers-reduced-motion: reduce)').matches); if (click) { sound.start(); if (!player.touch) lockMouse(); } ui.film(true, !sound.ctx); if (sound.ctx) { sound.start(); strike(); } };
+  const showFilm = (click = false, waited = false) => { watched = true; if (reels.ready(OPENING) && !unmoving()) return showReel(click); if (click && !waited && !unmoving() && reels.made.get(OPENING)?.film) { /* it is on its way: a moment's patience, and not the older opening */ sound.start(); if (!player.touch) lockMouse(); ui.film(true, !sound.ctx); fade = 1; fadeTo = 1; return void reels.wait(OPENING, 6000).then(() => { fadeTo = 0; if (document.body.dataset.state === 'film') showFilm(true, true); }); } narration.begin('film'); fade = 1; title.sun.shadow.needsUpdate = title.moon.shadow.needsUpdate = true; title.play(matchMedia('(prefers-reduced-motion: reduce)').matches); if (click) { sound.start(); if (!player.touch) lockMouse(); } ui.film(true, !sound.ctx); if (sound.ctx) { sound.start(); strike(); } };
   /** The same story as a film made beforehand. It ends in the snow at the very place where you begin, so there is no flight after it. */
   const showReel = (click) => {
     if (click) { sound.start(); if (!player.touch) lockMouse(); } if (sound.ctx) sound.game(true, 0); ui.film(true, !sound.ctx);

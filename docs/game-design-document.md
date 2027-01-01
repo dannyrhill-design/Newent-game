@@ -682,7 +682,7 @@ Onions lie along the streets, paths and haunted places, in new spots on every vi
 
 At nothing the screen says **Game Over** and what did it. **Start again** does the same as Restart: rooms, finds, tokens, gold coins and solved puzzles are forgotten, and the player begins somewhere new with 100 life. All the numbers are in `RULES` in `map/src/life.js`.
 
-When life runs out you are seen lying face down in the snow. The Forsaken's hand breaks out of the ground, closes round you and drags you under, and his voice says "You are mine!" If you had the hat, it is left behind. Then comes the game over screen. The scene is `map/src/fx/taken.js`, takes 13 seconds and can be skipped.
+When life runs out you are seen lying face down in the snow. The Forsaken's hand breaks out of the ground, closes round you and drags you under, and his voice says "You are mine!" If you had the hat, it is left behind, and the last words are yours, from under the snow: "My hat!" Then comes the game over screen. The scene is `map/src/fx/taken.js`, takes 13 seconds and can be skipped.
 
 ### Progress today
 
