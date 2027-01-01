@@ -669,7 +669,7 @@ The player has life, from 100 at the start of a game down to nothing. No number 
 
 | What | Life | How it works |
 |---|---|---|
-| **Time** | -1 a minute | Everywhere, indoors too, except in the puzzle lobbies, the curtain maze and the puzzles, on the ferry and in the Red Room. Nothing is lost while the game is paused, or at an arcade or fruit machine |
+| **Time** | -1 a minute | Out of doors only. Nothing is lost in any building, in the puzzle lobbies, the curtain maze and the puzzles, on the ferry or in the Red Room. Nothing is lost while the game is paused, or at an arcade or fruit machine |
 | **Red onion** | -10 | Poison. Walk into one and it bursts. 48 are out at once, only where there is room to walk round them |
 | **Green onion** | +10 | Walk into one. 48 are out at once, as many as the red ones, and each glows green on the ground around it. At full life it is left standing for later |
 | **Bird of prey** | -5 | When a diving bird strikes. Loose feathers, a thump of wings and a red flash |
@@ -678,7 +678,7 @@ The player has life, from 100 at the start of a game down to nothing. No number 
 
 ![A red onion and a green onion, with the portrait at 45 life](pictures/life-and-onions.jpg)
 
-Onions lie along the streets, paths and haunted places, in new spots on every visit. One that is used up is replaced somewhere else, after 60 seconds for a red one and 75 for a green one, and never within 45 m of the player. None lies within 12 m of where the player starts. Indoors only time takes life. The first time each danger is met, a short line explains it.
+Onions lie along the streets, paths and haunted places, in new spots on every visit. One that is used up is replaced somewhere else, after 60 seconds for a red one and 75 for a green one, and never within 45 m of the player. None lies within 12 m of where the player starts. Indoors nothing takes life. The first time each danger is met, a short line explains it.
 
 At nothing the screen says **Game Over** and what did it. **Start again** does the same as Restart: rooms, finds, tokens, gold coins and solved puzzles are forgotten, and the player begins somewhere new with 100 life. All the numbers are in `RULES` in `map/src/life.js`.
 

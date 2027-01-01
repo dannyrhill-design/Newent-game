@@ -1,7 +1,7 @@
 /**
  * The player's life, and what gives and takes it. The numbers of the rules are all in RULES.
  *
- *   time             takes 1 a minute wherever you are, but not in the puzzle rooms or the puzzles (main.js says when)
+ *   time             takes 1 a minute out of doors. Inside a building, and in the puzzle rooms and the puzzles, it takes nothing (main.js says when)
  *   red onion        poison: walk into one and it takes 10
  *   green onion      walk into one and it gives 10; at full life it is left standing for later
  *   scarecrow        takes 1 a second while you are near one, however many are near

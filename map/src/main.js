@@ -421,7 +421,7 @@ async function start() {
   // life: it ebbs away with time, green onions about the town give some back, red ones are poison, scarecrows drink it and birds of prey strike (the numbers are in life.js)
   const clearing = spots.filter((s) => s.room >= 1.5); // red ones only where there is room to walk round them
   const onions = { red: new Pickups({ spots: clearing, count: either(OUT.red, 0), back: 60, away: 45, taken }), green: new Pickups({ spots, count: either(OUT.green, 0), back: 75, away: 45, taken }) }, life = new Life(lent({ told: [] })), onionView = new OnionsView(onions, BASE, { renderer, scene, camera, anisotropy: aniso }); let sinceBeat = 1, drinking = false;
-  const LESSON = { ebb: 'Newent is draining the life out of you, a little every minute. Green onions give some back, and the Beast gives it all.', get red() { return `Red onions are poison. Each one takes ${-RULES.red} life.`; }, get green() { return `Green onions give you ${RULES.green} life.`; }, scarecrow: 'The scarecrow is drinking your life. Get away from it.', get raptor() { return `That cry means a dive. Dodge it, or it takes ${-RULES.raptor} life.`; } }, ENDS = { ebb: 'Newent drained the last of your life.', red: 'A poisonous red onion took the last of your life.', scarecrow: 'A scarecrow drank the last of your life.', raptor: 'A bird of prey took the last of your life.' };
+  const LESSON = { ebb: 'Newent is draining the life out of you, a little every minute you are out of doors. Green onions give some back, and the Beast gives it all.', get red() { return `Red onions are poison. Each one takes ${-RULES.red} life.`; }, get green() { return `Green onions give you ${RULES.green} life.`; }, scarecrow: 'The scarecrow is drinking your life. Get away from it.', get raptor() { return `That cry means a dive. Dodge it, or it takes ${-RULES.raptor} life.`; } }, ENDS = { ebb: 'Newent drained the last of your life.', red: 'A poisonous red onion took the last of your life.', scarecrow: 'A scarecrow drank the last of your life.', raptor: 'A bird of prey took the last of your life.' };
   const freshOnions = (pos) => { for (const k of Object.values(onions)) k.clear(pos, 12); }; freshOnions(HOME); ui.life(life.shown);
   life.onTake = (o, kind) => { onionView.burst(o, kind); kind === 'red' ? sound.sting() : sound.heal(); if (life.first(kind)) ui.note(LESSON[kind]); };
   // your life runs out: you are taken under the ground (fx/taken.js), and only then does the screen say so
@@ -443,7 +443,7 @@ async function start() {
   raptors.onCry = (q, dive) => { haunting.cry(q, dive); if (dive && life.first('raptor')) ui.note(LESSON.raptor); }; raptors.onMiss = (q) => haunting.swoop(q, false);
   raptors.onStrike = (q) => { haunting.swoop(q, true); raptors.shed?.(q); sound.sting(); life.add(RULES.raptor, 'raptor'); };
   /** One moment of it, while you are out and about. */
-  const sheltered = () => SAVED || !!halls.at || !!trials.now || ending.inRoom || bigTop.inRoom || doorway.inRoom || !!player.seat || lifted >= 0; // where time costs nothing: the puzzle rooms and the maze, and from the ferry on
+  const sheltered = () => SAVED || !!room || !!doors.inside || !!halls.at || !!trials.now || ending.inRoom || bigTop.inRoom || doorway.inRoom || !!player.seat || lifted >= 0; // where time costs nothing: every building, the puzzle rooms and the maze, and from the ferry on
   const live = (dt) => {
     if (SAVED) return; // there is no such thing as losing life in the saved town
     if (!sheltered()) life.ebb(dt); if (life.over) return;
