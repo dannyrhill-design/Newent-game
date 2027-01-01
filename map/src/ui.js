@@ -20,7 +20,7 @@ export function bindUI() {
   const page = (more) => { form.classList.toggle('more', more); form.scrollTop = 0; $('#detail').hidden = form.elements.image.value === 'mobile'; }, turn = (more) => { page(more); $(more ? '#back' : '#more').focus({ preventScroll: true }); };
   $('#more').onclick = () => { calmDown(); turn(true); }; $('#back').onclick = () => turn(false); page(false);
   // whether the button can be pressed is the state's business alone (loading hides the whole menu), so that no way into the game can leave it switched off
-  const enter = () => { if (!/^(ready|paused|film)$/.test(body.dataset.state)) return; body.dataset.state = 'playing'; document.activeElement?.blur(); cb.enter?.(); };
+  const enter = () => { if (!/^(ready|paused|film)$/.test(body.dataset.state)) return; body.dataset.state = 'playing'; window.newest?.begin(); document.activeElement?.blur(); cb.enter?.(); };
   const pause = () => { if (body.dataset.state !== 'playing') return; body.dataset.state = 'paused'; page(false); $('#enter').textContent = 'Return to game'; again.hidden = false; cb.leave?.(); $('#enter').focus(); };
   // the portrait: the eleven faces lie side by side in one picture, from well to bare bone, and between two of them the next fades in
   const layers = $('#life').querySelectorAll('s, u'); let seen = 100, turning = 0;

@@ -49,3 +49,4 @@ footer { display: flex; gap: 1.2rem; font-size: .9rem; color: var(--dim); } a { 
 
 /* straight out of the lift: only the dark, until the first room is there */
 .straight:not([data-state=paused]):not([data-state=failed]) #menu { opacity: 0; visibility: hidden; transition: none; } .straight:is([data-state=loading], [data-state=ready])::after { content: "Going down"; position: fixed; inset: 0; display: grid; place-items: center; background: #050202; color: #6d4a40; font-style: italic; font-size: 1.2rem; }
+#menu #newer { border-color: #b98a4a; color: #f0b465; } #newer small { display: block; font-size: .8em; opacity: .85; } #newer[hidden] { display: none; }

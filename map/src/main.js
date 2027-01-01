@@ -154,6 +154,7 @@ import { SAVED, ALONE, SCENE, TRIALS, TRYING, carry, either } from './world/save
 
 const LANDMARK = /SHAMBLES$|CHURCH|CHAMBER|MARKET HOUSE|LOURDES|LIBRARY|HALL|SCHOOL|HOTEL|LION|DOG|ARMS|HEALTH|FIRE|COMMUNITY|CO-OP|CHAPEL/; // named first when the big map is crowded
 const BASE = import.meta.env.BASE_URL;
+await window.newest?.settled(); // an old copy of the page is changed for the newest before anything is begun
 const params = new URLSearchParams(location.search), FILMED = 'newent-film'; // kept for one opening of the page, when a saved town has just been started over
 document.body.classList.toggle('saved', SAVED); if (SAVED) { document.querySelector('header p').textContent = 'The town and its lake, on the morning after you saved them.'; document.querySelector('canvas').setAttribute('aria-label', 'Newent in the sunshine'); }
 const ENDING = TRYING === 'ending', LOOKING = TRYING === 'saved', SOLVED = TRYING && !/^(fair|birds|journey|scene)$/.test(TRYING), lent = (o) => (TRYING ? { read: () => o, write: (v) => { o = v; } } : undefined); // `?ending`, `?fair`, `?birds`, `?journey` and `?full` under `npm run dev` only: to look at one of the last parts of the game, as if what it takes had been done. Nothing of it is kept

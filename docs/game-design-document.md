@@ -1179,6 +1179,7 @@ The game is about 26,000 lines of JavaScript across its source, tests and tools,
 | Who sits where in the pubs | `CAST` and `SPOTS` in `src/world/regulars.js` |
 | The intro of a new game | its times in `src/world/film.js`; the picture is `look(rot, globe)` in `src/fx/title.js` |
 | Cut scenes made beforehand | made in `cutscenes/`; played by `src/reels.js`, laid over the game's own scene and in step with it; `public/films/films.json` lists which there are and where. One that is not listed, late or broken leaves the game's scene to be seen |
+| The newest version | `src/newest.js`, written into the head of each built page by `vite.config.js`: it asks the website for `version.json` when the page opens, when you come back to it, and every quarter of an hour. An old copy is changed for the new one before you begin; once you play, the menu offers "Load the new version" and nothing is forced. Without a connection you play on |
 | What the narrator says in the film and the endings, and when | `src/narration.json`; after changing words, run `tools/make_narration.py` |
 | The opening announcement | `LINES`, the voice and the echo at the top of `tools/make_opening.py`; how it plays is in `src/fx/opening.js` |
 | The fortune teller's questions | `src/puzzles/questions.js`, then record them with `puzzles/voice/speak.py` |
@@ -1390,7 +1391,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 391 automatic tests in about half a minute. All of them passed on 1 January 2027.
+`npm test` in `map/` runs 397 automatic tests in about half a minute. All of them passed on 1 January 2027.
 
 | Covers | Examples |
 |---|---|
@@ -1518,6 +1519,7 @@ It is served from the owner's own Proxmox server. How to set up such a server is
 | **1 January 2027** | Version 2.1. The kebab shop rebuilt inside and out. The way into the Food Fight is cut through its wall. A welcome to the Food Fight, and DJ T-Rex in person |
 | | Status "Live". Films go in one at a time, and the game does not wait for them |
 | | The endings made fuller: a castle for the ghost train, its line a ring; dodgems, a waltzer and an octopus in place of the roller coaster; the Onion Fayre crowded in every ending, with llamas; an arm that waves from the lake. The catacombs' failure fades to black before its words, which come one at a time |
+| | The game checks that it is the newest version, and fetches the newest if it isn't |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 

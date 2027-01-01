@@ -25,6 +25,7 @@ const LATE = 300, FLOORS = { water: 'wet', play: 'soft', manor: 'wood', louis: '
 const params = new URLSearchParams(location.search), TEST = params.has('test'), coarse = matchMedia('(pointer: coarse)').matches, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function start() {
+  await window.newest?.settled();
   const straight = stepsOut() && !ALONE; document.body.classList.toggle('straight', straight);
   const counter = new Counter({ on: !TEST && !ALONE }); await Promise.race([tuneFrom(counter), new Promise((f) => setTimeout(f, 1500))]); let set = settings(coarse, still); if (params.has('q')) set.quality = params.get('q'); counter.allow(set.count !== false); const screen = bindScreen(set), kept = ALONE || (TEST && !params.has('keep')) ? null : load(), game = kept || { seed: params.has('seed') ? +params.get('seed') : 1 + Math.floor(Math.random() * 1e9), left: TUNING.belowSeconds, vials: [], done: {}, seen: {}, at: null };
   screen.progress(0.05); const plan = lay(game.seed), taken = new Set(game.vials), seen = new Seen(plan, game.seen), films = new Films(import.meta.env.BASE_URL), sound = new Sound(set);
