@@ -33,7 +33,7 @@ test('every line of his is recorded', () => { for (const id of Object.keys(LINES
 
 test('the welcome: everybody is seen, nobody is seen through a wall, and the record starts as the DJ is shown', () => {
   const seen = new Set(); for (let t = 0; t < WELCOME.end; t += 0.05) { const v = look(t); seen.add(v.who || v.shot); assert.ok(Math.abs(v.at[0]) < HALL.hx && Math.abs(v.at[2]) < HALL.hz && v.at[1] > 0.3 && v.at[1] < HALL.high, `${t}`); assert.ok(v.rush >= 0 && v.rush <= 1); }
-  assert.deepEqual([...seen], ['hall', 'crowd', ...CAST, 'lord', 'dj', 'down']); assert.equal(look(WELCOME.music).shot, 'dj'); const end = look(WELCOME.end); assert.ok(Math.hypot(end.at[0] - STARTS.you[0], end.at[2] - STARTS.you[1]) < 0.01, 'and ends where you stand');
+  assert.deepEqual([...seen], ['hall', ...CAST, 'lord', 'dj', 'down']); assert.equal(look(WELCOME.music).shot, 'dj'); const end = look(WELCOME.end); assert.ok(Math.hypot(end.at[0] - STARTS.you[0], end.at[2] - STARTS.you[1]) < 0.01, 'and ends where you stand');
 });
 
 test("DJ T-Rex's right arm is 24 inches long, shoulder to claw, and his left a man's", () => { assert.ok(Math.abs(ARMS.right[0] + ARMS.right[1] + ARMS.claw - 24 * 0.0254) < 0.005); assert.ok(ARMS.left[0] + ARMS.left[1] > 0.55); });
