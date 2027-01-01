@@ -10,7 +10,6 @@ from scipy.signal import resample
 from kokoro_onnx import Kokoro
 from make_whispers import FS, trim
 from tell import told
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'catacombs-sound'))
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
 HIM = 'am_michael'
 # id: (words, voice, speed, how much deeper the voice is made: 1 leaves it alone)
@@ -30,8 +29,8 @@ FIGHT = {
     'welcome': ('Hey, gang! Please welcome! Dee-Jay, Tee, Rex!', 'af_nova', .98, .97),
 }
 
-# the Forsaken on his throne: catacombs-sound/laughs.py, a little higher and quicker than in the films. Which of his laughs, how much deeper than he speaks, how quick
-LAUGHS = {'forsaken-laugh-1': ('chuckle-2', 1.04, 1.12), 'forsaken-laugh-2': ('laugh-1', 1.02, 1.1), 'forsaken-laugh-3': ('laugh-3', 1.02, 1.08)}
+# the Forsaken on his throne: the laugh Danny chose (catacombs-sound/laugh_real.py, `c`), whole, or from one of its strokes on. Seconds into it
+LAUGHS = {'forsaken-laugh-1': 1.14, 'forsaken-laugh-2': .68, 'forsaken-laugh-3': 0}
 
 
 def booming(x):
@@ -61,11 +60,10 @@ if __name__ == '__main__':
             with tempfile.NamedTemporaryFile(suffix='.wav') as w: sf.write(w.name, x, FS); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w.name, '-ac', '1', '-b:a', '56k', f'{out}/{name}.mp3'], check=True)
             long[name] = round(len(x) / FS, 2)
         if folder.startswith('foodfight'):
-            from laughs import Laugher
-            him = None
-            for name, (which, lower, quick) in LAUGHS.items():
+            whole, fs = sf.read(f'{HERE}/../../catacombs-sound/forsaken-laugh.wav')
+            for name, since in LAUGHS.items():
                 if sys.argv[2:] and name not in sys.argv[2:]: continue
-                him = him or Laugher(k); z = him.laugh(which, lower, quick); z = np.tanh(z * 1.6) / 1.15; print(name, round(len(z) / FS, 2))
-                with tempfile.NamedTemporaryFile(suffix='.wav') as w: sf.write(w.name, z, FS); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w.name, '-ac', '1', '-b:a', '64k', f'{out}/{name}.mp3'], check=True)
-                long[name] = round(len(z) / FS, 2)
+                z = whole[int(since * fs):].copy(); rise = int(.02 * fs); z[:rise] *= np.linspace(0, 1, rise) if since else 1; z = np.tanh(1.6 * z / np.abs(z).max()) / 1.1; print(name, round(len(z) / fs, 2))
+                with tempfile.NamedTemporaryFile(suffix='.wav') as w: sf.write(w.name, z, fs); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w.name, '-ac', '1', '-b:a', '80k', f'{out}/{name}.mp3'], check=True)
+                long[name] = round(len(z) / fs, 2)
         json.dump(long, open(index, 'w'), indent=0)

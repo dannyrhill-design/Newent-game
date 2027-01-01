@@ -1,7 +1,7 @@
-"""The voices of the catacombs: the grave, the lift assistant, the souls' clues and murmurs, and for the films the announcer, the closing story, the roar and the laugh.
+"""The voices of the catacombs: the grave, the lift assistant, the souls' clues and murmurs, and for the films the announcer, the closing story, and the roar. His laugh is laugh_real.py's.
 
 Kokoro-82M (Apache 2.0) speaks. Each voice is then given its character; the echo of the rooms is added by the game and by the films.
-The roar, and the weight under the laugh, are made from nothing: a rough, slow buzz sent through the shape of an enormous throat.
+The roar is made from nothing: a rough, slow buzz sent through the shape of an enormous throat.
 To change words, change them here and run it again. Needs what map/tools/make_howto.py needs.
 Usage: voices.py <folder with the models> game|town|films <folder to write to>
 `town` adds only the two lines heard above ground: at the grave, and when your life runs out."""
@@ -88,22 +88,6 @@ def roar(mouth, rng):
     x, _ = mouth.say('Raaaaah!', LORD, .5, 1.5); x = resample(x, int(len(x) * 1.25)); x = np.tanh(3 * x / np.abs(x).max()) * .5; i = int(.45 * FS); m = min(len(x), n - i); y[i:i + m] += .45 * y.std() / x.std() * x[:m]; return soft(even(y, .2))
 
 
-def laugh(rng, beats, pitch, speed):
-    """One laugh: `beats` strokes of "ha", quickening and climbing, then running out of breath."""
-    pieces = []
-    for i in range(beats):
-        u = i / max(1, beats - 1); long = (.36 - .12 * np.sin(np.pi * min(1, u * 1.3))) / speed * rng.uniform(.92, 1.1) * (1.9 if i == beats - 1 else 1); n = int(long * FS); t = np.linspace(0, 1, n); top = pitch * (1 + .45 * np.sin(np.pi * u ** .8)) * rng.uniform(.95, 1.06)
-        voice = throat(top * (1.12 - .3 * t), np.interp(t, [0, .16, .26, .5, .85, 1], [0, .06, 1, .75, .1, 0]), .45, rng); h = cut(rng.normal(0, 1, n), [500, 3500], 'bandpass') * np.interp(t, [0, .1, .24, .4, 1], [0, .5, .35, .04, .0]); pieces.append(voice + .6 * h * np.abs(voice).max())
-    return np.concatenate(pieces)
-
-
-def laughs(mouth, rng):
-    out = []
-    for beats, pitch, speed, words in ((6, 60, .75, 'Ha! Ha! Ha! Ha! Ha! Ha!'), (14, 76, 1.05, 'Ha ha ha ha ha ha ha ha ha ha!'), (26, 92, 1.25, 'Ah ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha!')):
-        y = laugh(rng, beats, pitch, speed); x, _ = mouth.say(words, LORD, .85, 1.42); x = resample(x, int(len(y) * .97)) if .75 < len(y) / len(x) < 1.35 else x; x = np.tanh(2.5 * x / np.abs(x).max()); n = max(len(x), len(y)); z = np.zeros(n); z[:len(y)] += y / y.std(); z[:len(x)] += .5 * x / x.std(); out.append(soft(even(z, .17)))
-    return out
-
-
 def announcer(mouth, text):
     """Not a man any more: a deep voice, with a deeper one inside it."""
     x, _ = mouth.say(text, LORD, .78, 1.24, .75, .25); t = np.arange(len(x)) / FS; under = cut(x * (.5 + .5 * np.sign(np.sin(2 * np.pi * 34 * t))), 500, 'lowpass'); return finish(x + .4 * under)
@@ -144,7 +128,6 @@ def for_films(mouth, film, rng):
     os.makedirs(film, exist_ok=True)
     def keep(name, x): sf.write(f'{film}/{name}.wav', resample(x, len(x) * 2), 48000, subtype='PCM_24'); print(name, round(len(x) / FS, 2), 's')
     keep('announcement', announcer(mouth, RETURNED)); keep('failed', announcer(mouth, FAILED)); keep('roar', roar(mouth, rng))
-    for i, x in enumerate(laughs(mouth, rng)): keep(f'laugh-{i + 1}', x)
     parts = []; lines = []; at = 0
     for text, rest in zip(STORY, STORY_RESTS):
         x, _ = mouth.say(text, NARRATOR, .88, 1.14, .45, .12); loud = np.flatnonzero(np.abs(x) > .02 * np.abs(x).max()); x = shiver(x[max(0, loud[0] - 400):loud[-1] + 1200], rng, .0045, 5.1, .07); lines.append([round(at, 2), round(at + len(x) / FS, 2), text]); parts += [x, np.zeros(int(rest * FS))]; at += len(x) / FS + rest

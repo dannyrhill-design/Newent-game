@@ -600,12 +600,12 @@ async function start() {
   const portrait = new CloseUp(), voice = (s) => `${BASE}models/beast-face/voice/${s.sound}`; let speech = SPEECHES.open[0];
   /** What he says first: the opening line until he has opened the puzzles, and after that he asks for a question. Its film is fetched while you are still on your way to him. */
   const foresee = () => { const some = SPEECHES[quest.open ? 'ask' : 'open'], s = some[meeting.met % some.length]; reels.prepare(reelOf(s)); return s; }, reelOf = (s) => `beast-${s.clip === 'say_open' ? 'puzzles-are-open' : s.sound.replace('.json', '')}`;
-  const prepareSpeech = (s, soft = false) => { speech = s; portrait.say(s.clip, soft); meeting.length = s.length; }, jig = new Jig(), tune = new JigTune(sound), JIG = 'beast-jig';
+  const prepareSpeech = (s, soft = false) => { speech = s; portrait.say(s.clip, soft); meeting.length = s.length; }, jig = new Jig(), tune = new JigTune(sound, BASE), JIG = 'beast-jig';
   const answers = new Answers({ quest, collection, hidden: { grave: () => below.known, doors: () => actions.done.has(BELOW), token: () => purse.reds > 0 } });
   /** His face is here: the questions, with an answer to each already chosen so that its film can be on its way. One question, and then he is gone for a while. */
   const askHim = () => {
     const ready = Object.fromEntries(QUESTIONS.map(({ id }) => [id, answers.to(id)])); for (const a of Object.values(ready)) reels.prepare(reelOf(SPEECHES[a.line][0])); reels.prepare(JIG); if (document.pointerLockElement) document.exitPointerLock();
-    ui.questions(QUESTIONS, (id) => { if (!player.touch) lockMouse(); asked = true; if (!id) { shows = null; meeting.leave(); return; } const a = ready[id], s = SPEECHES[a.line][0]; shows = a.find || null; prepareSpeech(s, true); meeting.answer(s.length, !!a.dances && !!jig.ready); });
+    ui.questions(QUESTIONS, (id) => { if (!player.touch) lockMouse(); asked = true; if (!id) { shows = null; meeting.leave(); return; } const a = ready[id], s = SPEECHES[a.line][0]; shows = a.find || null; if (a.dances) tune.load(); prepareSpeech(s, true); meeting.answer(s.length, !!a.dances && !!jig.ready); });
   };
   let asked = false, shows = null, shown = null; // whether this meeting had its question; the collectable he told of; and the one that is on the map now
   /** The collectable he told of: a ping, and the map opens by itself for a few seconds with a green marker on it, which stays a while longer. */
@@ -690,7 +690,7 @@ async function start() {
     if (claimed.on) { clock += dt; claimed.update(Math.min(real, 0.1), camera.aspect); post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = claimed.fade; if (claimed.t > claimed.times.end) claimed.end(); return; }
     if (keepsake.on) { clock += dt; keepsake.update(Math.min(real, 0.1), camera.aspect); narration.update(keepsake.t, real); post.final.uniforms.uDread.value = post.final.uniforms.uFade.value = 0; if (keepsake.t > 14) keepsake.end(); return; }
     if (meeting.on) meeting.update(real, playing && !player.enabled); else if (playing && player.enabled && !warp.on && portrait.ready && sound.takes?.has(voice(speech)) && him.ready && beast.about && !beast.aboard && !ending.dark && fade < 0.05 && meeting.meets(camera.position, beast, physics)) { player.held = true; asked = false; shows = null; prepareSpeech(foresee()); meeting.begin(quest.open); ui.meeting(true); sound.music?.duck?.(true); }
-    if (meeting.face && meeting.waiting && !portrait.idle) portrait.say('face_idle', true); if (meeting.dancing) { jig.update(meeting.t, camera.aspect); if (playing && !player.enabled) tune.stop(); else tune.update(meeting.t); }
+    if (meeting.face && meeting.waiting && !portrait.idle) portrait.say('face_idle', true); if (meeting.dancing) { if (playing && !player.enabled) tune.stop(); else meeting.t = tune.update(meeting.t); jig.update(meeting.t, camera.aspect); }
     if (meeting.face || meeting.dancing) { clock += dt; if (meeting.face) { portrait.update(meeting.t, camera.aspect, clock, meeting.asks); ui.caption(caption(speech, meeting.t)); } post.final.uniforms.uDread.value = 0; post.final.uniforms.uFade.value = meeting.fade; sound.update(dt, { snow: wx.snow, covered: true, time: clock, church: toChurch(), moods: mood, fine: SAVED }); return; }
     clock += dt; wx.update(dt); if (playing) { conclude(dt); player.pace = wear.pace; player.update(dt); doors.update(dt, player); halls.update(dt, player); if (player.enabled) trials.update(dt); gates.update(dt, player.pos); if (him.ready) beast.push(player.pos); } else player.sync(0);
     if (arriving < 1) { arriving = Math.min(1, arriving + real / DOWN); if (arriving < 1) descend(camera, arriving); else arrive(1); }
@@ -781,7 +781,7 @@ async function start() {
     if (/^death/.test(id)) return takeMe(''); if (id === 'glass') return takeMe('', behind); if (id === 'token') return behold();
     if (p) { trials.win(p); await till(() => trials.blooming === null); return goBack(); }
     if (id === 'taco') { const room_ = doors.list.find((q) => q.id === 'kebab'); doors.inside = room_; swap(room_); contend(); await till(() => foodFight.on && !foodFight.welcoming && foodFight.t > 2.5); return goBack(); }
-    prepareSpeech(id === 'jig' ? SPEECHES['how-are-you'][0] : foresee()); meeting.begin(false); meeting.dances = id === 'jig' && !!jig.ready; ui.meeting(true); sound.music?.duck?.(true);
+    prepareSpeech(id === 'jig' ? SPEECHES['how-are-you'][0] : foresee()); meeting.begin(false); meeting.dances = id === 'jig' && !!jig.ready; if (meeting.dances) tune.load(); ui.meeting(true); sound.music?.duck?.(true);
   };
   /** Every house, tree and lamp, for the snow globe and for the last scene. */
   const wholeTown = () => {

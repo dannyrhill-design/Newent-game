@@ -97,7 +97,7 @@ One story runs under both games. **The Forsaken** lies in the red clay beneath N
 | The town in sunshine, clean and mended, once it is saved | Built |
 | Birds of prey that dive at the player | Built |
 | Spoken announcement of the quest, during the opening flight | Built |
-| The Beast: strolling, waving, close-up with 25 speeches, and a jig | Built |
+| The Beast: strolling, waving, close-up with 27 speeches, and a dance | Built |
 | Lake orbs, tentacle | Built |
 | Eleven hidden finds to collect | Built. Any five of them bring up the big top at the Onion Fayre |
 | Snow, mist, moonlight, reflections | Built |
@@ -582,7 +582,7 @@ Seven feet tall and heavily muscled, with matted, oily, black-brown fur, a head 
 
 **The green marker.** After a line about a collectable there is a ping, and the map opens by itself with a green marker beating where the thing is hidden. The map closes after five seconds; the marker stays on the small map for fifteen more, or until the thing is collected.
 
-**The jig.** Eight bars of six-eight on a round of planks, with the lake's lights about him: from foot to foot, heels out, once round, two jumps, and a big one with his wings open. The steps are in `beast/src/jig.py` and the tune, made up for the game, in `map/src/fx/jig-tune.js`.
+**The dance.** Seventeen seconds of 1990s eurodance, on the end of a jetty on his own lake at night, with two tentacles that dance along behind him: step and touch, the running man, hands in the air while she sings, down and down with rolling arms when the drums drop out, then jumping with a fist in the air and once round, and a finger at the sky. The steps are in `beast/src/jig.py`, the track, made up for the game, comes from `map/tools/make_eurodance.py`, and the picture follows the music (`map/src/fx/jig-tune.js`).
 
 ![The four questions, and the jig](pictures/ask-the-beast.jpg)
 
@@ -625,7 +625,7 @@ They are original characters and not likenesses of real people or film character
 
 ### People with something to tell
 
-Five more people sit in each pub, and the club's floor is fuller. Each time you come in, nobody to three of those who can speak have a glowing question mark over them, never two of the same colour. Ask one, and all the marks go out until you have been outside and two minutes have passed, there or anywhere else.
+Five more people sit in each pub, and the club's floor is fuller. Each time you come in, nobody to three of those who can speak have a glowing question mark over them, never two of the same colour. Ask one, and all the marks go out until you have been outside and half a minute has passed, there or anywhere else.
 
 | Colour | About | Where it is likeliest |
 | --- | --- | --- |
@@ -1424,7 +1424,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 | Life | Each rule gives or takes the right amount, once; time takes 1 a minute; the Beast gives back all of it; it never passes 100; the game ends once at nothing; it is remembered |
 | Birds of prey | There is always a warning, never two dives at once, stepping aside works, and nobody is hunted under a roof |
 | Doors and shops | Each place has one door; every shop has its own room, door, window and model |
-| Speeches | Every line has its movement, voice and captions; there is an answer for every puzzle and every find; answers are only about what is still to do; he takes one question and is then gone for half a minute; the jig keeps to its tune; the opening announcement says the right words and lets the music back once |
+| Speeches | Every line has its movement, voice and captions; there is an answer for every puzzle and every find; answers are only about what is still to do; he takes one question and is then gone for half a minute; the dance is as long as its track; the opening announcement says the right words and lets the music back once |
 | Joystick | It pushes the way the thumb goes and no further than all the way; eight ways on an arcade machine; pushed to the side it turns you |
 | Way round obstacles | A post, a corner and a doorway missed by a little are all got past; a wall ahead of you never spins you about while something can be done there |
 | Arcade | Every tune keeps time; machines work without sound; a fruit machine pays about one go in three |

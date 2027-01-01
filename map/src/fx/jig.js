@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { either } from '../world/saved.js';
+import { BEAT } from './jig-tune.js';
 
 const clamp = (v) => Math.min(1, Math.max(0, v)), ease = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, hash = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
-const BEAT = 0.5, LAKE = -0.42; // seconds; metres: how far the water is under the boards
+const LAKE = -0.42; // metres: how far the water is under the boards
 
 /** The lake at night, or on a fine day once Newent is saved: what is seen along a direction. The water asks it the same question for what it reflects. */
 const SKY = /* glsl */`
@@ -72,9 +73,9 @@ export class Jig {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('tall', new THREE.Float32BufferAttribute(t, 1)); g.setAttribute('ph', new THREE.Float32BufferAttribute(a, 1)); const o = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...this.u, uReed: { value: either(new THREE.Color(0.035, 0.045, 0.03), new THREE.Color(0.2, 0.3, 0.08)) } }, vertexShader: 'attribute float tall, ph; uniform float uT; varying float vY; void main(){ vec3 p = position; p.x += tall * tall * (.05 * sin(uT * 1.3 + ph) + .05 * sin(uT * .6 + p.x)); vY = tall; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }', fragmentShader: 'uniform vec3 uReed, uMist; varying float vY; void main(){ gl_FragColor = vec4(mix(uMist * .5, uReed * (.35 + vY), .35 + .65 * vY), 1.); }' })); o.frustumCulled = false; s.add(o);
   }
 
-  /** The arm in the lake: it comes up to look, and by the second time the wave goes through him it has the idea. */
+  /** The arm in the lake: it comes up to look, and by the running man it has the idea. It goes down with him in the break, shoots up when the drums come back, and turns when he does. */
   swing(a, t, aspect) {
-    const b = t / BEAT - a.late, up = ease(1.5, 6, b) * (1 - 0.16 * ease(21, 22, t / BEAT) + 0.3 * ease(22.2, 23, t / BEAT) * (1 - ease(23.3, 24.6, t / BEAT))), keen = 0.45 + 0.55 * ease(5, 9, b), narrow = clamp(aspect / 1.5), q = (this.q ??= new THREE.Quaternion()), e = (this.e ??= new THREE.Euler()), N = a.bones.length, beat = Math.sin(Math.PI * (t / BEAT - 0.35)), sweep = ease(12.5, 16, t / BEAT) * Math.PI * 2 * a.side;
+    const b = t / BEAT - a.late, up = ease(1.5, 6, b) * (1 - 0.42 * ease(24.2, 27.5, t / BEAT) * (1 - ease(27.6, 28.3, t / BEAT)) + 0.12 * ease(27.6, 28.4, t / BEAT) * (1 - ease(35.8, 37.5, t / BEAT))), keen = 0.45 + 0.55 * ease(5, 9, b), narrow = clamp(aspect / 1.5), q = (this.q ??= new THREE.Quaternion()), e = (this.e ??= new THREE.Euler()), N = a.bones.length, beat = Math.sin(Math.PI * (t / BEAT - 0.35)), sweep = ease(30.9, 33.4, t / BEAT) * Math.PI * 2 * a.side;
     a.o.visible = up > 0.01; a.o.position.set(a.x * (0.42 + 0.58 * narrow), LAKE - 7.2 * a.size * (1 - up) + 0.10 * a.size * Math.cos(2 * Math.PI * (t / BEAT - 0.1)), a.z); a.o.rotation.y = a.side * 0.5 + sweep + 0.2 * beat;
     for (let i = 0; i < N; i++) { const k = i / (N - 1), wave = Math.sin(Math.PI * (t / BEAT) - i * 0.34 - 0.4), z = (0.020 + 0.115 * k ** 1.1) * wave * keen + 0.030 * beat * (1 - k) * keen, x = (0.012 + 0.05 * k) * Math.sin(Math.PI * 0.5 * (t / BEAT) - i * 0.27) + 0.17 * Math.max(0, k - 0.62) / 0.38 * (0.9 + 0.5 * Math.sin(Math.PI * t / BEAT - 2.2)); a.bones[i].quaternion.copy(a.rest[i]).multiply(q.setFromEuler(e.set(x, 0, z * a.side))); }
     return [a.o.position.x, a.z, up * (1 - up * 0.35), up];
@@ -82,7 +83,7 @@ export class Jig {
 
   /** `t`: seconds into the dance. */
   update(t, aspect) {
-    this.act.time = Math.min(t, this.length - 1e-3); this.mix.update(0); this.u.uT.value = t; const c = this.camera, k = clamp(t / this.length), leap = ease(10.6, 11.5, t) * (1 - ease(12, 13, t)), far = (5.3 + 0.5 * leap) * Math.max(1, 0.78 / aspect), a = 0.30 * Math.sin(k * 5.2 - 0.6); c.aspect = aspect; c.position.set(Math.sin(a) * far, 1.5 + 0.22 * Math.sin(k * 3), Math.cos(a) * far); c.lookAt(0, 1.24 + 0.12 * leap, 0); c.updateProjectionMatrix(); c.updateMatrixWorld();
+    this.act.time = Math.min(t, this.length - 1e-3); this.mix.update(0); this.u.uT.value = t; const c = this.camera, k = clamp(t / this.length), beats = t / BEAT, leap = ease(27.4, 28.6, beats) * (1 - ease(35.6, 38, beats)), low = ease(24.2, 27.5, beats) * (1 - ease(27.5, 28.4, beats)), far = (5.3 + 0.55 * leap - 0.55 * low) * Math.max(1, 0.78 / aspect), a = 0.30 * Math.sin(k * 5.2 - 0.6); c.aspect = aspect; c.position.set(Math.sin(a) * far, 1.5 + 0.22 * Math.sin(k * 3), Math.cos(a) * far); c.lookAt(0, 1.24 + 0.16 * leap - 0.08 * low, 0); c.updateProjectionMatrix(); c.updateMatrixWorld();
     if (this.arms) this.arms.forEach((q, i) => this.u[i ? 'uArm2' : 'uArm'].value.set(...this.swing(q, t, aspect)));
     for (const o of this.lights) { const u = o.userData, beat = 0.75 + 0.25 * Math.cos((t * Math.PI * 2) / BEAT); if (u.near) { const w = u.a + t * 1.5; o.position.set(Math.cos(w) * 1.35, u.y + 0.2 * Math.sin(t * 2.4 + u.s), Math.sin(w) * 1.35); } else o.position.set(u.x + 0.3 * Math.sin(t * 0.7 + u.a), u.y + 0.22 * Math.sin(t + u.s), u.z); const v = u.k * (u.near ? beat : 0.7 + 0.3 * Math.sin(t * 1.4 + u.s)); o.material.color.setRGB(u.c[0] * v, u.c[1] * v, u.c[2] * v); }
   }

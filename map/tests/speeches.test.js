@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { AWAY, Answers, QUESTIONS, SHOWN } from '../src/answers.js';
-import { BASS, LONG, QUAVER, TUNE } from '../src/fx/jig-tune.js';
+import { BEAT, LONG, TRACK } from '../src/fx/jig-tune.js';
 import { Meeting } from '../src/meeting.js';
 import { Quest } from '../src/quest.js';
 import { Beast } from '../src/world/beast.js';
@@ -52,5 +52,6 @@ test('after an answer he is nowhere for half a minute, and then somewhere else b
 
 test('the jig fits its tune', () => {
   const { animations, accessors } = JSON.parse(fs.readFileSync(new URL('../beast/beast.json', FACE), 'utf8')), jig = animations.find((a) => a.name === 'jig'); assert.ok(Math.abs(Math.max(...jig.samplers.map((s) => accessors[s.input].max[0])) - LONG) < 0.01);
-  for (const list of [TUNE, BASS]) for (const [q, n, l] of list) assert.ok(q >= 0 && (q + l) * QUAVER <= LONG && n > 30 && n <= 90);
+const py = fs.readFileSync(new URL('../../beast/src/jig.py', import.meta.url), 'utf8'); assert.match(py, /^BEAT = 13 \/ 30; BEATS = 40;/m); assert.ok(Math.abs(BEAT - 13 / 30) < 1e-9);
+  const size = fs.statSync(new URL(`../public/${TRACK}`, import.meta.url)).size; assert.ok(Math.abs(size / 20000 - LONG) < 0.3, 'the track is as long as the dance, at 160 kbit a second');
 });
