@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { CLEAR, Celebration } from '../build/celebration.js';
+import { NewFair } from '../build/new-fair.js';
+import { GUESTS, ROOM } from '../world/new-fair.js';
+import { CLEAR, Celebration, WORN } from '../build/celebration.js';
 import { TIMES, flight } from '../world/fair-finale.js';
 import { GREEN, MIDWAY } from '../world/grounds.js';
 import { MIDDLE } from '../world/area.js';
@@ -18,8 +20,8 @@ const SPANS = [[0, 62], [27, 120], [35, 290]]; // seconds, and how far the sun's
 export class FairFinale extends Finale {
   /** `times`: as in world/fair-finale.js; `clear`: more ground without trees; `modern`: see Celebration. */
   constructor({ trees, items, base, times = TIMES, clear = [], modern = false, ...o }) {
-    super({ ...o, from: { x: GREEN.x, z: GREEN.z }, trees: trees.filter((t) => [...CLEAR, ...clear, { ...GREEN, r: 12 }].every((c) => Math.hypot(t.x - c.x, t.z - c.z) > c.r)), times }); this.level = this.height(GREEN.x, GREEN.z); this.fair = items.filter((i) => i.ground === 'fayre'); this.lawn();
-    const { low, calm } = this, seen = []; for (let t = 0; t < 20; t += 0.4) { const q = this.way(t); if (q.y - this.level < 5) seen.push(q); } this.party = new Celebration({ base, items, height: (x, z) => this.height(x, z), low, calm, modern, free: (x, z) => seen.every((q) => Math.hypot(q.x - x, q.z - z) > 3.2) }); this.scene.add(this.party.group); this.loaded = this.party.load().catch((e) => console.warn('Nobody has come to the fair:', e)); this.span = 0; this.sinceShade = 9; this.beat = null; this.sun.shadow.normalBias = 0.05;
+    super({ ...o, base, fair: false, from: { x: GREEN.x, z: GREEN.z }, trees: trees.filter((t) => [...CLEAR, ...ROOM, ...clear, { ...GREEN, r: 12 }].every((c) => Math.hypot(t.x - c.x, t.z - c.z) > c.r)), times }); this.level = this.height(GREEN.x, GREEN.z); this.fair = items.filter((i) => i.ground === 'fayre'); this.lawn();
+    const { low, calm } = this, seen = []; for (let t = 0; t < 20; t += 0.4) { const q = this.way(t); if (q.y - this.level < 5) seen.push(q); } this.party = new Celebration({ base, items, height: (x, z) => this.height(x, z), low, calm, modern, free: (x, z) => seen.every((q) => Math.hypot(q.x - x, q.z - z) > 3.2) }); this.scene.add(this.party.group); if (!modern) { this.guests = new NewFair({ height: (x, z) => this.height(x, z), low, calm, only: GUESTS }); this.scene.add(this.guests.group); } this.loaded = this.party.load().catch((e) => console.warn('Nobody has come to the fair:', e)); this.span = 0; this.sinceShade = 9; this.beat = null; this.sun.shadow.normalBias = 0.05;
   }
 
   way(t) { return flight(t, this.level, this.calm); }
@@ -29,7 +31,7 @@ export class FairFinale extends Finale {
   pools() {
     const { s0, s1, o0, o1 } = LAWN, W = s1 - s0, H = o1 - o0, k = 4; return picture(canvas(W * k, H * k, (g) => {
       g.fillStyle = '#000'; g.fillRect(0, 0, W * k, H * k); g.globalCompositeOperation = 'lighter'; const pool = (s, o, r, a) => { const c = g.createRadialGradient((s - s0) * k, (o - o0) * k, 0, (s - s0) * k, (o - o0) * k, r * k); c.addColorStop(0, `rgba(170, 122, 50, ${a})`); c.addColorStop(0.45, `rgba(130, 92, 36, ${a * 0.45})`); c.addColorStop(1, 'rgba(90, 60, 20, 0)'); g.fillStyle = c; g.fillRect(0, 0, W * k, H * k); };
-      for (const i of this.fair) { const [s, o] = take(i.x, i.z), big = /carousel|helter|marquee/.test(i.name); if (big || /^(stall|fayre-lamp|ticket|show|fayre-arch)/.test(i.name)) pool(s, o, big ? 13 : 7, big ? 0.8 : 0.6); } for (const c of CLEAR) { const [s, o] = take(c.x, c.z); pool(s, o, 12, 0.8); } pool(GREEN.s, 0, 13, 0.9);
+      for (const i of this.fair) { const [s, o] = take(i.x, i.z), big = /carousel|helter|marquee/.test(i.name); if (big || /^(stall|fayre-lamp|ticket|show|fayre-arch)/.test(i.name)) pool(s, o, big ? 13 : 7, big ? 0.8 : 0.6); } for (const c of WORN) { const [s, o] = take(c.x, c.z); pool(s, o, 12, 0.8); } pool(GREEN.s, 0, 13, 0.9);
     }));
   }
 
@@ -56,10 +58,10 @@ export class FairFinale extends Finale {
   }
 
   update(dt, aspect, height) {
-    super.update(dt, aspect, height); const { t, sun } = this, span = SPANS.findLast((s) => t >= s[0])[1]; const lit = smooth(this.times.dusk + 1, this.times.dark - 1, t); this.party.lit = lit; this.turf.material.emissiveIntensity = lit * 0.8; if (this.party.bulbs) this.party.bulbs.uniforms.uScale.value = height; this.party.beat = this.beat; this.party.update(t, dt, this.camera); this.blades.visible = t < 40; this.sinceShade += dt;
-    if (span !== this.span) { this.span = span; const wide = span === 290, x = wide ? MIDDLE[0] : MIDWAY.at(50, 0)[0], z = wide ? MIDDLE[1] : MIDWAY.at(50, 0)[1], away = sun.position.clone().sub(sun.target.position); sun.target.position.set(x, 0, z); sun.position.copy(sun.target.position).add(away); sun.target.updateMatrixWorld(); Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.normalBias = wide ? 0.35 : 0.05; this.sinceShade = 9; }
+    super.update(dt, aspect, height); const { t, sun } = this, span = SPANS.findLast((s) => t >= s[0])[1]; const lit = smooth(this.times.dusk + 1, this.times.dark - 1, t); this.party.lit = lit; this.turf.material.emissiveIntensity = lit * 0.8; if (this.party.bulbs) this.party.bulbs.uniforms.uScale.value = height; this.party.beat = this.beat; this.party.update(t, dt, this.camera); this.guests?.update(t, dt, height); this.party.bustle.u.uScale.value = height; this.blades.visible = t < 40; this.sinceShade += dt;
+    if (span !== this.span) { this.span = span; const wide = span === 290, x = wide ? MIDDLE[0] : MIDWAY.at(50, 0)[0], z = wide ? MIDDLE[1] : MIDWAY.at(50, 0)[1], away = sun.position.clone().sub(sun.target.position); sun.target.position.set(x, 0, z); sun.position.copy(sun.target.position).add(away); sun.target.updateMatrixWorld(); Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.normalBias = wide ? 0.35 : 0.05; sun.shadow.bias = wide ? -0.0006 : -0.0001; this.sinceShade = 9; }
     if (this.sinceShade > (span === 290 ? 1 : span === 120 ? 0.1 : this.low ? 0.06 : 0) && this.day > 0.05) { this.sinceShade = 0; sun.shadow.needsUpdate = true; }
   }
 
-  dispose() { this.party.dispose(); super.dispose(); }
+  dispose() { this.party.dispose(); this.guests?.dispose(); super.dispose(); }
 }

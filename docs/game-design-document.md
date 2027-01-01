@@ -755,7 +755,7 @@ The door, the jetty and the ferry's course are worked out from the shape of the 
 
 ![The last scene: the lake and the town by day, then the fireworks and the words](pictures/finale.jpg)
 
-**The last scene** lasts a little over a minute, and nothing has to be pressed. Its mood is joy, the opposite of the rest of the game.
+**The last scene** lasts a little over a minute, and nothing has to be pressed. Its mood is joy, the opposite of the rest of the game. Wherever an ending shows the lake, what lived at the bottom of it stands up out of the water and waves (`map/src/fx/jolly.js`), and wherever one shows the field of the Onion Fayre from the air, the fair is there and full.
 
 | Seconds | What happens |
 |---|---|
@@ -781,7 +781,7 @@ The times are in `map/src/world/finale.js`, and the music is written to them: a 
 | Seconds | What happens |
 |---|---|
 | 0 to 3 | The white clears. It is a bright day, and twelve dancers go round a maypole, winding its ribbons, with people clapping all round |
-| 3 to 22 | Round the dancers and up over the arch. The whole fair is mended and painted. People buy and sell at the stalls, throw hoops, sit and talk, and ride the carousel, the big wheel, the swing boats and the helter-skelter |
+| 3 to 22 | Round the dancers and up over the arch. The whole fair is mended and painted. A brass band plays, giant vegetables are judged, there are a tug of war, Morris dancers, a juggler, an onion eating contest and people on stilts, a hot-air balloon like an onion hangs over it all, and llamas in woven blankets, bells and tassels are led about and made a fuss of (`map/src/world/bustle.js`, `map/src/build/bustle.js`, `map/src/build/llamas.js`). People buy and sell at the stalls, throw hoops, sit and talk, and ride the carousel, the big wheel, the swing boats and the helter-skelter |
 | 22 to 48 | The view rises and turns with the fair in the middle of it, until the lake and the town beyond come into sight |
 | 48 to 58 | The sun goes down. Bulbs come on all over the stalls and rides |
 | 58 | The first firework |
@@ -841,7 +841,10 @@ Only for whoever has [the red token](#the-red-token) and every one of the eleven
 1. **The bell.** At Culver Street a bell hangs from a post on the platform, and beside it stands a conductor with a wooden face, a peaked cap and a lantern. A line on the screen says that somebody is waiting at the station, and the bell is on the map.
 2. **The train.** Ring, and it comes in from the dark, slowly, and stops. The conductor opens the door of the first carriage and holds it.
 3. **The seat.** Go in, and you sit down on red plush, facing the door. It shuts, and the light goes.
-4. **The film.** From there a film takes over: once round the town as if seen from a drone, into the tunnel, and out through swing doors into daylight, on a carriage of a travelling ghost train at a crowded Onion Fayre. It is still to be rendered. Until then the game shows the lap from the air, the dark, and the fair of [the Onion Fayre's ending](#the-ending-at-the-onion-fayre).
+4. **The film.** From there a film takes over: once round the town as if seen from a drone, into the tunnel, and out through swing doors into daylight, on a carriage of a travelling ghost train at a crowded Onion Fayre. It is still to be rendered. Until then the game shows the lap from the air, the dark, and a great modern fair drawn by the game itself (`map/src/world/new-fair.js`, `map/src/build/new-fair.js`):
+   - **The castle** the ghost train lives in (`map/src/build/castle.js`), after Neuschwanstein and Hohenschwangau: white stone and steep slate cones, a red gatehouse, an ochre wing with battlements, and a sheet ghost as big as a house looking over the gate. Its line is a ring. You come out of the left arch and stop at the platform; riders get off, others get on, and the cars go round and in again by the right arch, four of them on one timetable.
+   - **The rides**: a great wheel, chairs on a tower, a drop tower, dodgems, a waltzer and an octopus. There is no roller coaster.
+   - **The crowd**: nearly six hundred people, about half as many on a phone.
 5. **The last words.** "The world famous Newent Onion Fayre once again spread joy to all who went. Some say the ghost train was the best they have ever ridden, and very few said it took them somewhere strange. Somewhere *strange*." The last two words are a sentence of their own. Then "You saved Newent".
 
 The rules are in `map/src/world/journey.js`, the conductor and the bell in `map/src/build/conductor.js`, the inside of the carriage in `map/src/build/creature.js`, and what is shown until there is a film in `map/src/fx/journey.js`.
@@ -1387,7 +1390,7 @@ The full list, with every photograph used for reference, is in [`credits.html`](
 
 ## 19. Testing
 
-`npm test` in `map/` runs 385 automatic tests in about half a minute. All of them passed on 1 January 2027.
+`npm test` in `map/` runs 391 automatic tests in about half a minute. All of them passed on 1 January 2027.
 
 | Covers | Examples |
 |---|---|
@@ -1514,6 +1517,7 @@ It is served from the owner's own Proxmox server. How to set up such a server is
 | | A page for the owner with counts and settings; no cookies; counting can be turned off |
 | **1 January 2027** | Version 2.1. The kebab shop rebuilt inside and out. The way into the Food Fight is cut through its wall. A welcome to the Food Fight, and DJ T-Rex in person |
 | | Status "Live". Films go in one at a time, and the game does not wait for them |
+| | The endings made fuller: a castle for the ghost train, its line a ring; dodgems, a waltzer and an octopus in place of the roller coaster; the Onion Fayre crowded in every ending, with llamas; an arm that waves from the lake. The catacombs' failure fades to black before its words, which come one at a time |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 

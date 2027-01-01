@@ -1,12 +1,15 @@
 import * as THREE from 'three';
 import { Celebration } from '../build/celebration.js';
 import { Crowd } from '../build/crowd.js';
+import { NewFair } from '../build/new-fair.js';
+import { CLEAR as FIELD } from '../world/new-fair.js';
 import { LOBBY, PUZZLES, TABLE } from '../world/lobbies.js';
 import { MIDWAY } from '../world/grounds.js';
 import { along } from '../world/streets.js';
 import { CRACKS, PLACES, SHOTS, TIMES, comers, cracked, life, pulled, shotAt, smooth, sunrise, view, white } from '../world/revival.js';
 import { Flock } from './flock.js';
 import { Flyers } from './flyers.js';
+import { Jolly } from './jolly.js';
 import { appears, expectSunshine, mark } from './materials.js';
 import { Shards } from './shards.js';
 import { Thaw } from './thaw.js';
@@ -42,6 +45,9 @@ export class Revival {
     const fetched = [...['butts', 'crofts', 'fayre'].map((id) => town.grounds.build(id)), kept(this.party.load().then(() => { const g = this.party.group; g.traverse((o) => { for (const m of [o.material].flat()) if (m) appears(m); }); g.visible = false; town.scene.add(g); }), 'Nobody has come to the fair'), kept(Crowd.load(base, { max: this.low ? 48 : 116, shadows: true }).then((c) => { this.crowd = c; c.group.visible = false; town.scene.add(c.group); }), 'Nobody has come to town')];
     for (const _ of town.raise((o, when) => mark(o, when))) await rest();
     await rest(); this.globe(); await Promise.all(fetched); const fair = town.grounds.places.fayre; if (fair) { this.ruin = town.grounds.group.children.filter((o) => o.userData.place === 'fayre'); for (const o of this.ruin) mark(o, 1); }
+    { const { lake } = town.terrain, half = this.model.day.scene; // the fair in its field, and somebody waving from the lake, both small enough to stand on a fingernail
+      this.fair = new NewFair({ height: (x, z) => town.terrain.height(x, z), low: true, calm: this.calm, far: true }); half.add(this.fair.group); let best = null; for (let i = 0; i < 300; i++) { const x = mix(lake.x0, lake.x1, noise(i, 81)), z = mix(lake.z0, lake.z1, noise(i, 82)), k = lake.signed(x, z) + 0.06 * Math.hypot(x - 20, z + 190); if (!best || k < best.k) best = { x, z, k }; }
+      this.arm = new Jolly({ base, far: true, size: 4.2, calm: this.calm }).place(best.x, lake.y, best.z); half.add(this.arm.group); await this.arm.loaded; }
     await town.renderer.compileAsync(this.model.scene, this.lens);
   }
 
@@ -49,7 +55,7 @@ export class Revival {
 
   /** The town in its globe as it is once it is free, with everybody out in it, and the glass in pieces round it. */
   globe() {
-    const { town, low } = this, m = (this.model = new Title({ ...town.globe(), home: { x: 0, z: 0, yaw: 0 }, renderer: town.renderer, ruin: false, low })); this.lens = new THREE.PerspectiveCamera(30, 1, 0.02, 120); m.on = false; m.u.uPetals.value = 1; for (const o of m.panels) o.visible = false; /* the lit windows of the room are far off and blurred: behind the glass one is only a box */
+    const { town, low } = this, all = town.globe(), m = (this.model = new Title({ ...all, trees: all.trees.filter((t) => FIELD.every((c) => Math.hypot(t.x - c.x, t.z - c.z) > c.r)), home: { x: 0, z: 0, yaw: 0 }, renderer: town.renderer, ruin: false, low })); this.lens = new THREE.PerspectiveCamera(30, 1, 0.02, 120); m.on = false; m.u.uPetals.value = 1; for (const o of m.panels) o.visible = false; /* the lit windows of the room are far off and blurred: behind the glass one is only a box */
     this.shards = new Shards({ ...GLOBE, blow: V(0.35, 0.55, 0.8), calm: this.calm }); m.scene.add(this.shards.mesh);
     const n = low ? 260 : 900, at = [], col = [], c = new THREE.Color(); this.folk = Array.from({ length: n }, (_, i) => { const k = noise(i, 401), off = (noise(i, 402) - 0.5) * 7; if (i % 3 === 0) { const [x, z] = MIDWAY.at(-4 + 90 * k, off * 3); return { x, z, dx: MIDWAY.on[0], dz: MIDWAY.on[1], w: noise(i, 403) }; } const [street, long] = i % 3 === 1 ? ['church', 215] : noise(i, 405) > 0.4 ? ['broad', 170] : ['high', 185], p = along(street, 4 + k * long); return { x: p.x - p.dz * off, z: p.z + p.dx * off, dx: p.dx, dz: p.dz, w: noise(i, 403) }; });
     for (let i = 0; i < n; i++) { at.push(0, 0, 0); c.set(HATS[i % HATS.length]); col.push(c.r, c.g, c.b); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); this.dots = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.042, vertexColors: true })); this.dots.frustumCulled = false; m.scene.add(this.dots);
@@ -90,7 +96,7 @@ export class Revival {
     town.tick(dt, dawn); this.thaw.light(dawn, town.moonlight(), PLACES[s.place].fill); this.thaw.spread(...PLACES[s.place].sun, far); this.day = dawn; const sun = V().copy(town.moon.position).sub(town.moon.target.position).normalize();
     if (s.kind === 'field') for (const o of this.straw) { const age = at - o.at; o.q.gone = age > 0.12; o.f.update(age, sun, 0.4 + 0.6 * dawn); }
     if (this.crowd && s.kind !== 'field') { while (this.coming.length && this.coming.some((p) => p.at < at)) this.enter(this.coming.splice(this.coming.findIndex((p) => p.at < at), 1)[0]); this.crowd.beat = this.beat; this.crowd.update(dt, c); }
-    if (s.kind === 'fair') { this.party.beat = this.beat; this.party.update(at, dt, c); }
+    if (s.kind === 'fair') { this.party.beat = this.beat; this.party.update(at, dt, c); this.party.bustle.bulbs.visible = at > 3.2; }
     this.flyers.group.visible = dawn > 0.6 && s.kind !== 'field'; if (this.flyers.group.visible) this.flyers.update(60 + t, dt, c, scale, { day: 1, glow: 0, night: 0, sun: town.moon });
     if ((this.shade = (this.shade || 0) + dt) > (this.low ? 0.2 : 0.045)) { this.shade = 0; town.moon.shadow.needsUpdate = true; }
   }
@@ -110,7 +116,7 @@ export class Revival {
 
   /** The globe: from close over the roofs, back until all of it is there, and then the glass. */
   whole(dt, t, aspect, height) {
-    const m = this.model, c = this.lens, k = pulled(t), age = t - TIMES.shatter, wide = aspect > 1.15, close = smooth(0.8, 11, age), far = Math.min(60, Math.max(5.5, wide ? 6.0 / (aspect * 0.62) : 6.1 / aspect) / Math.tan(Math.PI / 12)) * (1 - (wide ? 0.45 : 0.7) * close); m.update(0, t, aspect, 30, height);
+    const m = this.model, c = this.lens, k = pulled(t), age = t - TIMES.shatter, wide = aspect > 1.15, close = smooth(0.8, 11, age), far = Math.min(60, Math.max(5.5, wide ? 6.0 / (aspect * 0.62) : 6.1 / aspect) / Math.tan(Math.PI / 12)) * (1 - (wide ? 0.45 : 0.7) * close); m.update(0, t, aspect, 30, height); this.fair?.update(t, 1 / 60, height * 0.02); this.arm?.update(t, { x: 20, z: 400 });
     const a = 0.5 - 0.3 * k + (this.calm ? 0.004 : 0.012) * (t - TIMES.globe), lift = mix(0.62, 0.3, k) + 0.1 * close, d = Math.exp(mix(Math.log(2.1), Math.log(far), k)), aim = m.at(30, 0, -60).lerp(V(0, 1.75 - 0.7 * close, 0), smooth(0, 0.8, k));
     c.fov = 30; c.aspect = aspect; c.near = 0.05; c.clearViewOffset(); c.position.set(Math.sin(a) * Math.cos(lift), Math.sin(lift), Math.cos(a) * Math.cos(lift)).multiplyScalar(d).add(aim); c.up.set(0, 1, 0); c.lookAt(aim); c.updateProjectionMatrix(); c.updateMatrixWorld();
     const p = this.dots.geometry.attributes.position; this.folk.forEach((f, i) => { const go = 2.5 * Math.sin(t * (0.25 + 0.3 * f.w) + f.w * 40), x = f.x + f.dx * go, z = f.z + f.dz * go, q = m.at(x, m.level(x, z), z); p.setXYZ(i, q.x, q.y + 0.018 + 0.008 * Math.abs(Math.sin(t * 5 + f.w * 30)), q.z); }); p.needsUpdate = true;
@@ -132,6 +138,6 @@ export class Revival {
   draw(post, clock) { if (this.shot?.kind === 'globe') { post.final.uniforms.uJoy.value = 1; post.portrait(this.model.scene, this.lens, clock); } else post.render(this.town.scene, this.camera); }
 
   dispose() {
-    this.on = false; this.thaw.clear(); this.town.stand(null); for (const f of this.flocks) f.dispose(); for (const o of this.town.crows.list) o.gone = false; for (const g of [this.flyers.group, this.party.group, this.crowd?.group]) g?.removeFromParent(); this.party.dispose(); this.model?.dispose();
+    this.on = false; this.thaw.clear(); this.town.stand(null); for (const f of this.flocks) f.dispose(); for (const o of this.town.crows.list) o.gone = false; for (const g of [this.flyers.group, this.party.group, this.crowd?.group]) g?.removeFromParent(); this.party.dispose(); this.fair?.dispose(); this.arm?.dispose(); this.model?.dispose();
   }
 }
