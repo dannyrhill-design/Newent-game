@@ -1,0 +1,5 @@
+{
+  "base": "films/",
+  "sizes": [720],
+  "films": ["opening", {"id": "beast-jig", "sizes": [1080, 720]}]
+}
