@@ -1,10 +1,11 @@
+import { COUNT, CROWN, DOOM } from './doom.js';
 import { FLAT, HALL, STARTS, TABLES, solids } from './hall.js';
 import { CHANGES, LORD, TWISTS, atLord } from './twists.js';
 
 /**
  * The Food Fight: five of you, each for yourself. Food appears on the tables; run up to it and it is in your
  * hand; a hit is a point; most points after three minutes takes the round,  and three rounds take the game. If nobody
- * has three after five, the sixth is sudden death: whoever wins it wins everything. Food that hits the Forsaken changes the
+ * has three after five, the Forsaken calls sudden death (doom.js): whoever wins the sixth wins everything. Food that hits the Forsaken changes the
  * rules, once a round (twists.js).
  * The other four are fair: they see what is in front of them and not behind a table, they throw at whoever
  * they can see, you or each other, and their arms and eyes are only as good as FIGHTERS says. No drawing code in here.
@@ -48,7 +49,7 @@ export class Match {
   get(id) { return this.all.find((f) => f.id === id); }
 
   begin() {
-    this.round++; this.phase = 'intro'; this.left = RULES.intro; this.flying.length = 0; this.champion = null; this.sudden = this.round > RULES.rounds; this.golden = this.twisted = false; this.twist = null; this.wait = 1;
+    this.round++; this.phase = 'intro'; this.flying.length = 0; this.champion = null; this.doom = false; this.sudden = this.round > RULES.rounds; this.left = this.sudden ? COUNT : RULES.intro; this.golden = this.twisted = false; this.twist = null; this.wait = 1;
     for (const f of this.all) { const [x, z, yaw] = STARTS[f.id]; Object.assign(f, { x, z, yaw, vx: 0, vz: 0, hands: [], score: 0, down: 0, safe: 0, wait: 0.6 + this.random(), goal: null, foe: null, think: 0, warm: 0 }); } for (const t of this.tables) { t.food = this.fresh(); t.empty = 0; } this.say('round', this.round);
   }
   fresh() { return FOOD[Math.floor(this.random() * FOOD.length)]; }
@@ -159,7 +160,7 @@ export class Match {
   /** In front now: most points, then most rounds. null while it is a draw. */
   get leader() { const s = [...this.all].sort((a, b) => b.score - a.score); return s[0].score > s[1].score ? s[0] : null; }
   /** Time. Sudden death can't be drawn: if it is level, it goes on until somebody is in front. */
-  finish() { const w = this.leader; if (this.sudden && !w) { if (!this.golden) { this.golden = true; this.say('golden'); } return; } if (w) w.wins++; this.last = w; this.twist = null; if (w && (this.sudden || w.wins >= RULES.wins)) { this.champion = w; this.phase = 'end'; this.left = RULES.end; } else { this.phase = 'break'; this.left = RULES.pause; } this.flying.length = 0; this.say('time', w); }
+  finish() { const w = this.leader; if (this.sudden && !w) { if (!this.golden) { this.golden = true; this.say('golden'); } return; } if (w) w.wins++; this.last = w; this.twist = null; if (w && (this.sudden || w.wins >= RULES.wins)) { this.champion = w; this.phase = 'end'; this.left = RULES.end + (this.sudden ? CROWN : 0); } else { this.phase = 'break'; this.doom = this.round >= RULES.rounds; this.left = this.doom ? DOOM.end : RULES.pause; } this.flying.length = 0; this.say('time', w); }
   /** Who is ahead in the whole game, for the taunt between rounds. */
   get ahead() { return [...this.all].sort((a, b) => b.wins - a.wins || b.score - a.score)[0]; }
 }

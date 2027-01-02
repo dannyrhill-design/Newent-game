@@ -673,7 +673,7 @@ The player has life, from 100 at the start of a game down to nothing. No number 
 | **Red onion** | -10 | Poison. Walk into one and it bursts. 48 are out at once, only where there is room to walk round them |
 | **Green onion** | +10 | Walk into one. 48 are out at once, as many as the red ones, and each glows green on the ground around it. At full life it is left standing for later |
 | **Bird of prey** | -5 | When a diving bird strikes. Loose feathers, a thump of wings and a red flash |
-| **Scarecrow** | -1 a second | Within 4 m of any scarecrow, however many there are. The edges of the picture redden and a heart beats |
+| **Scarecrow** | -1 a second | Within 4 m of any scarecrow, however many there are. The edges of the picture redden, and industrial drums come into the music, busier the less life there is. With the music off, a heart beats |
 | **The Beast** | +50 | Given when his close-up ends |
 
 ![A red onion and a green onion, with the portrait at 45 life](pictures/life-and-onions.jpg)
@@ -1001,7 +1001,7 @@ A game inside the game, reached through the kebab shop. Everything in it is draw
 
 ![DJ T-Rex at his decks](pictures/dj-t-rex.jpg)
 
-**The rules.** Five of you, each for yourself. Food appears on the tables; run up to it and it is in your hand, two at most. The space bar or a click throws it at the crosshairs. A hit is a point, and whoever is hit falls down for two seconds and has something to say about it, in a speech bubble and not aloud: twelve lines each, none repeated until all have been used. Tables stop food. A table left empty for four seconds fills again. A round is three minutes, most points win it, a drawn round counts for nobody, and three rounds win the game. If nobody has won three after five rounds, the sixth is sudden death: whoever wins it wins everything. It can't be drawn. If it is level when the time is up, it goes on until somebody is in front. For fifteen seconds between rounds the winner shows off. Life and the usual screen are put away meanwhile.
+**The rules.** Five of you, each for yourself. Food appears on the tables; run up to it and it is in your hand, two at most. The space bar or a click throws it at the crosshairs. A hit is a point, and whoever is hit falls down for two seconds and has something to say about it, in a speech bubble and not aloud: twelve lines each, none repeated until all have been used. Tables stop food. A table left empty for four seconds fills again. A round is three minutes, most points win it, a drawn round counts for nobody, and three rounds win the game. If nobody has won three after five rounds, the Forsaken has had enough. He stops the music in the middle of the winner's pose, calls sudden death and tells DJ T-Rex what to do: a claw on the flashing red button, and a record kept for this starts as it is pressed. After a countdown from ten the sixth round begins on the record's drop, under lights gone mad, and whoever wins it wins everything. When it is over the crowd roars, the record fades under it, and only then is the winner named. It can't be drawn. If it is level when the time is up, it goes on until somebody is in front. For fifteen seconds between rounds the winner shows off. Life and the usual screen are put away meanwhile.
 
 **Hitting the Forsaken.** Once a round, food that hits him, whoever threw it, changes the rules until the round is over. One of ten, at random, and none comes twice until all have been. Its name stays under the clock. In `twists.js`.
 
@@ -1055,7 +1055,9 @@ Files, in `map/src/foodfight/`: `rules.js` (the match, no drawing), `twists.js` 
 
 ### Music
 
-The music is composed as you walk, in the manner Brian Eno described for "Music for Airports": a few single notes and short phrases, each going round on a loop of its own length, so they keep meeting in new ways and never repeat. Each area has its own mood. As you walk from one street to another they fade across each other over a few seconds, and since every street mood uses only the notes of F major, any two sound right together.
+**The menu** has a piece of its own, slow, ominous and industrial: a hum, a piano with one wrong note, a torn bass, a drum like a steel door, and a long guitar. The owner asked for Nine Inch Nails filtered through David Bowie; it is an original piece, made by `map/tools/make_menu_music.py`. It fades out as the game begins. Browsers allow no sound before the first press, so until then the menu has a button, "Turn the music on", and a press anywhere does the same.
+
+In the town the music is composed as you walk, in the manner Brian Eno described for "Music for Airports": a few single notes and short phrases, each going round on a loop of its own length, so they keep meeting in new ways and never repeat. Each area has its own mood. As you walk from one street to another they fade across each other over a few seconds, and since every street mood uses only the notes of F major, any two sound right together.
 
 | Mood | Where | Sound |
 |---|---|---|
@@ -1543,6 +1545,7 @@ It is served from the owner's own Proxmox server. How to set up such a server is
 | **1 January 2027** | Version 2.3. A new opening film that tells the story before you go into the globe. A replay of the best shots once the Food Fight is won, with its own piece of DJ T-Rex's record: the drop comes as the first shot hits. The Beast dances to eurodance, on a jetty on his lake, with two tentacles. A last word from the player for whoever dies with the hat on |
 | | The Onion Fayre sprawls over its field, in the town and in every ending, instead of standing along a street. The Forsaken has a voice and a laugh of his own. All spoken lines are told, not read out, and the Beast's are new |
 | | Pub people with a clue come back after half a minute. Memory on phones cut by more than half, and the town's sound made lighter |
+| **2 January 2027** | Version 2.4. Sudden death in the Food Fight is called by the Forsaken and begun by DJ T-Rex, with its own record, lights and crowd. Music for the menu. Drums in the music while a scarecrow drinks your life |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 

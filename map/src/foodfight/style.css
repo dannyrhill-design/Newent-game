@@ -16,12 +16,15 @@ body.foodfight :is(#life, #hurt, #flowers, #map, #trial, #act, #note, #jump, #th
 @media (max-aspect-ratio: 1) { .ff-scores { top: calc(max(.8rem, env(safe-area-inset-top)) + 3.6rem); width: calc(100vw - 1rem); justify-content: center; } .ff-scores li { flex: 1; } .ff-scores span { max-width: 15vw; } .ff-clock { top: calc(max(.8rem, env(safe-area-inset-top)) + 7rem); } .ff-hands { bottom: 13rem; } }
 @media (max-height: 30rem) { .ff-clock { top: calc(max(.4rem, env(safe-area-inset-top)) + 3.2rem); font-size: 1.4rem; } .ff-hands { font-size: 1.6rem; bottom: .5rem; } }
 @media (prefers-reduced-motion: reduce) { #foodfight * { animation-duration: .01s !important; } .ff-goo.on { animation: ff-goo 2.3s ease-in !important; } }
-#foodfight.watch :is(.ff-hands, .ff-throw, .ff-cross) { display: none; } #foodfight.done .ff-clock { display: none; } #foodfight.watch .ff-big { top: 70%; } #foodfight.watch .ff-small { top: calc(70% + clamp(2.8rem, 9vw, 6.8rem)); }
+#foodfight.watch :is(.ff-hands, .ff-throw, .ff-cross) { display: none; } #foodfight.done .ff-clock { display: none; } #foodfight.watch .ff-big { top: auto; bottom: 20%; } #foodfight.watch .ff-small { top: 82%; }
 
 /* while the MC welcomes the DJ there is nothing to read but names */
-#foodfight.welcome :is(.ff-scores, .ff-clock, .ff-hands, .ff-throw, .ff-cross, .ff-leave, .ff-says) { display: none; } body:has(#foodfight.welcome) .stick { visibility: hidden; } #foodfight.welcome .ff-big { top: 74%; transform-origin: 50% 50%; rotate: -4deg; }
+#foodfight:is(.welcome, .doom) :is(.ff-scores, .ff-clock, .ff-hands, .ff-throw, .ff-cross, .ff-leave, .ff-says) { display: none; } body:has(#foodfight:is(.welcome, .doom)) .stick { visibility: hidden; } #foodfight:is(.welcome, .doom) .ff-big { top: 74%; bottom: auto; transform-origin: 50% 50%; rotate: -4deg; }
 
 /* the best shots again */
 #foodfight.replay :is(.ff-scores, .ff-clock, .ff-hands, .ff-throw, .ff-cross, .ff-leave, .ff-says, .ff-goo) { display: none; } body:has(#foodfight.replay) .stick { visibility: hidden; } #foodfight.replay .ff-small { top: auto; bottom: max(8vh, env(safe-area-inset-bottom)); padding: 0 1rem; } #foodfight.replay::before, #foodfight.replay::after { content: ''; position: absolute; left: 0; right: 0; height: 6vh; background: #0a0612; } #foodfight.replay::before { top: 0; } #foodfight.replay::after { bottom: 0; }
 .ff-tape { position: absolute; top: calc(6vh + .8rem); left: max(1.2rem, env(safe-area-inset-left)); display: flex; align-items: center; gap: .6rem; font: 900 italic clamp(1.3rem, 3.4vw, 2.2rem)/1 "Arial Black", Impact, sans-serif; text-transform: uppercase; -webkit-text-stroke: .18em #1a0d22; paint-order: stroke fill; } .ff-tape[hidden] { display: none; } .ff-tape::before { content: ''; width: .62em; height: .62em; border-radius: 50%; background: #ff3b4e; box-shadow: 0 0 0 .12em #1a0d22; }
 body:has(#foodfight:is(.welcome, .replay)) #note { visibility: visible !important; } /* "press again to skip" */
+
+/* the Forsaken has had enough */
+#foodfight.doom .ff-big { color: #ff3b2e; } #foodfight.doom .ff-small { top: 78%; font-size: clamp(1.3rem, 3.6vw, 2.4rem); font-style: italic; }

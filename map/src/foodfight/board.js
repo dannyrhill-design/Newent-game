@@ -11,6 +11,8 @@ export class Board {
   }
   scores(all, leader) { for (const f of all) { const r = this.rows[f.id]; if (r.n.textContent !== `${f.score}`) { r.n.textContent = f.score; r.li.classList.remove('pop'); void r.li.offsetWidth; r.li.classList.add('pop'); } [...r.pips.children].forEach((u, i) => u.classList.toggle('won', i < f.wins)); r.li.classList.toggle('first', f === leader); } }
   time(s) { const n = Math.max(0, Math.ceil(s)), t = `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; if (this.clock.textContent !== t) this.clock.textContent = t; this.clock.classList.toggle('low', n <= 10); }
+  /** One number of the countdown, in place of the last. */
+  count(n) { this.shout(String(n), n > 7 ? 'Whoever wins this round wins everything' : '', 0.95); }
   /** What the Forsaken has changed, under the clock for as long as it lasts. `hot`: what is in your hand is about to go. */
   twist(name = '') { this.clock.dataset.twist = name; }
   hot(on) { this.hands.classList.toggle('hot', on); }
