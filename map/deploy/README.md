@@ -28,7 +28,11 @@ script. The domain is `thenewenthorror.uk`; put `DOMAIN=...` in front for anothe
 In Cloudflare, add a Cache Rule for paths starting with `/play/`: eligible for
 cache, edge time one month whatever the headers say, browser time as the server
 says. Without it the models, which are JSON files, are fetched from the home
-connection for every visitor. After each update, purge the Cloudflare cache.
+connection for every visitor. From version 2.3.1 on, files that keep their name
+are asked for with a mark made from what is in them (`?h=`, see `src/marks.js`),
+so after an update only the pages need purging (`index.html` with each of its
+`?show=` addresses, `catacombs.html`, `credits.html`), and the few pictures that
+the stylesheet asks for (`portrait/`, `howto/`) if they changed.
 
 Put `version.json` on the website last, after every other file. The game asks for it, under a new address each minute, and fetches
 its page again when it names another build: players would otherwise be sent to files that aren't there yet.
