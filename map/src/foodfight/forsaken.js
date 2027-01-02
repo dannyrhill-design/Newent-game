@@ -49,17 +49,21 @@ function made() {
 export class Forsaken {
   constructor() {
     this.group = G(null, THRONE.x, 0.36, THRONE.z); this.group.scale.setScalar(BIG); this.r = made(); this.r.head.scale.setScalar(1.45); this.r.root.position.set(0, 0.6, -0.02); this.group.add(this.r.root); this.group.traverse((o) => { o.frustumCulled = false; });
-    this.fun = 0; this.laugh = 0; this.wait = 2.5; this.stroke = 9; this.idle = 0; this.was = 0; this.pose = this.r.arms.map(({ s }) => V(s * 0.3, 0.3, 0.45));
+    this.fun = 0; this.laugh = 0; this.cross = this.talk = this.angry = this.lift = 0; this.up = false; this.wait = 2.5; this.stroke = 9; this.idle = 0; this.was = 0; this.pose = this.r.arms.map(({ s }) => V(s * 0.3, 0.3, 0.45));
   }
   /** Something funny has happened. `long`: seconds. */
-  amuse(long) { this.laugh = Math.max(this.laugh, long); }
+  /** He speaks, and is not amused. `up`: it is to the DJ, over his head. */
+  speak(long, up = false) { this.talk = long; this.up = up; this.laugh = 0; this.cross = 1; }
+  /** He is himself again. */
+  calm() { this.cross = this.talk = 0; this.up = false; }
+  amuse(long) { this.calm(); this.laugh = Math.max(this.laugh, long); }
   /** `T`: the clock. `beat`: 0 to 1, from the music. `cheer`: how loud the hall is. Returns true at the moment his hands meet. */
   update(dt, T, beat, cheer = 0.3) {
     const { r } = this, was = this.laugh; this.laugh = Math.max(0, this.laugh - dt); this.fun += ((this.laugh > 0 ? 1 : 0) - this.fun) * Math.min(1, dt * 7); if (was > 0 && !this.laugh) this.idle = 0.5; const F = this.fun, ha = Math.sin(T * 21);
     // a clap for each beat, or his own time when he can't hear one
-    this.stroke += dt; this.idle -= dt; let met = false; if (this.stroke > 0.3 && ((beat > 0.55 && this.was <= 0.55) || this.idle < 0)) { this.stroke = 0; this.idle = 0.62; } this.was = beat; const before = this.shut ?? 0, t = this.stroke; this.shut = t < 0.07 ? t / 0.07 : t < 0.12 ? 1 : Math.max(0, 1 - (t - 0.12) / 0.2); if (this.shut === 1 && before < 1 && F < 0.5) met = true; const gap = 0.045 + 0.2 * (1 - this.shut);
-    r.body.position.y = 0.012 * F * ha; r.body.rotation.z = 0.05 * Math.sin(T * 1.7) * (1 - F); r.spine.rotation.set((0.16 + 0.05 * this.shut) * (1 - F) + F * (-0.2 + 0.05 * ha), 0.1 * Math.sin(T * 0.8) * (1 - F), 0.06 * F * Math.sin(T * 5)); r.head.rotation.set(-0.12 * (1 - F) + 0.07 * this.shut * (1 - F) - F * (0.18 + 0.07 * Math.sin(T * 21 + 1)), 0.32 * Math.sin(T * 0.55) * (1 - F), 0.13 * Math.sin(T * 2.6) * (1 - F) + 0.1 * F * Math.sin(T * 4.3));
-    for (const [i, A] of r.arms.entries()) { const { s } = A, slap = Math.max(0, Math.sin(T * 13)), to = V(s * gap, 0.36 + 0.03 * this.shut, 0.52).lerp(s < 0 ? V(-0.12, 0.1 + 0.012 * ha, 0.3) : V(0.6, 0.02 + 0.26 * slap, 0.32), F); this.pose[i].lerp(to, Math.min(1, dt * 40)); reach(A, [0.42, 0.38], this.pose[i], V(0, 0.8, 0.6).lerp(s < 0 ? V(1, -0.1, 0) : V(0.1, 0.1 + slap * 0.5, 1), F), V(-s, 0, 0.001).lerp(s < 0 ? V(0, 0, -1) : V(0, -1, 0), F)); }
-    const say = this.laugh > 0; for (const e of r.eyes) e.userData.look(say ? 1 : 0); r.mouth.userData.look(say ? (ha > -0.3 ? 1 : 3) : cheer > 0.7 || this.shut > 0.6 ? 3 : 0); return met;
+    this.stroke += dt; this.idle -= dt; let met = false; if (this.stroke > 0.3 && ((beat > 0.55 && this.was <= 0.55) || this.idle < 0)) { this.stroke = 0; this.idle = 0.62; } this.was = beat; const before = this.shut ?? 0, t = this.stroke; this.shut = t < 0.07 ? t / 0.07 : t < 0.12 ? 1 : Math.max(0, 1 - (t - 0.12) / 0.2); if (this.shut === 1 && before < 1 && F < 0.5 && !this.cross) met = true; this.talk = Math.max(0, this.talk - dt); this.angry += ((this.cross ? 1 : 0) - this.angry) * Math.min(1, dt * 9); this.lift += ((this.up ? 1 : 0) - this.lift) * Math.min(1, dt * 7); const X = this.angry, U = this.lift, yell = this.talk > 0 ? 0.5 + 0.5 * Math.sin(T * 19) * Math.sin(T * 7.3 + 1) : 0; const gap = 0.045 + 0.2 * (1 - this.shut);
+    r.body.position.y = 0.012 * F * ha; r.body.rotation.z = 0.05 * Math.sin(T * 1.7) * (1 - F); r.spine.rotation.set((0.16 + 0.05 * this.shut) * (1 - F) + F * (-0.2 + 0.05 * ha), 0.1 * Math.sin(T * 0.8) * (1 - F), 0.06 * F * Math.sin(T * 5)); r.head.rotation.set(-0.12 * (1 - F) + 0.07 * this.shut * (1 - F) - F * (0.18 + 0.07 * Math.sin(T * 21 + 1)), 0.32 * Math.sin(T * 0.55) * (1 - F), 0.13 * Math.sin(T * 2.6) * (1 - F) + 0.1 * F * Math.sin(T * 4.3)); if (X > 0.01) { r.spine.rotation.x += X * (0.2 - 0.26 * U + 0.05 * yell); r.head.rotation.x += X * (0.1 - 0.5 * U - 0.1 * yell); r.head.rotation.y *= 1 - X; r.head.rotation.z *= 1 - X; }
+    for (const [i, A] of r.arms.entries()) { const { s } = A, slap = Math.max(0, Math.sin(T * 13)), to = V(s * gap, 0.36 + 0.03 * this.shut, 0.52).lerp(s < 0 ? V(-0.12, 0.1 + 0.012 * ha, 0.3) : V(0.6, 0.02 + 0.26 * slap, 0.32), F).lerp(s < 0 ? V(-0.56, 0.06 + 0.1 * yell, 0.34) : V(0.5, 0.42 + 0.06 * yell, 0.5).lerp(V(0.62, 1.1, 0.3), U), X); this.pose[i].lerp(to, Math.min(1, dt * 40)); reach(A, [0.42, 0.38], this.pose[i], V(0, 0.8, 0.6).lerp(s < 0 ? V(1, -0.1, 0) : V(0.1, 0.1 + slap * 0.5, 1), F).lerp(s < 0 ? V(0, 0.2, 1) : V(0, 0.6, 1).lerp(V(-0.1, 1, -0.25), U), X), V(-s, 0, 0.001).lerp(s < 0 ? V(0, 0, -1) : V(0, -1, 0), F).lerp(V(0, s < 0 ? -1 : 0, s < 0 ? 0.01 : 1), X)); }
+    const say = this.laugh > 0; for (const e of r.eyes) e.userData.look(say ? 1 : 0); r.mouth.userData.look(X > 0.5 ? (this.talk > 0 ? (yell > 0.42 ? 2 : 3) : 0) : say ? (ha > -0.3 ? 1 : 3) : cheer > 0.7 || this.shut > 0.6 ? 3 : 0); return met;
   }
 }

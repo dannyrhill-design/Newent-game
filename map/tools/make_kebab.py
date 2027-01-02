@@ -25,12 +25,44 @@ FIGHT = {
     'event-taunt': ("Oh, do try to keep up, darlings! I'm The Event!", *E), 'event-win': ("Good night, Newent! You've been wonderful!", *E),
     'blob-taunt': ('Blobber hungry. Blobber winning.', *B), 'blob-win': ('Blobber champion! Blobber full.', *B),
     'round-1': ('Round one!', *A), 'round-2': ('Round two!', *A), 'round-3': ('Round three!', *A), 'round-4': ('Round four!', *A), 'round-5': ('Round five!', *A), 'fight': ('Food fight!', 'am_onyx', .86, 1.04), 'time': ('Time! Put the food down!', *A), 'you-lead': ("The contender's winning!", *A), 'you-win': ('The contender wins the Food Fight!', *A), 'draw': ('A draw! Nobody gets that one.', *A),
-    'twist': ('The Forsaken, has changed the rules!', *A), 'sudden': ('Sudden death! The winner takes everything!', 'am_onyx', .9, 1.06), 'golden': ("Nobody's in front! Next hit wins!", *A),
+    'twist': ('The Forsaken, has changed the rules!', *A), 'golden': ("Nobody's in front! Next hit wins!", *A),
     'welcome': ('Hey, gang! Please welcome! Dee-Jay, Tee, Rex!', 'af_nova', .98, .97),
 }
 
 # the Forsaken on his throne laughs anew, with the throat of the laugh Danny chose (films/src/laugh.py): how hard, and which of the chances it is
 LAUGHS = {'forsaken-laugh-1': (.5, 8), 'forsaken-laugh-2': (.72, 1), 'forsaken-laugh-3': (.97, 6)}
+
+# and when nobody has won after five rounds he has had enough: [(words, pace)], and how high he raises his voice (Danny, 2 January 2027)
+LORD = {'forsaken-enough': ('Enough!', .80, 104), 'forsaken-bored': ("I'm bored!", .74, 98), 'forsaken-sudden': ('Sudden, death!', .72, 92), 'forsaken-trex': ('Tee Rex. You know what to do.', .86, 82)}
+
+
+def hall(y, fs, rng, much=.3, long=.9):
+    """The walls answer."""
+    from scipy.signal import butter, fftconvolve, sosfilt
+    m = int(long * fs); q = np.arange(m) / fs; h = sosfilt(butter(1, 2200, fs=fs, output='sos'), rng.normal(0, 1, m)) * np.exp(-q * 5.5) * np.clip(q / .02, 0, 1); dry = np.r_[y, np.zeros(m)]; wet = fftconvolve(y, h); wet = np.r_[wet, np.zeros(len(dry))][:len(dry)]; z = dry + much * dry.std() / wet.std() * wet; n = int(.2 * fs); z[-n:] *= np.linspace(1, 0, n); return z
+
+
+def lord(models, words, pace, pitch):
+    """He speaks, with the throat he laughs with (catacombs-sound/lord.py), and louder than he ever does there."""
+    sys.path.insert(0, f'{HERE}/../../catacombs-sound'); import lord as his, voices
+    him = his.Lord(f'{HERE}/../../catacombs-sound/forsaken-laugh-source.wav'); y = him.say(voices.Mouth(models), [(words, pace, 0)], np.random.default_rng(5), pitch=pitch); z = hall(y, his.RATE, np.random.default_rng(3)); return np.tanh(1.9 * z / np.abs(z).max()) / 1.05, his.RATE
+
+
+def crowd(k, long=6.5, people=150):
+    """A hall full of people, all at once: everybody the speech model has, shouting, whistling and clapping, near and far. Nobody's recording."""
+    from scipy.signal import butter, resample_poly, sosfilt
+    fs = 48000; rng = np.random.default_rng(11); out = np.zeros((int(long * fs) + fs, 2)); cries = ['Yeah!', 'Yeaaah!', 'Woooo!', 'Wooohoo!', 'Aaaah!', 'Heyyy!', 'Raaah!', 'Yes!']; ones = []
+    for v in ['am_adam', 'am_echo', 'am_eric', 'am_fenrir', 'am_liam', 'am_michael', 'am_onyx', 'am_puck', 'af_bella', 'af_nova', 'af_sarah', 'af_sky', 'bf_emma', 'bm_george', 'bm_lewis', 'bf_alice']:
+        for c in rng.choice(cries, 3, replace=False): x, r = k.create(str(c), voice=v, speed=float(rng.uniform(.55, .8)), lang='en-us'); ones.append(resample_poly(trim(x.astype(float)), fs, r))
+    def put(x, at, gain, side): a = int(at * fs); x = x[:max(0, len(out) - a)]; out[a:a + len(x)] += x[:, None] * gain * np.array([1 - side, 1 + side])
+    for _ in range(people):
+        x = ones[rng.integers(len(ones))]; x = resample(x, int(len(x) * rng.uniform(.62, 1.25))); far = rng.uniform(0, 1); x = sosfilt(butter(1, 7000 - 5400 * far, fs=fs, output='sos'), x); x = np.tanh(3 * x / (np.abs(x).max() + 1e-6)); put(x, abs(rng.normal(0, .25)) if rng.random() < .55 else rng.uniform(.3, long - 1.4), .05 + .16 * (1 - far) ** 2, rng.uniform(-.8, .8))
+    for _ in range(9):   # whistles
+        n = int(rng.uniform(.35, .8) * fs); q = np.linspace(0, 1, n); f = rng.uniform(1900, 2700) * (1 + .28 * np.sin(np.pi * q) * rng.choice([-1, 1])); put(np.sin(2 * np.pi * np.cumsum(f) / fs) * np.sin(np.pi * q) ** .5, rng.uniform(.2, long - 1.5), .035, rng.uniform(-.8, .8))
+    for _ in range(1500):   # hands
+        n = int(.02 * fs); put(sosfilt(butter(2, [700, 3800], 'bandpass', fs=fs, output='sos'), rng.normal(0, 1, n) * np.exp(-np.linspace(0, 7, n))), rng.uniform(0, long - .2), .10 * rng.uniform(.3, 1), rng.uniform(-.9, .9))
+    for i in (0, 1): n = len(out); z = sosfilt(butter(2, [280, 1900], 'bandpass', fs=fs, output='sos'), rng.normal(0, 1, n)); out[:, i] += .5 * out.std() * z / z.std()   # and all those too far off to tell apart
+    out = np.stack([hall(out[:, i], fs, np.random.default_rng(20 + i), .55, 1.1)[:len(out)] for i in (0, 1)], 1); q = np.arange(len(out)) / fs; out *= np.interp(q, [0, .05, 2.4, long, long + .95], [.3, 1, .9, .28, 0])[:, None]; return np.tanh(1.7 * out / np.percentile(np.abs(out), 99.7)) / 1.05, fs
 
 
 def laugh(force, seed):
@@ -73,5 +105,10 @@ if __name__ == '__main__':
                 if sys.argv[2:] and name not in sys.argv[2:]: continue
                 z, fs = laugh(force, seed); print(name, round(len(z) / fs, 2))
                 with tempfile.NamedTemporaryFile(suffix='.wav') as w: sf.write(w.name, z, fs); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w.name, '-ac', '1', '-b:a', '80k', f'{out}/{name}.mp3'], check=True)
+                long[name] = round(len(z) / fs, 2)
+            for name in [*LORD, 'crowd']:
+                if sys.argv[2:] and name not in sys.argv[2:]: continue
+                z, fs = crowd(k) if name == 'crowd' else lord(sys.argv[1], *LORD[name]); print(name, round(len(z) / fs, 2))
+                with tempfile.NamedTemporaryFile(suffix='.wav') as w: sf.write(w.name, z, fs); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w.name, '-b:a', '112k' if name == 'crowd' else '80k', f'{out}/{name}.mp3'], check=True)
                 long[name] = round(len(z) / fs, 2)
         json.dump(long, open(index, 'w'), indent=0)

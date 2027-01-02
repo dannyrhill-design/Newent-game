@@ -1,3 +1,4 @@
+import { Drums } from './drums.js';
 import { Music } from './music.js';
 import { Organ } from './organ.js';
 import { Whispers, loadPhrases } from './whispers.js';
@@ -27,7 +28,13 @@ export class Sound {
     this.nextBell = 18; this.nextCreak = 9;
   }
 
-  setVolume(v, music = this.musicVolume) { this.volume = v; this.musicVolume = music; if (!this.out) return; const k = this.playing ? this.left : 1, t = this.ctx.currentTime; this.main.gain.setTargetAtTime(v * k, t, 0.1); this.cabinet.gain.setTargetAtTime(v, t, 0.1); this.music.setVolume(v * music * k); }
+  setVolume(v, music = this.musicVolume) { this.volume = v; this.musicVolume = music; if (!this.out) return; const k = this.playing ? this.left : 1, t = this.ctx.currentTime; this.main.gain.setTargetAtTime(v * k, t, 0.1); this.cabinet.gain.setTargetAtTime(v, t, 0.1); this.music.setVolume(v * music * k * (this.menu ? 0 : 1)); }
+
+  /** The menu has music of its own (menu-music.js): the town's waits. */
+  behind(menu) { this.menu = menu; this.setVolume(this.volume, this.musicVolume); }
+
+  /** Every frame out in the town: whether a scarecrow is drinking, and how much life is left. Drums in the music; without music, only the heart. */
+  drain(on, life, dt) { if (!this.ctx) return; (this.drums ??= new Drums(this.music)).update(on, life); this.sinceBeat = on ? (this.sinceBeat ?? 1) + dt : undefined; if (on && this.sinceBeat >= 1) { this.sinceBeat = 0; if (this.musicVolume < 0.1) this.heartbeat(); } }
 
   /** Turn everything else down to `left` while an arcade game is being played. */
   game(on, left = 0.08) { this.playing = on; this.left = left; this.setVolume(this.volume, this.musicVolume); }

@@ -40,7 +40,7 @@ export class Music extends Instruments {
 
     // the town's music and the pubs' go through a door each, with their echoes, and only one is ever open
     this.town = gain(1); this.bar = gain(1); this.town.connect(this.speech); this.bar.connect(this.speech); this.pub = undefined; this.shutting = new Map();
-    this.hall = ctx.createConvolver(); this.hall.buffer = brief ? this.space(4.5, 1.5) : this.space(7.5, 2.4); /* on a phone the last of the echo, too faint to hear, is left off: working it out is half of what the music costs */ const hallCut = this.filter('highpass', 110); hallCut.connect(this.hall).connect(this.town);
+    this.hall = ctx.createConvolver(); this.hall.buffer = brief ? this.space(4.5, 1.5) : this.space(7.5, 2.4); /* on a phone the last of the echo, too faint to hear, is left off: working it out is half of what the music costs */ const hallCut = this.filter('highpass', 110); hallCut.connect(this.hall).connect(this.town); this.far = hallCut;
     this.room = ctx.createConvolver(); this.room.buffer = this.space(1.7, 1.6); const roomCut = this.filter('highpass', 160); roomCut.connect(this.room).connect(this.bar);
     const barHall = ctx.createConvolver(); barHall.buffer = this.hall.buffer; const barCut = this.filter('highpass', 110); barCut.connect(barHall).connect(this.bar);
     this.echo = gain(1); const tape = ctx.createDelay(8), again = gain(0.52), worn = this.filter('lowpass', 1500), thin = this.filter('highpass', 180), heard = gain(0.6); tape.delayTime.value = 5.7;

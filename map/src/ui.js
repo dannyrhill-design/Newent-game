@@ -72,6 +72,8 @@ export function bindUI() {
     /** While the film is on. `mute`: the browser allows no sound yet, so there is a button that starts it. */
     film: (on, mute = false) => { if (on) body.dataset.state = 'film'; $('#film').hidden = !on; $('#hear').hidden = !mute; },
     onFilm: ({ skip, hear }) => { const listen = () => { $('#hear').hidden = true; hear(); }; $('#skip').onclick = skip; $('#hear').onclick = listen; addEventListener('keydown', (e) => { if (body.dataset.state !== 'film' || e.repeat || !/^(Space|Enter|Escape)$/.test(e.code)) return; e.preventDefault(); e.stopPropagation(); if (e.target.id === 'hear' && e.code !== 'Escape') listen(); else skip(); }, true);  document.addEventListener('pointerdown', () => { if (body.dataset.state === 'film' && document.pointerLockElement) skip(); }); /* with the mouse held for the walk, the button can't be pointed at */ },
+    /** The menu's music is waiting for a first press, anywhere. */
+    silent: (on) => { $('#sound').hidden = !on; },
     fail: (m) => { body.dataset.state = 'failed'; $('#status').textContent = m; },
     note: (t, seconds = 4.2) => { const n = $('#note'); n.textContent = t; n.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), seconds * 1000); },
     caption: (t) => { if ($('#caption').textContent !== t) $('#caption').textContent = t; }, meeting: (on) => body.classList.toggle('meeting', on),
