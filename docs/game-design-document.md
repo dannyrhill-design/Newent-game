@@ -582,7 +582,7 @@ Seven feet tall and heavily muscled, with matted, oily, black-brown fur, a head 
 
 **The green marker.** After a line about a collectable there is a ping, and the map opens by itself with a green marker beating where the thing is hidden. The map closes after five seconds; the marker stays on the small map for fifteen more, or until the thing is collected.
 
-**The dance.** Seventeen seconds of 1990s eurodance, on the end of a jetty on his own lake at night, with two tentacles that dance along behind him: step and touch, the running man, hands in the air while she sings, down and down with rolling arms when the drums drop out, then jumping with a fist in the air and once round, and a finger at the sky. The steps are in `beast/src/jig.py`, the track, made up for the game, comes from `map/tools/make_eurodance.py`, and the picture follows the music (`map/src/fx/jig-tune.js`).
+**The dance.** Seventeen seconds of 1990s eurodance, on the end of a jetty on his own lake at night, with two tentacles that dance along behind him: step and touch, the running man, hands in the air while she sings, down and down with rolling arms when the drums drop out, then jumping with a fist in the air and once round, and a finger at the sky. The steps are in `beast/src/jig.py`, the track, made up for the game, comes from `map/tools/make_eurodance.py`, and the picture follows the music (`map/src/fx/jig-tune.js`). Since version 2.5 it is a film, `beast-jig`, in step with that music; the game's own dance is seen where the film can't be, and in saved Newent, where the sun shines on the lake.
 
 ![The four questions, and the jig](pictures/ask-the-beast.jpg)
 
@@ -1546,6 +1546,7 @@ It is served from the owner's own Proxmox server. How to set up such a server is
 | | The Onion Fayre sprawls over its field, in the town and in every ending, instead of standing along a street. The Forsaken has a voice and a laugh of his own. All spoken lines are told, not read out, and the Beast's are new |
 | | Pub people with a clue come back after half a minute. Memory on phones cut by more than half, and the town's sound made lighter |
 | **2 January 2027** | Version 2.4. Sudden death in the Food Fight is called by the Forsaken and begun by DJ T-Rex, with its own record, lights and crowd. Music for the menu. Drums in the music while a scarecrow drinks your life |
+| | Version 2.5. The Beast's dance is a film that looks like real life |
 
 **Tried and removed:** rain, lightning, a torch, running, and the outlying estates.
 

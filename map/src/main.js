@@ -606,7 +606,7 @@ async function start() {
   const answers = new Answers({ quest, collection, hidden: { grave: () => below.known, doors: () => actions.done.has(BELOW), token: () => purse.reds > 0 } });
   /** His face is here: the questions, with an answer to each already chosen so that its film can be on its way. One question, and then he is gone for a while. */
   const askHim = () => {
-    const ready = Object.fromEntries(QUESTIONS.map(({ id }) => [id, answers.to(id)])); for (const a of Object.values(ready)) reels.prepare(reelOf(SPEECHES[a.line][0])); reels.prepare(JIG); if (document.pointerLockElement) document.exitPointerLock();
+    const ready = Object.fromEntries(QUESTIONS.map(({ id }) => [id, answers.to(id)])); for (const a of Object.values(ready)) reels.prepare(reelOf(SPEECHES[a.line][0])); if (!SAVED) reels.prepare(JIG); if (document.pointerLockElement) document.exitPointerLock();
     ui.questions(QUESTIONS, (id) => { if (!player.touch) lockMouse(); asked = true; if (!id) { shows = null; meeting.leave(); return; } const a = ready[id], s = SPEECHES[a.line][0]; shows = a.find || null; if (a.dances) tune.load(); prepareSpeech(s, true); meeting.answer(s.length, !!a.dances && !!jig.ready); });
   };
   let asked = false, shows = null, shown = null; // whether this meeting had its question; the collectable he told of; and the one that is on the map now
@@ -760,7 +760,7 @@ async function start() {
 
   /** Lays the film over the scene it was made of, if there is one of either. True if nothing else can be seen. */
   const cut = () => {
-    if (reels.running) return true; if (meeting.dancing) return reels.follow(JIG, meeting.t, 1 - meeting.fade); if (meeting.face && !meeting.waiting) return reels.follow(reelOf(speech), meeting.t, 1 - meeting.fade);
+    if (reels.running) return true; if (meeting.dancing) return !SAVED /* the film is of the dark lake; once the sun shines there, he dances in it */ && reels.follow(JIG, meeting.t, 1 - meeting.fade); if (meeting.face && !meeting.waiting) return reels.follow(reelOf(speech), meeting.t, 1 - meeting.fade);
     const t = hallView.playing; if (t !== null && trials.blooming) return reels.follow(hallView.p.flower, t, Math.min(1, t / 0.6, Math.max(0, (REVIVAL - t) / 0.5)) * (1 - fade));
     if (reels.now) reels.clear(); if (!playing) return false;
     if (trials.now) reels.prepare(trials.now.p.flower); else if (him.ready && beast.about && !beast.aboard && Math.hypot(beast.pos.x - player.pos.x, beast.pos.z - player.pos.z) < 45) foresee(); return false;
@@ -784,7 +784,7 @@ async function start() {
     if (p) { trials.win(p); await till(() => trials.blooming === null); return goBack(); }
     if (id === 'taco') { const room_ = doors.list.find((q) => q.id === 'kebab'); doors.inside = room_; swap(room_); contend(); await till(() => foodFight.on && !foodFight.welcoming && foodFight.t > 2.5); return goBack(); }
     if (id === 'sudden') { await foodFight.prepare(); await till(() => foodFight.finale()); return goBack(); }
-    prepareSpeech(id === 'jig' ? SPEECHES['how-are-you'][0] : foresee()); meeting.begin(false); meeting.dances = id === 'jig' && !!jig.ready; if (meeting.dances) tune.load(); ui.meeting(true); sound.music?.duck?.(true);
+    prepareSpeech(id === 'jig' ? SPEECHES['how-are-you'][0] : foresee()); meeting.begin(false); meeting.dances = id === 'jig' && !!jig.ready; if (meeting.dances) { tune.load(); reels.prepare(JIG); } ui.meeting(true); sound.music?.duck?.(true);
   };
   /** Every house, tree and lamp, for the snow globe and for the last scene. */
   const wholeTown = () => {
