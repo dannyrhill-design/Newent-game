@@ -58,6 +58,13 @@ export class FoodFight {
   /** One press may be a mistake; the second skips the rest. */
   hurry() { if (this.t - this.skips < 3) return this.replay ? this.end(this.replay.how) : this.ready(); this.skips = this.t; this.ui.note(this.player.touch ? 'Tap again to skip' : 'Press again to skip', 2.5); }
   ready() { if (!this.welcoming) return; this.welcoming = false; this.rush = this.snow = 0; this.board.box.classList.remove('welcome'); this.sounds.hush(); if (!this.played) { this.played = true; this.sounds.play(); } this.heard('round', 1); this.shout('THE FOOD FIGHT', 'Most hits wins the round, and three rounds win. Now and then, hit the Forsaken.', 5); }
+  /** Sudden death by itself, for the owner's page: the last seconds of the fifth round, and then all that follows, with a last round of twelve seconds. Call it each moment; true once the winner has been seen. */
+  finale() {
+    const m = this.match; if (!this.on) { if (this.shown) return true; this.shown = 1; this.begin(); const q = this.match; this.welcoming = false; this.rush = this.snow = 0; this.board.box.classList.remove('welcome'); this.played = true; this.sounds.hush(); this.sounds.play(); this.sounds.stand(); q.round = RULES.rounds; q.left = 2; q.get('horse').wins = 2; q.get('event').wins = 1; q.you.wins = 1; return false; }
+    if (m.phase === 'play' && !m.sudden && this.shown === 1 && m.left < RULES.round - 3 && (this.sounds.takes['forsaken-trex'] || this.t > 12)) { this.shown = 2; m.you.score = Math.max(...m.all.map((f) => f.score)) + 1; m.left = 0.01; }
+    if (m.phase === 'play' && m.sudden && this.shown === 2 && m.left < RULES.round - 12) { this.shown = 3; if (!m.leader) m.get('horse').score = Math.max(...m.all.map((f) => f.score)) + 1; m.left = 0.01; }
+    return m.phase === 'over' || (m.phase === 'end' && m.left < 1.5);
+  }
   shout(...a) { this.board?.shout(...a); }
   quit() { if (this.asking || this.match.phase === 'over') return; this.asking = true; this.sounds.pause(); this.freeze(true); this.ui.ask('Leave the Food Fight?', 'It can only be ordered once, so there is no coming back.', 'Leave', 'Keep fighting', (yes) => { this.asking = false; this.freeze(false); if (yes) this.end('quit'); else this.sounds.play(); }); }
 
