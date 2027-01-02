@@ -2,7 +2,8 @@ import { Films } from './catacombs/films.js';
 
 /**
  * The cut scenes as films made beforehand (cutscenes/ in the repository): the opening, the Beast's lines and the flowers.
- * Which of them there are, and where, is in films/films.json, which can be changed without building the game again.
+ * Which of them there are, and where, is in films/films.json, which can be changed without building the game again:
+ * a name, or { id, sizes } for one that comes in sizes of its own.
  *
  * The game's own scene always goes on underneath, and the film is laid over it, in step with it: `follow`. So its sounds,
  * its captions and what happens next are the game's as ever, and where a film is missing, late or broken you simply see the scene.
@@ -43,7 +44,7 @@ export class Reels {
     if (this.made.has(name)) return this.made.get(name).coming; const r = { name, film: null }; this.made.set(name, r);
     for (const [n, old] of this.made) if (this.made.size > 6 && n !== name && old !== this.now) this.forget(n);
     return (r.coming = this.about().then((a) => {
-      if (!a?.films?.includes(name) || this.made.get(name) !== r) return null; const v = this.make(); v.playsInline = v.muted = true; v.preload = 'auto'; v.addEventListener('error', () => { r.film = null; if (this.now === r) this.clear(); }); v.src = new URL(`${name}-${Films.size(a.sizes, this.how())}.mp4`, new URL(a.base, this.at)).href; r.film = v; v.load(); return v;
+      const f = a?.films?.find((f) => (f.id ?? f) === name); if (!f || this.made.get(name) !== r) return null; const v = this.make(); v.playsInline = v.muted = true; v.preload = 'auto'; v.addEventListener('error', () => { r.film = null; if (this.now === r) this.clear(); }); v.src = new URL(`${name}-${Films.size(f.sizes ?? a.sizes, this.how())}.mp4`, new URL(a.base, this.at)).href; r.film = v; v.load(); return v;
     }));
   }
 
@@ -55,7 +56,7 @@ export class Reels {
   /** Resolves when it can be shown, or after so many milliseconds. */
   async wait(name, ms) { const until = Date.now() + ms, v = await Promise.race([this.prepare(name), new Promise((f) => setTimeout(f, ms))]); while (v && !this.ready(name) && this.made.get(name)?.film && Date.now() < until) await new Promise((f) => setTimeout(f, 100)); return this.ready(name); }
 
-  put(name) { const r = this.made.get(name); if (this.now === r) return r.film; this.clear(); this.now = r; this.host.replaceChildren(r.film); return r.film; }
+  put(name) { const r = this.made.get(name); if (this.now === r) return r.film; this.clear(); this.now = r; if (this.host.dataset) this.host.dataset.film = name; this.host.replaceChildren(r.film); return r.film; }
 
   /**
    * Every picture of the scene it belongs to. `t`: how far that has got, `seen`: 0 to 1. Holds while `t` stands still.

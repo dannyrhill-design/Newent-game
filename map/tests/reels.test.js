@@ -12,6 +12,9 @@ test('a film is fetched in the size that suits, muted, from where the list says'
   const r = make(), v = await r.prepare('rose'); assert.equal(v.src, 'https://media.test/films/rose-1440.mp4'); assert.ok(v.muted); assert.ok(r.ready('rose'));
   const p = make(undefined, { how: () => ({ quality: 'low', height: 3000 }) }); assert.match((await p.prepare('rose')).src, /rose-720\.mp4$/);
 });
+test('a film may come in sizes of its own, and the dance is on the list', async () => {
+  const list = JSON.parse(readFileSync(new URL('../public/films/films.json', import.meta.url), 'utf8')), at = async (name, how) => (await make(undefined, { get: async () => list, how: () => how }).prepare(name)).src; assert.match(await at('beast-jig', { quality: 'high', height: 1440 }), /beast-jig-1080\.mp4$/); assert.match(await at('beast-jig', { quality: 'low', height: 1440 }), /beast-jig-720\.mp4$/); assert.match(await at('opening', { quality: 'high', height: 1440 }), /opening-720\.mp4$/);
+});
 test('without a film, or without a list, the scene itself is seen', async () => {
   const r = make([]); assert.equal(await r.prepare('rose'), null); assert.equal(r.follow('rose', 1, 1), false); assert.equal(r.host.shown.length, 0);
   const none = make([], { get: async () => { throw new Error('offline'); } }); assert.equal(await none.prepare('rose'), null); assert.equal(await none.wait('rose', 50), false);

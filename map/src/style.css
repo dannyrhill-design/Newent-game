@@ -140,6 +140,8 @@ body.ending :is(#life, #hurt, #flowers, #map, #trial, nav .finds), body.scene :i
 @media (pointer: coarse) { body:has(#map.big) #caption { visibility: hidden; } }
 /* the cut scenes that were made beforehand, over the picture and under everything else */
 #reel { position: fixed; inset: 0; opacity: 0; pointer-events: none; background: #07090c; } #reel video { width: 100%; height: 100%; object-fit: contain; display: block; } #reel:empty { display: none; }
+/* on a phone held upright, nearer to him */
+@media (max-aspect-ratio: 3/4) { #reel { overflow: hidden; } #reel[data-film=beast-jig] video { transform: scale(1.8); } }
 /* the film that begins a new game */
 #film { position: fixed; z-index: 2; right: max(1.4rem, env(safe-area-inset-right)); bottom: max(1.4rem, env(safe-area-inset-bottom)); display: flex; gap: .7rem; animation: fall 1.2s 1.2s ease-out backwards; } #film[hidden], #film [hidden] { display: none; }
 #film button, #sound { min-height: 44px; padding: .55rem 1.2rem; font-size: 1.1rem; background: rgba(10, 14, 19, .5); border: 1px solid rgba(230, 223, 205, .4); border-radius: 2px; } #sound { position: fixed; z-index: 3; top: max(1rem, env(safe-area-inset-top)); right: max(1.2rem, env(safe-area-inset-right)); } #sound[hidden], body:not([data-state=ready]):not([data-state=paused]) #sound { display: none; }
