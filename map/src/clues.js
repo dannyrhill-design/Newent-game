@@ -6,7 +6,7 @@ import { TALKERS } from './world/clubbers.js';
  * them, no two of the same colour. One clue a visit: then the marks go out until you have been outside, and until COOL seconds
  * have passed, here or anywhere else. No drawing code in here.
  */
-export const COOL = 120, MOST = 3, CHANCE = [0.1, 0.3, 0.35, 0.25]; // CHANCE: of nobody, one, two and three
+export const COOL = 30, MOST = 3, CHANCE = [0.1, 0.3, 0.35, 0.25]; // CHANCE: of nobody, one, two and three
 export const speakers = { ...SPEAKERS, glam: TALKERS };
 const KEY = 'newent-clues', kept = { read() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }, write(l) { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch { /* private browsing */ } } };
 

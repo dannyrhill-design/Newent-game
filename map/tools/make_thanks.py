@@ -7,17 +7,18 @@ import base64, json, os, subprocess, sys, tempfile
 import numpy as np, soundfile as sf
 from scipy.signal import butter, sosfiltfilt
 from kokoro_onnx import Kokoro
+from tell import told
 
 FS = 24000
 EMMA, ISABELLA, ALICE, LILY, GEORGE, LEWIS, DANIEL, FABLE = 'bf_emma', 'bf_isabella', 'bf_alice', 'bf_lily', 'bm_george', 'bm_lewis', 'bm_daniel', 'bm_fable'
 YOUNG = 1.2   # how much higher, and quicker, a child is than the voice that speaks for them
 # what is said, by whom, and how fast
 LINES = {
-    'woman': [('Thank you! Oh, thank you!', EMMA, 1), ('You saved us all!', ISABELLA, 1), ('Bless you, my love.', ALICE, .92), ('The sun is out again, thanks to you!', LILY, 1), ('You saved Newent!', EMMA, .98),
-              ('We never thought we would see daylight again.', ISABELLA, 1), ('Look, everyone! There they are!', ALICE, 1.05), ('We will never forget this.', LILY, .95)],
-    'man': [('Thank you, my friend!', GEORGE, 1), ('You did it! You really did it!', DANIEL, 1.05), ('Well done, you!', LEWIS, .95), ('Newent owes you everything.', FABLE, .95), ('Three cheers for you!', GEORGE, 1),
-            ('I can never thank you enough.', LEWIS, .98), ('Good to have the old town back.', DANIEL, .98), ('Much obliged to you!', FABLE, .95)],
-    'child': [('Thank you!', LILY, .9), ('You are my hero!', EMMA, .9), ('No more scary snow!', LILY, .9), ('Hello! Hello! Thank you!', ALICE, .92), ('You saved my house!', EMMA, .9), ('Were you scared?', LILY, .88)],
+    'woman': [('Thank you! Oh, thank you!', EMMA, 1), ('You saved us all!', ISABELLA, 1), ('Bless you, my love.', ALICE, .92), ("The sun's out! That's you, that is!", LILY, 1), ('You saved Newent!', EMMA, .98),
+              ("Oh, we never thought we'd see daylight again!", ISABELLA, 1), ('Look, everyone! There they are!', ALICE, 1.05), ("We'll never forget this. Never!", LILY, .95)],
+    'man': [('Thank you, my friend!', GEORGE, 1), ('You did it! You really did it!', DANIEL, 1.05), ('Well done, you!', LEWIS, .95), ("We owe you everything, you know.", FABLE, .95), ('Three cheers for you!', GEORGE, 1),
+            ("I can't thank you enough. Really, I can't.", LEWIS, .98), ('Oh, it\'s good to have the old place back.', DANIEL, .98), ('Ah, much obliged to you!', FABLE, .95)],
+    'child': [('Thank you!', LILY, .9), ("You're my hero!", EMMA, .9), ('No more scary snow!', LILY, .9), ('Hello! Hello! Thank you!', ALICE, .92), ('You saved my house!', EMMA, .9), ('Were you scared?', LILY, .88)],
 }
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
@@ -36,7 +37,7 @@ if __name__ == '__main__':
     k = Kokoro(f'{sys.argv[1]}/kokoro-v1.0.onnx', f'{sys.argv[1]}/voices-v1.0.bin'); takes = []; total = 0
     for who, lines in LINES.items():
         for says, voice, speed in lines:
-            x, fs = k.create(says, voice=voice, speed=speed, lang='en-gb'); assert fs == FS; x = trim(np.asarray(x, float))
+            x, _ = told(lambda text, fast: trim(np.asarray(k.create(text, voice=voice, speed=speed * fast, lang='en-gb')[0], float)), says, FS, .6)
             if who == 'child': x = np.interp(np.arange(0, len(x) - 1, YOUNG), np.arange(len(x)), x)
             x = even(x); total += len(x) / FS
             with tempfile.TemporaryDirectory() as tmp:

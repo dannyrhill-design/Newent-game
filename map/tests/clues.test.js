@@ -20,7 +20,7 @@ test('each place has a likelihood of its own for each kind', () => {
   assert.deepEqual(often, { tavern: 'red', roadhouse: 'purple', gastro: 'blue', glam: 'green' });
 });
 
-test('one clue a visit, and then two minutes and the door before the next', () => {
+test('one clue a visit, and then half a minute and the door before the next', () => {
   const c = make(); const until = (v) => { do c.enter(v); while (!c.chosen.length); }; until('tavern'); const { id, kind } = c.marks[0], a = c.ask(id); assert.equal(a.kind, kind); assert.equal(a.venue, 'tavern'); assert.ok('wm'.includes(a.voice)); assert.equal(c.marks.length, 0); assert.equal(c.ask(id), null);
   c.update(COOL + 1); assert.equal(c.marks.length, 0, 'not without going out'); until('tavern'); assert.ok(c.marks.length); c.ask(c.marks[0].id); until('gastro'); assert.equal(c.marks.length, 0, 'too soon'); c.update(COOL - 1); assert.equal(c.marks.length, 0); c.update(1.01); assert.ok(c.marks.length);
 });

@@ -9,8 +9,8 @@ import { canvas } from '../src/fx/title.js';
 import { NewFair } from '../src/build/new-fair.js';
 import { Bustle } from '../src/build/bustle.js';
 import { Llamas } from '../src/build/llamas.js';
-import { MIDWAY } from '../src/world/grounds.js';
-import { SHOWS, TREAD } from '../src/world/bustle.js';
+import { MIDWAY, grounded } from '../src/world/grounds.js';
+import { LANES, SHOWS, TREAD } from '../src/world/bustle.js';
 import { CARS, GAZEBOS, LOOP, RIDES, STATION, VANS, carAt, rail } from '../src/world/new-fair.js';
 
 const flat = () => 0, AXES = new THREE.Matrix4().makeRotationY(Math.atan2(-MIDWAY.dz, MIDWAY.dx)).setPosition(MIDWAY.at(0, 0)[0], 0, MIDWAY.at(0, 0)[1]).invert();
@@ -28,8 +28,9 @@ window.plan = () => { const r = (v) => Math.round(v * 1000) / 1000, f = new NewF
   about: 'Metres. x along the midway into the castle, y up, z to the right of whoever looks at the castle. The castle stands with the middle of its front at x = front.',
   castle: { front: STATION.s, wide: STATION.wide, deep: STATION.deep, tallest: 46, arch: STATION.arch, tunnel: 'two straight tunnels 14 m deep behind the arches, joined at the back', platform: { from: [STATION.s - 16.5, 0.62, -LOOP.z - 6], to: [STATION.s - 1.9, 0.62, -LOOP.z - 1.4] } },
   track: { length: r(LOOP.long), railHeight: LOOP.rail, gauge: 0.9, closed: true, points: Array.from({ length: N }, (_, i) => { const q = rail((i / N) * LOOP.long); return { x: r(STATION.s + q.x), y: LOOP.rail, z: r(q.z), turn: r(q.turn), bank: r(q.lean) }; }), stopAt: { x: STATION.stop, z: -LOOP.z }, cars: { ...CARS, note: 'the front of a car is on the line; u is metres along it from points[0]' }, timetable: Array.from({ length: 23 }, (_, i) => ({ t: i * 2, u: Array.from({ length: CARS.n }, (_, c) => r(((carAt(c, STATION.still + i * 2).u % LOOP.long) + LOOP.long) % LOOP.long)) })) },
-  rides: Object.fromEntries(Object.entries(RIDES).map(([k, { s, o, ...q }]) => [k, { at: to(s, o), ...q }])), carousel: { at: to(27, -13.5) }, vans: VANS.map(([s, o, back]) => ({ at: to(s, o), turned: !!back })), gazebos: GAZEBOS.map(([s, o]) => to(s, o)),
-  shows: Object.fromEntries(['band', 'tug', 'show', 'morris', 'juggler', 'eating', 'balloon'].map((k) => [k, { at: to(SHOWS.modern[k].s, SHOWS.modern[k].o), radius: SHOWS.modern[k].r }])), stilts: SHOWS.modern.stilts.map(({ s, o, r: R }) => ({ at: to(s, o), radius: R })), stalls: SHOWS.modern.stalls.map(([name, s, o]) => ({ name, at: to(s, o) })),
+  rides: Object.fromEntries(Object.entries(RIDES).map(([k, { s, o, ...q }]) => [k, { at: to(s, o), ...q }])), turns: 'every `turn` is in radians about y, anticlockwise seen from above; at 0 a thing looks to the right of whoever looks at the castle (+z)', carousel: { at: to(...MIDWAY.take(grounded('carousel')[0].x, grounded('carousel')[0].z)) }, vans: VANS.map(([s, o, turn]) => ({ at: to(s, o), turn: r(turn) })), gazebos: GAZEBOS.map(([s, o, turn]) => ({ at: to(s, o), turn })),
+  ways: { wide: 4, about: 'trodden ways through the grass, where people walk', lines: LANES.modern.map((l) => l.map(([s, o]) => [r(s), 0, r(-o)])) }, standing: grounded('').concat(...['stall-onions', 'stall-hoopla', 'stall-teas', 'onion-giant', 'onion-heap', 'fayre-bench', 'fayre-lamp'].map(grounded)).map((i) => { const a = MIDWAY.take(i.x, i.z), b = MIDWAY.take(i.x + i.fx, i.z + i.fz); return { name: i.name, at: to(...a.map(r)), turn: r(Math.atan2(b[0] - a[0], a[1] - b[1])) }; }),
+  shows: Object.fromEntries(['band', 'tug', 'show', 'morris', 'juggler', 'eating', 'balloon'].map((k) => [k, { at: to(SHOWS.modern[k].s, SHOWS.modern[k].o), radius: SHOWS.modern[k].r }])), stilts: SHOWS.modern.stilts.map(({ s, o, r: R }) => ({ at: to(s, o), radius: R })), stalls: SHOWS.modern.stalls.map(([name, s, o, [S, O]]) => ({ name, at: to(s, o), turn: r(Math.atan2(S - s, o - O)) })),
   llamas: { ...TREAD, strings: SHOWS.modern.llamas.map(({ way, n }) => ({ count: n, way: way.map(([s, o]) => [r(s), 0, r(-o)]) })), standing: SHOWS.modern.still.map(([s, o, turn]) => ({ at: to(s, o), turn })) },
   town: { origin: MIDWAY.at(0, 0), along: MIDWAY.on, note: 'town metres of x = 0, z = 0 here, and the direction of x in the town' }, lamps: Array.from({ length: p.length / 3 }, (_, i) => { v.fromArray(p, i * 3).applyMatrix4(AXES); return [r(v.x), r(v.y), r(v.z), `#${new THREE.Color().fromArray(hue, i * 3).getHexString()}`]; }) }; };
 console.log('ready'); window.ready = true;

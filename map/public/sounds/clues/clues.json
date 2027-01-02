@@ -1,354 +1,354 @@
 {
 "tavern-red-1": {
-"says": "They sell eyes in the Shambles, they do. One of 'em sees more than the one you were born with.",
+"says": "They sell eyes, you know, up in the Shambles. And one of 'em sees more than the pair you were born with.",
 "w": [
 0.0,
-5.0
+5.58
 ],
 "m": [
 0.0,
-5.92
+6.3
 ]
 },
 "tavern-red-2": {
-"says": "Go to the glass eye shop in the Shambles and pick up the eye. Then look at your map. You'll thank me.",
+"says": "Here, go in the glass eye shop, in the Shambles, and pick up the eye. Then have a look at your map. You'll thank me.",
 "w": [
 0.0,
-5.73
+6.96
 ],
 "m": [
 0.0,
-6.43
+7.76
 ]
 },
 "tavern-red-3": {
-"says": "There's a boot shop in the Shambles. Find the pair that wants to run, and you'll be faster for good.",
+"says": "You know the boot shop in the Shambles? There's a pair in there that wants to run. Put them on, and you'll be faster for good.",
 "w": [
 0.0,
-5.45
+7.35
 ],
 "m": [
 0.0,
-6.15
+7.91
 ]
 },
 "tavern-red-4": {
-"says": "One of them scarecrows has a finer hat than the others. Shines, so they say, to them with the right eye.",
+"says": "One of them scarecrows has got a much finer hat than the rest. It shines, they say. If you've got the right eye.",
 "w": [
 0.0,
-5.89
+7.02
 ],
 "m": [
 0.0,
-7.01
+7.63
 ]
 },
 "tavern-red-5": {
-"says": "The scarecrow with the doll's head, out in the east field. With the glass eye you can take his hat, and the birds will leave you be.",
+"says": "You want the scarecrow with the doll's head, out in the east field. Get a glass eye, and you can have the hat off him. The birds'll leave you be, then.",
 "w": [
 0.0,
-7.13
+8.53
 ],
 "m": [
 0.0,
-8.23
+9.35
 ]
 },
 "tavern-red-6": {
-"says": "The coffin maker digs deeper than any coffin needs. Ask yourself why.",
+"says": "That coffin maker digs a lot deeper than any coffin needs. Now, why would he do that?",
 "w": [
 0.0,
-4.61
+5.42
 ],
 "m": [
 0.0,
-4.97
+6.07
 ]
 },
 "tavern-red-7": {
-"says": "There's a grave out behind the last cages, where the birds of prey are kept. It looks like nothing at all, till you've a glass eye in.",
+"says": "There's a grave up at the birds of prey, right behind the last cages. Doesn't look like anything. Not till you've got a glass eye in.",
 "w": [
 0.0,
-7.34
+8.41
 ],
 "m": [
 0.0,
-8.42
+8.78
 ]
 },
 "tavern-red-8": {
-"says": "I put a token in a machine once and a red one fell out, with a clown on it. I threw it on the fire. It laughed.",
+"says": "I put a token in one of them machines once, and a red one fell out. Had a clown on it. So I threw it on the fire. And it laughed.",
 "w": [
 0.0,
-6.56
+9.12
 ],
 "m": [
 0.0,
-7.7
+9.45
 ]
 },
 "tavern-blue-1": {
-"says": "Find five of the old treasures and the onion fair wakes up again. Five, mind. Not four.",
+"says": "Find five of the old treasures, and the onion fair wakes up again. Five, mind. Four's no good.",
 "w": [
 0.0,
-5.77
+7.07
 ],
 "m": [
 0.0,
-6.49
+7.12
 ]
 },
 "tavern-blue-2": {
-"says": "Five is a feast. Ten, and something with feathers takes notice.",
+"says": "Five gets you a feast. But ten? Ten, and something with feathers starts taking an interest.",
 "w": [
 0.0,
-4.1
+6.65
 ],
 "m": [
 0.0,
-4.64
+6.9
 ]
 },
 "tavern-blue-3": {
-"says": "There's eleven treasures out there, not ten. Folk stop counting too soon.",
+"says": "It's eleven treasures, not ten. People always stop counting too soon.",
 "w": [
 0.0,
-4.5
-],
-"m": [
-0.0,
-5.04
-]
-},
-"tavern-blue-4": {
-"says": "Past the scarecrow field there's a stone shell that birds bathe in. Keep walking when you want to turn back.",
-"w": [
-0.0,
-5.92
-],
-"m": [
-0.0,
-6.79
-]
-},
-"tavern-blue-5": {
-"says": "West, where nobody ploughs any more, there's an arch with no house to go with it.",
-"w": [
-0.0,
-4.8
+4.95
 ],
 "m": [
 0.0,
 5.19
 ]
 },
-"tavern-blue-6": {
-"says": "A little stone fellow stands in the wild ground behind Church Street. Rude face. I like him.",
+"tavern-blue-4": {
+"says": "Go past the scarecrow field. You'll want to turn back. Don't. There's a big stone shell out there, and the birds bathe in it.",
 "w": [
 0.0,
-5.89
+8.52
 ],
 "m": [
 0.0,
-6.67
+8.61
+]
+},
+"tavern-blue-5": {
+"says": "Out west, where nobody ploughs any more, there's an arch. Just an arch. No house or anything.",
+"w": [
+0.0,
+6.76
+],
+"m": [
+0.0,
+7.39
+]
+},
+"tavern-blue-6": {
+"says": "There's a little stone fellow in the rough ground behind Church Street. Got a rude face on him. I like him.",
+"w": [
+0.0,
+6.77
+],
+"m": [
+0.0,
+7.27
 ]
 },
 "tavern-blue-7": {
-"says": "I heard a cat in the rough grass between Culver Street and the lake. Never moved a whisker.",
+"says": "I saw a cat in the long grass, between Culver Street and the lake. I said hello. Never moved a whisker.",
 "w": [
 0.0,
-5.18
+7.15
 ],
 "m": [
 0.0,
-5.93
+7.48
 ]
 },
 "tavern-blue-8": {
-"says": "Go to the far corner, north and west, for a stone like a mushroom. My grandfather sat on it.",
+"says": "Right up in the far corner, north and west, there's a stone like a mushroom. My grandad used to sit on it.",
 "w": [
 0.0,
-5.65
+6.7
 ],
 "m": [
 0.0,
-6.56
+7.44
 ]
 },
 "tavern-green-1": {
-"says": "You'll solve nothing till you've met the Beast. He's down by the lake, and he's a gentleman.",
+"says": "Have you met the Beast yet? You won't get anywhere till you have. He's down by the lake. Proper gentleman, he is.",
 "w": [
 0.0,
-4.8
+7.76
 ],
 "m": [
 0.0,
-5.45
+7.92
 ]
 },
 "tavern-green-2": {
-"says": "In the curtain maze under the Market House, stand still. A pale finger will show you the way.",
+"says": "That curtain maze, under the Market House? Just stand still. You'll see a finger, a pale one, and it shows you the way.",
 "w": [
 0.0,
-5.37
+7.8
 ],
 "m": [
 0.0,
-6.28
+8.18
 ]
 },
 "tavern-green-3": {
-"says": "Two that quarrel can't be left on the bank together. So who's the peacemaker? Take that one over first.",
+"says": "You can't leave two that quarrel on the bank together, can you? So, who do they both fight with? Take that one over first.",
 "w": [
 0.0,
-6.25
+7.4
 ],
 "m": [
 0.0,
-6.53
+8.01
 ]
 },
 "tavern-green-4": {
-"says": "Twelve capsules and one that's wrong. Three weighings, no more. Don't waste the first.",
+"says": "You've got twelve capsules, and one's a wrong 'un. And you only get three goes on the scales. So don't waste the first.",
 "w": [
 0.0,
-5.07
+7.01
 ],
 "m": [
 0.0,
-5.75
+7.6
 ]
 },
 "tavern-green-5": {
-"says": "At the health centre, weigh four against four, and leave four in the dish. Don't fiddle about with one and one.",
+"says": "Up at the health centre, put four on one side and four on the other. Leave the rest in the dish. Don't go fiddling about with one and one.",
 "w": [
 0.0,
-6.08
+8.38
 ],
 "m": [
 0.0,
-7.01
+9.28
 ]
 },
 "tavern-green-6": {
-"says": "The fortune teller asks what you already know. It's daft folk who go looking for the answer.",
+"says": "That fortune teller only asks what you already know. You'd be daft to go looking for the answer.",
 "w": [
 0.0,
-5.45
+5.61
 ],
 "m": [
 0.0,
-6.03
+6.11
 ]
 },
 "tavern-green-7": {
-"says": "The broken picture in the church: do the edges first. That's how my mother did it.",
+"says": "That broken picture, in the church? Do the edges first. That's how my mum always did it.",
 "w": [
 0.0,
-4.97
+6.61
 ],
 "m": [
 0.0,
-5.54
+6.81
 ]
 },
 "tavern-green-8": {
-"says": "Every flower goes home to its own vase. You'll know the puzzle's beaten when the flower's in your hand.",
+"says": "Every flower's got its own vase to go home to. Get the flower in your hand, and that's the puzzle beaten.",
 "w": [
 0.0,
-5.6
+6.51
 ],
 "m": [
 0.0,
-6.31
+7.05
 ]
 },
 "tavern-purple-1": {
-"says": "The thing in the lake has a name. It's Brenda. Mind your manners and use it.",
+"says": "That thing in the lake's got a name, you know. It's Brenda. So mind your manners, and use it.",
 "w": [
 0.0,
-4.53
+5.83
 ],
 "m": [
 0.0,
-4.92
+6.29
 ]
 },
 "tavern-purple-2": {
-"says": "The church roof came down under the snow in sixteen seventy-four, just after evensong. Not a soul was hurt.",
+"says": "The church roof came down in sixteen seventy-four. All that snow on it. It was just after evensong, and nobody got a scratch.",
 "w": [
 0.0,
-6.87
+8.61
 ],
 "m": [
 0.0,
-7.53
+8.97
 ]
 },
 "tavern-purple-3": {
-"says": "King Charles the Second sent sixty tonnes of oak to build our church up again. Decent of him.",
+"says": "You know who sent the oak for our church roof? King Charles the Second. Sixty tonnes of it! Decent of him.",
 "w": [
 0.0,
-5.67
+8.18
 ],
 "m": [
 0.0,
-6.57
+8.38
 ]
 },
 "tavern-purple-4": {
-"says": "We're in the Domesday Book, we are. They spelled it wrong.",
+"says": "We're in the Domesday Book, we are. Mind you, they spelled it wrong.",
 "w": [
 0.0,
-3.27
+4.34
 ],
 "m": [
 0.0,
-3.62
+4.57
 ]
 },
 "tavern-purple-5": {
-"says": "Every September they'd race to eat a raw onion. Champions cry the same as anybody.",
+"says": "Every September they'd race to eat a raw onion. And I'll tell you what, the champions cried like everybody else.",
 "w": [
 0.0,
-5.41
+7.0
 ],
 "m": [
 0.0,
-6.23
+7.56
 ]
 },
 "tavern-purple-6": {
-"says": "I've drunk here three hundred years and the door has never once been in the same place.",
+"says": "Three hundred years I've been drinking here. And that door has never once been in the same place.",
 "w": [
 0.0,
-5.05
+5.73
 ],
 "m": [
 0.0,
-5.41
+6.55
 ]
 },
 "tavern-purple-7": {
 "says": "Never play cards with a goblin. We cheat, and then we sulk.",
 "w": [
 0.0,
-3.8
+4.07
 ],
 "m": [
 0.0,
-4.42
+4.69
 ]
 },
 "tavern-purple-8": {
-"says": "If a tree says titmouse to you, say it back. It's only polite.",
+"says": "If a tree says titmouse to you, just say it back. It's only polite.",
 "w": [
 0.0,
-4.08
+4.41
 ],
 "m": [
 0.0,
-4.5
+4.79
 ]
 },
 "roadhouse-red-1": {
@@ -707,616 +707,616 @@
 "says": "Oh, you have to go to that glass eye place in the Shambles. I got one. My map basically pings now.",
 "w": [
 0.0,
-5.78
+7.27
 ],
 "m": [
 0.0,
-5.59
+6.82
 ]
 },
 "gastro-red-2": {
 "says": "Honestly? The best view in Newent isn't a place. It's an accessory.",
 "w": [
 0.0,
-3.83
+5.81
 ],
 "m": [
 0.0,
-3.69
+5.43
 ]
 },
 "gastro-red-3": {
-"says": "The boot shop in the Shambles has this one pair. Ten per cent faster, no training plan.",
+"says": "So there's this one pair in the boot shop, in the Shambles. You're ten per cent faster. No training plan, nothing.",
 "w": [
 0.0,
-5.06
+7.6
 ],
 "m": [
 0.0,
-4.96
+7.2
 ]
 },
 "gastro-red-4": {
-"says": "Someone jogged past me on Broad Street like I was standing still. Vintage boots. I was furious.",
+"says": "This person jogged past me on Broad Street like I was standing still. In vintage boots! I was furious.",
 "w": [
 0.0,
-5.66
+7.46
 ],
 "m": [
 0.0,
-5.38
+7.11
 ]
 },
 "gastro-red-5": {
-"says": "Scarecrow chic is having a moment. One hat out there is literally glowing.",
-"w": [
-0.0,
-4.32
-],
-"m": [
-0.0,
-4.21
-]
-},
-"gastro-red-6": {
-"says": "The coffin maker's, in the Shambles? Look for the great big doors. The cellar is not on the menu.",
-"w": [
-0.0,
-5.19
-],
-"m": [
-0.0,
-5.15
-]
-},
-"gastro-red-7": {
-"says": "Walk past the last cages at the birds of prey place. There's a grave there. You need the glass eye to see it properly.",
-"w": [
-0.0,
-6.38
-],
-"m": [
-0.0,
-6.14
-]
-},
-"gastro-red-8": {
-"says": "People say there's a train that'll take you somewhere no one reviews. You'd need a very rare token.",
-"w": [
-0.0,
-5.53
-],
-"m": [
-0.0,
-5.44
-]
-},
-"gastro-blue-1": {
-"says": "Get five collectables and the Onion Fayre comes back. Full festival, big top, the lot.",
-"w": [
-0.0,
-5.29
-],
-"m": [
-0.0,
-5.13
-]
-},
-"gastro-blue-2": {
-"says": "Ten collectables gets you the birds of prey ending. You don't even have to do the puzzles.",
-"w": [
-0.0,
-4.92
-],
-"m": [
-0.0,
-4.63
-]
-},
-"gastro-blue-3": {
-"says": "Everyone stops at ten. There are eleven. Just saying.",
-"w": [
-0.0,
-3.21
-],
-"m": [
-0.0,
-3.07
-]
-},
-"gastro-blue-4": {
-"says": "There's a gorgeous pergola behind Broad Street, just out of sight. Perfect light.",
-"w": [
-0.0,
-4.7
-],
-"m": [
-0.0,
-4.53
-]
-},
-"gastro-blue-5": {
-"says": "Stone cat, rough ground, between Culver Street and the lake. He's got more followers than me.",
-"w": [
-0.0,
-4.97
-],
-"m": [
-0.0,
-4.83
-]
-},
-"gastro-blue-6": {
-"says": "She's a classic. No arms, great cheekbones, terrible postcode. Way out past the lake, north and east.",
-"w": [
-0.0,
-5.95
-],
-"m": [
-0.0,
-5.75
-]
-},
-"gastro-blue-7": {
-"says": "Big marble guy, no clothes, on the hill below the Crofts. You can't miss him, but people do.",
-"w": [
-0.0,
-5.12
-],
-"m": [
-0.0,
-5.08
-]
-},
-"gastro-blue-8": {
-"says": "If you're still on the road, you're in the wrong place. All the good stuff is off the path.",
-"w": [
-0.0,
-4.41
-],
-"m": [
-0.0,
-4.28
-]
-},
-"gastro-green-1": {
-"says": "Have you met the Beast yet? He's at the lake. You have to say hi to him before any puzzle will open.",
-"w": [
-0.0,
-5.46
-],
-"m": [
-0.0,
-5.28
-]
-},
-"gastro-green-2": {
-"says": "Curtain maze tip: stop walking. Seriously, just stand there and a ghostly finger points the way.",
+"says": "Okay, so scarecrows are having a moment. There's one hat out there that's literally glowing.",
 "w": [
 0.0,
 5.6
 ],
 "m": [
 0.0,
-5.3
+5.33
 ]
 },
-"gastro-green-3": {
-"says": "The river one at the library is a dinner party. Who can't sit next to who?",
+"gastro-red-6": {
+"says": "You know the coffin maker's, in the Shambles? It's got these huge doors. And whatever's down there, it's not on the menu.",
 "w": [
 0.0,
-4.0
+7.73
 ],
 "m": [
 0.0,
-4.0
+7.4
 ]
 },
-"gastro-green-4": {
-"says": "At the library, take the one that upsets both the others across first. Then it's easy.",
+"gastro-red-7": {
+"says": "Go right to the end at the birds of prey place, past the last cages. There's a grave. But you won't see it properly without the glass eye.",
 "w": [
 0.0,
-4.87
+8.48
 ],
 "m": [
 0.0,
-4.66
+8.14
 ]
 },
-"gastro-green-5": {
-"says": "For the antidote, weigh four against four. If it balances, it's one of the other four. Science.",
+"gastro-red-8": {
+"says": "Apparently there's a train that goes somewhere nobody's ever reviewed. You need, like, a really rare token.",
 "w": [
 0.0,
-4.85
-],
-"m": [
-0.0,
-4.88
-]
-},
-"gastro-green-6": {
-"says": "The fortune teller at the Circle Club is so rude. Also, she never asks anything you don't know.",
-"w": [
-0.0,
-5.66
-],
-"m": [
-0.0,
-5.29
-]
-},
-"gastro-green-7": {
-"says": "The picture in the church is a jigsaw with a timer. Edges first, then colours.",
-"w": [
-0.0,
-4.71
-],
-"m": [
-0.0,
-4.44
-]
-},
-"gastro-green-8": {
-"says": "Finish a puzzle, get a flower. The five colours go really well together, actually.",
-"w": [
-0.0,
-4.59
-],
-"m": [
-0.0,
-4.39
-]
-},
-"gastro-purple-1": {
-"says": "The monster in the lake is called Brenda. She's lovely. Do not swim with her.",
-"w": [
-0.0,
-4.14
-],
-"m": [
-0.0,
-4.07
-]
-},
-"gastro-purple-2": {
-"says": "Newent's in the Golden Triangle. For daffodils, not the other thing.",
-"w": [
-0.0,
-3.97
-],
-"m": [
-0.0,
-3.87
-]
-},
-"gastro-purple-3": {
-"says": "Foley Road used to claim it was the largest cul-de-sac in Europe. Imagine the bin days.",
-"w": [
-0.0,
-5.28
-],
-"m": [
-0.0,
-5.18
-]
-},
-"gastro-purple-4": {
-"says": "The National Birds of Prey Centre was just up the road, near Cliffords Mesne. Proper owls.",
-"w": [
-0.0,
-5.23
-],
-"m": [
-0.0,
-5.12
-]
-},
-"gastro-purple-5": {
-"says": "The Onion Fayre is every September. There's an onion eating contest. No starter, no dessert.",
-"w": [
-0.0,
-5.85
-],
-"m": [
-0.0,
-5.74
-]
-},
-"gastro-purple-6": {
-"says": "The church roof fell in under the snow in sixteen seventy-four. The new one was finished in about five years.",
-"w": [
-0.0,
-6.02
-],
-"m": [
-0.0,
-5.69
-]
-},
-"gastro-purple-7": {
-"says": "This beer has notes of moss, regret and grapefruit. It's nine pounds.",
-"w": [
-0.0,
-4.15
-],
-"m": [
-0.0,
-4.07
-]
-},
-"gastro-purple-8": {
-"says": "I asked for sourdough and the chef just stared at me. I think he was made of sourdough.",
-"w": [
-0.0,
-4.59
-],
-"m": [
-0.0,
-4.42
-]
-},
-"glam-red-1": {
-"says": "Get yourself to the glass eye shop in the Shambles, sweetheart. Everything looks better with a new eye!",
-"w": [
-0.0,
-6.16
-],
-"m": [
-0.0,
-5.82
-]
-},
-"glam-red-2": {
-"says": "Bette Davis eyes? Try just the one, darling. It's made of glass and it sees for miles.",
-"w": [
-0.0,
-5.86
-],
-"m": [
-0.0,
-5.22
-]
-},
-"glam-red-3": {
-"says": "These boots are for dancing, but the ones in the Shambles boot shop are for running!",
-"w": [
-0.0,
-4.99
-],
-"m": [
-0.0,
-4.63
-]
-},
-"glam-red-4": {
-"says": "Doll-faced scarecrow, east field, fabulous hat. Wear the glass eye or you'll never see it glow.",
-"w": [
-0.0,
-6.57
+6.32
 ],
 "m": [
 0.0,
 6.1
 ]
 },
-"glam-red-5": {
-"says": "Think this club goes deep? The coffin maker's got a basement with no last orders.",
+"gastro-blue-1": {
+"says": "Get five collectables and the Onion Fayre comes back. Full festival, big top, the lot.",
 "w": [
+0.0,
+5.59
+],
+"m": [
 0.0,
 5.42
-],
-"m": [
-0.0,
-5.03
 ]
 },
-"glam-red-6": {
-"says": "There's a stone by the bird cages that only lights up for certain people. Very exclusive.",
+"gastro-blue-2": {
+"says": "If you get ten collectables, it's birds of prey. And you don't even have to do the puzzles!",
 "w": [
 0.0,
-5.88
-],
-"m": [
-0.0,
-5.53
-]
-},
-"glam-red-7": {
-"says": "Play the fruit machines, honey. A red token with a clown on it is one in a hundred, and it's worth a train ride.",
-"w": [
-0.0,
-7.02
-],
-"m": [
-0.0,
-6.63
-]
-},
-"glam-red-8": {
-"says": "The best night out I ever had left from Culver Street. I'd collected everything. Every single thing.",
-"w": [
-0.0,
-6.33
-],
-"m": [
-0.0,
-6.01
-]
-},
-"glam-blue-1": {
-"says": "Five collectables and there's a party in the big top! Everyone's invited!",
-"w": [
-0.0,
-5.0
-],
-"m": [
-0.0,
-4.59
-]
-},
-"glam-blue-2": {
-"says": "Ten! And then you'll be flying, baby. I mean that. Actual flying.",
-"w": [
-0.0,
-4.72
-],
-"m": [
-0.0,
-3.95
-]
-},
-"glam-blue-3": {
-"says": "Turn it up to eleven! That's not a joke, that's a number you'll need.",
-"w": [
-0.0,
-4.49
-],
-"m": [
-0.0,
-4.03
-]
-},
-"glam-blue-4": {
-"says": "There's a bird bath out past the railway line. I washed my hair in it after New Year.",
-"w": [
-0.0,
-5.5
+5.43
 ],
 "m": [
 0.0,
 5.15
 ]
 },
-"glam-blue-5": {
-"says": "She wore a veil and stood by the trees all night. Best goth in town, and she's solid stone.",
+"gastro-blue-3": {
+"says": "Everyone stops at ten. There are eleven. Just saying.",
 "w": [
 0.0,
-6.09
+5.37
 ],
 "m": [
 0.0,
-5.62
+4.89
 ]
 },
-"glam-blue-6": {
-"says": "A stone girl lives in the woods on the far side of the lake. Go right round, she's worth it.",
+"gastro-blue-4": {
+"says": "Oh, there's a gorgeous pergola behind Broad Street. You can't see it from the road. The light's perfect.",
 "w": [
 0.0,
-6.04
+6.86
 ],
 "m": [
 0.0,
-5.55
+6.4
 ]
 },
-"glam-blue-7": {
-"says": "Way out in the western fields there's a pergola. Somebody got married there. It was not me.",
+"gastro-blue-5": {
+"says": "There's a stone cat in the rough bit between Culver Street and the lake. He's got more followers than me!",
 "w": [
 0.0,
-6.05
+5.8
 ],
 "m": [
 0.0,
-5.58
+5.68
 ]
 },
-"glam-blue-8": {
-"says": "He's short, he's stone, he's behind Church Street, and he still wouldn't dance with me.",
+"gastro-blue-6": {
+"says": "Oh, she's a classic. No arms, amazing cheekbones, terrible postcode. She's way out past the lake, north and east.",
 "w": [
 0.0,
-5.39
+8.04
 ],
 "m": [
 0.0,
-4.73
+7.78
 ]
 },
-"glam-green-1": {
-"says": "You've got to meet the Beast first, by the lake. He's the best dancer in Newent, and he opens the puzzles.",
+"gastro-blue-7": {
+"says": "There's this big marble guy on the hill below the Crofts. Not a stitch on. You'd think you couldn't miss him, but people do.",
 "w": [
 0.0,
-6.39
+7.36
 ],
 "m": [
 0.0,
-5.81
+6.96
 ]
 },
-"glam-green-2": {
-"says": "Lost in the curtains at the Market House? Freeze! Like musical statues! Then follow the finger.",
+"gastro-blue-8": {
+"says": "If you're sticking to the road, you're in the wrong place. All the good stuff's off the path.",
 "w": [
 0.0,
-6.65
+5.26
 ],
 "m": [
 0.0,
-5.69
+4.9
 ]
 },
-"glam-green-3": {
-"says": "The river crossing in the library: take the troublemaker in the middle over first, then come back for the rest.",
+"gastro-green-1": {
+"says": "Have you met the Beast yet? He's at the lake. You have to say hi to him before any puzzle will open.",
 "w": [
 0.0,
-6.68
+7.05
 ],
 "m": [
+0.0,
+6.82
+]
+},
+"gastro-green-2": {
+"says": "Okay, the curtain maze. Stop walking. Seriously, just stand there, and this ghostly finger shows you where to go.",
+"w": [
+0.0,
+7.87
+],
+"m": [
+0.0,
+7.6
+]
+},
+"gastro-green-3": {
+"says": "The river one, at the library? It's basically a dinner party. Who can't sit next to who?",
+"w": [
 0.0,
 6.38
-]
-},
-"glam-green-4": {
-"says": "Twelve capsules? Four on one side, four on the other, and four on the table. And remember which side went down!",
-"w": [
-0.0,
-7.38
 ],
 "m": [
 0.0,
-6.81
+6.01
 ]
 },
-"glam-green-5": {
-"says": "One of those little capsules isn't the weight it says it is. Get them on the scales, darling, we've all had to.",
+"gastro-green-4": {
+"says": "At the library, there's one that upsets both the others. Take that one across first. It's easy after that.",
 "w": [
 0.0,
-6.67
+7.57
 ],
 "m": [
 0.0,
-6.55
+7.09
 ]
 },
-"glam-green-6": {
-"says": "The fortune teller's in the Circle Club, just over the road. Trust your first answer!",
+"gastro-green-5": {
+"says": "So for the antidote, weigh four against four. If it balances, it's one of the other four. That's just science.",
 "w": [
 0.0,
-5.4
+7.39
 ],
 "m": [
 0.0,
-5.01
+6.83
 ]
 },
-"glam-green-7": {
-"says": "Picture in bits, up at the church. Edges first, and don't watch the clock, it only makes it worse.",
+"gastro-green-6": {
+"says": "The fortune teller at the Circle Club is so rude! But honestly, she never asks anything you don't know.",
 "w": [
 0.0,
-6.21
+6.29
 ],
 "m": [
 0.0,
 5.91
 ]
 },
+"gastro-green-7": {
+"says": "The picture in the church? It's just a jigsaw, with a timer. Do the edges first, then the colours.",
+"w": [
+0.0,
+7.02
+],
+"m": [
+0.0,
+6.6
+]
+},
+"gastro-green-8": {
+"says": "You finish a puzzle, you get a flower. And the five colours go really well together, actually.",
+"w": [
+0.0,
+5.5
+],
+"m": [
+0.0,
+5.39
+]
+},
+"gastro-purple-1": {
+"says": "The monster in the lake's called Brenda. She's lovely. Just don't swim with her.",
+"w": [
+0.0,
+5.96
+],
+"m": [
+0.0,
+5.64
+]
+},
+"gastro-purple-2": {
+"says": "We're in the Golden Triangle here. For daffodils! Not the other thing.",
+"w": [
+0.0,
+5.52
+],
+"m": [
+0.0,
+5.1
+]
+},
+"gastro-purple-3": {
+"says": "Foley Road used to say it was the biggest cul-de-sac in Europe. Can you imagine bin day?",
+"w": [
+0.0,
+5.57
+],
+"m": [
+0.0,
+5.42
+]
+},
+"gastro-purple-4": {
+"says": "You know the National Birds of Prey Centre was just up the road? Near Cliffords Mesne. Proper owls and everything.",
+"w": [
+0.0,
+7.79
+],
+"m": [
+0.0,
+7.42
+]
+},
+"gastro-purple-5": {
+"says": "The Onion Fayre's every September. They've got an onion eating contest. That's it, just an onion. No starter, no dessert.",
+"w": [
+0.0,
+9.53
+],
+"m": [
+0.0,
+8.84
+]
+},
+"gastro-purple-6": {
+"says": "The church roof fell in back in sixteen seventy-four, from all the snow. They had a new one up in about five years. Try getting a builder that quick now!",
+"w": [
+0.0,
+9.41
+],
+"m": [
+0.0,
+8.77
+]
+},
+"gastro-purple-7": {
+"says": "I'm getting moss. I'm getting grapefruit. A little bit of regret. It was nine pounds.",
+"w": [
+0.0,
+7.36
+],
+"m": [
+0.0,
+6.81
+]
+},
+"gastro-purple-8": {
+"says": "So I asked for sourdough, and the chef just stared at me. I think he was made of sourdough.",
+"w": [
+0.0,
+5.33
+],
+"m": [
+0.0,
+4.95
+]
+},
+"glam-red-1": {
+"says": "Get yourself to the glass eye shop in the Shambles, sweetheart. Everything looks better with a new eye!",
+"w": [
+0.0,
+5.87
+],
+"m": [
+0.0,
+5.42
+]
+},
+"glam-red-2": {
+"says": "Bette Davis eyes? You only need the one, darling! It's glass, and it sees for miles.",
+"w": [
+0.0,
+6.0
+],
+"m": [
+0.0,
+5.29
+]
+},
+"glam-red-3": {
+"says": "These boots are for dancing, but the ones in the Shambles boot shop are for running!",
+"w": [
+0.0,
+4.93
+],
+"m": [
+0.0,
+4.55
+]
+},
+"glam-red-4": {
+"says": "There's a scarecrow in the east field with a doll's face, and honey, that hat! But you've got to have the glass eye in, or you won't see it glow.",
+"w": [
+0.0,
+8.44
+],
+"m": [
+0.0,
+7.62
+]
+},
+"glam-red-5": {
+"says": "Think this club goes deep? The coffin maker's got a basement with no last orders.",
+"w": [
+0.0,
+5.66
+],
+"m": [
+0.0,
+5.22
+]
+},
+"glam-red-6": {
+"says": "There's a stone by the bird cages that only lights up for certain people. Very exclusive.",
+"w": [
+0.0,
+5.97
+],
+"m": [
+0.0,
+5.56
+]
+},
+"glam-red-7": {
+"says": "Play the fruit machines, honey! If you get a red token with a clown on it, hang on to it. It's one in a hundred, and it's good for a train ride.",
+"w": [
+0.0,
+8.6
+],
+"m": [
+0.0,
+8.03
+]
+},
+"glam-red-8": {
+"says": "Best night out I ever had? It left from Culver Street. I'd collected everything. And I mean everything.",
+"w": [
+0.0,
+6.51
+],
+"m": [
+0.0,
+6.16
+]
+},
+"glam-blue-1": {
+"says": "Five collectables and there's a party in the big top! Everyone's invited!",
+"w": [
+0.0,
+4.82
+],
+"m": [
+0.0,
+4.56
+]
+},
+"glam-blue-2": {
+"says": "Ten! And then you'll be flying, baby. I mean that. Actual flying.",
+"w": [
+0.0,
+5.21
+],
+"m": [
+0.0,
+5.08
+]
+},
+"glam-blue-3": {
+"says": "Turn it up to eleven! That's not a joke, that's a number you'll need.",
+"w": [
+0.0,
+4.54
+],
+"m": [
+0.0,
+4.19
+]
+},
+"glam-blue-4": {
+"says": "There's a bird bath out past the railway line. I washed my hair in it after New Year.",
+"w": [
+0.0,
+5.05
+],
+"m": [
+0.0,
+4.82
+]
+},
+"glam-blue-5": {
+"says": "She stood by the trees all night, in a veil. Best goth in town! Solid stone, mind you.",
+"w": [
+0.0,
+6.36
+],
+"m": [
+0.0,
+5.58
+]
+},
+"glam-blue-6": {
+"says": "There's a stone girl in the woods, on the far side of the lake. It's a long way round, but she's worth it.",
+"w": [
+0.0,
+6.23
+],
+"m": [
+0.0,
+5.54
+]
+},
+"glam-blue-7": {
+"says": "There's a pergola way out in the west fields. Somebody got married there. Not me, before you ask!",
+"w": [
+0.0,
+5.96
+],
+"m": [
+0.0,
+5.66
+]
+},
+"glam-blue-8": {
+"says": "He's short, he's stone, he's behind Church Street, and he still wouldn't dance with me.",
+"w": [
+0.0,
+5.2
+],
+"m": [
+0.0,
+4.69
+]
+},
+"glam-green-1": {
+"says": "You've got to meet the Beast first, down by the lake. He opens up the puzzles. And oh, can he dance!",
+"w": [
+0.0,
+6.29
+],
+"m": [
+0.0,
+5.73
+]
+},
+"glam-green-2": {
+"says": "Lost in the curtains at the Market House? Freeze! Like musical statues! Then follow the finger.",
+"w": [
+0.0,
+6.71
+],
+"m": [
+0.0,
+6.22
+]
+},
+"glam-green-3": {
+"says": "That river crossing, in the library? Take the troublemaker over first, the one in the middle. Then go back for the rest.",
+"w": [
+0.0,
+7.21
+],
+"m": [
+0.0,
+6.55
+]
+},
+"glam-green-4": {
+"says": "Twelve capsules? Four on one side, four on the other, and four on the table. And remember which side went down!",
+"w": [
+0.0,
+7.26
+],
+"m": [
+0.0,
+6.78
+]
+},
+"glam-green-5": {
+"says": "One of those little capsules isn't the weight it says it is. Get them on the scales, darling, we've all had to.",
+"w": [
+0.0,
+6.66
+],
+"m": [
+0.0,
+5.99
+]
+},
+"glam-green-6": {
+"says": "The fortune teller's in the Circle Club, just over the road. Trust your first answer!",
+"w": [
+0.0,
+5.19
+],
+"m": [
+0.0,
+4.93
+]
+},
+"glam-green-7": {
+"says": "The picture's in bits, up at the church. Edges first, sweetheart! And don't watch the clock. It only makes it worse.",
+"w": [
+0.0,
+7.56
+],
+"m": [
+0.0,
+6.81
+]
+},
 "glam-green-8": {
 "says": "Five puzzles, five flowers. Do them all and the lake puts on a show you won't believe.",
 "w": [
 0.0,
-5.61
+5.67
 ],
 "m": [
 0.0,
-5.07
+5.17
 ]
 },
 "glam-purple-1": {
@@ -1327,18 +1327,18 @@
 ],
 "m": [
 0.0,
-5.55
+5.89
 ]
 },
 "glam-purple-2": {
 "says": "My hair is forty per cent hairspray. Don't stand near me with a candle.",
 "w": [
 0.0,
-4.57
+4.33
 ],
 "m": [
 0.0,
-4.4
+4.15
 ]
 },
 "glam-purple-3": {
@@ -1349,25 +1349,25 @@
 ],
 "m": [
 0.0,
-4.16
+4.31
 ]
 },
 "glam-purple-4": {
 "says": "They grow the biggest onions here, and give out prizes. I've seen one the size of a drum.",
 "w": [
 0.0,
-6.06
+5.67
 ],
 "m": [
 0.0,
-5.72
+5.28
 ]
 },
 "glam-purple-5": {
-"says": "Did you know there were over five hundred people in Newent when Edward the Sixth was king? And no disco!",
+"says": "There were over five hundred people here when Edward the Sixth was king, did you know that? And no disco!",
 "w": [
 0.0,
-6.42
+6.37
 ],
 "m": [
 0.0,
@@ -1378,33 +1378,33 @@
 "says": "The Beast does a jig. Ask him how he is, and stand back.",
 "w": [
 0.0,
-3.83
+4.17
 ],
 "m": [
 0.0,
-3.45
+3.7
 ]
 },
 "glam-purple-7": {
-"says": "Upstairs is bigger than downstairs and outside is smaller than inside. Don't think about it, just dance.",
+"says": "It's bigger upstairs than down, and it's bigger inside than out. Don't think about it. Just dance!",
 "w": [
 0.0,
-7.03
+6.43
 ],
 "m": [
 0.0,
-6.44
+5.82
 ]
 },
 "glam-purple-8": {
-"says": "King Charles the Second sent the oak for the church roof. Sixty tonnes! Now that's a present.",
+"says": "King Charles the Second sent the oak for the church roof. Sixty tonnes of it! Now that's what I call a present.",
 "w": [
 0.0,
-6.08
+6.78
 ],
 "m": [
 0.0,
-5.42
+6.22
 ]
 }
 }

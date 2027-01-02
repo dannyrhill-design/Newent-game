@@ -7,6 +7,7 @@ import { onLine } from '../world/line.js';
 import { rng } from '../world/rng.js';
 import { weatherise } from '../fx/materials.js';
 import { SAVED, either } from '../world/saved.js';
+import { most, picture, shrunk } from './pictures.js';
 
 /** Faded painted lettering, packed into one texture. */
 export function signAtlas(names, key = 'sign', rowH = 96) {
@@ -32,7 +33,7 @@ export function signAtlas(names, key = 'sign', rowH = 96) {
     if (SAVED) continue; if (a > 0.68) d[o + 3] = 0; else { const k = 0.65 + a * 0.4; d[o] *= k; d[o + 1] *= k; d[o + 2] *= k; }
   }
   g.putImageData(im, 0, 0);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const t = new THREE.CanvasTexture(most(true) < Infinity ? shrunk(c, 0.7) : c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   map.material = weatherise(new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.4, roughness: 0.8, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1 }), { key: 'sign' });
   return map;
 }
@@ -118,8 +119,7 @@ const inside = (parser) => ({
   name: 'pictures-inside',
   async loadTexture(i) {
     const { json } = parser, t = json.textures[i], im = json.images[t.source]; if (!im?.webp) return parser.loadTexture(i); const w = json.samplers?.[t.sampler] || {}, wrap = { 33071: THREE.ClampToEdgeWrapping, 33648: THREE.MirroredRepeatWrapping };
-    im.bitmap ??= createImageBitmap(new Blob([bytes(im.webp)], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
-    const out = new THREE.Texture(await im.bitmap); out.flipY = false; out.wrapS = wrap[w.wrapS] || THREE.RepeatWrapping; out.wrapT = wrap[w.wrapT] || THREE.RepeatWrapping; out.minFilter = THREE.LinearMipmapLinearFilter; out.needsUpdate = true; parser.associations.set(out, { textures: i }); return out;
+    const colour = (json.materials || []).some((m) => m.pbrMetallicRoughness?.baseColorTexture?.index === i || m.emissiveTexture?.index === i), out = await picture(new Blob([bytes(im.webp)], { type: 'image/webp' }), { colour }); out.flipY = false; out.wrapS = wrap[w.wrapS] || THREE.RepeatWrapping; out.wrapT = wrap[w.wrapT] || THREE.RepeatWrapping; out.minFilter = THREE.LinearMipmapLinearFilter; parser.associations.set(out, { textures: i }); return out;
   },
 });
 
@@ -134,6 +134,11 @@ export function upright(g) { const n = g.attributes.normal; if (n) for (let i = 
 export async function packed(dir, file) {
   const doc = await get(dir + file); if (doc.sheaf) { const all = await sheaf(dir + doc.sheaf); for (const im of doc.images || []) if (all[im.uri]) { im.webp = all[im.uri]; delete im.uri; } for (const t of doc.textures || []) { t.source ??= t.extensions?.EXT_texture_webp?.source; delete t.extensions; } delete doc.sheaf; }
   const got = await new GLTFLoader().register(inside).setMeshoptDecoder(MeshoptDecoder).parseAsync(await glb(doc), dir); got.scene.traverse((o) => { if (o.isMesh) upright(o.geometry); }); return got;
+}
+
+/** Throw a fetched model away: its shapes, bones and pictures. The materials are left to the browser, so that the card keeps the shaders, which are slow to build, for the next time. */
+export function scrap(body) {
+  body.traverse((o) => { o.geometry?.dispose(); o.skeleton?.dispose(); for (const m of [o.material].flat()) if (m) for (const t of Object.values(m)) if (t?.isTexture) t.dispose(); });
 }
 
 export async function models(base, onStep) {

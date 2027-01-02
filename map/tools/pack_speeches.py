@@ -10,9 +10,10 @@ import base64, json, pathlib, re, sys
 beast, here = pathlib.Path(sys.argv[1]), pathlib.Path(__file__).resolve().parent.parent
 out = here / 'public/models/beast-face/voice'; out.mkdir(parents=True, exist_ok=True)
 order = re.findall(r"^    '([a-z0-9-]+)':", (beast / 'voice/speak.py').read_text(encoding='utf8'), re.M)
-SAYS = {'open': ['puzzles-are-open'], **{n: [n] for n in order if n not in ('solve-the-puzzles', 'puzzles-are-open')}}
+SAYS = {'open': ['puzzles-are-open'], **{n: [n] for n in order if n not in ('solve-the-puzzles', 'puzzles-are-open', 'ask-2', 'ask-3')}}
+SAYS['ask'] = ['ask', 'ask-2', 'ask-3']   # he doesn't greet you with the same words every time
 for old in out.glob('*.json'):
-    if old.stem not in SAYS: old.unlink()
+    if old.stem not in {'open', *(n for names in SAYS.values() for n in names)}: old.unlink()
 lines = []
 for key, names in SAYS.items():
     rows = []

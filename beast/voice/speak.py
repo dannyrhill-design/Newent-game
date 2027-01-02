@@ -11,42 +11,42 @@ models, out = sys.argv[1], sys.argv[2]; NAME = sys.argv[3]; VOICE = 'bm_fable'
 if NAME == 'all':
     from concurrent.futures import ThreadPoolExecutor
     import re; names = re.findall(r"^    '([a-z0-9-]+)':", open(__file__, encoding='utf8').read(), re.M); sys.exit(max(ThreadPoolExecutor(3).map(lambda n: subprocess.run([sys.executable, __file__, models, out, n]).returncode, names)))
-STRETCH, THROAT, PITCH, LIVELY, LILT, LEAD = 1.28, .82, 104, 1.5, .30, .42      # slower, longer throat, middle pitch in Hz, wider ups and downs, happy lift on the stressed vowels, quiet before the voice
+STRETCH, THROAT, PITCH, LIVELY, LILT, LEAD = 1.07, .82, 106, 1.2, .07, .42      # a little slower, longer throat, middle pitch in Hz, wider ups and downs, happy lift on the stressed vowels, quiet before the voice. Much slower, or a lift on every stress, makes him a machine reading a list
 # say: the sounds. heard: where each really starts in this voice's recording, read off its spectrogram (the model's own lengths run late); the last one is the end.
 # rest: extra silence (where, seconds). hold: a stretch made longer (from, to, times). firm: parts made louder (where, how much, how wide). length: the whole clip, so the face can settle.
 LINES = {
     'solve-the-puzzles': dict(say='sˈɒlv ðə pˈʌzəlz! … sˈeɪv njˈuːənt!', rest=[(1.24, .18)], hold=[], firm=[(1.98, 1.6, .09)], end=2.35, length=5.0,
         heard=[('s', .259), ('ɒ', .379), ('l', .517), ('v', .578), ('ð', .621), ('ə', .655), ('p', .698), ('ʌ', .746), ('z', .845), ('ə', .922), ('l', .99), ('z', 1.069), ('', 1.181), ('s', 1.276), ('e', 1.397), ('ɪ', 1.49), ('v', 1.552), ('n', 1.603), ('j', 1.681), ('u', 1.759), ('ə', 1.862), ('n', 1.922), ('t', 2.017), ('', 2.10)]),
-    'puzzles-are-open': dict(say='sˈɒlv ðə pˈʌzᵊlz! … sˈAv njˈuːənt! … ðə pˈʌzᵊlz ɑː ˈQpən! … ɡˈQ!', rest=[(1.24, .18), (2.15, .35)], hold=[(3.60, 3.74, 2.6)], firm=[(1.94, 1.6, .09), (3.06, 1.0, .08), (3.66, .7, .14)], end=3.92, length=7.8,
-        heard=[('s', .27), ('ɒ', .40), ('l', .54), ('v', .57), ('ð', .615), ('ə', .64), ('p', .69), ('ʌ', .74), ('z', .855), ('ə', .93), ('l', 1.01), ('z', 1.09), ('', 1.205), ('s', 1.28), ('e', 1.425), ('ɪ', 1.50), ('v', 1.565), ('n', 1.63), ('j', 1.715), ('u', 1.77), ('ə', 1.86), ('n', 1.91), ('t', 1.99), ('', 2.05),
-               ('ð', 2.215), ('ə', 2.235), ('p', 2.28), ('ʌ', 2.34), ('z', 2.44), ('ə', 2.50), ('l', 2.55), ('z', 2.59), ('ɑ', 2.65), ('ə', 2.73), ('ʊ', 2.79), ('p', 2.87), ('ə', 2.94), ('n', 3.02), ('', 3.12), ('g', 3.50), ('ɔ', 3.56), ('ʊ', 3.70), ('', 3.80)]),
-    # his answers: written out in words; sound times come from the model, moved by the lag measured on the two lines above.
-    # ask: when you find him again. where-: a puzzle still to do, and how to go about it. find-: something still to be collected. hidden-: what else there is, and no more than that
-    'ask': dict(text='Hello again! You may ask me one question.'),
-    'where-market': dict(text='The Market House, behind blue curtains! When you are lost, stand still, and a finger will show you.'),
-    'where-library': dict(text='The library, behind green curtains! The one in the middle makes all the trouble. Take it first!'),
-    'where-surgery': dict(text='The doctor, behind purple curtains! Do not weigh them all at once. Four against four!'),
-    'where-club': dict(text='The Circle Club, behind yellow curtains! She has the questions. The answers are in your head!'),
-    'where-church': dict(text="Saint Mary's Church, behind gold curtains! I am in pieces. Find my edges first!"),
-    'find-david': dict(text='A giant, a very long way from Florence. He must be freezing!'),
-    'find-venus': dict(text='She is beautiful. But she will never wave back!'),
-    'find-pergola-1': dict(text='It was a roof, once. Now the ivy is holding it up!'),
-    'find-pergola-2': dict(text='Eight friends stood in a ring. One of them fell over!'),
-    'find-statue-1': dict(text='She has a crown, a book, and a chain. But nobody has seen her face.'),
-    'find-statue-2': dict(text='Shh! She is listening. She heard you coming.'),
-    'find-statue-3': dict(text='It has nine lives, and every one of them is stone.'),
-    'find-statue-4': dict(text='A little man, with a little light. He never sleeps!'),
-    'find-bird-bath-1': dict(text='A bath for very small guests. They stopped coming.'),
-    'find-bird-bath-2': dict(text='A shell, that has never heard the sea.'),
-    'find-bird-bath-3': dict(text='Once it kept out the rats. Now it waits for wings.'),
-    'find-all': dict(text='You have found them all! Every single one!'),
-    'hidden-grave': dict(text='There are always hidden things. Somebody is lying very still, under a red stone.'),
-    'hidden-doors': dict(text='There are always hidden things. Not every door goes out. Some of them go down.'),
-    'hidden-token': dict(text='There are always hidden things. Something red is laughing, inside the machines.'),
-    'hidden-none': dict(text='There are always hidden things. But you have seen what I have seen!'),
-    'how-are-you': dict(text='How am I? I am happy! So happy, that I have to dance!'),
-    'done': dict(text='You did it! The flowers are alive, and Newent is saved! Thank you!')}
-CAPTIONS = {'solve-the-puzzles': 'Solve the puzzles! Save Newent!', 'puzzles-are-open': 'Solve the puzzles! Save Newent! The puzzles are open! GO!'}
+    # written out in words, the way he would say them to somebody he likes; sound times come from the model, moved by the lag measured on the line above.
+    # puzzles-are-open: the first time. ask-: when you find him again. where-: a puzzle still to do, and how to go about it. find-: something still to be collected. hidden-: what else there is, and no more than that
+    'puzzles-are-open': dict(text='Oh! There you are. I was starting to think nobody would come. Listen, the puzzles are open now. Solve the puzzles, and save Newent. Go on, off you go!'),
+    'ask': dict(text="Oh, it's you again! Good. Go on then, ask me something. Just the one, mind."),
+    'ask-2': dict(text='Back already? I was only watching the fish. So, what would you like to know?'),
+    'ask-3': dict(text="Ah, hello you. I was hoping you'd come by. What's on your mind?"),
+    'where-market': dict(text='Hmm, have you tried the Market House? Look for the blue curtains. And if you get lost in there, just stand still for a moment. A finger will show you the way.'),
+    'where-library': dict(text="There's one in the library, behind the green curtains. It's the one in the middle that makes all the trouble, so I'd take that one first."),
+    'where-surgery': dict(text="Well, you could try the doctor's. Purple curtains, you can't miss them. Oh, and don't weigh them all at once. Start with four against four."),
+    'where-club': dict(text="Ah, the Circle Club! It's behind the yellow curtains. She'll ask you a few things, but don't worry. You know more than you think."),
+    'where-church': dict(text="Try Saint Mary's Church, behind the gold curtains. It's a picture of me, actually, all in pieces. I'd start with the edges."),
+    'find-david': dict(text="Oh, I like this one. He's a giant, and he's a very long way from Florence. He must be freezing!"),
+    'find-venus': dict(text="She's beautiful, isn't she? I wave to her every morning. She never waves back."),
+    'find-pergola-1': dict(text="You know, that used to be a roof. I think it's only the ivy holding it up now."),
+    'find-pergola-2': dict(text="There were eight friends, standing in a ring. Then one of them fell over, and nobody's helped him up yet."),
+    'find-statue-1': dict(text="She's got a crown, and a book, and a chain. But do you know, I've never once seen her face."),
+    'find-statue-2': dict(text="Shh, keep your voice down. She's listening. I think she heard you coming."),
+    'find-statue-3': dict(text="They say it's got nine lives. Well, every one of them has turned to stone, poor thing."),
+    'find-statue-4': dict(text="Look for a little man with a little light. I don't think he ever sleeps, you know."),
+    'find-bird-bath-1': dict(text="It's a bath, but only for very small guests. They don't come any more. I do miss the splashing."),
+    'find-bird-bath-2': dict(text="It's a shell. Funny, isn't it? It's never even heard the sea."),
+    'find-bird-bath-3': dict(text='That one used to keep the rats out. Now it just sits there, waiting for the birds.'),
+    'find-all': dict(text="But you've found them all! Every single one. I couldn't have done that, and I live here."),
+    'hidden-grave': dict(text="Oh, there's always something hidden. Between you and me, somebody's lying very still under a red stone."),
+    'hidden-doors': dict(text='Well, not every door around here takes you out, you know. Some of them go down.'),
+    'hidden-token': dict(text="Have you listened to those machines? There's something red inside them, and it's laughing."),
+    'hidden-none': dict(text="There's always something hidden. But honestly? I think you've seen everything I've seen."),
+    'how-are-you': dict(text="Me? Nobody ever asks me that! I'm happy. I'm really happy. Actually, hold on, I've got to dance!"),
+    'done': dict(text='You did it! You really did it! The flowers are alive, and Newent is saved. Oh, thank you. Thank you!')}
+CAPTIONS = {'solve-the-puzzles': 'Solve the puzzles! Save Newent!'}
 def spell(text):
     from kokoro_onnx.tokenizer import Tokenizer
     s = Tokenizer().phonemize(text.replace('Shh', 'Hush'), 'en-gb')
@@ -67,7 +67,7 @@ if AUTO:
         if s == 'ˈ' or s == 'ˌ': stressed = a; continue
         if s in ' ː': continue
         if s in '.!?,…':
-            if not quiet: HEARD.append(('', min(a - .045, HEARD[-1][1] + .22))); s in '.!?' and i < len(sounds) - 3 and rest.append((a + .03, .14))
+            if not quiet: HEARD.append(('', min(a - .045, HEARD[-1][1] + .22))); s in '.!?' and i < len(sounds) - 3 and rest.append((a + .03, .05))
             quiet = True; continue
         t0 = (stressed or a) - (.055 if stressed else .13 if quiet and s in 'sʃfθh' else .08 if quiet else .06); t0 = max(t0, HEARD[-1][1] + .02) if HEARD else t0; quiet = False; stressed = False
         if s in TWO: HEARD += [(TWO[s][0], t0), (TWO[s][1], t0 + max(.05, (b - a) * .55 + .03))]
@@ -90,8 +90,8 @@ syn = lambda f, s, a: pw.synthesize(np.ascontiguousarray(f), np.ascontiguousarra
 tone = np.arange(len(f1)) * .005; gain = 1 + sum(k * np.exp(-((tone - at(a)) / w) ** 2) for a, k, w in Q['firm']); sp1 = sp1 * gain[:, None] * (1 - .62 * np.clip((bins * fs / 2 / bins[-1] - 3500) / 1500, 0, 1))   # firm up soft endings, soften the hiss
 main = syn(f1 * (1 + .012 * walk(len(f1), 30)), sp1, ap1); low = syn(f1 / 2 * (1 + .02 * walk(len(f1), 40)), sp1, np.clip(ap1 * 1.3, 0, 1)); n = min(len(main), len(low)); main, low = main[:n], low[:n]
 fil = lambda s, lo=None, hi=None: sosfiltfilt(butter(3, [lo, hi] if lo and hi else lo or hi, 'bandpass' if lo and hi else 'highpass' if lo else 'lowpass', fs=fs, output='sos'), s)
-env = np.sqrt(np.maximum(fil(main ** 2, hi=18), 0)); tt = np.arange(n) / fs; flutter = 1 + .42 * np.sin(2 * np.pi * 31 * tt + 1.5 * np.interp(tt, np.arange(0, tt[-1] + 1, .05), rng.normal(0, 1, len(np.arange(0, tt[-1] + 1, .05)))))
-breath = fil(rng.normal(0, 1, n), 250, 1900) * env * .16; y = main + .55 * fil(low, hi=1400) * flutter + breath; y = y / np.abs(y).max(); y = np.tanh(2.1 * y) / np.tanh(2.1); y = y + .35 * fil(y, 60, 180)
+env = np.sqrt(np.maximum(fil(main ** 2, hi=18), 0)); tt = np.arange(n) / fs; flutter = 1 + .25 * np.sin(2 * np.pi * 31 * tt + 1.5 * np.interp(tt, np.arange(0, tt[-1] + 1, .05), rng.normal(0, 1, len(np.arange(0, tt[-1] + 1, .05)))))
+breath = fil(rng.normal(0, 1, n), 250, 1900) * env * .16; y = main + .42 * fil(low, hi=1400) * flutter + breath; y = y / np.abs(y).max(); y = np.tanh(2.1 * y) / np.tanh(2.1); y = y + .35 * fil(y, 60, 180)
 y = np.r_[np.zeros(int(LEAD * fs)), y, np.zeros(int(LENGTH * fs))][:int(LENGTH * fs)]
 wet = np.zeros_like(y)                                                                                       # a little chest-and-cave room
 for d, g in ((.013, .22), (.029, .16), (.047, .11), (.083, .08), (.127, .05)): q = int(d * fs); wet[q:] += g * y[:-q]

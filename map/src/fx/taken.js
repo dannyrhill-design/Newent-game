@@ -5,9 +5,11 @@ import { packed } from '../build/props.js';
  * Your life has run out. You lie face down in the snow; the Forsaken's hand breaks out of the ground, closes round you and
  * pulls you under. `You are mine!` The body and its movement come from people/src/you.py, whose GRAB and GONE are these; the
  * hand from people/src/hand_out.py, and is moved from here, bone by bone. If you had the scarecrow's hat, it is on your head,
- * and it is all that stays behind.
+ * and it is all that stays behind, which you mind more than the rest of it.
  */
 export const TAKEN = { burst: 2.6, reach: 4.5, grab: 5.2, gone: 8.4, words: 7.9, shut: 9.6, dark: 12.2, end: 13.4, free: 1.5 }; // seconds
+/** With the hat there is one thing more to say, and time to say it: `My hat!`, from under the snow. */
+export const HATTED = { ...TAKEN, hat: 11.5, dark: 13.3, end: 14.5 };
 const HOLE = { x: 0, z: -1.45, r: 0.66 }, LONG = 1.2; // metres: where the ground breaks, and from the wrist to the end of the longest finger
 const V = (...a) => new THREE.Vector3(...a), clamp = (v) => Math.min(1, Math.max(0, v)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const basis = (f, n) => { const y = f.clone().normalize(), z = n.clone().addScaledVector(y, -n.dot(y)).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(y, z), y, z)); };
@@ -92,14 +94,14 @@ export class Taken {
   }
 
   /** `hat`: you had it on. */
-  begin(hat) { this.t = 0; this.on = true; this.held = null; this.fell = null; this.hat = (hat && this.hatBody) || null; if (this.hat) { this.hat.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material.emissive) { o.material.emissive.setHex(0x3dff8a); o.material.emissiveIntensity = 0.022; } } }); this.scene.add(this.hat); } this.update(0, this.aspect ?? 1.7); }
+  begin(hat) { this.times = hat ? HATTED : TAKEN; this.t = 0; this.on = true; this.held = null; this.fell = null; this.hat = (hat && this.hatBody) || null; if (this.hat) { this.hat.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material.emissive) { o.material.emissive.setHex(0x3dff8a); o.material.emissiveIntensity = 0.022; } } }); this.scene.add(this.hat); } this.update(0, this.aspect ?? 1.7); }
   get free() { return this.t > TAKEN.free; }
   /** Black at the start and at the end. */
-  get fade() { return Math.max(1 - smooth(0, 1.1, this.t), smooth(TAKEN.dark, TAKEN.end - 0.2, this.t)); }
+  get fade() { return Math.max(1 - smooth(0, 1.1, this.t), smooth(this.times.dark, this.times.end - 0.2, this.t)); }
   end() { if (!this.on) return; this.on = false; if (this.hat) this.scene.remove(this.hat); this.onEnd?.(); }
 
   update(dt, aspect) {
-    const was = this.t; this.t += dt; this.aspect = aspect; const { t } = this, K = TAKEN; for (const [k, at] of Object.entries(K)) if (was < at && t >= at) this.onMoment?.(k);
+    const was = this.t; this.t += dt; this.aspect = aspect; const { t } = this, K = this.times; for (const [k, at] of Object.entries(K)) if (was < at && t >= at) this.onMoment?.(k);
     this.act.time = Math.min(t, this.long - 0.03); this.mix.update(0); this.you.updateMatrixWorld(true); this.you.visible = t < K.gone;
     this.open.value = smooth(K.burst, K.burst + 0.3, t) * (1 - smooth(K.shut - 0.9, K.shut, t)); this.torn.value = smooth(K.burst - 0.25, K.burst + 0.3, t); this.throwUp(t);
     this.fire.intensity = this.open.value * (16 + 5 * Math.sin(t * 13) * Math.sin(t * 7.1)); this.ember.value = 0.6 + 0.4 * Math.sin(t * 3.1);
