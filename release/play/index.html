@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<script>window.newest=(function(e,t=window){let{document:n,location:r}=t,i=new URL(r.href),a=i.searchParams.get(`v`);a!==null&&(i.searchParams.delete(`v`),t.history.replaceState(t.history.state,``,i.href));let o=!1,s=!1,c=0,l=()=>{let e=n.querySelector(`#newer`);e&&(e.hidden=!1,e.onclick=d)},u=null,d=()=>{if(s)return;s=!0;let e=new URL(r.href);e.searchParams.set(`v`,`${u}.${Math.floor(Date.now()/6e4).toString(36)}`),r.replace(e.href)},f=async()=>{c=Date.now();let n,r=new AbortController,i=t.setTimeout(()=>r.abort(),4e3);try{let e=await t.fetch(`./version.json?${Math.floor(c/6e4).toString(36)}`,{cache:`no-store`,signal:r.signal});n=e.ok?(await e.json()).build:null}catch{}finally{t.clearTimeout(i)}return typeof n!=`string`||!/^[0-9a-f]{8,}$/.test(n)||n===e||s||a?.split(`.`)[0]===n?!1:(u=n,o?(l(),!1):(d(),!0))},p=()=>{!n.hidden&&Date.now()-c>6e4&&f()};n.addEventListener(`visibilitychange`,p),t.addEventListener(`pageshow`,e=>{e.persisted&&f()}),t.setInterval(()=>{Date.now()-c>9e5&&p()},6e4);let m=f();return{look:f,begin:()=>{o=!0},settled:(e=1500)=>Promise.race([m.then(e=>e?new Promise(()=>{}):null),new Promise(n=>{t.setTimeout(n,e)})])}})(`1e0adab0a4df`);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Newent Horror</title>
+<meta name="claude:search" content="A first-person 3D walk around the middle of Newent and its lake at night, abandoned and haunted: the Market House, St Mary's, the old streets, and the woods round the water with things hidden in them. Walk with the keyboard and mouse or by touch and climb into the upper hall. Moonlight, drifting mist, gas lamps and light snow; a spooky walking simulator.">
+<meta name="description" content="Walk around the town of Newent at night, abandoned and haunted.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%2310151c'/><circle cx='9' cy='7' r='4' fill='%23e8dfc6'/></svg>">
+<link rel="preload" href="./data/world.json" as="fetch" crossorigin>
+<link rel="preload" href="./assets/title-DRzwOlif.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="module" crossorigin src="./assets/index-C33XAuEj.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BL9MHQtr.css">
+</head>
+<body data-state="loading">
+<canvas aria-label="Newent at night"></canvas>
+<div id="reel" aria-hidden="true"></div>
+<form id="menu">
+  <header><h1 aria-label="The Newent Horror"><span>The Newent</span><span>Horror</span></h1><p>The town and its lake, some time after everyone left.</p></header>
+  <div id="load"><span id="status" role="status">Finding the way</span><i><b id="bar"></b></i></div>
+  <section id="others" aria-labelledby="othersays" hidden><h2 id="othersays"></h2><p></p><button type="button">Yes, search</button><button type="button">Not now</button></section>
+  <p class="flashes"><b>Warning: flashing lights.</b> This game has lightning, disco lights and a strobe. If flashing lights affect you, turn on Steady lights, under More options, before you start.</p>
+  <div class="front">
+    <div class="go"><button id="enter">Start</button><button id="newer" type="button" hidden>Load the new version<small>What you have found is kept.</small></button><button id="again" type="button" hidden>Restart</button><small id="lose" role="status"></small><button id="help" type="button">How to play</button><button id="who" type="button">About the game</button></div>
+    <div class="set">
+      <label id="named">Your name<input type="text" name="name" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Jeff"></label>
+      <fieldset class="pick"><legend>Image settings</legend><label><input type="radio" name="image" value="mobile"><span>Mobile</span></label><label><input type="radio" name="image" value="desktop"><span>Desktop</span></label></fieldset>
+      <label>Volume<input type="range" name="volume" min="0" max="1" step="0.05"></label>
+      <label>Brightness<input type="range" name="brightness" min="0.6" max="2.2" step="0.1"></label>
+      <button id="more" type="button">More options<small></small></button>
+    </div>
+  </div>
+  <div class="extra">
+    <button id="back" type="button">Back</button>
+    <button class="finds" type="button">Collection</button>
+    <div class="set">
+      <label>Music<input type="range" name="music" min="0" max="1" step="0.05"></label>
+      <label>Look speed<input type="range" name="sensitivity" min="0.3" max="2.5" step="0.1"></label>
+      <label id="detail">Desktop detail<select name="detail"><option value="medium">Standard</option><option value="high">High</option><option value="ultra">Ultra, for a strong graphics card</option></select></label>
+    </div>
+    <label class="check"><input type="checkbox" name="calm"><span>Steady lights<small>Street lamps stop flickering, the strobe in the Food Fight is off, and the walls of the church stop moving. Turn this on if flashing, flicker or movement affects you. It calms the flashes, but can't promise that none are left.</small></span></label>
+    <label class="check touch"><input type="checkbox" name="steer"><span>One-thumb walking<small>The joystick turns you as you walk. Turn this off to sidestep with it and look with your other thumb.</small></span></label>
+    <label class="check touch"><input type="checkbox" name="flip"><span>Reverse looking around<small>Drag left to turn right, and up to look down, as if you were pulling the picture along.</small></span></label>
+    <label class="check touch"><input type="checkbox" name="swap"><span>Joystick on the right<small>The joystick and the buttons change sides, in town and on the pub machines.</small></span></label>
+    <p class="keys mouse"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk <kbd>Space</kbd> do what it says <kbd>C</kbd> collection <kbd>M</kbd> bigger map <kbd>T</kbd> teleport, if you have the tokens <kbd>Esc</kbd> stop</p>
+    <p class="keys touch">The joystick walks and turns you. You can also drag anywhere else to look around. Tap what it says to do it, and the map to make it bigger. With enough tokens you can teleport.</p>
+    <footer><span id="fps"></span><a href="./credits.html">Sources and credits</a></footer>
+  </div>
+</form>
+<div id="film" hidden><button id="hear" type="button">Turn the sound on</button><button id="skip" type="button">Skip</button></div>
+<p id="note" role="status"></p>
+<button id="act" type="button" hidden><kbd>Space</kbd><span></span></button>
+<button id="jump" type="button" aria-label="Teleport for five tokens" hidden><kbd>T</kbd>Teleport<b>5</b></button>
+<p id="thanks" role="status" hidden></p>
+<div id="hurt" aria-hidden="true"></div>
+<div id="life" role="meter" aria-label="Life" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i><s></s><u></u></i><b class="eye"></b><b class="hat"></b><span id="tag"></span><em></em></div>
+<ul id="flowers" aria-label="Puzzles" hidden></ul>
+<div id="trial" hidden><b role="timer"></b><button type="button"><kbd>Q</kbd>Quit</button></div>
+<section id="ask" role="alertdialog" aria-modal="true" aria-labelledby="asked" aria-describedby="askedof" hidden><div><h2 id="asked"></h2><p id="askedof"></p><button type="button"></button><button type="button"></button></div></section>
+<section id="questions" role="dialog" aria-modal="true" aria-labelledby="questioned" hidden><h2 id="questioned">Ask the Beast</h2><ol></ol><button type="button">Nothing, thank you</button></section>
+<section id="over" role="dialog" aria-modal="true" aria-labelledby="ended" hidden><h2 id="ended">Game Over</h2><p id="how"></p><p>Newent keeps everything you had found. You begin again with full life, somewhere else in town.</p><button type="button">Start again</button></section>
+<div id="arcade" hidden></div>
+<section id="collection" role="dialog" aria-modal="true" aria-labelledby="collected" hidden><header><h2 id="collected">Collection</h2><p></p><button type="button">Close</button></header><ul></ul><div class="worn" hidden><h3>What you are wearing</h3><dl></dl></div></section>
+<section id="howto" role="dialog" aria-modal="true" aria-label="How to play" hidden>
+  <div class="page" tabindex="-1"><article><i class="top"></i><div class="words"></div><i class="bottom"></i></article></div><i class="roll"></i>
+  <div class="tools"><button type="button">Read to me</button><button type="button" hidden>From the start</button><button type="button">Close</button><small></small></div>
+</section>
+<dialog id="about" autofocus aria-labelledby="abouts">
+  <h2 id="abouts">About The Newent Horror</h2>
+  <dl>
+    <dt>Created by</dt><!-- one <dd> for each creator --><dd>Danny Hill</dd>
+    <dt>Contact</dt><dd><a href="mailto:Danny.r.hill@gmail.com">Danny.r.hill@gmail.com</a></dd>
+    <dt>Version</dt><dd>2.3.0</dd>
+    <dt>Version date</dt><dd>2 January 2027</dd>
+  </dl>
+  <section id="totals" aria-labelledby="totalled" hidden><h3 id="totalled">Played by everyone</h3>
+    <dl><dt>Games played</dt><dd data-total="games">…</dd><dt>Endings seen</dt><dd data-total="endings">…</dd><dt>Catacombs entered</dt><dd data-total="entered">…</dd><dt>Catacombs completed</dt><dd data-total="completed">…</dd></dl><small></small></section>
+  <section><h3>Read more</h3><p><a href="https://thenewenthorror.uk/wiki/">The Newent Horror wiki</a>, about the game. <a href="https://thenewenthorror.uk/wiki/lore/">The Darkness of Newent</a>, the history of the town under the glass.</p></section>
+  <section><h3>Music</h3><p>Food fight music by DJ T-Rex, with thanks. To contact him, email <a href="mailto:danny.r.hill@gmail.com">danny.r.hill@gmail.com</a>.</p></section>
+  <section id="private"><h3>Your privacy</h3><p>This game uses no cookies and collects no personal data. Your saved game, your settings and your player name stay in your own browser, and are not sent to the game’s servers. The website keeps only anonymous totals, such as how many games were played and how long a puzzle took. Like any website, it is delivered through a hosting service (Cloudflare), which handles your internet address to send you the pages.</p>
+    <label class="check"><input type="checkbox" form="menu" name="count"><span>Count my games in the anonymous totals<small>Turn this off and nothing at all is sent.</small></span></label></section>
+  <section><h3>Made with</h3><ul>
+    <li><a href="https://threejs.org">Three.js</a>, which draws the game, and <a href="https://meshoptimizer.org">meshoptimizer</a>, which unpacks its models. Built with <a href="https://vite.dev">Vite</a>. All MIT licence.</li>
+    <li><a href="https://www.blender.org">Blender</a> (GNU GPL), for the models, the people and some of the films.</li>
+    <li><a href="https://www.unrealengine.com">Unreal Engine</a> by Epic Games, with MetaHuman, for the new films. It is free to use here, but is not open source.</li>
+    <li><a href="http://www.makehumancommunity.org">MakeHuman</a>, whose figures are public domain (CC0), for the bodies of the people.</li>
+    <li><a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a> (Apache 2.0), which speaks every voice. Nobody's own voice was copied.</li>
+    <li><a href="https://polyhaven.com">Poly Haven</a> and <a href="https://ambientcg.com">ambientCG</a> (CC0), for surfaces and scanned things.</li>
+    <li><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, Overture Maps, Environment Agency and Ordnance Survey open data, for the town itself.</li>
+    <li><a href="https://ffmpeg.org">FFmpeg</a>, NumPy, SciPy and Pillow, for sound and pictures.</li>
+    <li>Claude, by Anthropic, which wrote the code to Danny's design.</li></ul>
+    <p>Everyone whose photographs, models, maps, recordings and typefaces were used is named in <a href="./credits.html">Sources and credits</a>.</p></section>
+  <button type="button">Close</button>
+</dialog>
+<section id="teleport" role="dialog" aria-modal="true" aria-labelledby="whither" hidden><header><h2 id="whither">Teleport</h2><p></p></header><canvas tabindex="0" aria-label="Map of Newent. The arrow keys move the place, and Enter goes there"></canvas><footer><output></output><button type="button">Cancel</button></footer></section>
+<div id="saved" role="status"><p></p><small></small></div>
+<p id="caption" aria-live="assertive"></p>
+<button id="map" type="button" aria-label="Map. Press to make it bigger or smaller" aria-pressed="false"><canvas></canvas><span></span><b id="purse" hidden></b></button>
+<nav><button class="finds" type="button">Collection</button><button id="pause" type="button" aria-label="Stop, and open the menu">Stop</button></nav>
+</body>
+</html>
