@@ -48,3 +48,8 @@ test("every cut scene is on the owner's list, opens by itself, and goes back to 
 test('time never runs backwards, or a scene would stop for good at its first moment', () => {
   assert.match(fs.readFileSync(here('src/main.js'), 'utf8'), /const raw = Math\.max\(0, now - last\) \/ 1000/);
 });
+
+test('with the hat on, the last words are yours, after his and before the dark', () => {
+  const s = fs.readFileSync(here('src/fx/taken.js'), 'utf8'), num = (src) => Object.fromEntries([...src.matchAll(/(\w+): ([\d.]+)/g)].map((m) => [m[1], +m[2]])), plain = num(/TAKEN = \{(.*?)\}/.exec(s)[1]), hatted = { ...plain, ...num(/HATTED = \{(.*?)\}/.exec(s)[1]) };
+  assert.ok(hatted.hat > plain.words + 3.4); assert.ok(hatted.dark > hatted.hat + 1.6); assert.ok(hatted.end > hatted.dark); assert.ok(!('hat' in plain)); assert.ok(fs.statSync(here('src/catacombs/files/sound/my-hat.mp3')).size > 4000);
+});

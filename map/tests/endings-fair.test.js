@@ -1,9 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MIDWAY } from '../src/world/grounds.js';
-import { SHOWS, open } from '../src/world/bustle.js';
-import { CARS, GAZEBOS, LOOP, RIDES, STATION, VANS, car, carAt, rail } from '../src/world/new-fair.js';
+import { MIDWAY, grounded } from '../src/world/grounds.js';
+import { LANES, SHOWS, STANDS, open } from '../src/world/bustle.js';
+import { MORE } from '../src/build/celebration.js';
+import { CARS, LOOP, RIDES, STATION, car, carAt, rail } from '../src/world/new-fair.js';
 
+const RUIN = grounded, OLD = /^(helter-skelter|marquee|show-wagon|fayre-arch|ticket-booth|contest-table|straw-bale)/;
+const items = (kind) => ['stall-onions', 'stall-hoopla', 'stall-teas', 'helter-skelter', 'marquee', 'show-wagon', 'ticket-booth', 'carousel', 'onion-giant', 'contest-table'].flatMap(RUIN).filter((i) => kind === 'old' || !OLD.test(i.name));
+/** All that stands at a fair: [name, s, o, r]. */
+const things = (kind) => { const S = SHOWS[kind]; return [...items(kind).map((i) => [i.name, ...MIDWAY.take(i.x, i.z), { marquee: 4.3, carousel: 5.1 }[i.name] ?? Math.min(1.7, Math.max(i.hx, i.hz))]), ...(kind === 'old' ? MORE.map(([n, s, o]) => [n, s, o, 4.6]) : []), ...STANDS[kind].map((q) => [q.name ?? 'van', q.s, q.o, q.r - 0.6]), ...['band', 'tug', 'show', 'morris', 'juggler', 'eating', 'balloon'].map((n) => [n, S[n].s, S[n].o, S[n].r]), ...S.tents.map(([s, o]) => ['tent', s, o, 2.4]), ...S.stalls.map(([n, s, o]) => [n, s, o, 1.6])]; };
 const apart = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 test('the ghost train runs on a ring: out of the left arch, past the platform, and in again by the right one', () => {
@@ -18,11 +23,22 @@ test('the cars keep to one timetable: each stops at the platform for as long, an
 
 test('there is no roller coaster, there are three more rides on the ground, and nothing stands in anything else', () => {
   assert.ok(!('coaster' in RIDES)); for (const n of ['dodgems', 'waltzer', 'octopus', 'wheel', 'flyer', 'drop']) assert.ok(RIDES[n], n);
-  const round = { wheel: 5, flyer: 9, drop: 4, waltzer: 10, octopus: 10.5, dodgems: 9 }, all = [...Object.entries(round).map(([n, r]) => [n, RIDES[n].s, RIDES[n].o, r]), ...VANS.map(([s, o]) => ['van', s, o, 1.6]), ...GAZEBOS.map(([s, o]) => ['gazebo', s, o, 1.6]), ...['band', 'show', 'juggler', 'eating'].map((n) => [n, SHOWS.modern[n].s, SHOWS.modern[n].o, SHOWS.modern[n].r])];
-  for (let i = 0; i < all.length; i++) for (let j = 0; j < i; j++) { const [a, s, o, r] = all[i], [b, S, O, R] = all[j]; assert.ok(Math.hypot(s - S, o - O) > (r + R) * 0.85, `${a} ${s},${o} and ${b} ${S},${O}`); }
+  for (const kind of ['old', 'modern']) {
+    const S = SHOWS[kind], all = things(kind); for (let i = 0; i < all.length; i++) for (let j = 0; j < i; j++) { const [a, s, o, r] = all[i], [b, R, O, q] = all[j]; if (a === b && STANDS[kind].some((k) => k.name === a)) continue; assert.ok(Math.hypot(s - R, o - O) > (r + q) * 0.9, `${kind}: ${a} ${s},${o} and ${b} ${R},${O}`); }
+    for (const line of LANES[kind]) for (const [s, o] of line) for (const [n, S_, O_, r] of all) assert.ok(Math.hypot(s - S_, o - O_) > r + 0.9, `${kind}: ${n} ${S_},${O_} stands on the way at ${s.toFixed(1)},${o.toFixed(1)}`);
+    for (const { way } of S.llamas) for (const [s, o] of way) for (const [n, S_, O_, r] of all) assert.ok(Math.hypot(s - S_, o - O_) > r + 0.4, `${kind}: ${n} ${S_},${O_} and a llama at ${s.toFixed(1)},${o.toFixed(1)}`);
+  }
+});
+
+test('the fair sprawls: no street of stalls, and everything looks its own way', () => {
+  for (const kind of ['old', 'modern']) {
+    const all = things(kind), off = all.map(([, , o]) => Math.abs(o)); assert.ok(off.filter((o) => o > 12).length > all.length * 0.45, 'much of it lies well away from the midway');
+    for (let o = -40; o < 42; o += 1) assert.ok(all.filter(([, , q]) => Math.abs(q - o) < 0.5).length <= 4, `${kind}: a row at ${o}`);
+    const ways = items(kind).filter((i) => /^stall/.test(i.name)).map((i) => Math.round(Math.atan2(i.fx, i.fz) * 4)); assert.ok(new Set(ways).size >= 6);
+  }
 });
 
 test('nobody stands in the way of the llamas, and there are some at both fairs', () => {
-  for (const kind of ['old', 'modern']) { const { llamas, still } = SHOWS[kind]; assert.ok(llamas.reduce((n, l) => n + l.n, still.length) >= 10); for (const { way } of llamas) for (const [s, o] of way) assert.ok(!open(kind, s, o)); assert.ok(open(kind, 24, 5)); }
+  for (const kind of ['old', 'modern']) { const { llamas, still } = SHOWS[kind]; assert.ok(llamas.reduce((n, l) => n + l.n, still.length) >= 10); for (const { way } of llamas) for (const [s, o] of way) assert.ok(!open(kind, s, o)); assert.ok(open(kind, 20, -5.4)); }
   const [x, z] = MIDWAY.at(33, -7), [s, o] = MIDWAY.take(x, z); assert.ok(Math.abs(s - 33) < 1e-9 && Math.abs(o + 7) < 1e-9);
 });

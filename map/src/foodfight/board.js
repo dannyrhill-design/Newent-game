@@ -25,5 +25,7 @@ export class Board {
   /** `where(id)`: that one's head on the screen, or null. */
   update(dt, where, aiming) { if (this.till > 0 && (this.till -= dt) <= 0) { this.big.classList.remove('on'); this.small.classList.remove('on'); } this.cross.classList.toggle('off', !aiming); const loud = this.till > 0 && this.big.textContent && !this.box.classList.contains('watch'); /* one thing to read at a time */ for (const [id, q] of Object.entries(this.bubbles)) { q.t -= dt; const p = q.t > 0 && !loud ? where(id) : null; q.classList.toggle('on', !!p); if (p) q.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-50%, -100%) scale(${p.k.toFixed(3)})`; } }
   mark(on) { this.cross.classList.toggle('on', on); } hit() { this.cross.classList.remove('hit'); void this.cross.offsetWidth; this.cross.classList.add('hit'); }
+  /** The best shots again: nothing to read but who did what, and that it is a replay. */
+  replay(on) { this.box.classList.toggle('replay', on); this.box.classList.remove('watch', 'done'); this.clock.dataset.twist = ''; this.tape ??= this.box.appendChild(el('div', 'ff-tape', 'Replay')); this.tape.hidden = !on; }
   dispose() { this.box.remove(); }
 }

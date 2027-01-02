@@ -38,3 +38,5 @@ trailer/frames-*/
 chapel/work/
 forsaken/work/
 cinematic/work/
+# The opening film, see cutscenes/README.md: goes straight to the website
+map/public/films/*.mp4

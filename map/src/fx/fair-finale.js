@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { NewFair } from '../build/new-fair.js';
 import { GUESTS, ROOM } from '../world/new-fair.js';
 import { CLEAR, Celebration, WORN } from '../build/celebration.js';
+import { LANES, offLane } from '../world/bustle.js';
 import { TIMES, flight } from '../world/fair-finale.js';
 import { GREEN, MIDWAY } from '../world/grounds.js';
 import { MIDDLE } from '../world/area.js';
@@ -20,7 +21,7 @@ const SPANS = [[0, 62], [27, 120], [35, 290]]; // seconds, and how far the sun's
 export class FairFinale extends Finale {
   /** `times`: as in world/fair-finale.js; `clear`: more ground without trees; `modern`: see Celebration. */
   constructor({ trees, items, base, times = TIMES, clear = [], modern = false, ...o }) {
-    super({ ...o, base, fair: false, from: { x: GREEN.x, z: GREEN.z }, trees: trees.filter((t) => [...CLEAR, ...ROOM, ...clear, { ...GREEN, r: 12 }].every((c) => Math.hypot(t.x - c.x, t.z - c.z) > c.r)), times }); this.level = this.height(GREEN.x, GREEN.z); this.fair = items.filter((i) => i.ground === 'fayre'); this.lawn();
+    super({ ...o, base, fair: false, from: { x: GREEN.x, z: GREEN.z }, trees: trees.filter((t) => [...CLEAR, ...ROOM, ...clear, { ...GREEN, r: 12 }].every((c) => Math.hypot(t.x - c.x, t.z - c.z) > c.r)), times }); this.kind = modern ? 'modern' : 'old'; this.level = this.height(GREEN.x, GREEN.z); this.fair = items.filter((i) => i.ground === 'fayre'); this.lawn();
     const { low, calm } = this, seen = []; for (let t = 0; t < 20; t += 0.4) { const q = this.way(t); if (q.y - this.level < 5) seen.push(q); } this.party = new Celebration({ base, items, height: (x, z) => this.height(x, z), low, calm, modern, free: (x, z) => seen.every((q) => Math.hypot(q.x - x, q.z - z) > 3.2) }); this.scene.add(this.party.group); if (!modern) { this.guests = new NewFair({ height: (x, z) => this.height(x, z), low, calm, only: GUESTS }); this.scene.add(this.guests.group); } this.loaded = this.party.load().catch((e) => console.warn('Nobody has come to the fair:', e)); this.span = 0; this.sinceShade = 9; this.beat = null; this.sun.shadow.normalBias = 0.05;
   }
 
@@ -35,16 +36,17 @@ export class FairFinale extends Finale {
     }));
   }
 
-  /** Mown grass with a trodden way down the middle, daisies and buttercups, and blades that stand up near where you are. */
+  /** Mown grass with trodden ways winding through it, daisies and buttercups, and blades that stand up near where you are. */
   lawn() {
     const { s0, s1, o0, o1 } = LAWN, W = s1 - s0, H = o1 - o0, k = this.low ? 14 : 30, w = Math.round(W * k), h = Math.round(H * k), X = (s) => (s - s0) * k, Y = (o) => (o - o0) * k, shown = (c) => `rgb(${c.map((v) => Math.round(255 * v ** (1 / 2.2))).join(',')})`;
     const paint = canvas(w, h, (g) => {
       g.fillStyle = shown([0.105, 0.2, 0.045]); g.fillRect(0, 0, w, h); for (let s = s0; s < s1; s += 4) { g.fillStyle = 'rgba(200, 224, 120, .09)'; g.fillRect(X(s), 0, 2 * k, h); }
       for (let i = 0; i < 2600; i++) { const r = k * (0.3 + 2.6 * noise(i, 2) ** 2), light = noise(i, 3) > 0.5; g.fillStyle = light ? `rgba(166, 196, 88, ${0.2 * noise(i, 4)})` : `rgba(46, 84, 28, ${0.24 * noise(i, 4)})`; g.beginPath(); g.ellipse(noise(i) * w, noise(i, 1) * h, r, r * 0.6, noise(i, 5) * 3, 0, 7); g.fill(); }
       const worn = (s, o, r, a) => { const c = g.createRadialGradient(X(s), Y(o), 0, X(s), Y(o), r * k); c.addColorStop(0, `rgba(196, 170, 112, ${a})`); c.addColorStop(1, 'rgba(196, 170, 112, 0)'); g.fillStyle = c; g.fillRect(X(s - r), Y(o - r), 2 * r * k, 2 * r * k); }; // trodden straw-coloured by all those feet
-      for (let i = 0; i < 260; i++) worn(-14 + 86 * noise(i, 21), 1.5 * (noise(i, 22) + noise(i, 23) - 1), 1 + 1.3 * noise(i, 24), 0.28); for (let i = 0; i < 70; i++) { const a = i * 2.4, r = 2.6 + noise(i, 25); worn(GREEN.s + Math.cos(a) * r, Math.sin(a) * r, 0.9, 0.2); }
+      for (const line of LANES[this.kind]) line.forEach(([s, o], i) => { for (let j = 0; j < 3; j++) { const q = i * 3 + j + line.length * 50; worn(s + noise(q, 21) - 0.5, o + 1.4 * (noise(q, 22) + noise(q, 23) - 1), 0.9 + 1.2 * noise(q, 24), 0.26); } }); // and where people stand about
+      for (let i = 0; i < 300; i++) { const line = LANES[this.kind][i % 4], [s, o] = line[Math.floor(noise(i, 26) * line.length)], a = noise(i, 27) * 6.3, r = 6 * noise(i, 28); worn(s + Math.cos(a) * r, o + Math.sin(a) * r, 0.6 + noise(i, 29), 0.13); } for (let i = 0; i < 70; i++) { const a = i * 2.4, r = 2.6 + noise(i, 25); worn(GREEN.s + Math.cos(a) * r, Math.sin(a) * r, 0.9, 0.2); }
       const blades = this.low ? 60000 : 240000; for (let i = 0; i < blades; i++) { const x = noise(i, 31) * w, y = noise(i, 32) * h, v = noise(i, 33), a = noise(i, 34) * 6.3, l = k * (0.05 + 0.1 * noise(i, 35)); g.strokeStyle = v > 0.55 ? 'rgba(178, 208, 92, .3)' : v > 0.2 ? 'rgba(48, 92, 28, .34)' : 'rgba(110, 140, 50, .3)'; g.lineWidth = Math.max(0.7, k * 0.02); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
-      for (let i = 0; i < (this.low ? 2500 : 9000); i++) { const s = s0 + noise(i, 41) * W, o = o0 + noise(i, 42) * H; if (Math.abs(o) < 3 && s < 74) continue; g.fillStyle = noise(i, 43) > 0.35 ? '#fbf8ee' : '#ffd92e'; g.beginPath(); g.arc(X(s), Y(o), Math.max(0.8, 0.032 * k), 0, 7); g.fill(); }
+      for (let i = 0; i < (this.low ? 2500 : 9000); i++) { const s = s0 + noise(i, 41) * W, o = o0 + noise(i, 42) * H; if (offLane(this.kind, s, o) < 2.4) continue; g.fillStyle = noise(i, 43) > 0.35 ? '#fbf8ee' : '#ffd92e'; g.beginPath(); g.arc(X(s), Y(o), Math.max(0.8, 0.032 * k), 0, 7); g.fill(); }
       g.globalCompositeOperation = 'destination-in'; const e = (LAWN.edge - 3) * k, fade = (x0, y0, x1, y1, a, b) => { const c = g.createLinearGradient(x0, y0, x1, y1); c.addColorStop(0, 'rgba(0,0,0,0)'); c.addColorStop(a, '#000'); c.addColorStop(b, '#000'); c.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = c; g.fillRect(0, 0, w, h); }; fade(0, 0, w, 0, e / w, 1 - e / w); fade(0, 0, 0, h, e / h, 1 - e / h);
     });
     const nx = Math.round(W / 1.2), nz = Math.round(H / 1.2), pos = [], uv = [], idx = []; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const s = s0 + (W * i) / nx, o = o0 + (H * j) / nz, [x, z] = MIDWAY.at(s, o); pos.push(x, this.height(x, z) + 0.05 * (1 - smooth(LAWN.edge, LAWN.edge + 3, inwards(s, o))), z); uv.push(i / nx, 1 - j / nz); if (i < nx && j < nz) { const a = j * (nx + 1) + i, b = a + nx + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); } }
@@ -53,7 +55,7 @@ export class FairFinale extends Finale {
     // tufts, thickest on the green
     const n = this.low ? 2500 : 16000, tuft = new THREE.BufferGeometry(), tp = [], tc = [], tn = []; for (let b = 0; b < 5; b++) { const a = b * 1.3, dx = Math.cos(a), dz = Math.sin(a), lean = 0.05 * (0.4 + noise(b, 9)), hi = 0.09 + 0.05 * noise(b, 8), bx = dx * 0.025, bz = dz * 0.025; tp.push(bx - dz * 0.007, 0, bz + dx * 0.007, bx + dz * 0.007, 0, bz - dx * 0.007, bx + dx * lean, hi, bz + dz * lean); tc.push(0.05, 0.11, 0.02, 0.05, 0.11, 0.02, 0.24, 0.38, 0.09); tn.push(0, 1, 0, 0, 1, 0, 0, 1, 0); }
     for (const [a, v] of [['position', tp], ['color', tc], ['normal', tn]]) tuft.setAttribute(a, new THREE.Float32BufferAttribute(v, 3)); const blades = new THREE.InstancedMesh(tuft, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), n), M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0); let c = 0;
-    for (let i = 0; c < n && i < n * 4; i++) { const near = i % 3, s = near ? GREEN.s + 26 * (noise(i, 51) - 0.42) : -8 + 104 * noise(i, 51), oo = near ? 24 * (noise(i, 52) - 0.5) : 56 * (noise(i, 52) - 0.5), ring = Math.abs(Math.hypot(s - GREEN.s, oo) - 3) < 0.9; if ((Math.abs(oo) < 2 && s < GREEN.s - 4) || (ring && noise(i, 53) < 0.8)) continue; const [x, z] = MIDWAY.at(s, oo), k = 0.7 + 0.8 * noise(i, 54); blades.setMatrixAt(c++, M.compose(new THREE.Vector3(x, this.height(x, z) - 0.01, z), q.setFromAxisAngle(up, noise(i, 55) * 6.28), new THREE.Vector3(k, k, k))); }
+    for (let i = 0; c < n && i < n * 4; i++) { const near = i % 3, s = near ? GREEN.s + 26 * (noise(i, 51) - 0.42) : -8 + 104 * noise(i, 51), oo = near ? 24 * (noise(i, 52) - 0.5) : 56 * (noise(i, 52) - 0.5), ring = Math.abs(Math.hypot(s - GREEN.s, oo) - 3) < 0.9; if (offLane(this.kind, s, oo) < 1.7 || (ring && noise(i, 53) < 0.8)) continue; const [x, z] = MIDWAY.at(s, oo), k = 0.7 + 0.8 * noise(i, 54); blades.setMatrixAt(c++, M.compose(new THREE.Vector3(x, this.height(x, z) - 0.01, z), q.setFromAxisAngle(up, noise(i, 55) * 6.28), new THREE.Vector3(k, k, k))); }
     blades.count = c; blades.receiveShadow = true; blades.frustumCulled = false; this.scene.add(blades); this.blades = blades;
   }
 

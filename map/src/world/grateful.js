@@ -46,7 +46,7 @@ export function posts({ terrain, physics, trails }) {
   for (const road of terrain.roads) if (road.name) string(road.pts, BUSY[road.name] ?? QUIET, 1.1, road.hw + (road.kerbed ? 0.9 : 0));
   for (const pts of trails) string(pts, TRAIL, 0.7, 1.1);
   for (let c = 0; c < 5; c++) for (let q = 0; q < 4; q++) { const [x, z] = crossing(c, q), a = r.range(0, 6.28); put(x + Math.sin(a) * 0.55, z + Math.cos(a) * 0.55, a + Math.PI); } // the lanes of the Shambles
-  for (let s = 4; s < 76; s += 3) { const o = (r.chance(0.5) ? 1 : -1) * r.range(1.2, 3.4), [x, z] = MIDWAY.at(s, o); put(x, z, r.range(0, 6.28)); } // the fair
+  for (let s = 4; s < 76; s += 2) { const o = (r.chance(0.5) ? 1 : -1) * r.range(1.2, s < 50 ? 19 : 8), [x, z] = MIDWAY.at(s, o); put(x, z, r.range(0, 6.28)); } // the fair
   return out;
 }
 

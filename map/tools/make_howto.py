@@ -9,10 +9,11 @@ import base64, json, os, subprocess, sys, tempfile
 import numpy as np, onnx, soundfile as sf
 from scipy.signal import butter, sosfiltfilt
 from kokoro_onnx import Kokoro
+from tell import plan
 
 MIX, SPEED, LOWER = {'bm_lewis': .65, 'bm_fable': .35}, .9, 1.05   # who he is made of; how fast; how much deeper (and slower) than they speak
 EARLY = .1   # seconds: the model's word times came out this late when checked against a speech aligner (pocketsphinx)
-SENTENCE, CLAUSE = .42, .1          # seconds of rest added after a full stop, and after a comma
+CLAUSE, REST = .08, 1.45          # seconds of rest added after a comma; how long his rests between sentences are beside other people's (tell.py)
 WOBBLE, QUAVER, SHAKE = .0045, .07, 5.1   # how far his pitch and his loudness waver, and how many times a second
 FS = 24000
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -64,8 +65,11 @@ def old(x, rng):
 if __name__ == '__main__':
     models = sys.argv[1]; k = Kokoro(timed(models), f'{models}/voices-v1.0.bin'); voice = sum(k.get_voice_style(v) * w for v, w in MIX.items()).astype(np.float32); rng = np.random.default_rng(5); takes = []; total = 0
     for line in json.load(open(f'{HERE}/src/howto.json')):
-        x, fs, spoken = k.create_timed(line['text'], voice=voice, speed=SPEED, lang='en-gb', sentence_pause=SENTENCE, clause_pause=CLAUSE); assert fs == FS
-        words = [round(max(0, t * LOWER - EARLY), 2) for t in starts(k, line['text'], spoken)]; assert words == sorted(words); y = old(np.r_[x.astype(float), np.zeros(FS // 5)], rng); total += len(y) / FS
+        out, words, at = [], [], 0.   # told, not read out: every sentence at a pace of its own
+        for s, fast, rest in plan(line['text'], REST):
+            x, fs, spoken = k.create_timed(s, voice=voice, speed=SPEED * fast, lang='en-gb', sentence_pause=0, clause_pause=CLAUSE); assert fs == FS
+            words += [round(max(0, (at + t) * LOWER - EARLY), 2) for t in starts(k, s, spoken)]; out += [x.astype(float), np.zeros(int(rest * FS))]; at += (len(x) + len(out[-1])) / FS
+        assert words == sorted(words) and len(words) == len(line['text'].split()); y = old(np.r_[np.concatenate(out), np.zeros(FS // 5)], rng); total += len(y) / FS
         with tempfile.TemporaryDirectory() as tmp:
             sf.write(f'{tmp}/a.wav', y, FS, subtype='PCM_16'); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', f'{tmp}/a.wav', '-ac', '1', '-b:a', '56k', f'{tmp}/a.mp3'], check=True)
             takes.append(dict(says=line['text'], words=words, long=round(len(y) / FS, 2), data=base64.b64encode(open(f'{tmp}/a.mp3', 'rb').read()).decode()))

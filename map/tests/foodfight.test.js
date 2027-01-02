@@ -5,6 +5,8 @@ import { Physics } from '../src/world/physics.js';
 import { rng } from '../src/world/rng.js';
 import { FLAT, HALL, STARTS, TABLES } from '../src/foodfight/hall.js';
 import { FIGHTERS, FOOD, Match, RULES, TOUCH } from '../src/foodfight/rules.js';
+import { HallSounds, REEL } from '../src/foodfight/sounds.js';
+import { Clip, REPLAY, Recorder, caption, direct, when } from '../src/foodfight/replay.js';
 import { OUCH, SAYS } from '../src/foodfight/says.js';
 import { CHANGES, LORD, TWISTS, atLord } from '../src/foodfight/twists.js';
 
@@ -78,4 +80,22 @@ test('no winner after five rounds: sudden death, which cannot be drawn and wins 
 });
 test('whoever is hit says something new each time, in a bubble and not aloud; and the strobe is slow', () => {
   for (const id of ['horse', 'lips', 'event', 'blob']) { assert.ok(OUCH[id].length >= 10); assert.equal(new Set(OUCH[id]).size, OUCH[id].length); assert.ok(OUCH[id].every((l) => l.length < 60)); } assert.ok(!Object.keys(SAYS).some((id) => /hit/.test(id))); const src = fs.readFileSync(new URL('../src/foodfight/index.js', import.meta.url), 'utf8'); assert.ok(+src.match(/STROBE = ([\d.]+)/)[1] < 1.5); assert.match(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), /Warning: flashing lights/);
+});
+
+test('the replay has its own music, and the drop comes as the first shot hits', () => {
+  assert.ok(Math.abs(when(REEL)) < 1e-6); assert.ok(fs.existsSync(new URL('../public/foodfight/replay.mp3', import.meta.url)));
+  const el = (plays) => ({ paused: true, currentTime: 0, play() { if (!plays) return Promise.reject(new Error('no')); this.paused = false; return Promise.resolve(); }, pause() { this.paused = true; } }), hall = (plays) => { const h = Object.create(HallSounds.prototype); h.track = h.record = el(true); h.track.paused = false; h.reel = el(plays); return h; };
+  const a = hall(true), b = hall(false); a.cue(); b.cue(); return new Promise((r) => setTimeout(r, 5)).then(() => { assert.equal(a.track, a.reel); assert.ok(a.record.paused && !a.reel.paused); a.reel.currentTime = 3; a.drop(); assert.equal(a.reel.currentTime, REEL); assert.equal(b.track, b.record); assert.ok(!b.record.paused, 'his record goes on if it will not play'); });
+});
+test('the replay: five moments at most, yours first among equals, four seconds each, and nobody in them stands where they never stood', () => {
+  const rec = new Recorder(), r = rng(11), m = new Match(new Physics(FLAT), { random: () => r(), on: (what, o) => { if (!rec) return; if (what === 'hit') rec.event('hit', o); if (what === 'blocked') rec.event('blocked', { p: o.p, who: m.get('blob') }); if (what === 'lord') rec.event('lord', { p: o }); } }); rec.round = 1;
+  const seen = []; for (let t = 0; t < 120; t += 1 / 30) { m.update(1 / 30); if (m.phase === 'play') { rec.note(1 / 30, m); seen.push([rec.t, ...m.all.map((f) => [f.x, f.z])]); } } rec.close(); const best = rec.best(); assert.ok(rec.kept.length <= REPLAY.keep); assert.equal(best.length, REPLAY.clips); for (let i = 1; i < best.length; i++) assert.ok(best[i].good >= best[i - 1].good, 'the best last');
+  for (const a of best) for (const b of best) if (a !== b) assert.ok(Math.abs(a.t - b.t) >= REPLAY.before * 0.9); assert.ok(best.every((c) => c.film.byteLength < 45000), 'and it is small');
+  const clips = best.map((c) => new Clip(c)), views = direct(clips, { clear: (a, b) => m.physics.lineOfSight(a, b), solid: (x, y, z) => m.solid(x, y, z) }); assert.equal(new Set(views.map((v) => v.name)).size, 5, 'five different places');
+  for (const [i, c] of clips.entries()) {
+    for (let s = 0; s <= REPLAY.long; s += 0.05) { const t = when(s); c.read(t); const { at, to, fov } = views[i].look(t); for (const v of [at.x, at.y, at.z, to.x, to.y, to.z, fov]) assert.ok(Number.isFinite(v)); assert.ok(Math.abs(at.x) < HALL.hx && Math.abs(at.z) < HALL.hz && at.y > 0.2); c.read(t); const real = seen.reduce((a, b) => (Math.abs(b[0] - c.t - t) < Math.abs(a[0] - c.t - t) ? b : a)); if (t > c.first && t < c.last) c.all.forEach((f, k) => assert.ok(Math.hypot(f.x - real[k + 1][0], f.z - real[k + 1][1]) < 0.75)); }
+    if (c.what === 'hit') { c.read(-0.1); assert.equal(c.get(c.who).down, 0); c.read(0.2); assert.ok(c.get(c.who).down > 0, 'they fall when they are hit'); } assert.ok(caption(c, { you: 'You', horse: 'Bad Horse', lips: 'Liver Lips', event: 'The Event', blob: 'Blobber' }).length > 10);
+  }
+  const far = { x0: 0, z0: 0, x: 9, y: 1, z: 0, n: 1, food: 'pie' }, a = new Recorder(); a.event('hit', { p: far, by: m.you, who: m.get('lips') }); a.event('hit', { p: far, by: m.get('horse'), who: m.get('lips') }); assert.ok(a.waiting[0].good > a.waiting[1].good);
+  assert.ok(Math.abs(when(0) + REPLAY.before) < 1e-9); assert.ok(when(REPLAY.long) <= REPLAY.after + 0.05 && when(REPLAY.long) > 0.6); for (let s = 0; s < 4; s += 0.01) assert.ok(when(s + 0.01) > when(s));
 });

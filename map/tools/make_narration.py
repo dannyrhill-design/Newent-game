@@ -12,6 +12,7 @@ from scipy.signal import fftconvolve, resample
 from kokoro_onnx import Kokoro
 from make_opening import LOWER, VOICE, WHISPERER, cut, level, speak
 from make_whispers import FS, hall
+from tell import plan
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 TAIL = 2.2   # seconds of echo after the last word
@@ -24,7 +25,10 @@ LEANS = {'Somewhere strange.': ('sˌʌmweə stɹˈeɪːndʒ.', .82, 1.45)}
 
 def line(k, rng, text, scene):
     said, slow, lean = LEANS.get(text, (text, 1, 1)); speed = SPEED[scene] * slow; own = text in LEANS
-    x = speak(k, said, VOICE, speed * LOWER, own); x = resample(x, int(len(x) * LOWER)); w = resample(speak(k, said, WHISPERER, speed, own), len(x))
+    parts = []   # every sentence at a pace of its own, and no two rests alike (tell.py)
+    for s, fast, rest in [(said, 1., 0.)] if own else plan(said, 1.3):
+        x = speak(k, s, VOICE, speed * fast * LOWER, own); x = resample(x, int(len(x) * LOWER)); parts.append([x, resample(speak(k, s, WHISPERER, speed * fast, own), len(x)), np.zeros(int(rest * FS))])
+    x, w = (np.concatenate([q for p in parts for q in (p[i], p[2])]) for i in (0, 1))
     if own: x = level(x * np.interp(np.linspace(0, 1, len(x)), [0, .38, .5, 1], [1, 1, lean, lean]))
     x = x + UNDER.get(scene, WARM_UNDER) * level(cut(w, 900, 'highpass')); n = len(x); dry = np.r_[x, np.zeros(int(TAIL * FS))]; both = []
     for _ in range(2):   # each ear gets its own room
