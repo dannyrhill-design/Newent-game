@@ -783,6 +783,7 @@ async function start() {
     if (/^death/.test(id)) return takeMe(''); if (id === 'glass') return takeMe('', behind); if (id === 'token') return behold();
     if (p) { trials.win(p); await till(() => trials.blooming === null); return goBack(); }
     if (id === 'taco') { const room_ = doors.list.find((q) => q.id === 'kebab'); doors.inside = room_; swap(room_); contend(); await till(() => foodFight.on && !foodFight.welcoming && foodFight.t > 2.5); return goBack(); }
+    if (id === 'sudden') { await foodFight.prepare(); await till(() => foodFight.finale()); return goBack(); }
     prepareSpeech(id === 'jig' ? SPEECHES['how-are-you'][0] : foresee()); meeting.begin(false); meeting.dances = id === 'jig' && !!jig.ready; if (meeting.dances) tune.load(); ui.meeting(true); sound.music?.duck?.(true);
   };
   /** Every house, tree and lamp, for the snow globe and for the last scene. */
