@@ -8,7 +8,7 @@ def pick(L): bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) f
 def fbx(L, name): pick(L); bpy.ops.export_scene.fbx(filepath=f'{OUT}/{name}.fbx', use_selection=True, object_types={'MESH'}, use_mesh_modifiers=True, mesh_smooth_type='FACE', add_leaf_bones=False, bake_anim=False); print(name, os.path.getsize(f'{OUT}/{name}.fbx') // 1000, 'kB', flush=True)
 if WHAT == 'hair':
     f = r.build(('hair',)); b = f.body; b.modifiers['sub'].levels = b.modifiers['sub'].render_levels = 1; b.name = 'Body guide'; fbx([b], 'body-guide')
-    for a, n in (('Chest hair', 'hair-chest-stomach'), ('Arm hair', 'hair-forearms'), ('Armpit hair', 'hair-armpits'), ('Down', 'hair-fine-down')):
+    for a, n in (('Chest hair', 'hair-chest-stomach'), ('Arm hair', 'hair-forearms'), ('Arm down', 'hair-forearms-fine'), ('Armpit hair', 'hair-armpits'), ('Down', 'hair-fine-down')):
         o = bpy.data.objects[a]; pick([o]); bpy.ops.wm.alembic_export(filepath=f'{OUT}/{n}.abc', selected=True, start=1, end=1, export_hair=True, export_particles=False, global_scale=1.); print(n, len(o.data.curves), 'hairs', os.path.getsize(f'{OUT}/{n}.abc') // 1000, 'kB', flush=True)
 else:
     r.build(('trousers',)); c = bpy.data.objects['Trousers']; cloth = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.split('.')[0] in ('Trousers', 'Waistband', 'Fly edge')]; lace = [o for o in bpy.data.objects if o.name.split('.')[0] in ('Lace', 'Bow', 'Lace end', 'Stitch', 'Seam', 'Torus')]

@@ -137,14 +137,23 @@ def hair(f):
     w1, w2 = .012 * wave(v, 38, 61), .014 * wave(v, 30, 62); low = ty - .020 + .016 * g_(X, .030) + .30 * np.maximum(0, X - tx); over = Y - low + .5 * w1
     chest = ss(-.010, .020, over) * ss(ky + .035, ky - .055, Y + w1 + .10 * X) ** 1.2 * ss(tx + .078, tx - .005, X + w2) ** 1.2 * fr; chest = chest * (.74 + .20 * g_(X + .5 * w2, .045) * ss(ky, ky - .06, Y) + .40 * g_(over - .020, .020) + .25 * g_(far - .020, .012)) * ss(.006, .0125, far) * (1 + .28 * wave(v, 55, 21))
     wide = np.interp(Y, [ny - .10, ny, ny + .05, ny + .12, ty - .02], [.050, .030, .016, .010, .012]); mid = ss(ty + .02, ty - .01, Y) * g_(X + .4 * w1, wide) * fr * (.75 + .3 * wave(v, 60, 22)) + .07 * ss(ty, ty - .05, Y) * ss(.13, .05, X) * fr; armpit = ss(.050, .026, pit); fore = arm('lowerarm01', 'lowerarm02') * ss(.9, .6, arm('wrist')); up_ = arm('upperarm02') * .18
+    # the arms of an average man: about 35 roots to the square centimetre of forearm (Gilbert and others, 2017, doi 10.1038/s41598-017-02308-9; mean of 35.5, give or take 10), part of them strong hairs, the rest fine. Most on
+    # the back and outside, more towards the wrist; the inside nearly bare; a few on the back of the hand and the first finger bones; the upper arm only down
+    G = f.bv; along = np.zeros(len(v)); inner = np.zeros(len(v)); ROUND = np.zeros((len(v), 3)); DOWN = np.zeros((len(v), 3))
+    for s_ in 'LR':
+        K = lambda b: np.array(f.rig.J(f'{b}.{s_}')); a_ = f.rig.h[s_]; EL, WR, ax, palm = K('lowerarm01'), K('wrist'), a_['l'], a_['hn']; us = (G[:, 0] > 0) == (EL[0] > 0); h = (G - EL) @ ax; rad = unit(G - EL - h[:, None] * ax)
+        bend = np.cross(a_['n'], ax); bend /= np.linalg.norm(bend); u_ = h / a_['Ll']; c_ = np.clip(u_, 0, 1)[:, None]; fl = unit(bend * (1 - c_) + palm * c_); ul = -a_['ac']   # the inside: where the forearm folds to at the elbow, the palm at the wrist; `ul`: towards the little finger
+        along[us] = u_[us]; inner[us] = (rad * fl).sum(1)[us]; side = ul - rad * (rad @ ul)[:, None]; ROUND[us] = side[us]; DOWN[us] = ax
+    back = ss(.45, -.35, inner + .12 * wave(G, 40, 91)); fore_ = arm('lowerarm01', 'lowerarm02') ; hand_ = arm('wrist') * ss(.2, -.5, inner) * ss(1.45, 1.05, along); finger_ = arm('finger2-1', 'finger3-1', 'finger4-1', 'finger5-1') * ss(.0, -.6, inner)
+    strong = (fore_ * (.10 + .90 * back) * np.interp(along, [-.1, .1, .5, .9, 1.05], [.25, .55, .9, 1.15, .9]) + .32 * hand_ + .12 * finger_ + .05 * arm('upperarm02') * ss(-.35, -.05, along)) * (.72 + .28 * patch); fine = fore_ * (.45 + .55 * back) + .35 * hand_ + .16 * arm('upperarm02')
     swirl = lambda q_: .75 * wave(q_, 26, 71) + .45 * wave(q_, 70, 72)
     trunk = f.bW[:, [IX[b] for b in ('spine01', 'spine02', 'spine03', 'spine04', 'spine05', 'hips')]].sum(1)
-    for nm, dens, lo, turn, rr, lay in (('Chest hair', chest * 5.75e5 + mid * 5.25e5, .029, 1.25, .000047, .36), ('Armpit hair', armpit * 2.2e5 * (1 + .3 * patch), .031, .6, .000050, .5), ('Arm hair', (fore * 1.3e5 + up_ * 1.9e4) * (.6 + .4 * patch), .015, .3, .000030, .30), ('Down', trunk * 1.2e4 * ss(.95, 1.0, Y), .007, .2, .000020, .3)):
+    for nm, dens, lo, turn, rr, lay in (('Chest hair', chest * 5.75e5 + mid * 5.25e5, .029, 1.25, .000047, .36), ('Armpit hair', armpit * 2.2e5 * (1 + .3 * patch), .031, .6, .000050, .5), ('Arm hair', strong * 3.0e5, .021, .5, .000036, .28), ('Arm down', fine * 1.3e5, .0085, .25, .000016, .30), ('Down', trunk * 1.2e4 * ss(.95, 1.0, Y), .007, .2, .000020, .3)):
         p, n, pp, pn, W = S.roots(np.maximum(dens, 0) * q)
         if nm == 'Armpit hair': ok = p[:, 1] - f.rig.J('upperarm01.L')[1] > -.118 + .010 * rng.uniform(-1, 1, len(p)) ** 3 + .004 * wave(p, 160, 74); p, n, pp, pn, W = p[ok], n[ok], pp[ok], pn[ok], W[ok]   # only in the hollow, not down his side (Danny)
         if nm in ('Chest hair', 'Down'): a = np.interp(p[:, 1], [ny, ty - .03, ty + .02, ty + .09, ky], [-1.35, -1.25, -.55, .05, .45]) + swirl(p); w = np.stack([-np.tanh((p[:, 0] + .012 * wave(p, 40, 73)) / .055) * np.cos(a), np.sin(a), np.zeros(len(p))], 1)   # from the sides to the middle, up towards the neck, down below the chest, in swirls
         elif nm == 'Armpit hair': w = np.tile([0, -1., .35], (len(p), 1))
-        else: s_ = np.sign(p[:, 0]); w = np.stack([s_ * .55, np.full(len(p), -.75), np.full(len(p), -.35)], 1)
+        else: j = cKDTree(f.bv).query(p)[1]; w = DOWN[j] * .80 + ROUND[j] * (.75 + .5 * wave(p, 22, 92))[:, None]
         M = np.einsum('vb,bij->vij', W, f.R); w = np.einsum('vij,vj->vi', M, unit(w)); w = unit(w - pn * (w * pn).sum(1)[:, None]) + .35 * rng.normal(size=(len(p), 3)); g = np.array([0, -1., 0]) * (.55 if nm == 'Armpit hair' else .12); ln = lo * rng.uniform(.45, 1.2, len(p)); P = grow(pp, pn, pn * lay + w * .8, ln, lambda q_, u, d, w=w, pn=pn, g=g: d * .8 + unit(w + pn * .10 + g) * .2, 9); P = clump(P, pp, 5, .28, 6); P = frizz(P, lo * .11, turn, 7); strands(nm, P, rr, bodym); nh += len(P)
     print('HAIRS', nh, flush=True)
 # ---------------------------------------------------------------- trousers
