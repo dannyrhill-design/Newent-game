@@ -15,7 +15,7 @@ export { LINE, railY };
 const inside = (pts, x, z) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [ax, az] = pts[i], [bx, bz] = pts[j]; if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) c = !c; } return c; };
 
 /** A strip of ground laid out along a line: `at(s, o)` is s metres along it and o to its left. */
-function along([ax, az], [bx, bz]) { const l = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / l, dz = (bz - az) / l; return { dx, dz, at: (s, o = 0) => [ax + dx * s + dz * o, az + dz * s - dx * o], left: [dz, -dx], right: [-dz, dx], on: [dx, dz], back: [-dx, -dz] }; }
+function along([ax, az], [bx, bz]) { const l = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / l, dz = (bz - az) / l; return { dx, dz, at: (s, o = 0) => [ax + dx * s + dz * o, az + dz * s - dx * o], take: (x, z) => [(x - ax) * dx + (z - az) * dz, (x - ax) * dz - (z - az) * dx], left: [dz, -dx], right: [-dz, dx], on: [dx, dz], back: [-dx, -dz] }; }
 export const MIDWAY = along([84, -345], [160, -335]), BANK = along(LAKE.put(70, -285), LAKE.put(165, -335));
 
 /** The two fields of scarecrows, moved in from the far end of Court Road: from where their plots are mapped to where they are here. */
@@ -53,20 +53,20 @@ const SIZES = {
   carousel: { hx: 5.1, hz: 5.1, h: 7.8, solid: 'round' }, 'helter-skelter': box(1.75, 1.75, 11), 'fayre-arch': { hx: 3.4, hz: 0.6, h: 4.6, solid: 'posts', posts: [[-2.85, 0], [2.85, 0]], post: 0.55 }, 'show-wagon': box(2.5, 1.1, 3.3), 'stall-onions': box(1.6, 1.05, 2.9), 'stall-hoopla': box(1.6, 1.05, 2.9), 'stall-teas': box(1.6, 1.05, 2.9), marquee: box(5, 3.5, 3.6),
   'ticket-booth': box(0.65, 0.65, 2.6), 'onion-giant': box(1, 1, 2.8), 'onion-heap': box(0.75, 0.55, 0.8, { low: true }), 'contest-table': box(1.3, 0.4, 0.78, { low: true }), 'fayre-bench': box(1.1, 0.16, 0.46, { low: true }), 'straw-bale': box(0.5, 0.25, 0.46, { low: true }), 'fayre-lamp': { hx: 0.1, hz: 0.1, h: 3.6, solid: 'box', thin: true }, bunting: thing(3, 0.05, 0.6), 'onion-string': thing(0.12, 0.12, 0.8),
   'mews-hut': { hx: 3.2, hz: 2.25, h: 3.6, solid: 'walls', tall: 2.45, walls: [[-1.75, 1.95, 1.2, 0.07], [1.95, 1.95, 1, 0.07], [0, -1.95, 2.95, 0.07], [-2.95, 0, 0.07, 1.95], [2.95, 0, 0.07, 1.95], [1.7, 0.35, 0.28, 0.75]] }, 'aviary-row': box(4.6, 1.55, 2.8, { thin: true }), aviary: box(1.55, 1.55, 2.8, { thin: true }), 'arena-bench': box(2, 0.75, 1.1, { low: true }), 'mews-sign': box(1.1, 0.12, 2.3, { thin: true }),
-  'perch-block': { ...box(0.2, 0.2, 1), thin: true }, 'perch-bow': thing(0.45, 0.06, 0.6), 'perch-stump': { ...box(0.26, 0.26, 0.72), low: true }, roost: thing(0.1, 0.1, 1.5), 'nest-box': thing(0.2, 0.2, 0.4),
+  'perch-block': { ...box(0.2, 0.2, 1), thin: true }, 'perch-bow': thing(0.45, 0.06, 0.6), 'perch-stump': { ...box(0.26, 0.26, 0.72), low: true }, roost: thing(0.1, 0.1, 1.5), 'nest-box': thing(0.2, 0.2, 0.4), 'red-grave': { ...box(0.56, 0.22, 1.8), thin: true },
   'scarecrow-pole': { ...box(0.08, 0.08, 2.1), thin: true }, crow: thing(0.1, 0.1, 0.3), 'halt-shelter': { hx: 2.92, hz: 1.45, h: 3.1, solid: 'walls', tall: 2.2, walls: [[0, -1.12, 2.6, 0.05], [-2.6, 0, 0.05, 1.15], [2.6, 0, 0.05, 1.15], [-1.95, 1.12, 0.65, 0.05], [1.95, 1.12, 0.65, 0.05]] }, 'halt-sign': { ...box(1.52, 0.1, 2.4), thin: true }, 'halt-lamp': { ...box(0.1, 0.1, 3), thin: true }, 'halt-bench': box(0.9, 0.28, 0.85, { low: true }), 'halt-signal': { ...box(0.18, 0.18, 6), thin: true }, 'milk-churns': box(0.45, 0.4, 0.75, { low: true }), 'luggage-trolley': box(0.85, 0.36, 0.9, { low: true }), 'crossing-gate': { ...box(2.1, 0.1, 1.3), thin: true }, 'telegraph-pole': { ...box(0.14, 0.14, 7), thin: true },
   track: thing(2, 5, 0.1), 'halt-platform': thing(3, 1.5, 0.95), 'halt-ramp': thing(1.5, 1.5, 0.95), 'tunnel-mouth': { hx: 4.5, hz: 1.5, h: 6.5, solid: 'tunnel' },
 };
 
 function layout() {
   const list = [], put = (ground, name, [x, z], f, o = {}) => { const l = Math.hypot(...f); list.push({ ground, name, x, z, fx: f[0] / l, fz: f[1] / l, ...SIZES[name], ...o }); return list.at(-1); }, r = rng(1298);
-  { // --- the fayre: stalls either side of the old path, the carousel in the middle of it all
-    const { at, left, right, on, back } = MIDWAY, F = (n, s, o, f, q) => put('fayre', n, at(s, o), f, q);
-    F('fayre-arch', 1, 0, back); F('fayre-arch', 67, 0, on); F('ticket-booth', 5, 4.4, right); F('carousel', 27, -13.5, left); F('helter-skelter', 26, 20, right); F('marquee', 35.6, 17, right); F('onion-giant', 45, 10.5, right); F('show-wagon', 9, -13, left); F('show-wagon', 41, -18, [left[0] + on[0], left[1] + on[1]]);
-    F('stall-onions', 12, 5.2, right); F('stall-hoopla', 18.5, 5.4, right); F('stall-teas', 31, 5.8, right); F('stall-hoopla', 9.4, -5.2, left); F('stall-onions', 40, -6, left); F('stall-teas', 47.5, -5.6, left); F('stall-hoopla', 54, 5, right); F('stall-onions', 56, -5.2, left);
-    F('onion-heap', 15.3, 5, right); F('onion-heap', 36, -5, left); F('onion-heap', 43, 8, right); F('onion-heap', 59.5, -4.6, left); F('onion-heap', 47.6, 12.4, on); F('contest-table', 24.6, 5.8, right); F('contest-table', 14, 13, on); F('contest-table', 39, 9.8, right); F('onion-heap', 13.8, 10.3, on);
-    F('fayre-bench', 35, -7.6, [-1, -0.6]); F('fayre-bench', 21.4, 12.8, left); F('fayre-bench', 34.5, 9.6, left); F('fayre-bench', 50.4, -8.6, back); for (const [s, o] of [[17, 12], [18.2, 12.4], [21.8, 5.2], [28.2, 12.2], [48, 9.4], [33.6, -16.5], [3, -9], [61, 5], [43.6, -5.2], [6, -4.6], [50.5, 5.6]]) F('straw-bale', s, o, [r.range(-1, 1), r.range(-1, 1)]);
-    const posts = [2.5, 14.5, 25, 35.5, 46, 57, 65].map((s, i) => F('fayre-lamp', s, i % 2 ? 2.9 : -2.9, i % 2 ? right : left, { lit: i % 3 !== 1 }));
+  { // --- the fayre: nothing in rows. The old path goes through the middle of it; to the north the stalls stand about the carousel, to the south round a hollow where the onions were judged, and the rest has sprawled over the field. Each thing looks at a spot, `to`
+    const { at } = MIDWAY, F = (n, s, o, to, q) => { const [x, z] = at(s, o), [X, Z] = at(...to); return put('fayre', n, [x, z], [X - x, Z - z], q); }, ROUND = [21, 12.5], HOLLOW = [16, -12];
+    F('fayre-arch', 1, 0, [0, 0]); F('fayre-arch', 67, 0, [68, 0]); F('ticket-booth', 4.6, 5.2, [3, 0]); F('carousel', ...ROUND, [17, 3]); F('helter-skelter', 39, -15.5, [35, -8]); F('marquee', 39.6, 14.6, [36, 6]); F('onion-giant', 34, 8.9, [32, 4]); F('show-wagon', 2.5, -14.5, [9, -11]); F('show-wagon', 32.5, -20, [36, -12]);
+    F('stall-hoopla', 9.4, 7, ROUND); F('stall-onions', 9.6, 17.6, ROUND); F('stall-hoopla', 31.6, 19.4, [25, 15]); F('stall-teas', 26, 4.4, [25, -3]); F('stall-onions', 8, -7.6, HOLLOW); F('stall-teas', 10, -18.8, HOLLOW); F('stall-hoopla', 23.6, -15, HOLLOW); F('stall-onions', 32, -9.6, [34, -4]); F('stall-hoopla', 48.5, -10.4, [43, -6]); F('stall-teas', 52.2, 6.2, [50, 0]); F('stall-onions', 58.4, -5.8, [55, -1]);
+    for (const [s, o, to] of [[8.8, 10.2, ROUND], [12, 20.4, ROUND], [5.8, -10.6, HOLLOW], [34.6, -10.8, [34, -4]], [45.6, -12.4, [43, -6]], [30.2, 4.7, [30, 0]], [55.4, 7.2, [54, 2]], [61, -7.4, [57, -2]], [20.6, -16.8, HOLLOW]]) F('onion-heap', s, o, to); F('contest-table', 15.6, -13.2, [14, -8]); F('contest-table', 18.8, -9.4, [15, -12]); F('contest-table', 56, 8.6, [54, 13]);
+    F('fayre-bench', 17.4, 3.2, [19, 8]); F('fayre-bench', 24.4, -8.6, HOLLOW); F('fayre-bench', 43.4, 7.9, [45, 4]); F('fayre-bench', 53, -7.4, [51, -1]); for (const [s, o] of [[14.4, -15.6], [18, -14.6], [16.4, -8.9], [21, -11.9], [4.6, -9.4], [36.2, -10.9], [43, -13.6], [60.6, 5.6], [55.8, -9], [24.6, 22.6], [7, 13.4]]) F('straw-bale', s, o, [s + r.range(-1, 1), o + r.range(-1, 1)]);
+    const posts = [[3.4, -3.6], [13, 2.9], [22, -4.6], [33, 4.9], [43, -3.8], [49.4, 4.4], [62, -3.2]].map(([s, o], i) => F('fayre-lamp', s, o, [s, 0], { lit: i % 3 !== 1 }));
     // flags from lamp to lamp across the path, each run made of as many lengths as it needs
     for (let i = 1; i < posts.length; i++) { const p = posts[i - 1], q = posts[i], dx = q.x - p.x, dz = q.z - p.z, n = Math.max(1, Math.round(Math.hypot(dx, dz) / 6)); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; put('fayre', 'bunting', [p.x + dx * t, p.z + dz * t], [-dz, dx], { from: [p.x, p.z], to: [q.x, q.z], t, up: 3.3, stretch: Math.hypot(dx, dz) / n / 6 }); } }
   }
@@ -79,6 +79,7 @@ function layout() {
     // some never left their cages
     const roost = (c, u, owl) => list.push({ ground: 'mews', name: 'roost', x: c.x + c.fz * u - c.fx * 0.23, z: c.z - c.fx * u - c.fz * 0.23, fx: c.fx, fz: c.fz, ...SIZES.roost, owl }); roost(cages[0], -3, 'barn'); roost(cages[0], 3, 'grey'); roost(cages[1], 0, 'tawny'); roost(cages[1], 3, 'snowy'); roost(single[1], 0, 'eagle');
     M('nest-box', 57.5, 17, right); M('nest-box', 30.6, 9.8, on); M('nest-box', 81, 13, left);
+    M('red-grave', 88, 17.4); // the grave of the Vile One, in the quiet behind the last of the cages; it looks at their backs (build/church.js draws it)
   }
   { // --- the plots: each has the pole it was put up on
     const face = (p, q) => [q[0] - p[0], q[1] - p[1]];

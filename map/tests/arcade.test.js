@@ -13,7 +13,9 @@ test('every arcade tune keeps time and only uses notes there are', () => {
 test('the arcade machines are silent, not broken, without a sound card', () => {
   const s = new Synth(null); s.play(songs.beast); s.tick(); s.sfx('roar'); s.drone('engine')(80, 0.1); s.close();
 });
-import { Reels, REELS, STRIP, KINDS, SPINS, ODDS, RED } from '../src/arcade/reels.js';
+import { Reels, REELS, STRIP, KINDS, SPINS } from '../src/arcade/reels.js';
+import { TUNING } from '../src/tuning.js';
+const ODDS = TUNING.coinOdds, RED = TUNING.redOdds;
 import { registerHooks } from 'node:module';
 import { Purse } from '../src/purse.js';
 import { rng } from '../src/world/rng.js';

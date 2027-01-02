@@ -55,7 +55,7 @@ const KNOWN = [
   { name: 'Cleeve House', at: [-127.6, -220.8], kind: 'old', set: { storeys: 2, wall: 'brick', roof: 'slate', paint: [1, 0.74, 0.66], windows: 6, ground: 'wbwdbw', dormers: 3, tall: 0.5, sideWindows: true, trim: PALE, lintel: null } },
   { name: 'Ivy House', at: [-212.4, -320.7], kind: 'old', set: { storeys: 2, wall: 'brick', roof: 'clay', paint: [1.05, 0.8, 0.7], windows: 3, ground: 'wdw', steps: true, trim: PALE, lintel: null, ivy: 0.5, label: 'IVY HOUSE' } },
   { name: 'Town House', at: [275.5, -60.9], kind: 'old', set: { storeys: 2, wall: 'brick', roof: 'slate', paint: [1.05, 0.8, 0.7], hipped: true, windows: 3, ground: 'wdw', keystones: true, trim: PALE, lintel: PALE } },
-  { name: 'Kebab house', at: [61.8, -9.5], kind: 'old', set: { storeys: 2, wall: 'brick', roof: 'slate', paint: [1, 0.8, 0.72], windows: 3, ground: 'wdwdw', lintel: [0.2, 0.2, 0.22], trim: [0.3, 0.1, 0.1] } },
+  { name: 'Newent Kebab House', at: [61.8, -9.5], kind: 'old', set: { storeys: 2, wall: 'brick', roof: 'slate', paint: [1, 0.8, 0.72], windows: 3, ground: 'wdwdw', lintel: [0.2, 0.2, 0.22], trim: [0.3, 0.1, 0.1] } },
   { name: 'Nicholson House', at: [-34.2, -116.6], kind: 'court' },
   { name: '32 Culver Street', at: [-82, 78], kind: 'old', set: { storeys: 2, wall: 'plaster', roof: 'clay', dormers: 1, windows: 2 } },
   { name: '50 and 52 Culver Street', at: [-89.8, 144.3], kind: 'old', set: { storeys: 2, wall: 'timber', roof: 'slate', paint: [1.02, 0.74, 0.8], windows: 2, ground: 'wdw', tall: 0.4 } },
@@ -278,7 +278,7 @@ export function town(data, terrain, physics) {
   out.cars = out.cars.filter((c) => { if ([-2, 0, 2].some((q) => onLine(c.x + Math.sin(c.a) * q, c.z + Math.cos(c.a) * q))) return false; const y = terrain.height(c.x, c.z); chunk(c.x, c.z).cars.push(c); physics.addBox({ x: c.x, z: c.z, dx: Math.sin(c.a), dz: Math.cos(c.a), hx: 2.15, hz: 0.86, y0: y - 1, y1: y + 1.4 }); return true; });
 
   // --- trees: the lake's woods, the arboretum, the railway cutting, field edges
-  const plant = (x, z, s) => { chunk(x, z).trees.push([x, z, s]); }, dark = (t) => chunk(t[0], t[1]).evergreens.push(t);
+  const plant = (x, z, s) => { if (!onLine(x, z, 3.6 * s)) chunk(x, z).trees.push([x, z, s]); }, dark = (t) => { if (!onLine(t[0], t[1], t[3] / 2)) chunk(t[0], t[1]).evergreens.push(t); }; // no branches in the way of the train
   TREES.forEach((t) => open(t[0], t[1], 0.4) && plant(...t)); EVERGREENS.forEach((t) => open(t[0], t[1], 0.4) && dark(t));
   const wood = rng(606), S = 8, rail = new Lines(data.rail.map((pts) => ({ pts })), 16);
   const spacious = (x, z, pad) => open(x, z, pad) && !byHand(x, z) && terrain.roadEdge(x, z) > 2.2 && terrain.pathLines.distance(x, z) > 1.2;

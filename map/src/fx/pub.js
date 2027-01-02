@@ -24,7 +24,7 @@ function lamplight(s) {
     reflectedLight.indirectDiffuse += pkFill * material.diffuseColor * (.75 + .25 * dot(geometryNormal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz));`);
 }
 
-const FLAMES = /* glsl */`
+export const FLAMES = /* glsl */`
   varying vec2 vUv; varying float vSeed; uniform float uTime;
   float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
@@ -74,10 +74,14 @@ export class PubLight {
     lamps.slice(0, MOST).forEach((l, i) => { u.pkPos.value[i].set(l.x, l.y, l.z, l.reach); l.dir ? u.pkDir.value[i].set(...l.dir, l.cut) : u.pkDir.value[i].set(0, -1, 0, -2); });
   }
 
+  /** All the lamps sink ('dim') or flare ('flare') for a moment. */
+  wink(how) { this.how = how; this.since = null; }
+
   update(t, calm, haloAt, haloCol) {
-    const r = this.room; if (!r) return; const fire = 0.8 + 0.2 * Math.sin(t * 9.3) * Math.sin(t * 5.7 + 1) + 0.1 * Math.sin(t * 17.1) + 0.07 * Math.sin(t * 29.3);
-    r.lamps.slice(0, MOST).forEach((l, i) => { const k = l.power * (l.fire ? (calm ? 0.9 : fire) : l.pulse && !calm ? 0.72 + 0.28 * Math.sin(t * l.pulse + i * 1.7) : 1); u.pkCol.value[i].set(l.colour[0] * k, l.colour[1] * k, l.colour[2] * k); });
-    this.key.intensity = r.key.power * (r.key.fire && !calm ? fire : 1);
-    const h = r.lamps.filter((l) => l.halo); for (let i = 0; i < 8; i++) { const l = h[i]; if (!l) { haloAt[i].set(0, -99, 0, 0); continue; } haloAt[i].set(l.x, l.y, l.z, l.halo * (l.fire && !calm ? fire : 1)); haloCol[i].setRGB(...l.colour); }
+    const r = this.room; if (!r) return; let w = 1; if (this.how) { this.since ??= t; const a = t - this.since, k = Math.min(1, a / 0.35) * Math.min(1, Math.max(0, (2.6 - a) / 1.2)); w = this.how === 'dim' ? 1 - 0.85 * k : 1 + (calm ? 0.25 : 0.45) * k; if (a > 2.6) this.how = null; }
+    const fire = 0.8 + 0.2 * Math.sin(t * 9.3) * Math.sin(t * 5.7 + 1) + 0.1 * Math.sin(t * 17.1) + 0.07 * Math.sin(t * 29.3);
+    r.lamps.slice(0, MOST).forEach((l, i) => { const k = w * l.power * (l.fire ? (calm ? 0.9 : fire) : l.pulse && !calm ? 0.72 + 0.28 * Math.sin(t * l.pulse + i * 1.7) : 1); u.pkCol.value[i].set(l.colour[0] * k, l.colour[1] * k, l.colour[2] * k); });
+    this.key.intensity = w * r.key.power * (r.key.fire && !calm ? fire : 1);
+    const h = r.lamps.filter((l) => l.halo); for (let i = 0; i < 8; i++) { const l = h[i]; if (!l) { haloAt[i].set(0, -99, 0, 0); continue; } haloAt[i].set(l.x, l.y, l.z, w * l.halo * (l.fire && !calm ? fire : 1)); haloCol[i].setRGB(...l.colour); }
   }
 }

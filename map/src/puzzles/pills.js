@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { TOP, clamp, drawn, ease } from './stage.js';
-import { COUNT, TRIES, WEIGHINGS, Weighing } from './pills-rules.js';
+import { COUNT, WEIGHINGS, Weighing } from './pills-rules.js';
+import { TUNING } from '../tuning.js';
 
 const ARM = 0.27, HIGH = 0.43, DROP = 0.27, TILT = 0.17, PAN = 0.112, R = 0.0165, LONG = 0.036, BACK = -0.07; // the scale and the capsules, metres
 const MARKS = ['', 'normal', 'heavy?', 'light?'];
@@ -34,7 +35,7 @@ export default async function pills(stage) {
     const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: drawn(96, 96, (g) => { g.fillStyle = 'rgba(10,8,10,.78)'; g.beginPath(); g.arc(48, 48, 44, 0, 7); g.fill(); g.fillStyle = '#fff6df'; g.font = '600 56px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i + 1, 48, 51); }), depthTest: false })); label.scale.setScalar(0.036); label.renderOrder = 5; o.add(label);
     const h = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 0.09), new THREE.MeshBasicMaterial({ visible: false })); body.add(h); h.rotation.x = Math.PI / 2; o.userData.pick = i; stage.group.add(o); return { o, body, label, i, at: null, slot: i, to: new THREE.Vector3(), turn: 0, goal: 0 };
   });
-  let angle = 0, speed = 0, want = 0, tries = TRIES, state = 'load', picked = null, drag = null, answer = null; const marks = Array(COUNT).fill(0), pan = { a: [], b: [] };
+  let angle = 0, speed = 0, want = 0, tries = TUNING.pillsTries, state = 'load', picked = null, drag = null, answer = null; const marks = Array(COUNT).fill(0), pan = { a: [], b: [] };
   const home = (c) => c.to.set((c.i - 5.5) * 0.086, 0.024 + R, 0.33);
   /** Where each capsule should be now: in the rack, in a pan, or following the mouse. */
   const settle = (c) => { if (drag?.c === c && drag.far) { c.to.copy(drag.p); return; } if (!c.at) { home(c); c.goal = 0; if (picked === c.i) c.to.y += 0.035; return; } const n = pan[c.at].indexOf(c.i), p = scale.pans[c.at === 'a' ? 0 : 1].position; c.to.set(p.x + (n % 2 ? 0.037 : -0.037), p.y + 0.0045 + R, BACK + ((n >> 1) - 1) * 0.057); c.goal = Math.PI / 2; };

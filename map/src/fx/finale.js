@@ -1,8 +1,11 @@
 import * as THREE from 'three';
+import { NewFair } from '../build/new-fair.js';
 import { MIDDLE, past } from '../world/area.js';
 import { TIMES, Show, flight, light, smooth } from '../world/finale.js';
+import { CLEAR as FIELD } from '../world/new-fair.js';
 import { Fireworks } from './fireworks.js';
 import { Flyers } from './flyers.js';
+import { Jolly, afloat } from './jolly.js';
 import { DAY_SKY as SKY } from './sky.js';
 import { Heap, canvas, noise, picture } from './title.js';
 
@@ -27,16 +30,22 @@ const FIELDS = /* glsl */`
 export class Finale {
   /**
    * `buildings`: as for the snow globe, from `miniature`; `trees`: { x, z, h, fir }; `lamps`: { x, z }; `from`: the middle of the lake.
-   * `low`: for phones, everything lighter; `calm`: gentler, for people who asked for steady lights or less movement.
+   * `fair`: the Onion Fayre in its field, as it looks from the air; false where the scene has one of its own. `low`: for phones, everything lighter; `calm`: gentler, for people who asked for steady lights or less movement.
    */
-  constructor({ terrain, buildings, trees, lamps, from, low = false, calm = false, renderer, times = TIMES }) {
+  constructor({ terrain, buildings, trees, lamps, from, low = false, calm = false, renderer, times = TIMES, base = import.meta.env?.BASE_URL ?? '/', fair = true }) {
     Object.assign(this, { low, calm, terrain, renderer, times }); this.on = false; this.t = 0; this.white = 1; this.onShell = null; this.onBurst = null; const { lake } = terrain, s = (this.scene = new THREE.Scene());
     const middle = [0, 1].map((k) => buildings.reduce((a, b) => a + b.pts[0][k], 0) / buildings.length); this.course = { from, town: { x: middle[0], z: middle[1] }, y: lake.y }; this.camera = new THREE.PerspectiveCamera(68, 1, 0.25, 5200);
     this.sky = { uTime: { value: 0 }, uDay: { value: 1 }, uGlow: { value: 0 }, uNight: { value: 0 }, uSun: { value: SUN.clone() }, uFlash: { value: new THREE.Color(0, 0, 0) } }; this.lights();
     const dome = new THREE.Mesh(new THREE.SphereGeometry(4600, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: this.sky, vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `${SKY} varying vec3 vD; void main(){ gl_FragColor = vec4(sky_(normalize(vD), 1.), 1.); }` })); dome.renderOrder = -10; dome.frustumCulled = false; s.add((this.dome = dome));
-    s.fog = new THREE.FogExp2(0x9fb9d4, 0.00042); this.ground(lamps); this.town(buildings); this.woods(trees); this.water(); this.sparks(lamps);
+    s.fog = new THREE.FogExp2(0x9fb9d4, 0.00042); this.ground(lamps); this.town(buildings); this.woods(fair ? trees.filter((q) => FIELD.every((c) => Math.hypot(q.x - c.x, q.z - c.z) > c.r)) : trees); this.water(); this.sparks(lamps);
     this.flyers = new Flyers({ butterflies: low ? 70 : 170, birds: low ? 5 : 11, petals: low ? 900 : 3200, calm }); s.add(this.flyers.group);
-    this.fire = new Fireworks({ sparks: low ? 130 : 300, trail: low ? 8 : 16, most: low ? 14 : 26 }); s.add(this.fire.group); this.show = new Show(buildings.map((b) => ({ x: b.pts[0][0], z: b.pts[0][1] })), { calm, first: times.first }); this.pending = [];
+    this.fire = new Fireworks({ sparks: low ? 130 : 300, trail: low ? 8 : 16, most: low ? 14 : 26 }); s.add(this.fire.group); this.show = new Show(buildings.map((b) => ({ x: b.pts[0][0], z: b.pts[0][1] })), { calm, first: times.first }); this.pending = []; this.base = base;
+    if (fair) { this.far = new NewFair({ height: (x, z) => this.height(x, z), low, calm, far: true }); this.far.group.traverse((o) => { o.castShadow = false; }); s.add(this.far.group); }
+  }
+
+  /** What waves from the lake (jolly.js), where you will see it. Called when you are first drawn, for only then is it known which way you go. */
+  cheer() {
+    const { lake } = this.terrain, T = this.times; this.arms = afloat(lake, (t) => this.way(t), Array.from({ length: 30 }, (_, i) => T.white + ((T.words + 6 - T.white) * i) / 29), { most: 4 }).map((at, i) => new Jolly({ base: this.base, far: this.low || i > 0, calm: this.calm, size: 2.5 - 0.2 * i, late: i * 2.3 }).place(at.x, lake.y, at.z)); for (const a of this.arms) this.scene.add(a.group); this.loaded = Promise.all([this.loaded, ...this.arms.map((a) => a.loaded)]);
   }
 
   lights() {
@@ -140,11 +149,11 @@ export class Finale {
   /** `height`: of the picture, in pixels. */
   update(dt, aspect, height) {
     const t = (this.t += dt), c = this.camera, q = this.way(t), { day, glow, night } = light(t, this.times), T = this.times, u = this.sky, F = this.fire.flash; this.white = this.t < T.white ? 1 - smooth(0.25, T.white, t) : 0; this.night = night; this.day = day;
-    c.fov = aspect < 1 ? 84 : 66; c.aspect = aspect; c.position.set(q.x, q.y, q.z); c.rotation.set(q.pitch, q.yaw, this.calm ? 0 : 0.012 * Math.sin(t * 0.31), 'YXZ'); c.updateProjectionMatrix(); c.updateMatrixWorld(); const scale = height / (2 * Math.tan((c.fov * Math.PI) / 360)); this.dome.position.set(q.x, 0, q.z);
+    if (!this.arms) this.cheer(); this.far?.update(t, dt, height); c.fov = aspect < 1 ? 84 : 66; c.aspect = aspect; c.position.set(q.x, q.y, q.z); c.rotation.set(q.pitch, q.yaw, this.calm ? 0 : 0.012 * Math.sin(t * 0.31), 'YXZ'); c.updateProjectionMatrix(); c.updateMatrixWorld(); const scale = height / (2 * Math.tan((c.fov * Math.PI) / 360)); this.dome.position.set(q.x, 0, q.z);
     for (const s of this.show.update(t, c.position)) { if (!this.fire.send(s)) continue; const dx = s.x - q.x, dz = s.z - q.z, d = Math.hypot(dx, dz, s.y - q.y), pan = (dx * Math.cos(q.yaw) - dz * Math.sin(q.yaw)) / (Math.hypot(dx, dz) || 1); this.onShell?.(s, Math.max(0.1, s.at - t), d, pan); this.pending.push({ s, d, pan }); }
     this.pending = this.pending.filter((p) => { if (t < p.s.at) return true; this.onBurst?.(p.s, p.d, p.pan); return false; });
     this.fire.update(t, scale); const k = this.calm ? 0.35 : 1, soft = Math.min(1, dt * (this.calm ? 1.5 : 4)); (this.lamp ??= new THREE.Color(0, 0, 0)).lerp(F.multiplyScalar(0.8 / Math.max(0.8, F.r, F.g, F.b)), soft); // however many go off together, the town is only lit so much
-    u.uTime.value = t; u.uDay.value = day; u.uGlow.value = glow; u.uNight.value = night; u.uFlash.value.copy(this.lamp).multiplyScalar(k); u.uSun.value.copy(SUN).lerp(LOW, smooth(T.dusk - 12, T.dark - 3, t)).normalize(); this.sway.value = t;
+    u.uTime.value = t; u.uDay.value = day; u.uGlow.value = glow; u.uNight.value = night; u.uFlash.value.copy(this.lamp).multiplyScalar(k); u.uSun.value.copy(SUN).lerp(LOW, smooth(T.dusk - 12, T.dark - 3, t)).normalize(); this.sway.value = t; for (const a of this.arms) a.update(t, q, 0.25 + 0.75 * day);
     this.sun.color.setRGB(1, mix(0.92, 0.5, glow), mix(0.78, 0.22, glow)); this.sun.intensity = 3.4 * day * (1 - 0.3 * glow) + 0.85 * glow; this.fill.color.setRGB(mix(0.62, 1, glow * 0.5), mix(0.78, 0.6, glow * 0.6), mix(1, 0.7, glow * 0.5)); this.fill.intensity = 1.5 * day + 0.4 * glow + 0.34 * night;
     this.burst.forEach((l, i) => { l.position.copy(this.fire.where); l.position.y += i * 20; l.color.copy(this.lamp); l.intensity = i ? 0 : 130 * k * night; }); this.fill.groundColor.setRGB(0.3, 0.36, 0.2);
     this.windows.emissiveIntensity = 0.75 * smooth(T.dusk + 3, T.dark - 1, t); this.land.emissiveIntensity = 0.34 * night; this.lit.uOn.value = smooth(T.dusk + 4, T.dark - 2, t); this.lit.uScale.value = scale;
@@ -158,5 +167,5 @@ export class Finale {
     this.lake.visible = this.flyers.group.visible = false; renderer.setRenderTarget(this.mirror); renderer.clear(); renderer.render(this.scene, e); renderer.setRenderTarget(null); this.lake.visible = this.flyers.group.visible = true;
   }
 
-  dispose() { this.on = false; this.scene.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material].flat()) if (m) { m.map?.dispose(); m.emissiveMap?.dispose(); m.dispose(); } o.shadow?.dispose(); }); this.fire.dispose(); this.mirror?.dispose(); }
+  dispose() { this.on = false; this.far?.dispose(); this.arms?.forEach((a) => a.dispose()); this.scene.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material].flat()) if (m) { m.map?.dispose(); m.emissiveMap?.dispose(); m.dispose(); } o.shadow?.dispose(); }); this.fire.dispose(); this.mirror?.dispose(); }
 }

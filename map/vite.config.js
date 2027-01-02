@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
-import { build, defineConfig } from 'vite';
+import { build, defineConfig, minify } from 'vite';
+import { newest } from './src/newest.js';
 
 /** Squeezes the shapes inside the built models, about a quarter off the whole site. The game unpacks them (`glb` in src/build/props.js). */
 const squeeze = () => ({
@@ -46,6 +48,18 @@ const catacombs = () => ({
   async closeBundle() { await build({ ...shared, configFile: false, publicDir: false, logLevel: 'warn', build: { ...shared.build, emptyOutDir: false, rolldownOptions: { ...shared.build.rolldownOptions, input: 'catacombs.html' } } }); },
 });
 
+/** Last of all: gives the build its mark, made from everything in it, and has each page ask whether there is a newer one (src/newest.js). `version.json` must be put on the website last. */
+const stamp = () => ({
+  name: 'stamp', apply: 'build',
+  closeBundle: { order: 'post', sequential: true, async handler() {
+    const dir = path.resolve('dist'), sum = createHash('sha256'), to = path.join(dir, 'version.json'); fs.rmSync(to, { force: true });
+    for (const name of fs.readdirSync(dir, { recursive: true }).map(String).sort()) { const f = path.join(dir, name); if (fs.statSync(f).isFile()) sum.update(name).update(fs.readFileSync(f)); }
+    const mark = sum.digest('hex').slice(0, 12), { code } = await minify('newest.js', `window.newest = (${newest})('${mark}');`, { compress: { target: 'es2020' } });
+    for (const name of ['index.html', 'catacombs.html']) { const f = path.join(dir, name), html = fs.readFileSync(f, 'utf8'), at = '<meta charset="utf-8">'; if (!html.includes(at)) throw new Error(`${name} has no place for its mark`); fs.writeFileSync(f, html.replace(at, () => `${at}\n<script>${code.trim()}</script>`)); }
+    fs.writeFileSync(to, JSON.stringify({ version: JSON.parse(fs.readFileSync('package.json', 'utf8')).version, build: mark }));
+  } },
+});
+
 // Relative paths, so the built folder works at any address or sub-folder.
 const shared = { base: './', build: { target: 'es2022', chunkSizeWarningLimit: 2400, rolldownOptions: { output: { codeSplitting: false } } } };
-export default defineConfig({ ...shared, plugins: [about(), squeeze(), tie(), catacombs()] });
+export default defineConfig({ ...shared, plugins: [about(), squeeze(), tie(), catacombs(), stamp()] });

@@ -7,6 +7,9 @@ import { furniture, picture, room as inner } from './furnish.js';
 import { candle, floor } from './interiors.js';
 import { siteOf } from './venues.js';
 import { club } from './club.js';
+import { kebab } from './kebab.js';
+import { KEBAB } from '../world/kebab.js';
+import { hang } from './portraits.js';
 
 /**
  * What is behind the doors of the three pubs. Every room is far bigger than the building
@@ -14,19 +17,19 @@ import { club } from './club.js';
  * The George is after the Roadhouse in Twin Peaks: The Return, the Black Dog is a tavern
  * of about 1500, and the Red Lion is a gastropub of today.
  */
-Object.assign(TILE, { neon: 1, velvet: 1, brass: 1, paint: 1, gloss: 1, oak: 1.15, fire: 1, maple: 1.15, video: 1, mirror: 1, glitter: 1, mural: 1, graffiti: 1 });
+Object.assign(TILE, { neon: 1, velvet: 1, brass: 1, paint: 1, gloss: 1, oak: 1.15, fire: 1, maple: 1.15, video: 1, mirror: 1, glitter: 1, rain: 1, mural: 1, graffiti: 1 });
 const N = Math.PI, E = -Math.PI / 2, W = Math.PI / 2, mul = (c, k) => c.map((v) => v * k);
 
 /** Build all three. Returns their groups, each hidden from the town's camera, with their lamps in town metres. */
 export function pubs(doors, terrain, physics, signs, mats) {
   const apart = { addBox: (o) => physics.addBox({ ...o, pocket: true }), addFloor: (o) => physics.addFloor({ ...o, pocket: true }), addRoom: (o) => physics.addRoom({ ...o, pocket: true }) }, out = {};
-  for (const p of POCKETS) {
+  for (const p of [...POCKETS, KEBAB]) {
     const at = doors[p.id], s = siteOf({ x: at.x, z: at.z, dx: 1, dz: 0, room: p.name }, p.up, terrain, apart, signs), b = new Batch(), lamps = [], half = p.w / 2, d = p.door;
     // walls you can't walk through, with a gap for the way out
     s.solid(-half - 1, -half, -p.d - 1, 1, -2, 12); s.solid(half, half + 1, -p.d - 1, 1, -2, 12); s.solid(-half, half, -p.d - 1, -p.d, -2, 12); s.solid(-half, d.x - d.w / 2, 0, 1, -2, 12); s.solid(d.x + d.w / 2, half, 0, 1, -2, 12); s.solid(d.x - 2, d.x + 2, 1, 2, -2, 12); s.room(-half, half, -p.d, 1, 0, p.h + 4);
     const lamp = (x, y, z, colour, power, reach, more = {}) => lamps.push({ x: at.x + x, y: p.up + y, z: at.z + z, colour, power, reach, ...more, ...(more.to && { dir: new THREE.Vector3(more.to[0] - x, more.to[1] - y, more.to[2] - z).normalize().toArray() }) });
-    b.frame(s.local); const made = { roadhouse, tavern, gastro, glam: club }[p.id](b, s, p, lamp), g = b.build(mats), k = made.key; g.traverse((o) => { o.layers.set(ROOM_LAYER); if (/^(neon|fire|flame|ember|void|leaded|glass|video|mirror|glitter)$/.test(o.name)) o.castShadow = false; if (o.name === 'fire') o.renderOrder = 3; });
-    out[p.id] = { group: g, lamps, fill: made.fill, haze: made.haze, show: made.show, key: { ...k, at: [at.x + k.at[0], p.up + k.at[1], at.z + k.at[2]], to: [at.x + k.to[0], p.up + k.to[1], at.z + k.to[2]] } };
+    b.frame(s.local); const made = { roadhouse, tavern, gastro, glam: club, kebab }[p.id](b, s, p, lamp), portraits = hang(b, s, p, frameAt), g = b.build(mats), k = made.key; if (portraits.length) { const wall = new THREE.Group(); wall.position.set(at.x, p.up, at.z); wall.add(...portraits); g.add(wall); } g.traverse((o) => { o.layers.set(ROOM_LAYER); if (/^(neon|fire|flame|ember|void|leaded|glass|video|mirror|glitter|rain|portrait)$/.test(o.name)) o.castShadow = false; if (o.name === 'fire') o.renderOrder = 3; });
+    out[p.id] = { group: g, portraits, lamps, fill: made.fill, haze: made.haze, show: made.show, key: { ...k, at: [at.x + k.at[0], p.up + k.at[1], at.z + k.at[2]], to: [at.x + k.to[0], p.up + k.to[1], at.z + k.to[2]] } };
   }
   return out;
 }
@@ -76,7 +79,8 @@ function curtain(b, x0, x1, y0, y1, z, tint, { fold = 0.34, deep = 0.13, r = rng
 }
 /** Neon tube along points in the current frame. */
 export const neon = (b, pts, tint, w = 0.028) => { for (let i = 1; i < pts.length; i++) b.beam('neon', pts[i - 1], pts[i], w, w, tint); };
-const GLYPH = { C: [[[0.6, 0.8], [0.45, 1], [0.15, 1], [0, 0.8], [0, 0.2], [0.15, 0], [0.45, 0], [0.6, 0.2]]], D: [[[0, 0], [0, 1], [0.4, 1], [0.6, 0.78], [0.6, 0.22], [0.4, 0], [0, 0]]], L: [[[0, 1], [0, 0], [0.55, 0]]], M: [[[0, 0], [0, 1], [0.32, 0.42], [0.64, 1], [0.64, 0]]], P: [[[0, 0], [0, 1], [0.42, 1], [0.58, 0.86], [0.58, 0.6], [0.42, 0.46], [0, 0.46]]], S: [[[0.57, 0.84], [0.43, 1], [0.15, 1], [0.02, 0.86], [0.02, 0.66], [0.15, 0.55], [0.44, 0.47], [0.58, 0.34], [0.58, 0.14], [0.44, 0], [0.14, 0], [0, 0.16]]], U: [[[0, 1], [0, 0.2], [0.15, 0], [0.45, 0], [0.6, 0.2], [0.6, 1]]], W: [[[0, 1], [0.16, 0], [0.33, 0.6], [0.5, 0], [0.66, 1]]], 2: [[[0.02, 0.8], [0.16, 1], [0.44, 1], [0.58, 0.82], [0.56, 0.62], [0, 0], [0.6, 0]]],  B: [[[0, 0], [0, 1], [0.42, 1], [0.55, 0.88], [0.55, 0.66], [0.42, 0.53], [0, 0.53]], [[0.42, 0.53], [0.6, 0.4], [0.6, 0.13], [0.45, 0], [0, 0]]], A: [[[0, 0], [0.31, 1], [0.62, 0]], [[0.12, 0.36], [0.5, 0.36]]], N: [[[0, 0], [0, 1], [0.58, 0], [0.58, 1]]], G: [[[0.6, 0.8], [0.45, 1], [0.15, 1], [0, 0.8], [0, 0.2], [0.15, 0], [0.45, 0], [0.6, 0.2], [0.6, 0.45], [0.33, 0.45]]], R: [[[0, 0], [0, 1], [0.42, 1], [0.56, 0.86], [0.56, 0.62], [0.42, 0.5], [0, 0.5]], [[0.3, 0.5], [0.6, 0]]], E: [[[0.55, 0], [0, 0], [0, 1], [0.55, 1]], [[0, 0.52], [0.42, 0.52]]], O: [[[0.15, 0], [0, 0.2], [0, 0.8], [0.15, 1], [0.45, 1], [0.6, 0.8], [0.6, 0.2], [0.45, 0], [0.15, 0]]], X: [[[0, 0], [0.6, 1]], [[0, 1], [0.6, 0]]], I: [[[0.1, 0], [0.1, 1]]], H: [[[0, 0], [0, 1]], [[0.6, 0], [0.6, 1]], [[0, 0.52], [0.6, 0.52]]], T: [[[0, 1], [0.6, 1]], [[0.3, 1], [0.3, 0]]] };
+const GLYPH = { C: [[[0.6, 0.8], [0.45, 1], [0.15, 1], [0, 0.8], [0, 0.2], [0.15, 0], [0.45, 0], [0.6, 0.2]]], D: [[[0, 0], [0, 1], [0.4, 1], [0.6, 0.78], [0.6, 0.22], [0.4, 0], [0, 0]]], L: [[[0, 1], [0, 0], [0.55, 0]]], M: [[[0, 0], [0, 1], [0.32, 0.42], [0.64, 1], [0.64, 0]]], P: [[[0, 0], [0, 1], [0.42, 1], [0.58, 0.86], [0.58, 0.6], [0.42, 0.46], [0, 0.46]]], S: [[[0.57, 0.84], [0.43, 1], [0.15, 1], [0.02, 0.86], [0.02, 0.66], [0.15, 0.55], [0.44, 0.47], [0.58, 0.34], [0.58, 0.14], [0.44, 0], [0.14, 0], [0, 0.16]]], U: [[[0, 1], [0, 0.2], [0.15, 0], [0.45, 0], [0.6, 0.2], [0.6, 1]]], W: [[[0, 1], [0.16, 0], [0.33, 0.6], [0.5, 0], [0.66, 1]]], 2: [[[0.02, 0.8], [0.16, 1], [0.44, 1], [0.58, 0.82], [0.56, 0.62], [0, 0], [0.6, 0]]],  B: [[[0, 0], [0, 1], [0.42, 1], [0.55, 0.88], [0.55, 0.66], [0.42, 0.53], [0, 0.53]], [[0.42, 0.53], [0.6, 0.4], [0.6, 0.13], [0.45, 0], [0, 0]]], A: [[[0, 0], [0.31, 1], [0.62, 0]], [[0.12, 0.36], [0.5, 0.36]]], N: [[[0, 0], [0, 1], [0.58, 0], [0.58, 1]]], G: [[[0.6, 0.8], [0.45, 1], [0.15, 1], [0, 0.8], [0, 0.2], [0.15, 0], [0.45, 0], [0.6, 0.2], [0.6, 0.45], [0.33, 0.45]]], R: [[[0, 0], [0, 1], [0.42, 1], [0.56, 0.86], [0.56, 0.62], [0.42, 0.5], [0, 0.5]], [[0.3, 0.5], [0.6, 0]]], E: [[[0.55, 0], [0, 0], [0, 1], [0.55, 1]], [[0, 0.52], [0.42, 0.52]]], O: [[[0.15, 0], [0, 0.2], [0, 0.8], [0.15, 1], [0.45, 1], [0.6, 0.8], [0.6, 0.2], [0.45, 0], [0.15, 0]]], X: [[[0, 0], [0.6, 1]], [[0, 1], [0.6, 0]]], I: [[[0.1, 0], [0.1, 1]]], H: [[[0, 0], [0, 1]], [[0.6, 0], [0.6, 1]], [[0, 0.52], [0.6, 0.52]]], T: [[[0, 1], [0.6, 1]], [[0.3, 1], [0.3, 0]]],
+  1: [[[0.14, 0.78], [0.32, 1], [0.32, 0]]], 9: [[[0.04, 0.12], [0.18, 0], [0.42, 0], [0.58, 0.2], [0.58, 0.82], [0.44, 1], [0.16, 1], [0.02, 0.84], [0.02, 0.62], [0.16, 0.46], [0.44, 0.46], [0.57, 0.6]]], K: [[[0, 0], [0, 1]], [[0.58, 1], [0, 0.42]], [[0.2, 0.6], [0.6, 0]]], Y: [[[0, 1], [0.3, 0.5], [0.6, 1]], [[0.3, 0.5], [0.3, 0]]], Z: [[[0, 1], [0.6, 1], [0, 0], [0.6, 0]]], V: [[[0, 1], [0.3, 0], [0.6, 1]]], F: [[[0, 0], [0, 1], [0.55, 1]], [[0, 0.52], [0.42, 0.52]]] };
 export function write(b, text, x, y, z, h, tint, gap = 0.8) { const W = text.length * h * gap; [...text].forEach((c, i) => { for (const line of GLYPH[c] || []) neon(b, line.map(([u, v]) => [x - W / 2 + i * h * gap + u * h + 0.05 * h, y + v * h, z]), tint, h * 0.065); }); }
 /** Bottles standing in a row, brighter where there is light behind them. */
 export function bottles(b, x0, x1, y, z, r, { glow = 1, full = 0.92 } = {}) { for (let u = x0; u < x1; u += r.range(0.085, 0.11)) { if (!r.chance(full)) continue; const c = mul(r.pick([[0.5, 0.2, 0.04], [0.08, 0.3, 0.1], [0.55, 0.55, 0.5], [0.7, 0.36, 0.05], [0.05, 0.12, 0.28], [0.35, 0.03, 0.03]]), glow), h = r.range(0.2, 0.31), w = r.range(0.031, 0.04); turned(b, 'gloss', u, y, z + r.range(-0.03, 0.03), [[w, 0], [w, h * 0.6], [w * 0.36, h * 0.74], [w * 0.36, h]], 8, c); b.box('paint', u, y + h * 0.32, z + w * 0.9, w * 1.5, h * 0.26, 0.012, null, r.pick([[0.8, 0.76, 0.62], [0.12, 0.1, 0.1], [0.6, 0.12, 0.1]])); } }

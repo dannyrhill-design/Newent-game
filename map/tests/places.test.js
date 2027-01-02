@@ -23,6 +23,7 @@ import * as THREE from 'three';
 import { Machines } from '../src/build/machines.js';
 import { FRUITS, FRUIT_SIZE, MACHINES, SIZE as ARCADE } from '../src/world/machines.js';
 import { MOST } from '../src/fx/pub.js';
+import { kebabDoor } from '../src/world/kebab.js';
 import { CLUB } from '../src/build/club.js';
 
 const terrain = new Terrain(JSON.parse(fs.readFileSync(new URL('../public/data/world.json', import.meta.url))));
@@ -30,7 +31,7 @@ const physics = new Physics(terrain), houses = plots(terrain); houses.forEach((p
 const signs = { get: () => ({ w: 400, h: 64, uv: undefined }) }; VENUES.forEach((v) => venue(new Batch(), v, terrain, physics, signs)); const george = houses.find((h) => h.enter === 'george'); houseRoom(new Batch(), george, terrain, physics, signs);
 marketHouse(new Batch(), terrain, physics); church(new Batch(), terrain, physics); churchyard(new Batch(), terrain, physics); boundaryWalls(new Batch(), terrain, physics);
 const town = layTown(terrain.data, terrain, physics);
-const mats = new Proxy({}, { get: (_, k) => (typeof k === 'string' ? new THREE.MeshBasicMaterial({ name: k }) : undefined), has: () => true }), street = streetDoors(george), rooms = pubs(street, terrain, physics, signs, mats);
+const mats = new Proxy({}, { get: (_, k) => (typeof k === 'string' ? new THREE.MeshBasicMaterial({ name: k }) : undefined), has: () => true }), street = { ...streetDoors(george), kebab: kebabDoor() }, rooms = pubs(street, terrain, physics, signs, mats);
 
 /** Everywhere you can get to on foot from a spot, on a half-metre grid. */
 function reach(x0, z0, keep, y0 = terrain.height(x0, z0), S = 0.35) {

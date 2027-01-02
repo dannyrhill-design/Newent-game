@@ -10,7 +10,8 @@ import { Chart, Seen } from './plan.js';
 import { PLINTHS } from './rooms/hub.js';
 import { Kit } from './kit.js';
 import { Counter } from '../counter.js';
-import { HOUR, clock, forget, goHome, keepSettings, load, save, settings } from './save.js';
+import { TUNING, inWords, tuneFrom } from '../tuning.js';
+import { ALONE, clock, forget, goHome, keepSettings, load, save, settings, stepsOut } from './save.js';
 import { bindScreen } from './screen.js';
 import { Shapes, assemble } from './assemble.js';
 import { Solid } from './solid.js';
@@ -24,7 +25,9 @@ const LATE = 300, FLOORS = { water: 'wet', play: 'soft', manor: 'wood', louis: '
 const params = new URLSearchParams(location.search), TEST = params.has('test'), coarse = matchMedia('(pointer: coarse)').matches, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function start() {
-  let set = settings(coarse, still); if (params.has('q')) set.quality = params.get('q'); const screen = bindScreen(set), kept = TEST && !params.has('keep') ? null : load(), game = kept || { seed: params.has('seed') ? +params.get('seed') : 1 + Math.floor(Math.random() * 1e9), left: HOUR, vials: [], done: {}, seen: {}, at: null };
+  await window.newest?.settled();
+  const straight = stepsOut() && !ALONE; document.body.classList.toggle('straight', straight);
+  const counter = new Counter({ on: !TEST && !ALONE }); await Promise.race([tuneFrom(counter), new Promise((f) => setTimeout(f, 1500))]); let set = settings(coarse, still); if (params.has('q')) set.quality = params.get('q'); counter.allow(set.count !== false); const screen = bindScreen(set), kept = ALONE || (TEST && !params.has('keep')) ? null : load(), game = kept || { seed: params.has('seed') ? +params.get('seed') : 1 + Math.floor(Math.random() * 1e9), left: TUNING.belowSeconds, vials: [], done: {}, seen: {}, at: null };
   screen.progress(0.05); const plan = lay(game.seed), taken = new Set(game.vials), seen = new Seen(plan, game.seen), films = new Films(import.meta.env.BASE_URL), sound = new Sound(set);
   const canvas = document.querySelector('#view'); let view; try { view = new View(canvas, set.quality); } catch { return screen.fail('This needs WebGL 2, which this browser has switched off or does not have.'); }
   const stuffs = new Stuffs(view.renderer, { size: view.Q.stuff, aniso: view.Q.aniso, images: PICTURES }), shapes = new Shapes(MODELS), solid = new Solid(), player = new Player(view.camera, solid, canvas), actions = new Actions(() => true, { read: () => ({ has: [], done: [] }), write() {} });
@@ -41,19 +44,23 @@ async function start() {
   keeper.onEnter = (at) => { const room = !at.tunnel; screen.place(room ? at.name : ''); if (room && !seen.rooms.has(at.id) && at.vial) { screen.note('He is here, in stone. Look where He points.', 6); } sound.mood(AIR[at.theme || 'tunnel'] || {}); if (room && at.id === 0 && keeper.places.get(0)) fill(keeper.places.get(0)); if (room) keep(); };
   player.onStep = () => { const at = keeper.now; sound.step(at.tunnel ? '' : player.pos.y < -0.2 ? 'wet' : at.style === 'sandpit' ? 'sand' : FLOORS[at.theme]); };
 
-  function keep() { if (TEST && !params.has('keep')) return; if (over) return; const at = keeper.now.tunnel ? keeper.now.a : keeper.now.id; save({ seed: game.seed, left, vials: [...taken], done: doings.save(), seen: seen.save(), at }); savedAt = time; }
+  function keep() { if (ALONE || (TEST && !params.has('keep'))) return; if (over) return; const at = keeper.now.tunnel ? keeper.now.a : keeper.now.id; save({ seed: game.seed, left, vials: [...taken], done: doings.save(), seen: seen.save(), at }); savedAt = time; }
   const apply = (s) => { player.sensitivity = s.sensitivity; player.steer = s.steer; player.flip = s.flip; player.swap = s.swap; document.body.classList.toggle('swap', s.swap); view.bright = s.brightness; view.calm = s.calm; sound.setVolume(s.volume, s.music); }; apply(set);
-  const counter = new Counter({ on: !TEST });
   screen.on({
-    enter: () => { counter.begin('entered', game.seed); sound.start(); sound.mood(AIR[keeper.now.theme || 'tunnel'] || {}); player.enabled = true; if (!coarse) canvas.requestPointerLock?.()?.catch?.(() => {}); }, leave: () => { player.enabled = false; player.keys.clear(); sound.hush(true); keep(); if (document.pointerLockElement) document.exitPointerLock(); }, act: () => { if (big) return screen.map(false); actions.press(); }, map: (b) => { big = b; chartedAt = 0; },
-    settings: (s, changed) => { set = s; keepSettings(s); apply(s); if (changed === 'quality') { keep(); const u = new URL(location.href); u.searchParams.delete('q'); location.replace(u.href); } }, again: () => { forget(); over = true; location.reload(); }, home: () => { keep(); goHome('left'); },
+    enter: () => { counter.begin('entered', game.seed); sound.start(); sound.mood(AIR[keeper.now.theme || 'tunnel'] || {}); player.enabled = true; if (ALONE) return void ending(ALONE); if (!coarse) canvas.requestPointerLock?.()?.catch?.(() => {}); }, leave: () => { player.enabled = false; player.keys.clear(); sound.hush(true); keep(); if (document.pointerLockElement) document.exitPointerLock(); }, act: () => { if (big) return screen.map(false); actions.press(); }, map: (b) => { big = b; chartedAt = 0; },
+    settings: (s, changed) => { set = s; keepSettings(s); apply(s); if (changed === 'quality') { keep(); const u = new URL(location.href); u.searchParams.delete('q'); location.replace(u.href); } }, again: () => { if (!ALONE) forget(); over = true; location.reload(); }, home: async () => { keep(); await Promise.race([spent('left'), new Promise((f) => setTimeout(f, 700))]); goHome('left'); },
   });
+  // come straight out of the lift, nothing has been pressed on this page yet: the first key or press gives it its sound and the mouse
+  const wake = () => { if (!screen.is('playing')) return; sound.start(); sound.ctx?.resume?.(); }; addEventListener('keydown', wake); addEventListener('pointerdown', wake); canvas.addEventListener('pointerdown', () => { if (screen.is('playing') && !coarse && !over && !document.pointerLockElement) canvas.requestPointerLock?.()?.catch?.(() => {}); });
   document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && screen.is('playing') && !coarse && !over) { if (big) screen.map(false); screen.pause(); } }); document.addEventListener('visibilitychange', () => { if (document.hidden && screen.is('playing')) screen.pause(); }); addEventListener('pagehide', keep); addEventListener('resize', () => { view.resize(); chartedAt = 0; });
   canvas.addEventListener('webglcontextlost', (e) => { if (over) return; e.preventDefault(); keep(); location.reload(); });
 
+  /** Tell the count how long this has been, since the last time it was told. */
+  let toldAt = left; const spent = (how) => { const s = toldAt - left; toldAt = left; return counter.below(how, s); };
+
   // --- the end, either way
   async function ending(name) {
-    if (over) return; over = true; forget(); if (name === 'triumph') counter.end('completed'); player.enabled = false; screen.act(''); screen.caption(''); if (big) screen.map(false); const film = films.prepare(name, how()); if (name === 'failure') { sound.make('quake'); quake = 3.4; } sound.end(3); fading = name === 'failure' ? 3.6 : 2.4; await new Promise((f) => setTimeout(f, fading * 1000 + 100)); await film; if (document.pointerLockElement) document.exitPointerLock();
+    if (over) return; over = true; if (!ALONE) forget(); spent(name); if (name === 'triumph') counter.end('completed'); player.enabled = false; screen.act(''); screen.caption(''); if (big) screen.map(false); const film = films.prepare(name, how()); if (name === 'failure') { sound.make('quake'); quake = 3.4; } sound.end(3); fading = name === 'failure' ? 3.6 : 2.4; await new Promise((f) => setTimeout(f, fading * 1000 + 100)); await film; if (document.pointerLockElement) document.exitPointerLock();
     running = false; for (const p of keeper.places.values()) { souls.drop(p); doings.drop(p); p.drop?.(); } keeper.places.clear(); stuffs.dispose(); shapes.sweep(new Set()); view.dispose(); canvas.remove(); // the film has the memory to itself
     const host = screen.film(); setTimeout(() => films.skip && screen.skippable(() => films.skip?.()), 6000); await films.show(name, host, how()); sound.dispose(); screen.close(() => goHome(name));
   }
@@ -63,10 +70,10 @@ async function start() {
   const first = kept?.at != null && kept.at < plan.rooms.length ? kept.at : 0; keeper.begin(first); { const at = plan.rooms[first], d = at.doors[0]; if (first === 0) player.pos.set(0, 0, 3); else { const p = { x: at.x + d.nx, z: at.z }; player.pos.set(p.x, 0, p.z); const w = keeper.near()[0]; player.pos.set(w.x - w.nx * 2.4, 0, w.z - w.nz * 2.4); } }
   screen.vials(taken.size); screen.clock(clock(left), left < LATE); const before = performance.now(); const need = () => keeper.wanted(player.pos).slice(0, 1 + plan.rooms[first].doors.length); while (!need().every((id) => keeper.isReady(id))) { keeper.work(30, player.pos); screen.progress(0.1 + 0.9 * (need().filter((id) => keeper.isReady(id)).length / need().length)); if (performance.now() - before > 60000) throw new Error('It takes too long to load'); await new Promise((f) => setTimeout(f)); }
   if (first === 0) { const d = keeper.near()[0], yaw = Math.atan2(-(d.x - 0), -(d.z - 0)); player.place(-Math.sin(yaw + Math.PI) * 6.6, -Math.cos(yaw + Math.PI) * 6.6, yaw, -0.03); } else { const w = keeper.near()[0], at = plan.rooms[first]; player.place(w.x - w.nx * 2.2, w.z - w.nz * 2.2, Math.atan2(-(at.x - w.x), -(at.z - w.z)), -0.03); }
-  keeper.places.get(first).seen = true; keeper.update(0, player.pos); view.fade = 0; screen.place(plan.rooms[first].name); screen.ready(!!kept); const chart = new Chart(plan, seen, screen.canvas());
+  keeper.places.get(first).seen = true; keeper.update(0, player.pos); view.fade = 0; screen.place(plan.rooms[first].name); screen.ready(!!kept, ALONE && 'Show the ending'); if (straight) setTimeout(() => { screen.go(); screen.note(kept ? 'You serve Him still. The hour goes on.' : `You serve Him now. Seven vials of blood lie hidden in eighty rooms. Find them within ${game.left === 3600 ? 'the hour' : inWords(game.left)}, and He will rise.`, 9); }, 60); const chart = new Chart(plan, seen, screen.canvas());
 
   const pace = { sum: 0, n: 0 }; // a picture the machine can't keep up with is drawn smaller
-  function frame(now, dt = Math.min(0.1, (now - last) / 1000 || 0)) {
+  function frame(now, dt = Math.min(0.1, Math.max(0, now - last) / 1000 || 0)) {
     if (!running) return; if (!TEST || !params.has('stop')) requestAnimationFrame(frame); last = now; const playing = screen.is('playing') && !over, real = dt; dt = Math.min(dt, 0.05); time += dt;
     if (playing) { left -= real; if (left <= 0) { left = 0; screen.clock('0:00', true); return void ending('failure'); } if (Math.floor(left) !== Math.floor(left + real)) { screen.clock(clock(left), left < LATE); if (left < LATE && left + real >= LATE) { films.prepare('failure', how()); screen.note('Five minutes are left.', 6); sound.make('late'); } } if (time - savedAt > 20) keep(); }
     if (hop) { hop += dt; } player.held = over; player.update(dt); if (hop) { const h = up * hop - 4.9 * hop * hop; if (h <= 0) { hop = 0; } else view.camera.position.y += h * 0.8; }

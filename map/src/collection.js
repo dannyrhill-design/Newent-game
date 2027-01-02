@@ -15,7 +15,7 @@ export const FULL = 10;
 /** Every one there is. With the red token, that is the ending on the last train. */
 export const EVERY = 11;
 
-/** How near you must be, in metres, before the map shows where one still to be found is. */
+/** How near you must be, in metres, before the map shows where one still to be found is; further with the glass eye (wearables.js). */
 export const SEEN = 10;
 
 /** "David", but "the bird bath". */
@@ -43,6 +43,6 @@ export class Collection {
   get got() { return this.finds.filter((f) => this.has(f.id)); }
   get left() { return this.finds.filter((f) => !this.has(f.id)); }
   /** The ones still to be found that are close to `p` {x, z}: pale blue dots on the map. */
-  near(p) { return this.left.filter((f) => Math.hypot(f.x - p.x, f.z - p.z) <= SEEN); }
+  near(p, far = SEEN) { return this.left.filter((f) => Math.hypot(f.x - p.x, f.z - p.z) <= far); }
   get size() { return this.got.length; }
 }

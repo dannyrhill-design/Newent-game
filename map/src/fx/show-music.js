@@ -87,24 +87,42 @@ const STYLES = {
   after(i, n, random) { const { out, put } = sheet(random); put('hum', 0, 38, 6, 0.7); return out; },
 };
 
-/** For each scene: its stretches as [the mark it begins at, how it sounds]. The last goes round until `stop`, unless the scene is `once`. */
+/** A modern fairground: the same tune over a dance beat, quicker than the rest. */
+const HOOK = [[0, 0], [0.75, 2], [1.5, 1], [2, 3], [2.75, 2], [3.5, 1]];
+Object.assign(STYLES, {
+  /** The doors bursting open: one great crash. */
+  doors(i, n, random) { const { out, put } = sheet(random); put('crash', 0, 60, 5, 0.6); put('boom', 0, 60, 0.4, 0.9); put('hey', 0.5, 60, 0.5, 0.5, 0.3); put('sweep', 0.5, 60, 1.4, 0.5); return out; },
+  /** `full`: 0 at the station, 1 among the crowd, 2 from the air. */
+  neon(i, n, random, full = 0) {
+    const { out, put } = sheet(random), last = i === n - 1 && n > 1, { low, tones } = chordAt(i, last), root = low < 40 ? low : low - 12, break_ = full === 1 && i % 8 === 7;
+    for (let b = 0; b < 4; b++) { if (!break_ || b < 2) put('kick', b, 60, 0.3, 0.95); if (b % 2) { put('clap', b, 60, 0.2, 0.7); put('snare', b, 60, 0.2, 0.26); } put('open', b + 0.5, 60, 0.2, 0.42, 0.25); for (const q of [0, 0.25, 0.75]) put('hat', b + q, 60, 0.1, q ? 0.16 : 0.24, -0.3); }
+    for (let b = 0; b < 8; b++) put('rubber', b / 2 + (b % 2 ? 0 : 0.25), root + 12 + (b % 4 === 3 ? 12 : 0), 0.24, 0.62); for (const b of [0.5, 1.5, 2.5, 3.5]) for (const [j, m] of tones.slice(0, 3).entries()) put('brassy', b, m, 0.22, 0.32, (j - 1) * 0.5);
+    HOOK.forEach(([b, j], k) => put('organ', b, tones[(j + (i % 2) * (k % 2)) % tones.length] + 12, 0.45, 0.42, 0.45)); if (full || i % 8 >= 4) for (const [b, m, l] of MELODY[i % 16]) { put('lead', b, m, l * 0.9, 0.62, -0.05); if (full) put('bell', b, m + 12, 1, 0.26, 0.3); if (full === 2) put('pipe', b, m + (m < 79 ? 12 : 0), l * 0.9, 0.34, -0.4); }
+    if (full === 2) tones.forEach((m, j) => { put('strings', 0, m, 4.2, 0.34, (j - 1.5) * 0.4); if (j % 2) put('choir', 0, m, 4.2, 0.3, (j - 2) * 0.3); }); if (i % 8 === 0) put('crash', 0, 60, 4, 0.42, 0.2); if (i % 4 === 3) put('hey', 3, 65, 0.4, 0.4, i % 8 === 3 ? -0.4 : 0.4); if (last || i % 8 === 7) { put('sweep', 2, 60, 2, 0.36); for (let k = 0; k < 8; k++) put('snare', 2 + k / 4, 60, 0.1, 0.12 + k * 0.05); } return out;
+  },
+  crowd: (i, n, random) => STYLES.neon(i, n, random, 1),
+  above: (i, n, random) => STYLES.neon(i, n, random, 2),
+});
+
+/** For each scene: its stretches as [the mark it begins at, how it sounds]. The last goes round until `stop`, unless the scene is `once`. `bar`: seconds to a bar, if not the usual. */
 const SHOWS = {
   fair: { parts: [['dance', 'dance'], ['rise', 'rise'], ['dusk', 'dusk'], ['fireworks', 'full'], ['words', 'words']] },
   full: { parts: [['flowers', 'flowers'], ['scarecrows', 'scarecrows'], ['fair', 'dance'], ['street', 'street'], ['globe', 'globe'], ['shatter', 'hush'], ['after', 'full']] },
   birds: { parts: [['depart', 'depart'], ['gallop', 'gallop'], ['race', 'race'], ['crash', 'hush'], ['soar', 'soar'], ['dusk', 'dusk'], ['first', 'full'], ['words', 'words']] },
+  journey: { parts: [['doors', 'doors'], ['station', 'neon'], ['rise', 'crowd'], ['high', 'above'], ['words', 'above']], bar: 1.875 },
   opening: { parts: [['day', 'day'], ['globe', 'caught'], ['decay', 'decay'], ['menu', 'after']], once: true, sag: true },
 };
 const SILENCE = 2.6; // seconds left to the breaking glass
 
 /** The bars of a scene: { style, i, n, at, long }, and where the last part begins. */
 export function plan(kind, marks) {
-  const show = SHOWS[kind]; if (!show) throw new Error(`no music for ${kind}`); const all = kind === 'full' ? { ...marks, after: marks.shatter + SILENCE } : marks, bars = [];
+  const show = SHOWS[kind]; if (!show) throw new Error(`no music for ${kind}`); const all = kind === 'full' ? { ...marks, after: marks.shatter + SILENCE } : marks, bars = [], { bar: long_ = BAR } = show;
   show.parts.forEach(([name, style], k) => {
-    const at = all[name]; if (!Number.isFinite(at)) throw new Error(`${kind}: the mark ${name} is missing`); const end = all[show.parts[k + 1]?.[0]]; if (end === undefined) { bars.push({ style, i: 0, n: 1, at, long: BAR }); return; }
-    if (!(end > at)) throw new Error(`${kind}: ${name} must come before ${show.parts[k + 1][0]}`); const tidy = style === 'full' && Math.abs(end - at - 8 * BAR) < 5, n = tidy ? 8 : Math.max(1, Math.round((end - at) / BAR)), long = (end - at) / n; // the words come with the second half of the tune, if they can
+    const at = all[name]; if (!Number.isFinite(at)) throw new Error(`${kind}: the mark ${name} is missing`); const end = all[show.parts[k + 1]?.[0]]; if (end === undefined) { bars.push({ style, i: 0, n: 1, at, long: long_ }); return; }
+    if (!(end > at)) throw new Error(`${kind}: ${name} must come before ${show.parts[k + 1][0]}`); const tidy = style === 'full' && Math.abs(end - at - 8 * BAR) < 5, n = tidy ? 8 : Math.max(1, Math.round((end - at) / long_)), long = (end - at) / n; // the words come with the second half of the tune, if they can
     for (let i = 0; i < n; i++) bars.push({ style, i, n, at: at + i * long, long });
   });
-  return { bars, once: !!show.once, sag: !!show.sag };
+  return { bars, bar: long_, once: !!show.once, sag: !!show.sag };
 }
 
 const RIDE_CHORDS = [[38, 62, 65, 69], [38, 62, 65, 69], [34, 62, 65, 70], [36, 60, 64, 67], [38, 62, 65, 69], [41, 60, 65, 69], [34, 58, 62, 65], [33, 61, 64, 69]]; // D minor, and at the end of every eight bars the pull back to it
@@ -127,18 +145,18 @@ Object.assign(STYLES, {
 export const notes = ({ style, i, n }, random = Math.random) => STYLES[style](i, n, random);
 
 export class ShowMusic extends FinaleMusic {
-  /** `kind`: 'fair', 'full', 'birds' or 'opening'. `marks`: when each part begins, in seconds of the scene; see SHOWS. */
+  /** `kind`: 'fair', 'full', 'birds', 'journey' or 'opening'. `marks`: when each part begins, in seconds of the scene; see SHOWS. */
   constructor(ctx, out, kind, marks, random = Math.random) { super(ctx, out, random); this.marks = marks; this.plan = plan(kind, marks); }
 
   start() { if (this.on) return; super.start(); this.n = null; this.next = null; this.played = []; this.count = 0; this.flat?.stop(); this.flat = null; }
 
   /** The bar `n`, which may be past the end of the plan: then it is one of the last part, going round. */
-  bar(n) { const { bars, once } = this.plan, last = bars.length - 1; return n <= last ? bars[n] : once ? null : { ...bars[last], i: n - last, at: bars[last].at + (n - last) * BAR }; }
+  bar(n) { const { bars, once, bar } = this.plan, last = bars.length - 1; return n <= last ? bars[n] : once ? null : { ...bars[last], i: n - last, at: bars[last].at + (n - last) * bar }; }
 
   /** Every frame, with the scene's time in seconds. It can begin anywhere in the scene. */
   update(t) {
     if (!this.on) return; const now = this.ctx.currentTime, { bars, sag } = this.plan;
-    if (this.n === null) { const n = bars.findIndex((b) => b.at >= t - 0.1); this.n = n < 0 ? bars.length - 1 + Math.max(0, Math.ceil((t - bars.at(-1).at) / BAR)) : n; if (n < 0 && this.plan.once && t > bars.at(-1).at + 1) this.n = bars.length; this.next = now + Math.max(0.05, (this.bar(this.n)?.at ?? t) - t); }
+    if (this.n === null) { const n = bars.findIndex((b) => b.at >= t - 0.1); this.n = n < 0 ? bars.length - 1 + Math.max(0, Math.ceil((t - bars.at(-1).at) / this.plan.bar)) : n; if (n < 0 && this.plan.once && t > bars.at(-1).at + 1) this.n = bars.length; this.next = now + Math.max(0.05, (this.bar(this.n)?.at ?? t) - t); }
     if (sag) this.sag(t, now);
     while (this.next < now + AHEAD) {
       let b = this.bar(this.n); if (!b) return; this.next = Math.max(this.next, now + 0.03); let { long } = b;

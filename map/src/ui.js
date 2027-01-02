@@ -4,7 +4,8 @@ import { PUZZLES } from './world/lobbies.js';
 import { tap } from './stick.js';
 import { bindHowTo } from './howto.js';
 
-const DEFAULTS = { quality: 'medium', calm: false, volume: 0.8, music: 0.7, sensitivity: 1, brightness: 1, flip: false, swap: false, steer: true };
+const DEFAULTS = { name: '', count: true, quality: 'medium', calm: false, volume: 0.8, music: 0.7, sensitivity: 1, brightness: 1, flip: false, swap: false, steer: true };
+export const JEFF = 'Jeff';
 const $ = (q) => document.querySelector(q);
 
 /** Title screen, pause menu and settings. */
@@ -19,14 +20,16 @@ export function bindUI() {
   const page = (more) => { form.classList.toggle('more', more); form.scrollTop = 0; $('#detail').hidden = form.elements.image.value === 'mobile'; }, turn = (more) => { page(more); $(more ? '#back' : '#more').focus({ preventScroll: true }); };
   $('#more').onclick = () => { calmDown(); turn(true); }; $('#back').onclick = () => turn(false); page(false);
   // whether the button can be pressed is the state's business alone (loading hides the whole menu), so that no way into the game can leave it switched off
-  const enter = () => { if (!/^(ready|paused|film)$/.test(body.dataset.state)) return; body.dataset.state = 'playing'; document.activeElement?.blur(); cb.enter?.(); };
+  const enter = () => { if (!/^(ready|paused|film)$/.test(body.dataset.state)) return; body.dataset.state = 'playing'; window.newest?.begin(); document.activeElement?.blur(); cb.enter?.(); };
   const pause = () => { if (body.dataset.state !== 'playing') return; body.dataset.state = 'paused'; page(false); $('#enter').textContent = 'Return to game'; again.hidden = false; cb.leave?.(); $('#enter').focus(); };
   // the portrait: the eleven faces lie side by side in one picture, from well to bare bone, and between two of them the next fades in
   const layers = $('#life').querySelectorAll('s, u'); let seen = 100, turning = 0;
   const show = (n) => { seen = n; const k = (100 - n) / 10, a = Math.min(9, Math.floor(k)); layers.forEach((e, i) => { e.style.backgroundPositionX = `${(a + i) * 10}%`; }); layers[1].style.opacity = k - a; };
   const face = (to) => { cancelAnimationFrame(turning); const from = seen, t0 = performance.now(), long = Math.min(1600, Math.abs(to - from) * 60); if (long < 100 || s.calm) return show(to); const next = (t) => { const k = Math.min(1, Math.max(0, t - t0) / long); show(from + (to - from) * k); if (k < 1) turning = requestAnimationFrame(next); }; turning = requestAnimationFrame(next); };
+  /** What the player is called: Jeff, unless they say otherwise. */
+  const called = () => s.name.trim() || JEFF, label = () => { $('#tag').textContent = called(); }; label();
   form.onsubmit = (e) => { e.preventDefault(); enter(); };
-  form.oninput = (e) => { const f = form.elements; const was = s.quality; s = { quality: f.image.value === 'mobile' ? 'low' : f.detail.value, calm: f.calm.checked, volume: +f.volume.value, music: +f.music.value, sensitivity: +f.sensitivity.value, brightness: +f.brightness.value, flip: f.flip.checked, swap: f.swap.checked, steer: f.steer.checked }; try { localStorage.setItem('newent', JSON.stringify(s)); } catch { /* private browsing */ } s.quality !== was ? cb.quality?.(s.quality) : cb.settings?.(s); };
+  form.oninput = (e) => { const f = form.elements; const was = s.quality; s = { count: f.count.checked, name: f.name.value.slice(0, 16), quality: f.image.value === 'mobile' ? 'low' : f.detail.value, calm: f.calm.checked, volume: +f.volume.value, music: +f.music.value, sensitivity: +f.sensitivity.value, brightness: +f.brightness.value, flip: f.flip.checked, swap: f.swap.checked, steer: f.steer.checked }; try { localStorage.setItem('newent', JSON.stringify(s)); } catch { /* private browsing */ } label(); s.quality !== was ? cb.quality?.(s.quality) : cb.settings?.(s); };
   // restarting forgets the places found and the things collected, so when there are any it asks first
   const again = $('#again'), calmDown = () => { again.classList.remove('sure'); again.textContent = 'Restart'; $('#lose').textContent = ''; };
   again.onclick = () => { const { places = 0, finds = 0, tokens = 0, coins = 0, reds = 0, solved = 0 } = cb.progress?.() || {}, lost = [places && (places === 1 ? 'the one place you have found' : `the ${places} places you have found`), finds && (finds === 1 ? 'the one thing you have collected' : `the ${finds} things you have collected`), tokens && (tokens === 1 ? 'your game token' : `your ${tokens} game tokens`), solved && (solved === 1 ? 'the one puzzle you have solved' : `the ${solved} puzzles you have solved`), coins && (coins === 1 ? 'your gold coin' : `your ${coins} gold coins`), reds && (reds === 1 ? 'your red token' : `your ${reds} red tokens`)].filter(Boolean); if (lost.length && !again.classList.contains('sure')) { again.classList.add('sure'); again.textContent = 'Yes, restart'; $('#lose').textContent = `This forgets ${lost.length > 1 ? `${lost.slice(0, -1).join(', ')} and ${lost.at(-1)}` : lost[0]}, and puts you somewhere new with full life. Your settings stay.`; return; } calmDown(); body.dataset.state = 'loading'; cb.again?.(); };
@@ -36,10 +39,11 @@ export function bindUI() {
   // the collection: a picture of each thing found, and a gap for each one still out there
   const shelf = $('#collection'); let shut = null, from = null;
   const closeShelf = () => { if (!shut) return; const f = shut; shut = null; shelf.hidden = true; from?.focus?.(); from = null; f(); };
-  const openShelf = (finds, has, pictures, onClose) => {
+  const openShelf = (finds, has, pictures, worn, onClose) => {
     if (shut) return; shut = onClose; from = body.dataset.state === 'playing' ? null : document.activeElement; const n = finds.filter((f) => has(f.id)).length;
     shelf.querySelector('p').textContent = `${n || 'None'}${n ? ' collected' : ' collected yet'}.${n === finds.length ? ' There are no more.' : ` Any ${NEEDED} are enough to save Newent. To do everything, find ${FULL} and solve every puzzle.`}`;
     shelf.querySelector('ul').replaceChildren(...finds.map((f) => { const li = document.createElement('li'), put = (tag, o) => li.append(Object.assign(document.createElement(tag), o)); if (has(f.id)) { put('img', { src: `${pictures}${f.id}.webp`, alt: '' }); put('b', { textContent: f.name }); put('small', { textContent: f.about }); } else { li.className = 'gap'; put('i', {}); put('b', { textContent: 'Not found yet' }); } return li; }));
+    const on = shelf.querySelector('.worn'); on.hidden = !worn.length; on.querySelector('dl').replaceChildren(...worn.flatMap((w) => [Object.assign(document.createElement('dt'), { textContent: w.name }), Object.assign(document.createElement('dd'), { textContent: w.about })]));
     shelf.hidden = false; shelf.scrollTop = 0; shelf.querySelector('button').focus({ preventScroll: true });
   };
   shelf.querySelector('button').onclick = closeShelf; for (const b of document.querySelectorAll('.finds')) tap(b, () => cb.collection?.());
@@ -59,12 +63,12 @@ export function bindUI() {
     e.stopPropagation(); if (step) { e.preventDefault(); if (!e.repeat) all[at < 0 ? (step > 0 ? 0 : all.length - 1) : (at + step + all.length) % all.length].focus(); } else if (!e.repeat && n && asking.list[n - 1]) { e.preventDefault(); chosen(asking.list[n - 1].id); } else if (e.repeat || !/^(Enter|Space)$/.test(e.code)) e.preventDefault();
   }, true);
   return {
-    settings: s, howto, on: (c) => (cb = c), pause, enter,
+    settings: s, howto, called, on: (c) => (cb = c), pause, enter,
     progress: (k, label) => { $('#bar').style.transform = `scaleX(${Math.min(1, k)})`; if (label) $('#status').textContent = label; },
     /** The front page. With nothing begun there is only a game to start; otherwise it can be returned to or restarted. */
-    ready: () => { page(false); const fresh = !!cb.fresh?.(); body.dataset.state = 'ready'; $('#enter').textContent = fresh ? 'Start' : 'Return to game'; again.hidden = fresh; $('#enter').focus({ preventScroll: true }); },
+    ready: (says) => { page(false); const fresh = !!cb.fresh?.() || !!says; body.dataset.state = 'ready'; $('#enter').textContent = says || (fresh ? 'Start' : 'Return to game'); again.hidden = fresh; $('#enter').focus({ preventScroll: true }); },
     /** After an ending: how many have been found, and, if any are left, whether to search for them. `f` is called if so. null takes it away. */
-    others: (news, f) => { const o = $('#others'), [yes, no] = o.querySelectorAll('button'); o.hidden = !news; $('#more small').textContent = news?.ask ? 'There are endings left to find' : ''; if (!news) return; o.querySelector('h2').textContent = news.title; o.querySelector('p').textContent = news.text; yes.hidden = no.hidden = !news.ask; no.onclick = () => { o.hidden = true; $('#more small').textContent = ''; turn(false); }; yes.onclick = () => { o.hidden = true; $('#more small').textContent = ''; calmDown(); body.dataset.state = 'loading'; f(); }; },
+    others: (news, f) => { const o = $('#others'), [yes, no] = o.querySelectorAll('button'); o.hidden = !news; if (!news) return; o.querySelector('h2').textContent = news.title; o.querySelector('p').textContent = news.text; yes.hidden = no.hidden = !news.ask; no.onclick = () => { o.hidden = true; $('#enter').focus({ preventScroll: true }); }; yes.onclick = () => { o.hidden = true; calmDown(); body.dataset.state = 'loading'; f(); }; },
     /** While the film is on. `mute`: the browser allows no sound yet, so there is a button that starts it. */
     film: (on, mute = false) => { if (on) body.dataset.state = 'film'; $('#film').hidden = !on; $('#hear').hidden = !mute; },
     onFilm: ({ skip, hear }) => { const listen = () => { $('#hear').hidden = true; hear(); }; $('#skip').onclick = skip; $('#hear').onclick = listen; addEventListener('keydown', (e) => { if (body.dataset.state !== 'film' || e.repeat || !/^(Space|Enter|Escape)$/.test(e.code)) return; e.preventDefault(); e.stopPropagation(); if (e.target.id === 'hear' && e.code !== 'Escape') listen(); else skip(); }, true);  document.addEventListener('pointerdown', () => { if (body.dataset.state === 'film' && document.pointerLockElement) skip(); }); /* with the mouse held for the walk, the button can't be pointed at */ },
@@ -77,15 +81,20 @@ export function bindUI() {
     saved: (words = '', more = '') => { const s = $('#saved'), [p, small] = s.children; if (p.textContent !== words) p.textContent = words; if (small.textContent !== more) small.textContent = more; if (words) s.offsetWidth; s.classList.toggle('on', !!words); s.classList.toggle('done', !!more); },
     collection: openShelf, collected: (n) => { for (const b of document.querySelectorAll('.finds')) b.textContent = `Collection, ${n}`; },
     /** What you can ask the Beast: `list` of { id, asks }. `f` is called with the id of the one chosen, or null for none. An empty list takes the questions away. */
-    questions: (list, f) => {
-      const q = $('#questions'), row = q.querySelector('ol'); asking = list?.length ? { list, f } : null; q.hidden = !asking; if (!asking) return;
+    questions: (list, f, title = 'Ask the Beast') => {
+      const q = $('#questions'), row = q.querySelector('ol'); asking = list?.length ? { list, f } : null; q.hidden = !asking; if (!asking) return; q.querySelector('h2').textContent = title; q.querySelector(':scope > button').hidden = title === 'Salad?';
       row.replaceChildren(...list.map(({ id, asks }, i) => { const li = document.createElement('li'), b = document.createElement('button'), k = document.createElement('kbd'); b.type = 'button'; k.textContent = i + 1; b.append(k, asks); b.onclick = () => chosen(id); li.append(b); return li; })); q.querySelector(':scope > button').onclick = () => chosen(null); row.querySelector('button').focus({ preventScroll: true });
     },
     /** Life: how much, how much it just moved by (0 for no show of it), and whether something is drinking it. */
-    life: (n, by = 0) => { const m = $('#life'); m.setAttribute('aria-valuenow', n); face(n); m.classList.toggle('low', n <= 30); const still = () => { for (const e of [m, $('#hurt')]) e.classList.remove('lost', 'won'); }; if (!by) still(); if (Math.abs(by) > 1) { clearTimeout(shownFor); shownFor = setTimeout(still, 1700); for (const [e, c] of [[m, by < 0 ? 'lost' : 'won'], [$('#hurt'), by < 0 ? 'lost' : 'won']]) { e.classList.remove('lost', 'won'); void e.offsetWidth; e.classList.add(c); } m.lastElementChild.textContent = `${by < 0 ? '−' : '+'}${Math.abs(by)}`; } },
+    wears: ({ eye, hat }) => { const m = $('#life'); m.classList.toggle('eye', eye); m.classList.toggle('hat', hat); },
+    life: (n, by = 0) => { const m = $('#life'); m.setAttribute('aria-valuenow', n); face(n); m.classList.toggle('low', n <= 30); m.classList.toggle('bare', n <= 45); const still = () => { for (const e of [m, $('#hurt')]) e.classList.remove('lost', 'won'); }; if (!by) still(); if (Math.abs(by) > 1) { clearTimeout(shownFor); shownFor = setTimeout(still, 1700); for (const [e, c] of [[m, by < 0 ? 'lost' : 'won'], [$('#hurt'), by < 0 ? 'lost' : 'won']]) { e.classList.remove('lost', 'won'); void e.offsetWidth; e.classList.add(c); } m.lastElementChild.textContent = `${by < 0 ? '−' : '+'}${Math.abs(by)}`; } },
+    /** Time is taking it, too: a red shimmer round the portrait. */
+    /** Something did you good: the shimmer flares green, even when there was nothing to mend. */
+    gave: () => { const m = $('#life'); clearTimeout(shownFor); m.classList.remove('lost', 'won'); void m.offsetWidth; m.lastElementChild.textContent = ''; m.classList.add('won'); shownFor = setTimeout(() => { for (const e of [m, $('#hurt')]) e.classList.remove('lost', 'won'); }, 1700); },
+    ebb: (on) => { $('#life').classList.toggle('ebbing', on); },
     drain: (on) => { $('#hurt').classList.toggle('drain', on); $('#life').classList.toggle('drain', on); },
     /** The end of the game. The button waits a moment, so that a key already held down does not press it. */
-    over: (how) => { if (body.dataset.state !== 'playing') return; body.dataset.state = 'over'; cb.leave?.(); $('#how').textContent = how; const o = $('#over'), b = o.querySelector('button'); o.hidden = false; b.disabled = true; setTimeout(() => { b.disabled = false; b.focus({ preventScroll: true }); }, 1400); b.onclick = () => { o.hidden = true; body.dataset.state = 'loading'; cb.again?.(); }; },
+    over: (how) => { if (body.dataset.state !== 'playing') return; body.dataset.state = 'over'; cb.leave?.(); $('#how').textContent = how; $('#ended').textContent = `Game Over, ${called()}`; const o = $('#over'), b = o.querySelector('button'); o.hidden = false; b.disabled = true; setTimeout(() => { b.disabled = false; b.focus({ preventScroll: true }); }, 1400); b.onclick = () => { o.hidden = true; body.dataset.state = 'loading'; cb.again?.(); }; },
     purse: ({ tokens, coins, reds }) => { const p = $('#purse'), put = (n, kind, name) => { const b = document.createElement('i'); b.className = kind; b.title = name; p.append(b, `${n}`); }; p.replaceChildren(); p.hidden &&= !tokens && !coins && !reds; /* once there has been one, it says 0 when they are gone */ if (!p.hidden) put(tokens, 'token', 'Game tokens'); if (coins) put(coins, 'coin', 'Gold coins'); if (reds) put(reds, 'red', 'Red tokens'); },
     act: (t) => { const b = $('#act'); b.hidden = !t; if (t) b.lastElementChild.textContent = t; }, /** The button that opens the map to teleport by, there only while it can be done. */
     jump: (on, price) => { const b = $('#jump'), n = b.querySelector('b'); if (b.hidden === on) b.hidden = !on; if (n.textContent !== `${price}`) { n.textContent = price; b.setAttribute('aria-label', `Teleport for ${price} tokens`); } }, warping: (on) => body.classList.toggle('warping', on), onJump: (f) => tap($('#jump'), (e) => { e.currentTarget.blur(); f(); }), onAct: (f) => tap($('#act'), (e) => { e.currentTarget.blur(); f(); }), arcade: (on) => { $('#arcade').hidden = !on; return $('#arcade'); },

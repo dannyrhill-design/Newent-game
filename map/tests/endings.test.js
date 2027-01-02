@@ -15,7 +15,7 @@ test('the front page says how many are left, and asks only if there are any', ()
 
 test('the new game begins with what was done and what to do now, one after the other', () => {
   const lines = script('seek', JSON.parse(readFileSync(new URL('../public/sounds/narration-seek.json', import.meta.url)))); for (const just of ENDINGS) for (const next of AFTER[just]) { const [a, b, more] = advice(lines, { just, next }); assert.ok(a && b && !more); assert.ok(b.at >= a.at + a.long); }
-  const said = (just, next) => advice(lines, { just, next }).map((l) => l.text).join(' '); assert.match(said('lake', 'fair'), /puzzles were solved, but you did not find/); assert.match(said('birds', 'lake'), /You need to do the puzzles/);
+  const said = (just, next) => advice(lines, { just, next }).map((l) => l.text).join(' '); assert.match(said('lake', 'fair'), /puzzles were solved, and a door stood open/); assert.match(said('birds', 'lake'), /You need to do the puzzles/);
 });
 
 test('only a real errand is carried over', () => { assert.ok(isErrand({ just: 'lake', next: 'fair' })); for (const o of [null, {}, { just: 'lake', next: '' }, { just: 'x', next: 'fair' }]) assert.ok(!isErrand(o)); });

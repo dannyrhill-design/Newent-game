@@ -12,17 +12,17 @@ export class Sound {
   start() {
     if (this.ctx) return this.ctx.resume();
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not every browser has it */ } // this page only ever plays sound: tell the system it never listens
-    const c = (this.ctx = new (window.AudioContext || window.webkitAudioContext)());
+    const phone = matchMedia('(pointer: coarse)').matches, c = (this.ctx = new (window.AudioContext || window.webkitAudioContext)(phone ? { latencyHint: 0.08 } : {})); // a phone is given more time to work each piece out, so that it doesn't stutter
     this.main = c.createGain(); this.main.gain.value = this.volume;
     // everything goes through `out`, which is shut inside the pubs, but for what is in the room with you: see `close`
     this.out = c.createGain(); this.out.connect(this.main); this.into = this.out; this.shut = false;
-    const comp = c.createDynamicsCompressor(); this.main.connect(comp).connect(c.destination); this.cabinet = c.createGain(); this.cabinet.gain.value = this.volume; this.cabinet.connect(comp); // the arcade machines' own way out
+    const comp = (this.comp = c.createDynamicsCompressor()); this.main.connect(comp).connect(c.destination); this.cabinet = c.createGain(); this.cabinet.gain.value = this.volume; this.cabinet.connect(comp); // the arcade machines' own way out
     const n = c.sampleRate * 4; this.white = c.createBuffer(2, n, c.sampleRate); this.brown = c.createBuffer(2, n, c.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const w = this.white.getChannelData(ch), b = this.brown.getChannelData(ch); let l = 0; for (let i = 0; i < n; i++) { w[i] = Math.random() * 2 - 1; l = (l + 0.02 * w[i]) / 1.02; b[i] = l * 3.5; } }
     this.wind = this.loop(this.brown, 'bandpass', 380, 0.7); this.howl = this.loop(this.white, 'bandpass', 620, 14);
     this.drone = c.createGain(); this.drone.gain.value = 0.035; this.drone.connect(this.out);
     for (const f of [43.65, 44.05, 65.4, 87.3]) { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f; const g = c.createGain(); g.gain.value = f > 80 ? 0.18 : 0.5; o.connect(g).connect(this.drone); o.start(); }
-    this.music = new Music(c, { volume: this.volume * this.musicVolume });
+    this.music = new Music(c, { volume: this.volume * this.musicVolume, brief: phone });
     this.whispers = new Whispers(c, this.out, loadPhrases(`${import.meta.env.BASE_URL}sounds/whispers.json`)); this.whispers.ready.catch((e) => console.warn('The trees have nothing to say:', e));
     this.nextBell = 18; this.nextCreak = 9;
   }
@@ -31,6 +31,9 @@ export class Sound {
 
   /** Turn everything else down to `left` while an arcade game is being played. */
   game(on, left = 0.08) { this.playing = on; this.left = left; this.setVolume(this.volume, this.musicVolume); }
+
+  /** Take the town's wind, music and echoes off altogether, once they have faded, while something else has the whole screen: turned right down they are still worked out, and a phone has no time for that. */
+  rest(on) { clearTimeout(this.resting); if (!this.ctx) return; if (on) this.resting = setTimeout(() => { this.rested = true; this.main.disconnect(); this.music.rest(true); }, 900); else if (this.rested) { this.rested = false; this.main.connect(this.comp); this.music.rest(false); } }
 
   loop(buffer, type, freq, q) {
     const c = this.ctx, s = c.createBufferSource(); s.buffer = buffer; s.loop = true; const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(f).connect(g).connect(this.out); s.start(0, Math.random() * 3); return { f, g };
@@ -79,7 +82,7 @@ export class Sound {
   organ(at, speed = 1) { if (!this.ctx || !this.ear) return; (this.pipes ??= new Organ(this.ctx, this.out)).update(this.from(at.x, at.z), Math.hypot(at.x - this.ear.x, at.z - this.ear.z), speed); }
 
   /** A note that slides from f0 to f1. */
-  slide(type, f0, f1, peak, dur, pan = 0, delay = 0, attack = 0.02) { const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); p.pan.value = pan; o.connect(g).connect(p).connect(this.out); o.start(t); o.stop(t + dur + 0.05); }
+  slide(type, f0, f1, peak, dur, pan = 0, delay = 0, attack = 0.02) { const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); p.pan.value = pan; o.connect(g).connect(p).connect(this.into); o.start(t); o.stop(t + dur + 0.05); }
 
   /** The thing in the lake: bubbles and a groan from below, then the water breaking, the slap, and the swallow as it goes. */
   deep = {
@@ -118,6 +121,12 @@ export class Sound {
     const s = c.createBufferSource(), g = c.createGain(); s.buffer = take; g.gain.value = 1.15; s.connect(g).connect(this.out); s.start(0, at); mine.stop = () => s.stop(); mine.from = c.currentTime - at;
   }
 
+  /** Somebody beside you speaks: a sound file, played at `rate` (which is also how high the voice is). Resolves when it begins, or not at all if something else was said meanwhile. */
+  async tell(url, rate = 1) {
+    if (!this.ctx) return; this.hush(); const c = this.ctx, mine = (this.saying = {}), take = await fetch(url).then((r) => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.arrayBuffer(); }).then((b) => c.decodeAudioData(b)); if (this.saying !== mine) return;
+    const s = c.createBufferSource(), g = c.createGain(); s.buffer = take; s.playbackRate.value = rate; g.gain.value = 1.3; s.connect(g).connect(this.main); s.start(); mine.stop = () => s.stop();
+  }
+
   /** Seconds into the recording that can be heard right now, or null when nothing is running. */
   said() { const s = this.saying; return s?.from === undefined || this.ctx.state !== 'running' ? null : Math.max(0, this.ctx.currentTime - s.from - (this.ctx.outputLatency || 0)); }
 
@@ -126,7 +135,7 @@ export class Sound {
   /** A tiny glassy note as an orb goes out. */
   chime(near) {
     if (!this.ctx) return; const c = this.ctx, t = c.currentTime, f = [1175, 1397, 1568, 1760, 2093][Math.floor(Math.random() * 5)];
-    for (const [k, v] of [[1, 0.035], [2.76, 0.012]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * near * near, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4 / k); o.connect(g).connect(this.out); o.start(t); o.stop(t + 1.5); }
+    for (const [k, v] of [[1, 0.035], [2.76, 0.012]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * near * near, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4 / k); o.connect(g).connect(this.into); o.start(t); o.stop(t + 1.5); }
   }
 
   /** Knuckles on thick glass, and the whole globe ringing after it. */
@@ -165,6 +174,17 @@ export class Sound {
 
   /** Two heartbeats, as a scarecrow takes a second of your life. */
   heartbeat() { if (!this.ctx) return; for (const [d, v] of [[0, 1], [0.24, 0.7]]) { this.slide('sine', 74, 38, 0.6 * v, 0.2, 0, d, 0.012); this.burst(this.brown, 'lowpass', 150, 60, 0.6 * v, 0.14, 0, 0.01, d); } }
+
+  /** 'rumble': far off and low. 'clap': right overhead. 'storm': strike after strike for some seconds, at the times of fx/storm.js. */
+  thunder(kind, strikes = []) {
+    if (!this.ctx) return; this.close(() => {
+      const roll = (at, v, long, f = 150) => { for (let i = 0; i < 5; i++) this.burst(this.brown, 'lowpass', f * (0.8 + Math.random() * 0.6), 38, v * (1 - i * 0.13) * (0.75 + Math.random() * 0.4), long * (0.45 + Math.random() * 0.3), (Math.random() - 0.5) * 1.2, 0.18 + Math.random() * 0.3, at + (i * long) / 8); this.slide('sine', 44, 27, 0.2 * v, long * 0.8, 0, at, 0.3); };
+      const clap = (at, v, pan) => { for (let i = 0; i < 4; i++) this.burst(this.white, 'highpass', 2600 - i * 500, 500, 0.5 * v * (1 - i * 0.18), 0.1 + i * 0.05, pan, 0.002, at + i * 0.045 + Math.random() * 0.02); this.burst(this.white, 'lowpass', 3800, 160, 0.75 * v, 0.9, pan, 0.003, at + 0.02); this.burst(this.brown, 'lowpass', 900, 45, 2.6 * v, 1.9, pan * 0.5, 0.008, at + 0.03); };
+      if (kind === 'rumble') roll(0.2, 0.85, 5.5, 110);
+      if (kind === 'clap') { clap(0.05, 1, 0.1); roll(0.4, 1.5, 6.5, 230); }
+      if (kind === 'storm') { for (const [at, b, way] of strikes) { clap(at + 0.12 * (1.4 - b), 0.55 + 0.45 * b, -Math.sin(way)); roll(at + 0.4, 0.9 * b, 3.6, 220); } this.burst(this.brown, 'lowpass', 190, 45, 1.3, 9, 0, 1.2); }
+    });
+  }
 
   /** The end: everything sinks. */
   over() { if (!this.ctx) return; for (const f of [147, 175, 220]) { this.slide('sawtooth', f, f / 4, 0.05, 4.5, 0, 0, 0.1); this.slide('sine', f / 2, f / 8, 0.2, 5, 0, 0, 0.1); } this.bell({ near: 0.6, pan: 0 }); }

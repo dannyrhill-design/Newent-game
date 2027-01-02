@@ -21,7 +21,7 @@ export class TentacleView {
 
   async load(base, renderer, scene, camera) {
     for (const kind of ['near', 'far']) {
-      const { scene: body, animations } = await packed(`${base}models/tentacle/`, `${kind}.json`); body.traverse((o) => { if (!o.isMesh) return; o.frustumCulled = false; o.castShadow = false; o.receiveShadow = true; if (o.material.map) o.material.map.anisotropy = 8; o.material.envMapIntensity = 2.6; o.material.color.multiplyScalar(0.62); o.material.roughness *= 0.72; weatherise(o.material, { key: 'arm', porous: 0.25, snow: 0 }); });
+      const { scene: body, animations } = await packed(`${base}models/tentacle/`, `${kind}.json`); this.model ??= body; body.traverse((o) => { if (!o.isMesh) return; o.frustumCulled = false; o.castShadow = false; o.receiveShadow = true; if (o.material.map) o.material.map.anisotropy = 8; o.material.envMapIntensity = 2.6; o.material.color.multiplyScalar(0.62); o.material.roughness *= 0.72; weatherise(o.material, { key: 'arm', porous: 0.25, snow: 0 }); });
       for (let i = 0; i < (kind === 'near' ? 2 : 3); i++) { const o = i ? clone(body) : body, mix = new THREE.AnimationMixer(o), acts = Object.fromEntries(animations.map((c) => { const a = mix.clipAction(c); a.setLoop(c.name === 'sway' ? THREE.LoopRepeat : THREE.LoopOnce); a.clampWhenFinished = true; return [c.name, a]; })); mirrored(o); o.visible = false; this.group.add(o); this.spare[kind].push({ o, mix, acts, kind }); }
     }
     this.group.traverse((o) => { if (o.isMesh) o.visible = true; }); await renderer.compileAsync(this.group, camera, scene); this.ready = true;

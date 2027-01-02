@@ -3,7 +3,7 @@
 Kokoro-82M (Apache 2.0) speaks it, low and slow, with a whisperer close behind. The echo of a vast room swells up before
 each sentence and hangs on after it, and every sentence comes back three times, each time further off, lower and duller.
 Needs what make_whispers.py needs. Usage: make_opening.py <folder with the models> <output folder, public/sounds>"""
-import base64, json, subprocess, sys
+import re, base64, json, subprocess, sys
 import numpy as np, soundfile as sf
 from scipy.signal import butter, sosfiltfilt, fftconvolve, resample
 from kokoro_onnx import Kokoro
@@ -21,8 +21,16 @@ def level(x): return x / np.sqrt((x ** 2).mean())
 def cut(x, f, kind): return sosfiltfilt(butter(2, f, kind, fs=FS, output='sos'), x)
 
 
-def speak(k, text, voice, speed):
-    x, fs = k.create(text, voice=voice, speed=speed, lang='en-gb' if voice[0] == 'b' else 'en-us'); assert fs == FS
+def aloud(k, text, lang):
+    """Sounds in place of letters for a line with "fair" or "Fayre" in it, which the voice would draw out into two syllables: one steady vowel, as in "fare". (words, whether they are sounds)"""
+    if not re.search(r'fayre|fair', text, re.I): return text, False
+    return re.sub('f([ˈˌ]?)(eɪə|eɪɚ|eə)', r'f\1ɛː', k.tokenizer.phonemize(text, lang)), True
+
+
+def speak(k, text, voice, speed, phonemes=False):
+    lang = 'en-gb' if voice[0] == 'b' else 'en-us'
+    if not phonemes: text, phonemes = aloud(k, text, lang)
+    x, fs = k.create(text, voice=voice, speed=speed, lang=lang, is_phonemes=phonemes); assert fs == FS
     return level(trim(x.astype(float)))
 
 

@@ -21,7 +21,7 @@ export function shopMaterial(own) {
 /** The parts of a shop that move, by what its model says of them: `swing`, `turn`, `watch` (one eye, put in many places) and `face` (turns to you behind your back). */
 export class Movers {
   constructor(body) {
-    this.swings = []; this.turns = []; this.faces = []; this.eyes = []; this.opens = {};
+    this.stirred = 0; this.extra = 0; this.what = ''; this.swings = []; this.turns = []; this.faces = []; this.eyes = []; this.opens = {};
     body.updateMatrixWorld(true);
     body.traverse((o) => { const u = o.userData; if (u.swing) this.swings.push({ o, still: o.quaternion.clone(), ...u.swing }); if (u.turn) this.turns.push({ o, still: o.quaternion.clone(), ...u.turn }); if (u.face) this.faces.push({ o, at: 2 * Math.atan2(o.quaternion.y, o.quaternion.w) }); if (u.open) this.opens[u.open.name] = { o, ...u.open, still: o.quaternion.clone(), k: 0, want: 0 }; });
     const eyes = []; body.traverse((o) => { if (o.userData.watch) eyes.push(o); });
@@ -35,9 +35,13 @@ export class Movers {
   /** Swing something open, or shut again. */
   toggle(name) { const o = this.opens[name]; if (o) o.want = o.want ? 0 : 1; return !!o?.want; }
 
+  /** Give what hangs ('swing') or turns ('turn') a push, which wears off. */
+  stir(what) { this.what = what; this.stirred = 1; }
+
   /** `eye`: where you are in the room's own metres, and `look` which way you face (x, z). */
   update(t, dt, eye, look) {
-    for (const s of this.swings) spin(s, s.amp * Math.sin((t / s.period) * 6.2832 + (s.at || 0)));
+    this.stirred = Math.max(0, this.stirred - dt / 6); const push = this.stirred * this.stirred, sway = this.what === 'swing' ? push : 0; if (this.what === 'turn') this.extra += push * dt * 9; t += this.extra;
+    for (const s of this.swings) spin(s, (s.amp + sway * Math.max(0.12, s.amp * 1.4)) * Math.sin((t / s.period) * 6.2832 + (s.at || 0)));
     for (const s of this.turns) spin(s, (s.step ? Math.floor(t) + Math.min(1, (t % 1) * 9) : t) * s.speed);
     for (const o of Object.values(this.opens)) { if (o.k === o.want) continue; o.k += Math.sign(o.want - o.k) * Math.min(Math.abs(o.want - o.k), dt / (o.time || 1.4)); const e = o.k * o.k * (3 - 2 * o.k); spin(o, o.angle * e); }
     if (!eye) return;
@@ -64,9 +68,9 @@ export class ShopRooms {
       const at = doors[s.id], fit = fits[s.id], X = (x) => at.x + x, Z = (z) => at.z + z, group = new THREE.Group(); group.name = `shop-${s.id}`; group.position.set(at.x, s.up, at.z); group.visible = false;
       const solid = (x0, x1, z0, z1, y0, y1) => physics.addBox({ x: X((x0 + x1) / 2), z: Z((z0 + z1) / 2), hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, y0: s.up + y0, y1: s.up + y1, seeThrough: y1 < 1.5, ...apart });
       const w = s.w / 2, { d, door } = s, a = door.x - door.w / 2, b = door.x + door.w / 2; solid(-w - 1, -w, -d - 1, 1, -2, 8); solid(w, w + 1, -d - 1, 1, -2, 8); solid(-w, w, -d - 1, -d, -2, 8); solid(-w, a, 0, 1, -2, 8); solid(b, w, 0, 1, -2, 8); solid(a - 0.5, b + 0.5, 1, 2, -2, 8);
-      for (const [x0, x1, z0, z1, h] of fit.solids) solid(x0, x1, z0, z1, -1, h);
+      const solids = fit.solids.map(([x0, x1, z0, z1, h]) => solid(x0, x1, z0, z1, -1, h));
       const middle = { x: X(0), z: Z((1 - d) / 2), hx: w, hz: (d + 1) / 2 }; physics.addFloor({ ...middle, y0: s.up, ...apart }); physics.addRoom({ name: s.name, dx: 1, dz: 0, ...middle, y0: s.up - 1, y1: s.up + s.h + 2, ...apart });
-      const put = ([x, y, z]) => [X(x), s.up + y, Z(z)]; this.all[s.id] = { ...s, group, fit, fill: fit.fill, haze: fit.haze, lamps: fit.lamps.map((l) => ({ ...l, x: X(l.x), y: s.up + l.y, z: Z(l.z), ...(l.to && { dir: v.set(l.to[0] - l.x, l.to[1] - l.y, l.to[2] - l.z).normalize().toArray() }) })), key: { ...fit.key, at: put(fit.key.at), to: put(fit.key.to) }, street: at };
+      const put = ([x, y, z]) => [X(x), s.up + y, Z(z)]; this.all[s.id] = { ...s, group, fit, solids,  fill: fit.fill, haze: fit.haze, lamps: fit.lamps.map((l) => ({ ...l, x: X(l.x), y: s.up + l.y, z: Z(l.z), ...(l.to && { dir: v.set(l.to[0] - l.x, l.to[1] - l.y, l.to[2] - l.z).normalize().toArray() }) })), key: { ...fit.key, at: put(fit.key.at), to: put(fit.key.to) }, street: at };
     }
   }
 

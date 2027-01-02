@@ -10,23 +10,23 @@
     { "at": 5, "text": "The five flowers are awake, and their roots go deep." },
     { "at": 10, "text": "Far below, the Forsaken felt them close about him," },
     { "at": 14, "text": "and for the first time in all his ages, he was afraid." },
-    { "at": 19.5, "text": "He is not dead. Such things do not die." },
-    { "at": 24.5, "text": "But he sleeps, and this day belongs to Newent." }
+    { "at": 19.5, "text": "He isn't dead. Things like him don't die." },
+    { "at": 24.5, "text": "But he's asleep, and today belongs to Newent." }
   ],
   "fair": [
     { "at": 22.5, "text": "He wanted Newent to forget. A town that forgets itself is easily swallowed." },
     { "at": 29.5, "text": "But you went out into the dark, and brought back the lovely things, one by one," },
     { "at": 36, "text": "and the town remembered its own name." },
     { "at": 40, "text": "So let them dance." },
-    { "at": 42.5, "text": "Far below, the Forsaken hears the music, and cannot bear the sound." }
+    { "at": 42.5, "text": "Far below, the Forsaken can hear the music, and he can't bear it." }
   ],
   "full": [
     { "at": 1.5, "text": "You did all that could be done." },
     { "at": 5, "text": "Five flowers wake, and their roots close over the Forsaken like a fist." },
-    { "at": 16.5, "text": "His watchers in the fields let go their shape, and are only straw, and wings." },
+    { "at": 16.5, "text": "His watchers in the fields let go, and now they're only straw, and wings." },
     { "at": 31, "text": "The music he silenced is playing again." },
-    { "at": 45, "text": "And the names he had learned are called from door to door, by those who own them." },
-    { "at": 60, "text": "There is the glass he dreamed about you. Look how thin it is." },
+    { "at": 45, "text": "And the names he'd learned are called from door to door, by the people who own them." },
+    { "at": 60, "text": "There's the glass he dreamed around you. Look how thin it is." },
     { "at": 72.8, "text": "The dream is broken." },
     { "at": 82, "text": "And if, some winter's night, you feel the ground listening, do not kneel." }
   ],
@@ -39,30 +39,30 @@
   ],
   "birds": [
     { "at": 3, "text": "See what the dark has made of the last train." },
-    { "at": 18, "text": "It left Newent long ago, and never found its way out." },
+    { "at": 18, "text": "It left Newent long ago, and it never found its way out." },
     { "at": 26, "text": "Round and round it goes, along the edge of his dream, looking for a door." },
-    { "at": 35, "text": "Down it goes, beneath the Onion Fayre, as near to him as any rails dare run." },
-    { "at": 46, "text": "But tonight it has a passenger who knows where one is." },
+    { "at": 35, "text": "Down it goes, under the Onion Fayre, as close to him as any rails dare run." },
+    { "at": 46, "text": "But tonight there's a passenger on board who knows where one is." },
     { "at": 71, "text": "The Forsaken learned every road and every name." },
-    { "at": 77, "text": "But he dreams with his face to the clay, and he forgot the sky." },
-    { "at": 84, "text": "The birds did not. They have been waiting to show you." }
+    { "at": 77, "text": "But he dreams with his face in the clay, and he forgot about the sky." },
+    { "at": 84, "text": "The birds didn't. They've been waiting to show you." }
   ],
   "seek": [
-    { "at": 0, "id": "did-lake", "text": "The puzzles were solved, but you did not find the lost things." },
-    { "at": 0, "id": "did-fair", "text": "You found the lost things, but the puzzles were left undone." },
-    { "at": 0, "id": "did-birds", "text": "Ten lost things were found, but the puzzles were never solved." },
+    { "at": 0, "id": "did-lake", "text": "The puzzles were solved, and a door stood open in the lake." },
+    { "at": 0, "id": "did-fair", "text": "You found the lost things, and the circus came to town." },
+    { "at": 0, "id": "did-birds", "text": "Ten lost things were found, and you left upon the wind." },
     { "at": 0, "id": "did-full", "text": "You did everything there was to do. But there are other ways out of the dark." },
     { "at": 0, "id": "did-journey", "text": "You rode the last train to the end of the line. But there are other ways out of the dark." },
     { "at": 0, "id": "try-lake", "text": "You need to do the puzzles. All five of them." },
     { "at": 0, "id": "try-fair", "text": "This time, find five of the lost things, and go to the Onion Fayre." },
-    { "at": 0, "id": "try-birds", "text": "This time, walk past the circus. Find ten of the lost things, and leave the puzzles be." },
+    { "at": 0, "id": "try-birds", "text": "This time, walk past the circus. Find ten of the lost things, and follow the birds of prey." },
     { "at": 0, "id": "try-full", "text": "This time, do it all. Solve every puzzle, and find ten of the lost things." },
     { "at": 0, "id": "try-journey", "text": "This time, find every lost thing there is, and a red token that no machine will take. Then listen for a bell." }
   ],
   "journey": [
     { "at": 73, "text": "The world famous Newent Onion Fayre once again spread joy to all who went." },
     { "at": 81, "text": "Some say the ghost train was the best they have ever ridden." },
-    { "at": 88, "text": "And a very few said it took them somewhere..." },
-    { "at": 93, "text": "Strange." }
+    { "at": 87.4, "text": "And very few said it took them..." },
+    { "at": 90.4, "text": "Somewhere strange." }
   ]
 }

@@ -12,6 +12,7 @@
  * needs    one or more things you must have first; without them it is offered, but answers with `refuses`
  * gives, takes   things you have, or no longer have, afterwards
  * says     a line shown when it is done; run(action) does the work; once: it can only be done one time
+ * kept: false   for something that changes nothing, so that nobody remembers it was done
  *
  * What you have and what is done are kept in the browser between visits, and `forget()`
  * clears them. No drawing code in here.
@@ -51,10 +52,12 @@ export class Actions {
   press() {
     const a = this.now; if (!a || !this.open(a)) return null;
     if (list(a.needs).some((n) => !this.has.has(n))) { this.onSay?.(value(a.refuses) || 'Not yet. Something is missing.'); return null; }
-    for (const n of list(a.takes)) this.has.delete(n); for (const n of list(a.gives)) this.has.add(n); this.done.add(a.id); this.keep();
+    for (const n of list(a.takes)) this.has.delete(n); for (const n of list(a.gives)) this.has.add(n); if (a.kept !== false) { this.done.add(a.id); this.keep(); }
     if (a.says) this.onSay?.(value(a.says)); a.run?.(a); return a;
   }
 
   keep() { this.store.write({ has: [...this.has], done: [...this.done] }); }
+  /** Lose some things, so that they can be found again. */
+  drop(ids) { for (const i of ids) { this.has.delete(i); this.done.delete(i); } this.keep(); this.look(null); }
   forget() { this.has.clear(); this.done.clear(); this.keep(); this.look(null); }
 }

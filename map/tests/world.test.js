@@ -199,7 +199,7 @@ test('random weather brings both snow and clear spells', () => {
 test('Mobile gets lighter snow than Desktop, and nobody is asked about the weather', () => {
   const most = (heft) => { const w = new Weather(Math.random, false, heft); let m = 0; for (let t = 0; t < 36000; t += 0.1) { w.update(0.1); m = Math.max(m, w.snow); } return m; };
   assert.ok(most(0.6) <= 0.6 && most(1) > 0.8); const page = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), front = page.slice(page.indexOf('<div class="front">'), page.indexOf('<div class="extra">'));
-  assert.ok(!page.includes('name="weather"')); assert.deepEqual([...front.matchAll(/name="(\w+)"/g)].map((m) => m[1]), ['image', 'image', 'volume', 'brightness']);
+  assert.ok(!page.includes('name="weather"')); assert.deepEqual([...front.matchAll(/name="(\w+)"/g)].map((m) => m[1]), ['name', 'image', 'image', 'volume', 'brightness']);
 });
 
 test('lake orbs roam without passing through anything: a touch puts one out, and it returns a few metres away', () => {
@@ -278,10 +278,12 @@ test('each hidden find has its own clearing among the trees, and can be walked t
 });
 
 test('the finds are spread over the whole town, so that five cannot be had from one part of it', () => {
-  const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z); for (const f of town.finds) for (const g of town.finds) if (f !== g) assert.ok(far(f, g) > 60, `${f.id} and ${g.id}: ${far(f, g).toFixed(0)} m`);
+  const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z); for (const f of town.finds) for (const g of town.finds) if (f !== g) assert.ok(far(f, g) > 70, `${f.id} and ${g.id}: ${far(f, g).toFixed(0)} m`);
   assert.ok(town.finds.filter((f) => town.byLake(f.x, f.z)).length <= 3, 'most are away from the lake'); for (const f of town.finds) assert.ok(past(f.x, f.z) < -10, `${f.id} is well inside the glass`);
   for (const f of town.finds) { const near = town.finds.map((g) => far(f, g)).sort((a, b) => a - b); assert.ok(near[4] > 110, `five round ${f.id} within ${near[4].toFixed(0)} m`); }
   for (const g of Object.values(GROUNDS)) for (const f of town.finds) assert.ok(groundAt(f.x, f.z) !== Object.keys(GROUNDS).find((k) => GROUNDS[k] === g), `${f.id} leaves ${g.name} free`);
+  const off = (f) => Math.min(...terrain.roads.flatMap((r) => r.pts.slice(1).map(([x1, z1], i) => { const [x0, z0] = r.pts[i], u = x1 - x0, v = z1 - z0, k = Math.max(0, Math.min(1, ((f.x - x0) * u + (f.z - z0) * v) / (u * u + v * v || 1))); return Math.hypot(f.x - x0 - k * u, f.z - z0 - k * v); })));
+  for (const f of town.finds) assert.ok(off(f) > 25, `${f.id} is ${off(f).toFixed(0)} m from a road`);
 });
 
 test('nothing grows, lies or stands on a road or a path', () => {
@@ -339,6 +341,7 @@ test('every find can be collected from the ground round it, looking at its foot,
 
 test('nothing stands on the railway but the train', () => {
   const clear = (x, z, what) => { const [u, v] = LINE.take(x, z); assert.ok(Math.abs(u) > 1.9 || under(v, 1), `${what} on the rails, ${v.toFixed()} m along`); };
+  for (const { plants } of town.flora.values()) for (const [kind, list] of Object.entries(plants)) for (const p of list) clear(p[0], p[1], kind); // the train goes through none of it
   for (const c of chunks) { for (const p of c.props) if (Number.isFinite(p.x)) clear(p.x, p.z, p.kind); for (const p of c.cars) clear(p.x ?? p[0], p.z ?? p[1], 'a car'); for (const p of [...c.trees, ...c.evergreens]) clear(p[0], p[1], 'a tree'); for (const p of c.lamps) clear(p.x ?? p[0], p.z ?? p[1], 'a lamp'); }
-  for (let z = 0; z < LINE.long; z += 2) if (!under(z) && LINE.tunnel.every((q) => Math.abs(q - z) > 5)) for (const x of [-1.4, 0, 1.4]) { const p = LINE.platform; if (x < 0 && z > p.z0 - 14 && z < p.z1 + 5) continue; const [X, Z] = LINE.put(x, z); assert.ok(!physics.blocked(X, Z, 0.2), `a wall on the rails, ${z} m along`); }
+  for (let z = 0; z < LINE.long; z += 0.25) if (!under(z) && LINE.tunnel.every((q) => Math.abs(q - z) > 5)) for (const x of [-1.4, 0, 1.4]) { const p = LINE.platform; if (x < 0 && z > p.z0 - 14 && z < p.z1 + 5) continue; const [X, Z] = LINE.put(x, z); assert.ok(!physics.blocked(X, Z, 0.2), `a wall on the rails, ${z} m along`); }
 });

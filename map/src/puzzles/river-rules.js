@@ -1,5 +1,5 @@
 /** The wolf, the goat and the cabbage: who is where, and what goes wrong. No drawing in here. */
-export const WHO = ['wolf', 'goat', 'cabbage'], TRIES = 5;
+export const WHO = ['wolf', 'goat', 'cabbage'];
 const EATS = [['wolf', 'goat'], ['goat', 'cabbage']];
 export class Crossing {
   constructor() { this.reset(); }

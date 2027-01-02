@@ -81,7 +81,7 @@ export class BirdRide {
 
   async build(birds) {
     const kit = await birds().catch((e) => { console.warn('The birds have flown:', e); return null; }); await new Promise((r) => setTimeout(r)); const { town, low, calm } = this, s = (this.sky = new Flight({ ...this.rest, terrain: town.terrain, renderer: town.renderer, kit, low, calm }));
-    s.onShell = (...a) => this.onShell?.(...a); s.onBurst = (...a) => this.onBurst?.(...a); s.flyers.onDart = (...a) => this.flyers.onDart?.(...a); s.update(0, this.eye.aspect, 720); await town.renderer.compileAsync(s.scene, s.camera);
+    s.onShell = (...a) => this.onShell?.(...a); s.onBurst = (...a) => this.onBurst?.(...a); s.flyers.onDart = (...a) => this.flyers.onDart?.(...a); s.update(0, this.eye.aspect, 720); await s.loaded; await town.renderer.compileAsync(s.scene, s.camera);
     for (const g of [this.track.group, this.nose.group]) g.visible = true; await town.renderer.compileAsync(town.scene, this.eye); for (const g of [this.track.group, this.nose.group]) g.visible = this.on;
   }
 

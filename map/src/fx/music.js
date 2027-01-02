@@ -30,17 +30,17 @@ const CHANNELS = {
 export const pubIn = (shares) => Object.keys(SONGS).find((n) => shares[n] > 0.5) || null;
 
 export class Music extends Instruments {
-  constructor(ctx, { volume = 0.7, random = Math.random, destination = ctx.destination } = {}) {
+  constructor(ctx, { volume = 0.7, random = Math.random, brief = false, destination = ctx.destination } = {}) {
     super(ctx, random); this.score = new Score(random); this.shares = null; this.last = 0; this.volume = volume;
     const gain = (v) => { const g = ctx.createGain(); g.gain.value = v; return g; };
     // a gentle ceiling, apart from the other sounds so footsteps don't pump the music
     const ceiling = ctx.createDynamicsCompressor(); ceiling.threshold.value = -12; ceiling.knee.value = 12; ceiling.ratio.value = 4; ceiling.attack.value = 0.05; ceiling.release.value = 0.6;
-    this.master = gain(0); this.speech = gain(1); this.speech.connect(this.master).connect(ceiling).connect(destination);
+    this.master = gain(0); this.speech = gain(1); this.speech.connect(this.master).connect(ceiling).connect(destination); this.rest = (on) => (on ? ceiling.disconnect() : ceiling.connect(destination));
     this.master.gain.setTargetAtTime(volume ** 1.5, ctx.currentTime, 2.5);
 
     // the town's music and the pubs' go through a door each, with their echoes, and only one is ever open
-    this.town = gain(1); this.bar = gain(1); this.town.connect(this.speech); this.bar.connect(this.speech); this.pub = undefined;
-    this.hall = ctx.createConvolver(); this.hall.buffer = this.space(7.5, 2.4); const hallCut = this.filter('highpass', 110); hallCut.connect(this.hall).connect(this.town);
+    this.town = gain(1); this.bar = gain(1); this.town.connect(this.speech); this.bar.connect(this.speech); this.pub = undefined; this.shutting = new Map();
+    this.hall = ctx.createConvolver(); this.hall.buffer = brief ? this.space(4.5, 1.5) : this.space(7.5, 2.4); /* on a phone the last of the echo, too faint to hear, is left off: working it out is half of what the music costs */ const hallCut = this.filter('highpass', 110); hallCut.connect(this.hall).connect(this.town);
     this.room = ctx.createConvolver(); this.room.buffer = this.space(1.7, 1.6); const roomCut = this.filter('highpass', 160); roomCut.connect(this.room).connect(this.bar);
     const barHall = ctx.createConvolver(); barHall.buffer = this.hall.buffer; const barCut = this.filter('highpass', 110); barCut.connect(barHall).connect(this.bar);
     this.echo = gain(1); const tape = ctx.createDelay(8), again = gain(0.52), worn = this.filter('lowpass', 1500), thin = this.filter('highpass', 180), heard = gain(0.6); tape.delayTime.value = 5.7;
@@ -70,8 +70,11 @@ export class Music extends Instruments {
   /** Through a pub's door. The music you leave goes quickly; the town's comes back gently. */
   door(pub) {
     const t = this.ctx.currentTime, first = this.pub === undefined; this.pub = pub;
-    for (const [side, open, slow] of [[this.town, !pub, 0.8], [this.bar, pub, 0.1]]) first ? side.gain.setValueAtTime(open ? 1 : 0, t) : side.gain.setTargetAtTime(open ? 1 : 0, t, open ? slow : 0.2);
+    for (const [side, open, slow] of [[this.town, !pub, 0.8], [this.bar, pub, 0.1]]) { this.plug(side, !!open); first ? side.gain.setValueAtTime(open ? 1 : 0, t) : side.gain.setTargetAtTime(open ? 1 : 0, t, open ? slow : 0.2); }
   }
+
+  /** A side that is shut is unplugged as soon as it has died away: its echoes are most of what the sound costs, and would be worked out all the same. */
+  plug(side, open) { clearTimeout(this.shutting.get(side)); if (open) side.connect(this.speech); else this.shutting.set(side, setTimeout(() => side.disconnect(), 1500)); }
 
   /** Call every frame with the shares from Moods.at. Cheap: it only does anything four times a second, or as you go through a pub's door. */
   update(shares) {

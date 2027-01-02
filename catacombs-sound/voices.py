@@ -1,19 +1,22 @@
-"""The voices of the catacombs: the grave, the lift assistant, the souls' clues and murmurs, and for the films the announcer, the closing story, the roar and the laugh.
+"""The voices of the catacombs: the grave, the lift assistant, the souls' clues and murmurs, and for the films the announcer, the closing story, and the roar. His laugh is laugh_real.py's.
 
 Kokoro-82M (Apache 2.0) speaks. Each voice is then given its character; the echo of the rooms is added by the game and by the films.
-The roar, and the weight under the laugh, are made from nothing: a rough, slow buzz sent through the shape of an enormous throat.
+The roar is made from nothing: a rough, slow buzz sent through the shape of an enormous throat.
 To change words, change them here and run it again. Needs what map/tools/make_howto.py needs.
-Usage: voices.py <folder with the models> game|films <folder to write to>"""
+Usage: voices.py <folder with the models> game|town|films <folder to write to>
+`town` adds only the two lines heard above ground: at the grave, and when your life runs out."""
 import json, os, subprocess, sys
 import numpy as np, soundfile as sf
-from scipy.signal import butter, fftconvolve, resample, sosfilt, sosfiltfilt
+from scipy.signal import butter, fftconvolve, resample, resample_poly, sosfilt, sosfiltfilt
 from kokoro_onnx import Kokoro
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'map', 'tools'))
 from make_howto import EARLY, FS, starts, timed
+from tell import plan
 
 # Danny's words, 26 December 2026, with only the spelling put right
 GRAVE = 'The Forsaken has cursed Newent. He is still hidden, deep in the catacombs, working his vile magic. He is looking for weak souls from above to help him. Resist!'
 LIFT = 'By going to Newent Below you enter the service of The Forsaken, all hail his name. You will not be able to return to Newent Above, and your goal will be to complete the corruption of the town, and return Him to his right place on the throne!'
+READY = 'You are almost ready. Find the resting place. The owls are not what they seem.'   # Danny's, 31 December 2026: the lift assistant, through a door that is not all there yet
 FAILED = 'You have failed. The Forsaken is dead.'
 RETURNED = 'The Forsaken has returned. The destruction of Newent is complete, as was prophesied.'
 # written by the thread that makes the films
@@ -54,6 +57,16 @@ class Mouth:
         x = resample(x.astype(float), int(len(x) * lower)); at = [[round(max(0, t * lower - EARLY), 2), w] for t, w in zip(starts(self.k, text, spoken), text.split())] if words else None; return x, at
 
 
+def tell(mouth, text, voice, pace, lower=1., wide=1., whisper=None):
+    """Told, not read out: every sentence at a pace of its own, and no two rests alike (map/tools/tell.py). With the words and when each is said. whisper: a second voice under the first."""
+    out, at, t = [], [], 0.
+    for s, fast, rest in plan(text, wide):
+        x, w = mouth.say(s, voice, pace * fast, lower, .3, .1, True); loud = np.flatnonzero(np.abs(x) > .02 * np.abs(x).max()); a, b = max(0, loud[0] - 500), loud[-1] + 1200
+        if whisper: y = resample(mouth.say(s, whisper, pace * fast, 1, .3, .1)[0], len(x)); x = x + .3 * x.std() / y.std() * cut(y, 900, 'highpass')
+        x = x[a:b]; x[-400:] *= np.linspace(1, 0, len(x[-400:])); at += [[round(max(0, t + q - a / FS), 2), c] for q, c in w]; out += [x, np.zeros(int(rest * FS))]; t += len(x) / FS + int(rest * FS) / FS
+    return np.concatenate(out), at
+
+
 def shiver(x, rng, deep=.006, fast=5.3, quaver=.12):
     """The unsteadiness of someone very old, or long dead."""
     t = np.arange(len(x)) / FS; slow = np.interp(t, np.arange(0, t[-1] + 1, .4), np.random.default_rng(rng.integers(1 << 30)).normal(0, 1, int((t[-1] + 1) / .4) + 2)[:len(np.arange(0, t[-1] + 1, .4))]); p = 2 * np.pi * fast * t + slow
@@ -86,22 +99,6 @@ def roar(mouth, rng):
     x, _ = mouth.say('Raaaaah!', LORD, .5, 1.5); x = resample(x, int(len(x) * 1.25)); x = np.tanh(3 * x / np.abs(x).max()) * .5; i = int(.45 * FS); m = min(len(x), n - i); y[i:i + m] += .45 * y.std() / x.std() * x[:m]; return soft(even(y, .2))
 
 
-def laugh(rng, beats, pitch, speed):
-    """One laugh: `beats` strokes of "ha", quickening and climbing, then running out of breath."""
-    pieces = []
-    for i in range(beats):
-        u = i / max(1, beats - 1); long = (.36 - .12 * np.sin(np.pi * min(1, u * 1.3))) / speed * rng.uniform(.92, 1.1) * (1.9 if i == beats - 1 else 1); n = int(long * FS); t = np.linspace(0, 1, n); top = pitch * (1 + .45 * np.sin(np.pi * u ** .8)) * rng.uniform(.95, 1.06)
-        voice = throat(top * (1.12 - .3 * t), np.interp(t, [0, .16, .26, .5, .85, 1], [0, .06, 1, .75, .1, 0]), .45, rng); h = cut(rng.normal(0, 1, n), [500, 3500], 'bandpass') * np.interp(t, [0, .1, .24, .4, 1], [0, .5, .35, .04, .0]); pieces.append(voice + .6 * h * np.abs(voice).max())
-    return np.concatenate(pieces)
-
-
-def laughs(mouth, rng):
-    out = []
-    for beats, pitch, speed, words in ((6, 60, .75, 'Ha! Ha! Ha! Ha! Ha! Ha!'), (14, 76, 1.05, 'Ha ha ha ha ha ha ha ha ha ha!'), (26, 92, 1.25, 'Ah ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha ha!')):
-        y = laugh(rng, beats, pitch, speed); x, _ = mouth.say(words, LORD, .85, 1.42); x = resample(x, int(len(y) * .97)) if .75 < len(y) / len(x) < 1.35 else x; x = np.tanh(2.5 * x / np.abs(x).max()); n = max(len(x), len(y)); z = np.zeros(n); z[:len(y)] += y / y.std(); z[:len(x)] += .5 * x / x.std(); out.append(soft(even(z, .17)))
-    return out
-
-
 def announcer(mouth, text):
     """Not a man any more: a deep voice, with a deeper one inside it."""
     x, _ = mouth.say(text, LORD, .78, 1.24, .75, .25); t = np.arange(len(x)) / FS; under = cut(x * (.5 + .5 * np.sign(np.sin(2 * np.pi * 34 * t))), 500, 'lowpass'); return finish(x + .4 * under)
@@ -111,21 +108,44 @@ def save(path, x, rate): subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f
 
 
 def for_game(mouth, game, rng):
-    told = {}; os.makedirs(game, exist_ok=True)
+    told = {}; os.makedirs(game, exist_ok=True)   # run `town` after this one: it adds to the same list
     def keep(name, x, text='', words=None): save(f'{game}/{name}.mp3', x, '64k'); told[name] = dict(text=text, length=round(len(x) / FS, 2)); told[name].update(dict(words=words) if words else {})
-    x, w = mouth.say(GRAVE, {'bm_lewis': .5, 'bm_daniel': .5}, .8, 1.08, .65, .2, True); whisper, _ = mouth.say(GRAVE, 'af_nicole', .8, 1, .65, .2); whisper = resample(whisper, len(x)); keep('grave', finish(ghost(x + .3 * x.std() / whisper.std() * cut(whisper, 900, 'highpass'), rng, .12, .35)), GRAVE, w)
-    x, w = mouth.say(LIFT, {'bf_emma': .6, 'bf_isabella': .4}, .86, 1.03, .5, .14, True); keep('lift', finish(x), LIFT, w)
+    x, w = tell(mouth, GRAVE, {'bm_lewis': .5, 'bm_daniel': .5}, .86, 1.08, 1.5, 'af_nicole'); keep('grave', finish(ghost(x, rng, .12, .35)), GRAVE, w)
+    x, w = tell(mouth, LIFT, {'bf_emma': .6, 'bf_isabella': .4}, .92, 1.03, 1.2); keep('lift', finish(x), LIFT, w)
     for (name, lines), voices in zip(CLUES.items(), SOULS):
-        for i, (text, voice) in enumerate(zip(lines, voices)): x, w = mouth.say(text, voice, .8, 1.06 if voice[1] == 'm' else 1.02, .55, .14, True); keep(f'soul-{name}-{i + 1}', finish(ghost(x, rng, .22 if voice != 'af_nicole' else .05)), text, w)
+        for i, (text, voice) in enumerate(zip(lines, voices)): x, w = tell(mouth, text, voice, .87, 1.06 if voice[1] == 'm' else 1.02, 1.3); keep(f'soul-{name}-{i + 1}', finish(ghost(x, rng, .22 if voice != 'af_nicole' else .05)), text, w)
     for i, (text, voice) in enumerate(MURMURS): x, _ = mouth.say(text, voice, .6, 1.1, .1); x = np.r_[x[::-1], np.zeros(2400)] if i % 2 else x; keep(f'soul-idle-{i + 1}', finish(ghost(x[:int(3.8 * FS)], rng, .5, .5)) * .8)
     json.dump(told, open(f'{game}/voices.json', 'w'), indent=0); print(round(sum(v['length'] for v in told.values())), 'seconds for the game')
+
+
+def boom(mouth, text, speed, lower, rng, stress=1.):
+    """Said by something the size of a hill, under the ground: three depths of one voice, a blow of the earth beneath it, and a long dark echo."""
+    x, _ = mouth.say(text, LORD, speed, lower, .9, .3); loud = np.flatnonzero(np.abs(x) > .02 * np.abs(x).max()); x = np.r_[x[max(0, loud[0] - 300):loud[-1] + 1500], np.zeros(int(.2 * FS))]; n = len(x)
+    under = resample(mouth.say(text, LORD, speed, lower * 1.3, .9, .3)[0], n); t = np.arange(n) / FS; growl = cut(x * (.5 + .5 * np.sign(np.sin(2 * np.pi * 31 * t))), 420, 'lowpass')
+    y = x / x.std() + .7 * under / under.std() + .5 * growl / growl.std(); y = np.tanh(.55 * y); m = int(3.2 * FS); hall = cut(rng.normal(0, 1, m) * np.exp(-np.arange(m) / (.62 * FS)), 1800, 'lowpass'); hall[:int(.03 * FS)] = 0
+    y = np.r_[y, np.zeros(m)]; wet = fftconvolve(y, hall)[:len(y)]; k = np.arange(len(y)) / FS; blow = np.sin(2 * np.pi * (34 * k + 9 * np.exp(-k * 5))) * np.exp(-k * 2.2)
+    return finish(y + .55 * y.std() / wet.std() * wet + 1.5 * stress * y.std() * blow)
+
+
+def claims(lord, mouth, rng):
+    """He has you. His own voice (lord.py) with nothing laid under it, a blow of the earth as he begins, and the dark answering."""
+    x = resample_poly(lord.say(mouth, [('You are mine!', .66, 0)], rng), 1, 2); m = int(2.6 * FS); hall = cut(rng.normal(0, 1, m) * np.exp(-np.arange(m) / (.5 * FS)), 1800, 'lowpass'); hall[:int(.03 * FS)] = 0
+    y = np.r_[x, np.zeros(m)]; wet = fftconvolve(y, hall)[:len(y)]; k = np.arange(len(y)) / FS; blow = np.sin(2 * np.pi * (34 * k + 9 * np.exp(-k * 5))) * np.exp(-k * 2.2); return finish(y + .4 * y.std() / wet.std() * wet + 1.1 * y.std() * blow)
+
+
+def for_town(mouth, game, rng):
+    from lord import Lord
+    told = json.load(open(f'{game}/voices.json')); lord = Lord(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'forsaken-laugh-source.wav'))
+    for name, text, x in (('sees', 'He sees you.', boom(mouth, 'He sees you.', .62, 1.5, rng)), ('mine', 'You are mine!', claims(lord, mouth, rng))):
+        x *= .93 / np.abs(x).max(); save(f'{game}/{name}.mp3', x, '80k'); told[name] = dict(text=text, length=round(len(x) / FS, 2), words=[[0, text]]); print(name, told[name])
+    x, w = tell(mouth, READY, {'bf_emma': .6, 'bf_isabella': .4}, .84, 1.03, 1.9); m = int(1.8 * FS); hall = cut(rng.normal(0, 1, m) * np.exp(-np.arange(m) / (.4 * FS)), [300, 5000], 'bandpass'); y = np.r_[x, np.zeros(m)]; wet = fftconvolve(y, hall)[:len(y)]; x = finish(y + .8 * y.std() / wet.std() * wet); save(f'{game}/ready.mp3', x, '64k'); told['ready'] = dict(text=READY, length=round(len(x) / FS, 2), words=w); print('ready', told['ready'])
+    json.dump(told, open(f'{game}/voices.json', 'w'), indent=0)
 
 
 def for_films(mouth, film, rng):
     os.makedirs(film, exist_ok=True)
     def keep(name, x): sf.write(f'{film}/{name}.wav', resample(x, len(x) * 2), 48000, subtype='PCM_24'); print(name, round(len(x) / FS, 2), 's')
     keep('announcement', announcer(mouth, RETURNED)); keep('failed', announcer(mouth, FAILED)); keep('roar', roar(mouth, rng))
-    for i, x in enumerate(laughs(mouth, rng)): keep(f'laugh-{i + 1}', x)
     parts = []; lines = []; at = 0
     for text, rest in zip(STORY, STORY_RESTS):
         x, _ = mouth.say(text, NARRATOR, .88, 1.14, .45, .12); loud = np.flatnonzero(np.abs(x) > .02 * np.abs(x).max()); x = shiver(x[max(0, loud[0] - 400):loud[-1] + 1200], rng, .0045, 5.1, .07); lines.append([round(at, 2), round(at + len(x) / FS, 2), text]); parts += [x, np.zeros(int(rest * FS))]; at += len(x) / FS + rest
@@ -133,4 +153,4 @@ def for_films(mouth, film, rng):
 
 
 if __name__ == '__main__':
-    models, what, folder = sys.argv[1:4]; dict(game=for_game, films=for_films)[what](Mouth(models), folder, np.random.default_rng(66))
+    models, what, folder = sys.argv[1:4]; dict(game=for_game, town=for_town, films=for_films)[what](Mouth(models), folder, np.random.default_rng(66))

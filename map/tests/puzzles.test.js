@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { PARTS, mouth, read, stress } from '../src/puzzles/lips.js';
-import { Pieces, SECONDS, SIZE } from '../src/puzzles/picture-rules.js';
+import { TUNING } from '../src/tuning.js';
+import { Pieces, SIZE } from '../src/puzzles/picture-rules.js';
 import { Weighing } from '../src/puzzles/pills-rules.js';
 import { QUESTIONS } from '../src/puzzles/questions.js';
 import { Crossing } from '../src/puzzles/river-rules.js';
@@ -42,7 +43,7 @@ test('no question comes round again until all have been asked, and the answers m
 });
 
 test('the picture is twenty-five pieces, none in its place at first, and can be put right', () => {
-  assert.equal(SIZE, 5); assert.equal(SECONDS, 300); for (let s = 1; s < 30; s++) { const p = new Pieces(SIZE, seeded(s * 104729)).mix(); assert.equal(p.done, 0); assert.equal(new Set(p.at).size, 25); for (let i = 0; i < 25; i++) if (!p.right(i)) p.swap(i, p.at.indexOf(i)); assert.ok(p.won); assert.ok(p.swaps <= 24); }
+  assert.equal(SIZE, 5); assert.equal(TUNING.pictureSeconds, 300); for (let s = 1; s < 30; s++) { const p = new Pieces(SIZE, seeded(s * 104729)).mix(); assert.equal(p.done, 0); assert.equal(new Set(p.at).size, 25); for (let i = 0; i < 25; i++) if (!p.right(i)) p.swap(i, p.at.indexOf(i)); assert.ok(p.won); assert.ok(p.swaps <= 24); }
 });
 
 test('everything the puzzles load is there', () => {

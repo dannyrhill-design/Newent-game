@@ -5,9 +5,9 @@ import { into, lay, steps } from '../src/catacombs/layout.js';
 import { Seen } from '../src/catacombs/plan.js';
 
 globalThis.localStorage = { kept: {}, getItem(k) { return this.kept[k] ?? null; }, setItem(k, v) { this.kept[k] = String(v); }, removeItem(k) { delete this.kept[k]; } };
-const { HOUR, clock, forget, load, save } = await import('../src/catacombs/save.js'), voices = JSON.parse(fs.readFileSync(new URL('../src/catacombs/files/sound/voices.json', import.meta.url)));
+const { clock, forget, load, save } = await import('../src/catacombs/save.js'), voices = JSON.parse(fs.readFileSync(new URL('../src/catacombs/files/sound/voices.json', import.meta.url)));
 
-test('the hour is told in minutes and seconds, and never below nothing', () => { assert.equal(clock(HOUR), '60:00'); assert.equal(clock(61.2), '1:02'); assert.equal(clock(-3), '0:00'); });
+test('the hour is told in minutes and seconds, and never below nothing', () => { assert.equal(clock(3600), '60:00'); assert.equal(clock(61.2), '1:02'); assert.equal(clock(-3), '0:00'); });
 
 test('a game is kept while there is time left, and not after', () => {
   save({ seed: 5, left: 1200, vials: [3], done: {}, seen: {}, at: 3 }); assert.equal(load().left, 1200); assert.deepEqual(load().vials, [3]); save({ seed: 5, left: 0 }); assert.equal(load(), null); save({ seed: 5, left: 9 }); forget(); assert.equal(load(), null);

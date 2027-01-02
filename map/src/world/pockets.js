@@ -37,7 +37,7 @@ export class Doors {
   crossing(p) {
     const q = this.inside;
     if (q) return p.z - q.z > -0.4 && Math.abs(p.x - q.x - q.door.x) < q.door.w / 2 + 0.2 ? q : null;
-    return this.list.find(({ out }) => { const ax = p.x - out.x, az = p.z - out.z, far = ax * out.nx + az * out.nz; return p.y < 100 && far < 0.02 && far > -1.1 && Math.abs(-ax * out.nz + az * out.nx) < out.half + 0.1; });
+    return this.list.find(({ out }) => { const ax = p.x - out.x, az = p.z - out.z, far = ax * out.nx + az * out.nz; return !out.shut?.() && p.y < 100 && far < 0.02 && far > -1.1 && Math.abs(-ax * out.nz + az * out.nx) < out.half + 0.1; });
   }
 
   update(dt, player) {
