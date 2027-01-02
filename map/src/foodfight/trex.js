@@ -82,7 +82,9 @@ export class TRex {
     r.body.position.y = r.hip - 0.05 * beat; r.body.rotation.z = 0.035 * sway; r.spine.rotation.set(0.1 * (1 - high) + 0.05 * beat - 0.07 * high, 0.1 * Math.sin(T * 1.7) * (1 - k) - 0.14 * high, -0.05 * sway); r.head.rotation.set((0.16 + 0.05 * beat) * (1 - high) - 0.1 * high + 0.09 * beat, 0.24 * Math.sin(T * 0.85) * (1 - high) + 0.1 * high, 0.07 * sway);
     for (const L of r.legs) { const b = 0.24 * beat; L.a.rotation.set(-b, 0, L.s * 0.1 - r.body.rotation.z); L.b.rotation.x = b * 2; L.h.rotation.x = -b; }
     P.set(0.36 + 0.06 * Math.sin(T * 9), -0.14, 0.45).lerp(Tip.set(0.5, 0.8 + 0.13 * beat, 0.16), high); this.at[1].lerp(P, Math.min(1, dt * 14)); reach(r.arms[1], ARMS.left, this.at[1], Tip.set(0, -0.35, 1).lerp(Palm.set(0.12, 1, 0), high), Palm.set(0, -1, -0.2).lerp(V(0, 0, 1), high));
-    P.set(-0.17 + 0.07 * Math.sin(T * 6.8), 0.17 + 0.05 * beat, 0.31).lerp(Tip.set(-0.42, 0.5 + 0.12 * beat, 0.26), k); this.at[0].lerp(P, Math.min(1, dt * 14)); reach(r.arms[0], ARMS.right, this.at[0], Tip.set(0.1, -0.15 - 0.3 * beat, 1).lerp(Palm.set(-0.2, 1, 0.35 + 0.5 * Math.sin(T * 13)), k), Palm.set(0, -1, 0).lerp(V(0, 0, 1), k));
+    P.set(-0.17 + 0.07 * Math.sin(T * 6.8), 0.17 + 0.05 * beat, 0.31).lerp(Tip.set(-0.42, 0.5 + 0.12 * beat, 0.26), k); const press = this.press, q = press ? press.k : 0; // one claw for the red button: { k: how far he is into it, to: where his wrist goes }
+    if (press) { r.spine.rotation.x += (0.26 - r.spine.rotation.x) * q; r.spine.rotation.y += (0.1 - r.spine.rotation.y) * q; r.head.rotation.x += (0.3 - r.head.rotation.x) * q; r.root.updateWorldMatrix(true, true); P.lerp(r.spine.worldToLocal(Palm.copy(press.to)), q); }
+    this.at[0].lerp(P, Math.min(1, dt * (press ? 30 : 14))); reach(r.arms[0], ARMS.right, this.at[0], Tip.set(0.1, -0.15 - 0.3 * beat, 1).lerp(Palm.set(-0.2, 1, 0.35 + 0.5 * Math.sin(T * 13)), k).lerp(Palm.set(-0.1, -1, 0.1), q), Palm.set(0, -1, 0).lerp(V(0, 0, 1), k));
     const wink = T % 4.1 < 0.13; for (const e of r.eyes) e.userData.look(wink ? 1 : 0); r.mouth.userData.look(greet ? 1 : high > 0.5 || beat > 0.72 ? 3 : 0);
   }
 }

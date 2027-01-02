@@ -77,6 +77,7 @@ import { AWAY, Answers, QUESTIONS, SHOWN } from './answers.js';
 import { Jig } from './fx/jig.js';
 import { JigTune, LONG as DANCE } from './fx/jig-tune.js';
 import { Counter } from './counter.js';
+import { MenuMusic } from './fx/menu-music.js';
 import { tuneFrom } from './tuning.js';
 import { SPEECHES, caption } from './world/speeches.js';
 import { Reels, wordsAt } from './reels.js';
@@ -316,7 +317,7 @@ async function start() {
   const grounds = new GroundsView(town.grounds, null, BASE, { renderer, scene, camera, terrain, anisotropy: aniso });
   const fronts = new ShopFronts(lane.fronts, BASE, (m) => grounds.weather(m), { renderer, scene, camera }); for (const g of Object.values(fronts.groups)) add(g, g.userData.at[0], g.userData.at[2], 2, 20);
   let fade = 1, fadeTo = 0, sinceCull = 1, sinceKnock = 9, touched = false, scaleK = 1, playing = false, clock = 0, lit = [];
-  sound.setVolume(saved.volume, saved.music); let calm = saved.calm;
+  sound.setVolume(saved.volume, saved.music); const menuMusic = new MenuMusic(`${BASE}sounds/menu.mp3`, { onSilent: (on) => ui.silent(on), onPlay: (on) => sound.behind(on) }); menuMusic.set(saved.volume, saved.music); let calm = saved.calm;
   watcher.onVanish = () => sound.whisper(); const deep = new Deep(terrain.lake), arms = new TentacleView(deep, lake); arms.sound = sound.deep; scene.add(arms.group);
   orbs.onTouch = (o) => { const d = Math.hypot(o.x - camera.position.x, o.y - camera.position.y, o.z - camera.position.z); if (d < 14) sound.chime(1 - d / 14); };
   for (const f of town.finds) if (f.light && f.model) { const [u, v, w] = f.light; fires.push({ x: f.x + f.dz * u + f.dx * w, y: f.y + v, z: f.z - f.dx * u + f.dz * w, power: f.glow || 1.5 }); }
@@ -361,8 +362,8 @@ async function start() {
     totals: () => counter.totals(),
     fresh, enter: () => { if (title?.on && fresh() && !watched && !noFilm) return showFilm(true); counter.begin('games'); sound.start(); player.enabled = true; if (ascent?.filmed) reels.hold(false); if (!player.touch) lockMouse(); if (landed) { landed = false; arrive(1); reels.melt(2.6); } else if (title?.on && ALONE && !SAVED && SCENE !== 'opening') { if (SCENE) return void showScene(SCENE); arrive(1); intoLight(ALONE); } else if (title?.on) { player.held = true; ui.meeting(true); title.enter(matchMedia('(prefers-reduced-motion: reduce)').matches); if (SCENE || (!TRYING && !SAVED)) opening.begin(); } else playing = true; },
     leave: () => { opening.stop(); if (ascent?.filmed) reels.hold(true); if (ascent?.on || lifted >= 0) sound.ctx?.suspend(); if (title?.on || arriving < 1) arrive(1); player.enabled = false; player.keys.clear(); if (document.pointerLockElement) document.exitPointerLock(); },
-    settings: (s) => { counter.allow(s.count); sound.setVolume(s.volume, s.music); calm = s.calm; player.sensitivity = s.sensitivity; thumbs(s); brighten(s.brightness); }, quality: () => afresh(TRYING, ['q']),
-    progress: () => ({ places: found.size, finds: collection.size, tokens: purse.tokens, coins: purse.coins, reds: purse.reds, solved: quest.solved.size }), collection: () => showCollection(), reading: (on) => sound.game(on, 0), /* the town holds its breath while the old document is read out */ again: () => { sound.start(); startOver().catch((e) => { console.error(e); location.reload(); }); },
+    settings: (s) => { counter.allow(s.count); sound.setVolume(s.volume, s.music); menuMusic.set(s.volume, s.music); calm = s.calm; player.sensitivity = s.sensitivity; thumbs(s); brighten(s.brightness); }, quality: () => afresh(TRYING, ['q']),
+    progress: () => ({ places: found.size, finds: collection.size, tokens: purse.tokens, coins: purse.coins, reds: purse.reds, solved: quest.solved.size }), collection: () => showCollection(), reading: (on) => { sound.game(on, 0); menuMusic.duck(on); }, /* the town holds its breath while the old document is read out */ again: () => { sound.start(); startOver().catch((e) => { console.error(e); location.reload(); }); },
   });
   function thumbs({ flip, swap, steer }) { player.steer = steer; player.flip = flip; player.swap = swap; document.body.classList.toggle('swapped', swap); } // whether the joystick turns you, which way a drag does, and which side the joystick is on
   player.sensitivity = saved.sensitivity; thumbs(saved); player.stick.onPush = ({ held }) => { if (held) foldMap(); };
@@ -424,7 +425,7 @@ async function start() {
 
   // life: it ebbs away with time, green onions about the town give some back, red ones are poison, scarecrows drink it and birds of prey strike (the numbers are in life.js)
   const clearing = spots.filter((s) => s.room >= 1.5); // red ones only where there is room to walk round them
-  const onions = { red: new Pickups({ spots: clearing, count: either(OUT.red, 0), back: 60, away: 45, taken }), green: new Pickups({ spots, count: either(OUT.green, 0), back: 75, away: 45, taken }) }, life = new Life(lent({ told: [] })), onionView = new OnionsView(onions, BASE, { renderer, scene, camera, anisotropy: aniso }); let sinceBeat = 1, drinking = false;
+  const onions = { red: new Pickups({ spots: clearing, count: either(OUT.red, 0), back: 60, away: 45, taken }), green: new Pickups({ spots, count: either(OUT.green, 0), back: 75, away: 45, taken }) }, life = new Life(lent({ told: [] })), onionView = new OnionsView(onions, BASE, { renderer, scene, camera, anisotropy: aniso }); let drinking = false;
   const LESSON = { ebb: 'Newent is draining the life out of you, a little every minute you are out of doors. Green onions give some back, and the Beast gives it all.', get red() { return `Red onions are poison. Each one takes ${-RULES.red} life.`; }, get green() { return `Green onions give you ${RULES.green} life.`; }, scarecrow: 'The scarecrow is drinking your life. Get away from it.', get raptor() { return `That cry means a dive. Dodge it, or it takes ${-RULES.raptor} life.`; } }, ENDS = { ebb: 'Newent drained the last of your life.', red: 'A poisonous red onion took the last of your life.', scarecrow: 'A scarecrow drank the last of your life.', raptor: 'A bird of prey took the last of your life.' };
   const freshOnions = (pos) => { for (const k of Object.values(onions)) k.clear(pos, 12); }; freshOnions(HOME); ui.life(life.shown);
   life.onTake = (o, kind) => { onionView.burst(o, kind); kind === 'red' ? sound.sting() : sound.heal(); if (life.first(kind)) ui.note(LESSON[kind]); };
@@ -451,8 +452,8 @@ async function start() {
   let shimmers = false; const live = (dt) => {
     if (SAVED) return; // there is no such thing as losing life in the saved town
     const ebbing = !sheltered(); if (ebbing) life.ebb(dt); if (ebbing !== shimmers) ui.ebb((shimmers = ebbing)); if (life.over) return;
-    if (!room && fade < 0.3) life.update(dt, player.pos, either(crows.list, NOBODY), onions); const now = !room && life.drained && !life.over; if (now !== drinking) { ui.drain((drinking = now)); sinceBeat = 1; if (now && life.first('scarecrow')) ui.note(LESSON.scarecrow); }
-    if (drinking && (sinceBeat += dt) >= 1) { sinceBeat = 0; sound.heartbeat(); } for (const k of Object.values(onions)) k.update(dt, player.pos);
+    if (!room && fade < 0.3) life.update(dt, player.pos, either(crows.list, NOBODY), onions); const now = !room && life.drained && !life.over; if (now !== drinking) { ui.drain((drinking = now)); if (now && life.first('scarecrow')) ui.note(LESSON.scarecrow); }
+    sound.drain(now, life.now, dt); for (const k of Object.values(onions)) k.update(dt, player.pos);
   };
 
   // teleporting: five tokens, one more each time, and you are anywhere on the map you like. Not out of a puzzle, off the ferry or out of the Red Room
