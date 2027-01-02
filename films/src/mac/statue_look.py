@@ -1,0 +1,11 @@
+"""Rough pictures of a bursting statue: python statue_look.py statue.npz OUTFOLDER sheet.jpg pictures(1,20,...)"""
+import sys, numpy as np
+from PIL import Image, ImageDraw
+D = np.load(sys.argv[1]); R = np.load(sys.argv[2] + '/statue-moves.npz'); k = float(R['scale']); P, F, FP, IN, C = D['P'] * k, D['F'], D['FP'], D['IN'], D['C'] * k; W, H = 480, 540; ow = np.zeros(len(P), int); ow[F.ravel()] = np.repeat(FP, 3); fs = [int(x) for x in sys.argv[4].split(',')]; S = Image.new('RGB', (W * 4, H * ((len(fs) + 3) // 4))); big = C[:, 2].max()
+for j, f in enumerate(fs):
+    f = min(f, len(R['place']) - 1); q = R['turn'][f][ow]; v = P - C[ow]; u = q[:, 1:]; v = v + 2 * np.cross(u, np.cross(u, v) + q[:, :1] * v) + C[ow] + R['place'][f][ow]; e = np.array([.42, -1.35, .30]) * big; at = np.array([0, 0, .5]) * big
+    w = (at - e) / np.linalg.norm(at - e); r = np.cross(w, [0, 0, 1]); r /= np.linalg.norm(r); up = np.cross(r, w); T = v[F]; c = T.mean(1); n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); n /= np.linalg.norm(n, axis=1)[:, None] + 1e-12; z = (c - e) @ w; o = np.where((z > .2) & (((e - c) * n).sum(1) > 0))[0]; rng = np.random.default_rng(0); img = np.zeros((H, W, 3)); zb = np.full((H, W), 1e9); img[:] = (.07, .06, .09)
+    g = lambda p: ((p - e) @ r / ((p - e) @ w) * W * .95 + W / 2, H / 2 - (p - e) @ up / ((p - e) @ w) * W * .95); A = np.linalg.norm(np.cross(T[o, 1] - T[o, 0], T[o, 2] - T[o, 0]), axis=1) / 2; m = np.clip((A / (z[o] / W) ** 2 * 3).astype(int), 1, 400); o = np.repeat(o, m); b = rng.random((len(o), 2)); b = np.where(b.sum(1)[:, None] > 1, 1 - b, b); p = T[o, 0] + (T[o, 1] - T[o, 0]) * b[:, :1] + (T[o, 2] - T[o, 0]) * b[:, 1:]
+    x, y = g(p); d = (p - e) @ w; x, y = x.astype(int), y.astype(int); ok = (x >= 0) & (x < W) & (y >= 0) & (y < H); o, x, y, d = o[ok], x[ok], y[ok], d[ok]; i = np.argsort(-d); li = .12 + .88 * np.clip(n[o] @ np.array([-.5, -.6, .62]), 0, 1); col = np.where(IN[o][:, None] > 0, [1., .25, .12], [.72, .69, .64]) * li[:, None]; img[y[i], x[i]] = col[i]
+    im = Image.fromarray((np.clip(img, 0, 1) ** .6 * 255).astype('u1')); ImageDraw.Draw(im).text((6, 4), f'{f / 30:.2f} s', fill='white'); S.paste(im, (j % 4 * W, j // 4 * H))
+S.save(sys.argv[3], quality=88)
