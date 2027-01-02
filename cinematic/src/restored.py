@@ -139,8 +139,9 @@ def hair(f):
     wide = np.interp(Y, [ny - .10, ny, ny + .05, ny + .12, ty - .02], [.050, .030, .016, .010, .012]); mid = ss(ty + .02, ty - .01, Y) * g_(X + .4 * w1, wide) * fr * (.75 + .3 * wave(v, 60, 22)) + .07 * ss(ty, ty - .05, Y) * ss(.13, .05, X) * fr; armpit = ss(.050, .026, pit); fore = arm('lowerarm01', 'lowerarm02') * ss(.9, .6, arm('wrist')); up_ = arm('upperarm02') * .18
     swirl = lambda q_: .75 * wave(q_, 26, 71) + .45 * wave(q_, 70, 72)
     trunk = f.bW[:, [IX[b] for b in ('spine01', 'spine02', 'spine03', 'spine04', 'spine05', 'hips')]].sum(1)
-    for nm, dens, lo, turn, rr, lay in (('Chest hair', chest * 3.0e5 + mid * 2.9e5, .027, 1.25, .000044, .34), ('Armpit hair', armpit * 1.8e5 * (1 + .3 * patch), .038, .6, .000050, .5), ('Arm hair', (fore * .75e5 + up_ * 1.2e4) * (.6 + .4 * patch), .015, .3, .000030, .30), ('Down', trunk * 1.2e4 * ss(.95, 1.0, Y), .007, .2, .000020, .3)):
+    for nm, dens, lo, turn, rr, lay in (('Chest hair', chest * 3.0e5 + mid * 2.9e5, .027, 1.25, .000044, .34), ('Armpit hair', armpit * 1.8e5 * (1 + .3 * patch), .031, .6, .000050, .5), ('Arm hair', (fore * .75e5 + up_ * 1.2e4) * (.6 + .4 * patch), .015, .3, .000030, .30), ('Down', trunk * 1.2e4 * ss(.95, 1.0, Y), .007, .2, .000020, .3)):
         p, n, pp, pn, W = S.roots(np.maximum(dens, 0) * q)
+        if nm == 'Armpit hair': ok = p[:, 1] - f.rig.J('upperarm01.L')[1] > -.118 + .010 * rng.uniform(-1, 1, len(p)) ** 3 + .004 * wave(p, 160, 74); p, n, pp, pn, W = p[ok], n[ok], pp[ok], pn[ok], W[ok]   # only in the hollow, not down his side (Danny)
         if nm in ('Chest hair', 'Down'): a = np.interp(p[:, 1], [ny, ty - .03, ty + .02, ty + .09, ky], [-1.35, -1.25, -.55, .05, .45]) + swirl(p); w = np.stack([-np.tanh((p[:, 0] + .006 * wave(p, 40, 73)) / .032) * np.cos(a), np.sin(a), np.zeros(len(p))], 1)   # from the sides to the middle, up towards the neck, down below the chest, in swirls
         elif nm == 'Armpit hair': w = np.tile([0, -1., .35], (len(p), 1))
         else: s_ = np.sign(p[:, 0]); w = np.stack([s_ * .55, np.full(len(p), -.75), np.full(len(p), -.35)], 1)
