@@ -11,7 +11,7 @@ own = lambda s: (lambda c: (s.collection.children.link(c), c)[1])(bpy.data.colle
 RED_MOON = Vector((-.62, .52, .34)).normalized()
 def above(name, a, b, moon=1.3, **k):
     s = film_scene(name, a, b, **{**dict(fog=.0036, fog_colour=(.020, .0062, .0070), snow=.38, exposure=1.35, sky=1.), **k}); s.world = N.sky(); s['moon'] = list(RED_MOON); s.collection.children.link(bpy.data.collections['Town']); moonlight(s, moon, RED_MOON, (1, .66, .56), .03)
-    glow = lamp(s.collection, (*N.MID, -13), (1, .20, .05), 1, 5., 'Light from the pit'); flicker(glow, s, 750, [(0, 0), (N.FALLS + .4, 0), (N.FALLS + 3, 1), (400, 1)]); return s
+    glow = lamp(s.collection, (*N.MID, -13), (1, .05, .035), 1, 5., 'Light from the pit'); flicker(glow, s, 750, [(0, 0), (N.FALLS + .4, 0), (N.FALLS + 3, 1), (400, 1)]); return s
 import statues
 for i, (n_, a_, b_) in enumerate(statues.GOLD): ORDER.append((n_, a_, b_)); SHOTS[n_] = (lambda i: lambda s, a, b: statues.gold(s, a, b, i))(i)
 def chamber(name, a, b, breaks=None, liquid=None, light=1., **k):
@@ -50,7 +50,7 @@ def smoke_from_pit(s, c):
     r = np.random.default_rng(3); n = 60; a = r.uniform(0, 6.283, n); d = r.uniform(2, 14, n); P = np.c_[N.MID[0] + d * np.cos(a), N.MID[1] + d * np.sin(a), np.full(n, -9.)]; fire.puffs('Smoke of the pit', c, s.camera, 'puff', P, N.FALLS + 1, 1e6, r.uniform(6, 10, n), np.c_[r.uniform(-2, 5, n), r.uniform(-2, 3, n), r.uniform(14, 30, n)], (r.uniform(3, 5, n), r.uniform(8, 13, n)), heat=.18, seed=4); m = 260; a = r.uniform(0, 6.283, m); d = r.uniform(0, 13, m); fire.puffs('Sparks of the pit', c, s.camera, 'spark', np.c_[N.MID[0] + d * np.cos(a), N.MID[1] + d * np.sin(a), np.full(m, -12.)], N.FALLS + .5, 1e6, r.uniform(3, 6, m), np.c_[np.zeros((m, 2)), r.uniform(18, 38, m)], (.13, .05), swirl=3., seed=6)
 def key_on_him(s, c, k=1.):
     """The moon alone leaves him a black shape: a cold edge from behind and a dim warm light from the front."""
-    spot(c, (-34, 26, 44), (*S, 20), (.55, .66, 1), 7000 * k, .5, .7, 3., 'Edge of him'); spot(c, (34, -58, 10), (*S, 19), (1, .46, .26), 2600 * k, .45, .8, 4., 'Fire on him')
+    spot(c, (-34, 26, 44), (*S, 20), (.55, .66, 1), 7000 * k, .5, .7, 3., 'Edge of him'); spot(c, (34, -58, 10), (*S, 19), (1, .16, .12), 2600 * k, .45, .8, 4., 'Fire on him')
 def giant(name, a, b, pts, lens=28, fires=True, keyed=1., **k):
     s = above(name, a, b, **{key_: v for key_, v in k.items() if key_ in ('fog', 'exposure', 'moon', 'sky')}); c = own(s); shoot(s, name.title(), pts, lens, hand=k.get('hand', .5), shake=k.get('shake', ())); H.into(s, c, fires); smoke_from_pit(s, c)
     if keyed: key_on_him(s, c, keyed)
@@ -71,19 +71,30 @@ def roar(s, a, b): return giant(s, a, b, [(a, (9, -52, 21), (0, S[1], 26)), (142
 def hands(s, a, b): return giant(s, a, b, [(a, (6, -46, 23), (0, S[1] - 5, 20.5)), (b, (10, -50, 21), (0, S[1] - 3, 21))], 28, keyed=.6)[0]
 @shot('13 his body burns', 161, 170)
 def body(s, a, b): return giant(s, a, b, [(a, (18, -62, 14), (0, S[1], 18)), (b, (34, -84, 16), (0, S[1], 16))], 27, keyed=.45)[0]
+CHURCH = next(h for h in N.HITS if h[1:3] == (91, 118)); thrown = lambda: min(H.releases(), key=lambda z: abs(z[0] - 189.))   # the one the camera follows
+landing = lambda zg: np.array([85.5, 110., 14. + float(zg(91, 118)[0])])   # the face of the tower that looks at him
 def burning_town(name, a, b, pts, lens=26, **k):
     s, c = giant(name, a, b, pts, lens, keyed=0, **k); near = [h for h in N.HITS if h[0] < b + 1]; zg = N._ground_grid(); fire.burning(c, s.camera, near, zg); fire.flashes(c, s, near, zg); R = H.releases(); T = []
     for t, x, y, r in near:
         q = [z for z in R if t - 3.2 <= z[0] <= t - .8] or [z for z in R if z[0] <= t - .8][-1:]
         if not q or t < a - .5: continue
-        t0, side = q[-1]; t0 = max(t0, t - 3.2); T.append((t, (x, y, float(zg(x, y)[0]) + 1), t0, tuple(H.hand(t0, side)), 1.5 * float(H.grown(t0))))
+        t0, side = q[-1]; t0 = max(t0, t - 3.2)
+        if (x, y) == CHURCH[1:3]: t0, side = thrown()
+        T.append((t, tuple(landing(zg)) if (x, y) == CHURCH[1:3] else (x, y, float(zg(x, y)[0]) + 1), t0, tuple(H.hand(t0, side)), 1.5 * float(H.grown(t0))))
     fire.fireballs(c, s.camera, s, T); return s
 @shot('14 he grows', 170, 180)
 def grows(s, a, b): return burning_town(s, a, b, [(a, (56, -88, 20), (2, -10, 15)), (b, (70, -112, 24), (2, -10, 24))], 26)
 @shot('14 the first fires', 180, 190.5)
 def first(s, a, b): return burning_town(s, a, b, [(a, (84, -74, 32), (8, -2, 20)), (b, (98, -58, 36), (20, 8, 18))], 24, shake=[(181.6, .5, 1), (183.2, .8, 1.2), (187.3, .8, 1.2)])
-@shot('14 the spire', 190.5, 198)
-def spire(s, a, b): return burning_town(s, a, b, [(a, (138, 176, 17), (66, 90, 24)), (b, (146, 186, 21), (62, 82, 24))], 24, shake=[(192.8, .4, 1), (194, 1.4, 1.6)])
+@shot('14 the chase', 190.5, CHURCH[0])
+def chase(s, a, b):
+    '''Behind and above a lump of magma, all the way to St Mary's; it lands on the last picture.'''
+    t, x, y, r = CHURCH; t0, side = thrown(); p0 = H.hand(t0, side); p1 = landing(N._ground_grid()); P = fire.arc(p0, p1, t0, t); pts = []
+    for q in np.linspace(a, b, 9):
+        u = (q - a) / (b - a); at = P(q)[0]; d = P(q + .05)[0] - P(q - .05)[0]; d[2] = 0; d /= np.linalg.norm(d); eye = at - d * (19 - 5 * u) + [0, 0, 12.5 - 4. * u]; pts.append((q, tuple(eye), tuple(at * .55 + p1 * .45 + [0, 0, 2.]) if u < .5 else tuple(at * (1.05 - u) / 1. + p1 * (u - .05))))
+    return burning_town(s, a, b, pts, 24, hand=.8, shake=[(192.8, .3, .8)])
+@shot('14 the spire', CHURCH[0], 198)
+def spire(s, a, b): return burning_town(s, a, b, [(a, (128, 164, 14), (80, 106, 20)), (b, (142, 182, 20), (70, 94, 24))], 24, shake=[(a, 2.2, 2.2)])
 @shot('14 he laughs', 198, 207)
 def laughs(s, a, b): return burning_town(s, a, b, [(a, (22, -86, 8), (0, S[1], 33)), (b, (15, -74, 7), (0, S[1], 38))], 24, shake=[(198.9, .5, 1), (201.2, .4, 1), (203.6, .4, 1)])
 @shot('14 newent burns', 207, 224)

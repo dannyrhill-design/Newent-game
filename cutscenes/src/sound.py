@@ -5,6 +5,7 @@ import base64, io, json, os, subprocess, sys
 import numpy as np, soundfile as sf
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.join(HERE, '..', '..'); sys.path[:0] = [os.path.join(HERE, '..', 'render'), os.path.join(REPO, 'cinematic', 'src')]
 import films
+from times import SHOTS; STARTS = {n[:2]: a for n, a, b in SHOTS}
 SRC, TOLD, OUT = sys.argv[1:4]
 # the trailer's mixer up to where the words would press the music down, with none of its words in it: `back` is music and noises
 text = open(f'{REPO}/cinematic/src/mix.py', encoding='utf-8').read(); text = text[:text.index('for a, s, _ in W:')].replace('enumerate(SAID)', 'enumerate([])'); keep = sys.argv; sys.argv = ['mix', SRC, os.devnull]; g = {}; exec(text, g); sys.argv = keep
@@ -19,14 +20,14 @@ def soften(x, i, o):
     return x
 at = 0.; run = []
 for name, a, b, fast in films.OPENING:
-    long = (b - a) / fast
-    if name != 'dream':
-        s = films.STARTS[name[:2]] + a
+    long = (b - a) / abs(fast)
+    if fast > 0:
+        s = STARTS[name[:2]] + a
         if run and abs(run[-1][1] + run[-1][2] - s) < .05: run[-1][2] += long
         else: run.append([at, s, long])
     at += long
 for k, (t, s, n) in enumerate(run): i = X if k and s > X else 0; o = X if k < len(run) - 1 else 2.5; lay(t - i, soften(piece(s - i, s + n + o), 2 * i, 2 * o if o == X else o))
-dream = films.LENGTH - 15; tail = soften(piece(0, 15.5), 1.5, 2.2); lay(dream, tail, .75)   # the old valley again: the same land under the town
+dream = films.LENGTH - films.GLOBE; tail = soften(piece(0, 15.5), 1.5, 2.2); lay(dream, tail, .75)   # the old valley again: the same land under the town
 wind = np.stack([g['wind'](16., .5, 160, 760, k) for k in (61, 62)], 1); lay(dream + .5, wind * np.interp(np.arange(len(wind)) / FS, [0, 4, 6, 11, 14.6, 15.4], [0, .02, .10, .16, .55, 0])[:, None])
 bed = bed[:N]; words = []; voice = np.zeros((N, 2)); wet = np.zeros((N, 2))
 def say(t, x, echo=.26):

@@ -1,7 +1,7 @@
-"""The Beast speaks: his twelve lines, one after another on one long timeline (render.py cuts them apart).
+"""The Beast speaks: every line he has in the game (beast/voice/lines.tsv), one after another on one long timeline (render.py cuts them apart).
 
 He is not the game's model here but the sculpture it was made from, with every hair a hair. How he moves and speaks is the
-game's own acting (beast/src/face.py), so voice and lips agree. First, in beast/: `all.sh 2048` and `face.sh 2048`.
+game's own acting (beast/src/acting.py), so voice and lips agree. First, in beast/: `all.sh 2048` and `face.sh 2048`.
 
     python beast.py OUT.blend
     python beast.py - PICTURE WIDTH SAMPLES beast@3.2       a single picture, seconds from the start of the first line"""
@@ -10,7 +10,7 @@ import json, re
 BEAST = os.path.join(HERE, '..', '..', 'beast'); sys.path.append(os.path.join(BEAST, 'src'))
 from shape import EYE, EYE_R, HEAD_AT, HEAD_SCALE, to_world
 from sdf import euler, noise, normals, smooth
-FPS30 = 30; LOW = 1.22; VOICES = ['puzzles-are-open'] + [f'{p}-{k}' for p in ('market', 'library', 'surgery', 'club', 'church') for k in (1, 2)] + ['done']
+FPS30 = 30; LOW = 1.22; VOICES = [q.split('\t')[0] for q in open(f'{BEAST}/voice/lines.tsv', encoding='utf-8').read().splitlines()[1:]]
 CLIP = lambda v: 'say_open' if v == 'puzzles-are-open' else 'say_' + v.replace('-', '_')
 def lines():
     """[(voice, first picture, how many)]"""

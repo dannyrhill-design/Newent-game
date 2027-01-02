@@ -16,7 +16,7 @@ LINES = [('A thousand years ago, before there was a town, something ruled this v
          ('They cast him down, into a dark place below. Buried deep. Hidden from view.', .88, .6, .2),
          ('Above him they built a town, and swore never to speak of it.', .96, .4, .16),
          ('The town was Newent. And in time, it forgot.', .94, .5, .12),
-         ('But he did not forget. He lay in the dark, and listened. To the bells. To the market. To every name called home at dusk.', .92, .5, .2),
+         ('But he did not forget. He lay in the dark, and listened. To the market. To the bells. To every name called home at dusk.', .92, .5, .2),
          ('The year is twenty twenty-seven.', .90, .4, .1),
          ('The lamps still burn. The fair still turns. And there is no one left to see.', .92, .5, .1),
          ('A thousand years is a long time to be hungry.', .90, .4, .1),
@@ -32,10 +32,13 @@ LINES = [('A thousand years ago, before there was a town, something ruled this v
 LOUDER, NOT_HIM = 1.45, {13}   # "he" and "him" are the Forsaken, and are leant on (Danny, 27 December 2026); line 13's "him" is the Beast
 
 
+FARE = lambda p: re.sub(r'f([ˈˌ]?)eə(?!ɹ)', r'f\1ɛː', p)   # "fair" and "Fayre" as "fare", one steady vowel, not "fayer" (Danny, 1 January 2027)
+
+
 def stressed(mouth, on=True):
     """Has the voice itself lean on "he" and "him", which it otherwise swallows."""
     t = mouth.k.tokenizer; plain = t.__dict__.setdefault('plain', t.phonemize)
-    t.phonemize = (lambda *a, **k: re.sub(r'(?<![^\s])h[ˈˌ]?ɪm(?![^\s,.])', 'hˈɪːm', re.sub(r'(?<![^\s])h[ˈˌ]?iː(?![^\s,.])', 'hˈiːː', plain(*a, **k)))) if on else plain
+    t.phonemize = (lambda *a, **k: re.sub(r'(?<![^\s])h[ˈˌ]?ɪm(?![^\s,.])', 'hˈɪːm', re.sub(r'(?<![^\s])h[ˈˌ]?iː(?![^\s,.])', 'hˈiːː', FARE(plain(*a, **k))))) if on else plain
 
 
 def lean(x, words):

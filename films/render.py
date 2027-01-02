@@ -51,7 +51,15 @@ def card(s, a):
             for d in p.devices: d.use = d.type == kind
             c.device = 'GPU'; return
     sys.exit('No graphics card found for ray tracing. Add --cpu to use the processor, which is very slow.')
+def soft_table():
+    """The desk under the globe runs out into the dark instead of ending in a straight edge."""
+    m = bpy.data.materials.get('Table')
+    if not m or 'soft' in m: return
+    m['soft'] = 1; T = m.node_tree; N, L = T.nodes, T.links; out = next(n for n in N if n.type == 'OUTPUT_MATERIAL'); src = out.inputs['Surface'].links[0].from_socket
+    g, v, d, x, k = (N.new('ShaderNode' + t) for t in ('NewGeometry', 'VectorMath', 'MapRange', 'MixShader', 'BsdfDiffuse')); v.operation = 'DISTANCE'; v.inputs[1].default_value = (58, 142, 0); d.interpolation_type = 'SMOOTHERSTEP'; d.inputs['From Min'].default_value = 420; d.inputs['From Max'].default_value = 1500; k.inputs['Color'].default_value = (0, 0, 0, 1)
+    L.new(g.outputs['Position'], v.inputs[0]); L.new(v.outputs['Value'], d.inputs['Value']); L.new(d.outputs[0], x.inputs[0]); L.new(src, x.inputs[1]); L.new(k.outputs[0], x.inputs[2]); L.new(x.outputs[0], out.inputs['Surface'])
 def ready(s, a):
+    soft_table()
     r = s.render; r.engine = 'CYCLES' if a.rays else 'BLENDER_EEVEE'; r.resolution_x, r.resolution_y, r.resolution_percentage = a.width, a.width * 9 // 16, 100; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGB'; r.image_settings.color_depth = '8'; r.image_settings.compression = 15; r.dither_intensity = 1; r.use_overwrite = True
     e = s.eevee; e.taa_render_samples = a.samples or 24; e.use_raytracing = True; e.ray_tracing_options.resolution_scale = '2'; e.shadow_pool_size = '1024'; e.shadow_resolution_scale = .5; e.motion_blur_steps = 1
     blood = [o for o in s.objects if 'liquid' in o]; r.use_motion_blur = not blood; r.use_persistent_data = a.rays; r.motion_blur_shutter = .5 * SCENE / FPS   # the blood is a new mesh in every frame, so there is nothing to blur between

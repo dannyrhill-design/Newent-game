@@ -5,7 +5,7 @@ import kit, where, bpy
 from scipy.signal import butter, sosfilt, fftconvolve
 import soundfile as sf
 FS = 48000; rng = np.random.default_rng(11); FILM = sys.argv[1]; LONG = dict(triumph=290, failure=48)[FILM]; N = LONG * FS; SND = f'{where.WORK}/snd2'
-music, voice, fx = (np.zeros((N, 2), np.float32) for _ in range(3))
+music, voice, fx, laugh = (np.zeros((N, 2), np.float32) for _ in range(4))
 def add(bus, at, x, gain=1., pan=0.):
     x = np.asarray(x, np.float32); x = x if x.ndim == 2 else np.stack([x * np.sqrt((1 - pan) / 2) * 1.414, x * np.sqrt((1 + pan) / 2) * 1.414], 1); i = int(at * FS); j = max(0, -i); n = min(len(x) - j, N - i - j)
     if n > 0: bus[i + j:i + j + n] += x[j:j + n] * gain
@@ -61,12 +61,15 @@ def triumph():
     for t, side in H.releases(): add(out, t - .7, whoosh(1.7), .6, -.3 if side == 'R' else .3)
     for t, x, y, r in W.HITS:
         far = np.hypot(x - 100, y + 100) / 150; k = min(1.15, r / 14) / max(.8, far); add(out, t, boom(34 + rng.uniform(-6, 6), 4.5), .62 * k, float(np.clip(x / 160, -.7, .7))); add(out, t, hiss(1.8, [(0, 2.5), (.15, 1.4), (1.8, 0)], 120, 2600), .9 * k); add(out, t + .1, stones(2.6, 200, [(0, 1), (2.6, .05)], 120, 2400, .08), .55 * k)
-    add(out, 193.6, stones(4, 700, [(0, .3), (1.4, 1), (4, .05)], 80, 1500, .15), .9); L = [say('laugh-1', 171.2, .85), say('laugh-3', 198.6, .95), say('laugh-2', 208.4, .75), say('laugh-3', 215.2, .7)]
+    add(out, 194.5, stones(4, 700, [(0, .3), (1.4, 1), (4, .05)], 80, 1500, .15), .9); laugh[:] += laughing(152.5, 284.) * .42
     e = np.ones(N, np.float32); i, j = int(221.5 * FS), int(224.4 * FS); e[i:j] = np.linspace(1, 0, j - i) ** 1.6; e[j:] = 0; out *= e[:, None]; fx[:] += room(out, hall(4.2, 2200), .4)
     A = say('announcement', 225.6, 1.45); add(fx, 237, room(fire(48, [(0, .12), (24, .05), (48, 0)], .8), hall(2, 1500), .3), .3); add(fx, 237, rumble(52, [(0, .2), (30, .3), (44, .5), (48.5, 0), (52, 0)], 70), .5); S = say('story', 237.4, 1.55)
-    for a, b in (A, S): duck(music, a, b, .45)
-    for a, b in L: duck(music, a, b, .72); duck(fx, a, b, .72)
+    duck(music, 152.5, 222., .75); duck(music, 223., 283., 1.); duck(fx, 152.5, 222., .6)   # narration first, then his laughter, then the music
+    for a, b in (A, S): duck(music, a, b, .8); duck(laugh, a, b, .30); duck(fx, a, b, .6)
     duck(music, 141.2, 146.4, .7)
+def laughing(a, b):
+    """He laughs from a to b: laugh.py has him laugh anew, with the throat of laugh C, Danny's choice (1 January 2027)."""
+    import laugh as L; out = np.zeros((N, 2), np.float32); add(out, a, L.outside(L.laughing(f'{SND}/forsaken-laugh-source.wav', b - a)) * 2.); e = np.ones(N, np.float32); i, j = int((b - 3.) * FS), int(b * FS); e[i:j] = np.linspace(1, 0, j - i) ** 1.5; e[j:] = 0; return out * e[:, None]
 math_pan = lambda i: float(np.sin(i * 2 * np.pi / 7)) * .8
 def failure():
     import failure as T; add(music, 0, load('failure'), 1.); out = np.zeros((N, 2), np.float32)
@@ -77,5 +80,5 @@ def failure():
 def loud(x):
     import tempfile; f = tempfile.mktemp('.wav'); sf.write(f, x, FS, 'FLOAT'); r = subprocess.run(['ffmpeg', '-hide_banner', '-i', f, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr; os.remove(f); g = lambda k: float(r[r.rindex(k):].split(':')[1].split()[0]); return g('I:'), g('Peak:')
 if __name__ == '__main__':
-    globals()[FILM](); print('music', loud(music), 'fx', loud(fx), 'voices', loud(voice)); m = music * .85 + fx * dict(triumph=.29, failure=.17)[FILM] + voice; m = cut(m, 24, 'highpass'); k = 10 ** ((-15.5 - loud(m)[0]) / 20); m *= k; c = .80; a = np.abs(m); over = a > c; m[over] = np.sign(m[over]) * (c + (.93 - c) * np.tanh((a[over] - c) / (.93 - c))); print('mix', loud(m), 'peaks softened', round(float(over.mean()) * 100, 3), '%'); sf.write(f'{where.WORK}/{FILM}-sound.wav', m, FS, 'PCM_24')
-    for i in range(0, LONG, 5 if FILM == 'triumph' else 2): q = slice(i * FS, (i + (5 if FILM == 'triumph' else 2)) * FS); db = lambda x: round(20 * np.log10(np.sqrt((x[q] ** 2).mean()) + 1e-6), 1); print(i, 'music', db(music), 'fx', db(fx), 'voice', db(voice), 'mix', db(m))
+    globals()[FILM](); print('music', loud(music), 'fx', loud(fx), 'voices', loud(voice)); m = music * .85 + fx * dict(triumph=.29, failure=.17)[FILM] + voice + laugh; m = cut(m, 24, 'highpass'); k = 10 ** ((-15.5 - loud(m)[0]) / 20); m *= k; c = .80; a = np.abs(m); over = a > c; m[over] = np.sign(m[over]) * (c + (.93 - c) * np.tanh((a[over] - c) / (.93 - c))); print('mix', loud(m), 'peaks softened', round(float(over.mean()) * 100, 3), '%'); sf.write(f'{where.WORK}/{FILM}-sound.wav', m, FS, 'PCM_24')
+    for i in range(0, LONG, 5 if FILM == 'triumph' else 2): q = slice(i * FS, (i + (5 if FILM == 'triumph' else 2)) * FS); db = lambda x: round(20 * np.log10(np.sqrt((x[q] ** 2).mean()) + 1e-6), 1); print(i, 'music', db(music), 'fx', db(fx), 'voice', db(voice), 'laugh', db(laugh), 'mix', db(m))

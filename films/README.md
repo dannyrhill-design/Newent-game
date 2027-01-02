@@ -21,3 +21,6 @@ Needs `bpy`, numpy, scipy. Every scene keeps the film's own clock: frame 1 is 0:
 The scenes count 24 frames to the second; `render.py` makes 30 pictures a second by stopping between two of them, and the blood is
 baked at 30. Keep `render.fps` at 24 in the .blend files: breaking stone and fire read the clock through it. The shot being rendered
 has to be the window's scene, or Blender resets its clock and nothing moves.
+
+## The lake ending's sound (`src/lake`)
+`node src/lake/music.mjs music.f32` plays the game's own ending music into a file; `python src/lake/sound.py music.f32 camera.json <folder>` adds wind, water, birds, church bell and fireworks and writes `lake-sound.wav` (82 s) and `shells.json`, the fireworks' times and places that the picture must follow.
